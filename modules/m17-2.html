@@ -1,0 +1,56 @@
+<article class="module" id="m17-2" data-ch="17" data-t="SELECT — Retrieving Data">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>SELECT — Retrieving Data</h1>
+<p class="needs">Needs: <a href="#m2-1">pandas essentials</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Write SELECT with WHERE and ORDER BY</li><li>State the order the clauses are written in</li></ul></div>
+<h3>Basic SELECT Structure</h3>
+<pre><code>SELECT   column1, column2, ...       -- which columns to return (* = all)
+FROM     table_name                  -- which table
+WHERE    condition                   -- filter rows (optional)
+ORDER BY column ASC|DESC            -- sort results (optional)
+LIMIT    n;                         -- return only first n rows (optional)</code></pre>
+<h3>Example 1 — All segments in the North region</h3>
+<pre><code>SELECT  segment_id,
+        segment_name,
+        length_miles,
+        diameter_in
+FROM    pipeline_segments
+WHERE   region = 'North'
+ORDER BY length_miles DESC;</code></pre>
+<h3>Example 2 — Meter readings in alert or critical status this year, most recent first</h3>
+<pre><code>SELECT  reading_id,
+        segment_id,
+        reading_date,
+        flow_mcf,
+        pressure_psi,
+        status
+FROM    meter_readings
+WHERE   status IN ('Alert', 'Critical')
+  AND   reading_date &gt;= '2026-01-01'
+ORDER BY reading_date DESC
+LIMIT   50;</code></pre>
+<h3>Example 3 — Segments installed before 1990 (aging infrastructure flag)</h3>
+<pre><code>SELECT  segment_name,
+        region,
+        install_year,
+        length_miles,
+        2026 - install_year AS age_years    -- calculated column with alias
+FROM    pipeline_segments
+WHERE   install_year &lt; 1990
+ORDER BY install_year ASC;</code></pre>
+<h3>WHERE Operators Quick Reference</h3>
+<div class="tbl"><table>
+<thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>=</code></td><td>Equals</td><td><code>region = 'North'</code></td></tr>
+<tr><td><code>&lt;&gt;</code> or <code>!=</code></td><td>Not equals</td><td><code>status &lt;&gt; 'Normal'</code></td></tr>
+<tr><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>Comparisons</td><td><code>flow_mcf &gt;= 1000</code></td></tr>
+<tr><td><code>IN (...)</code></td><td>Matches any value in list</td><td><code>order_type IN ('Repair','Replacement')</code></td></tr>
+<tr><td><code>BETWEEN a AND b</code></td><td>Inclusive range</td><td><code>install_year BETWEEN 1980 AND 1999</code></td></tr>
+<tr><td><code>LIKE 'pattern'</code></td><td>Pattern match (<code>%</code> = wildcard)</td><td><code>segment_name LIKE 'Line 3%'</code></td></tr>
+<tr><td><code>IS NULL</code></td><td>Missing value</td><td><code>cost_usd IS NULL</code></td></tr>
+<tr><td><code>AND / OR / NOT</code></td><td>Combine conditions</td><td><code>region = 'North' AND diameter_in &gt; 20</code></td></tr>
+</tbody>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Same filtering and sorting as df[df.cost&gt;1000].sort_values.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Write a query for cost over 1000 from maintenance, highest first.</summary><p>SELECT * FROM maintenance WHERE cost &gt; 1000 ORDER BY cost DESC;</p></details><details><summary>Why is SELECT * risky in production?</summary><p>It returns every column, wastes bandwidth and breaks when columns change.</p></details></div>
+</article>

@@ -1,0 +1,38 @@
+<article class="module" id="m7-4" data-ch="7" data-t="K-means on text">
+<p class="crumb">Chapter 7 · Text into numbers</p>
+<h1>K-means on text, and why the silhouette is so low</h1>
+<p class="needs">Needs: Chapter 4, <a href="#m7-2">7.2</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Cluster TF-IDF vectors and name clusters from their top terms.</li><li>Explain a 0.015 silhouette in one clear sentence for your slides.</li></ul></div>
+<h2>Fit and read top terms</h2>
+<pre><code>km = KMeans(n_clusters=6, n_init=10, random_state=42).fit(X)
+sub['cluster'] = km.labels_
+terms = tfidf.get_feature_names_out()
+order = km.cluster_centers_.argsort()[:, ::-1]     <span class="c"># each centroid's terms, highest weight first</span>
+for c in range(km.n_clusters):
+    print(c, (sub.cluster == c).sum(), ', '.join(terms[order[c, :12]]))</code></pre>
+<p>A centroid here is an "average posting": its highest-weight terms are the words that best characterize that cluster. Those lists are how you name clusters ("Cluster 2: Cloud data engineering: aws, spark, pipelines, databricks, airflow").</p>
+<h2>Why text silhouettes are tiny</h2>
+<p>Your professor says the full corpus scores about 0.015 at k = 6, and you must explain what that means. Here's the mechanism:</p>
+<ol>
+<li>Each TF-IDF row has length 1 and lives in thousands of dimensions.</li>
+<li>Any two postings share only a handful of distinctive terms, so most pairs have low cosine similarity.</li>
+<li>For length-1 vectors, Euclidean distance² = 2 × (1 − cosine). Low cosine for nearly every pair means nearly every pair is about √2 ≈ 1.41 apart.</li>
+<li>So a point's average distance to its own cluster (a) and to the nearest other cluster (b) are both close to 1.41. Silhouette = (b − a) / max(a, b) ends up close to 0.</li>
+</ol>
+<p>This is sometimes called the <b>curse of dimensionality</b>: in very high dimensions, distances bunch together.</p>
+<div class="box p4"><b>Presentation 4 · a sentence you can adapt</b><p>"Silhouette scores were low (0.01 to 0.03), which is typical for sparse, high-dimensional text: almost every pair of postings looks about equally different, so clusters overlap and separation is weak. We therefore chose k by combining the elbow, the silhouette trend and whether each cluster's top terms describe a distinct, recognizable job type."</p></div>
+<h2>Things that legitimately help</h2>
+<ul>
+<li>Stronger <code>min_df</code> / <code>max_df</code> and better custom stopwords (less noise).</li>
+<li>Reduce to 50 to 100 SVD components first, then re-normalize, then k-means.</li>
+<li>Compute the silhouette with <code>metric='cosine'</code> to match how text similarity works. The numbers rise a little but stay low; report which one you used.</li>
+<li>Remove near-duplicates before clustering so they don't form fake tight clusters.</li>
+</ul>
+<h2>Plot the clusters</h2>
+<pre><code>xy = TruncatedSVD(n_components=2, random_state=42).fit_transform(X)
+sns.scatterplot(x=xy[:, 0], y=xy[:, 1], hue=sub['cluster'], style=sub['cluster'], palette='tab10', s=18)
+plt.title('Postings by cluster (2-D SVD view of TF-IDF)')</code></pre>
+<div class="check"><b>Check yourself</b>
+<details><summary>Silhouette at k = 4 is 0.021 and at k = 7 is 0.018, but k = 7's clusters each have clear, different top terms while k = 4 mixes BI and data engineering. Which do you pick?</summary><p>A strong case for k = 7: the silhouette difference is tiny and both are in the "weak separation" range, while interpretability clearly favors 7. Say exactly that.</p></details>
+</div>
+</article>

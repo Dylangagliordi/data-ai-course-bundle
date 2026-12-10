@@ -1,0 +1,68 @@
+<article class="module" id="m12-6" data-ch="12" data-t="Trend &amp; Seasonality with Regression">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Trend &amp; Seasonality with Regression</h1>
+<p class="needs">Needs: <a href="#m3-5">Multiple regression</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Encode trend and seasonal dummies as regression predictors</li><li>Interpret a seasonal dummy coefficient</li></ul></div>
+<p>AN300 Module 1 covers using OLS regression to model trend and seasonality explicitly. Rather than letting an algorithm adaptively estimate them, you encode them as predictors and let regression estimate their size. This approach is fully interpretable.</p>
+<h3>Modeling Trend</h3>
+<p>Trend is modeled by including the time index t as a predictor:</p>
+<div class="math">ŷ_t = b₀ + b₁ × t</div>
+<p>b₁ is the average change in y per period. If t is measured in days and y is stock price, b₁ = $0.08 means the stock trends up $0.08 per trading day on average.</p>
+<h3>Modeling Seasonality</h3>
+<p>Seasonality is encoded as dummy (indicator) variables for each period within the cycle. For monthly seasonality, create 11 monthly dummies (the 12th is the reference). For daily trading data, create weekday dummies (Mon–Thu, with Friday as reference).</p>
+<h3>Full Trend + Seasonality Regression</h3>
+<pre><code>import statsmodels.formula.api as smf
+
+# ── Build features on the training set ───────────────────────────
+train_reg = train.copy()
+train_reg['t'] = np.arange(len(train_reg))
+
+# Monthly seasonality dummies (use month 1 = January as reference)
+for m in range(2, 13):
+    train_reg[f'month_{m}'] = (train_reg.index.month == m).astype(int)
+
+# Quarter dummies (optional — quarter 1 as reference)
+for q in range(2, 5):
+    train_reg[f'q_{q}'] = (train_reg.index.quarter == q).astype(int)
+
+# ── Fit model: trend + monthly seasonality ───────────────────────
+month_terms = ' + '.join([f'month_{m}' for m in range(2, 13)])
+formula = f'price ~ t + {month_terms}'
+
+reg_model = smf.ols(formula, data=train_reg).fit()
+print(f"Trend + Seasonality — R²: {reg_model.rsquared:.4f}  Adj R²: {reg_model.rsquared_adj:.4f}")
+print(f"Trend coefficient (b₁): {reg_model.params['t']:.4f} $/day")
+
+# ── Build test features and forecast ─────────────────────────────
+test_reg = test.copy()
+n_train = len(train_reg)
+test_reg['t'] = np.arange(n_train, n_train + len(test_reg))
+
+for m in range(2, 13):
+    test_reg[f'month_{m}'] = (test_reg.index.month == m).astype(int)
+
+reg_forecast = reg_model.predict(test_reg)
+
+# ── Plot ─────────────────────────────────────────────────────────
+plt.figure(figsize=(14, 6))
+plt.plot(train.index[-200:], train['price'].iloc[-200:], color='steelblue', lw=1.5, label='Train (last 200)')
+plt.plot(test.index, test['price'],  color='steelblue',  lw=2,   alpha=0.5, label='Actual (Test)')
+plt.plot(test.index, reg_forecast,   color='tomato',     lw=2,   linestyle='--', label='Trend+Seasonality Regression')
+plt.title(f'{ticker} — Regression Forecast (Trend + Monthly Seasonality)')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig('05_regression_forecast.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<h3>Polynomial Trend (Non-Linear)</h3>
+<p>If the trend is curved rather than linear, add t² (and optionally t³):</p>
+<pre><code>train_reg['t2'] = train_reg['t'] ** 2
+test_reg['t2']  = test_reg['t']  ** 2
+
+poly_formula = f'price ~ t + t2 + {month_terms}'
+poly_model   = smf.ols(poly_formula, data=train_reg).fit()
+poly_forecast = poly_model.predict(test_reg)
+
+print(f"Polynomial Trend — Adj R²: {poly_model.rsquared_adj:.4f}")</code></pre>
+<div class="box p4"><b>Connection → <a href="#m3-5">Multiple regression</a></b><p>This is multiple regression where the predictors are time features.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>How do you give a monthly regression a seasonal pattern?</summary><p>Add 11 month dummy variables (one month is the baseline) next to a time index t for the trend.</p></details><details><summary>Why 11 dummies and not 12?</summary><p>The 12th would be perfectly collinear with the intercept (the dummy-variable trap).</p></details></div>
+</article>

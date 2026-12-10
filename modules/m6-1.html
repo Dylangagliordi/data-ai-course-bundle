@@ -1,0 +1,42 @@
+<article class="module" id="m6-1" data-ch="6" data-t="DBSCAN">
+<p class="crumb">Chapter 6 · More clustering tools</p>
+<h1>DBSCAN: clusters by density, with noise</h1>
+<p class="needs">Needs: <a href="#m1-4">1.4</a>, <a href="#m4-5">4.5</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain core, border and noise points.</li><li>Run DBSCAN on map coordinates with the right distance.</li></ul></div>
+<p><b>DBSCAN</b> (Density-Based Spatial Clustering of Applications with Noise) defines a cluster as a crowded region. It needs two settings:</p>
+<ul>
+<li><b>eps</b> (ε): the neighborhood radius. "How close counts as a neighbor."</li>
+<li><b>min_samples</b>: how many points (including itself) must be within eps for a point to count as crowded.</li>
+</ul>
+<p>Every point becomes one of three types:</p>
+<ul>
+<li><b>Core:</b> has at least min_samples points within eps. The heart of a cluster.</li>
+<li><b>Border:</b> not crowded itself, but within eps of a core point. Joins that core's cluster.</li>
+<li><b>Noise:</b> neither. Labeled <code>-1</code>. Belongs to no cluster.</li>
+</ul>
+<p>Clusters grow by chaining core points that are within eps of each other, so they can take any shape. You don't choose k; it comes out of the density.</p>
+<div class="tbl"><table>
+<tr><th>DBSCAN is good at</th><th>DBSCAN struggles with</th></tr>
+<tr><td>Odd shapes (the crescents k-means failed on)</td><td>Clusters of very different density (one eps can't fit both)</td></tr>
+<tr><td>Flagging outliers as noise instead of forcing them in</td><td>High-dimensional data like text</td></tr>
+<tr><td>Not needing k</td><td>Choosing eps (it's very sensitive)</td></tr>
+</table></div>
+<h2>DBSCAN on a map</h2>
+<p>Latitude and longitude are angles on a sphere, so straight-line distance in degrees is wrong (a degree of longitude is about 85 km in Kentucky but shorter farther north). Use the <b>haversine</b> distance, which measures along the earth's surface. scikit-learn wants coordinates in radians and eps in radians too, so you divide kilometers by the earth's radius:</p>
+<pre><code>import numpy as np
+from sklearn.cluster import DBSCAN
+
+geo = sub.dropna(subset=['lat', 'lon']).copy()     <span class="c"># if your file has no coordinates, join city+state to a US cities lat/lon table</span>
+coords = np.radians(geo[['lat', 'lon']].to_numpy())
+km_radius = 100                                     <span class="c"># "postings within ~100 km belong together"</span>
+db = DBSCAN(eps=km_radius / 6371.0, min_samples=10,
+            metric='haversine', algorithm='ball_tree').fit(coords)
+geo['geo_cluster'] = db.labels_
+print(geo['geo_cluster'].value_counts())            <span class="c"># -1 = noise (isolated postings)</span></code></pre>
+<p>Then summarize each geo-cluster (center, size, median salary, top city) and draw it on your map. Describe eps in plain language on the slide: "we grouped postings within about 100 km of each other, requiring at least 10 postings to form a hub."</p>
+<div class="box trap"><b>Trap</b><p>Many postings share a city's exact coordinates. Ten postings in one city instantly form a core point. That's fine for finding hubs, but it means "cluster" here mostly means "metro area." Say so.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does a label of −1 mean?</summary><p>Noise: the point isn't in a dense region and wasn't assigned to any cluster.</p></details>
+<details><summary>You raise min_samples from 10 to 40. What happens?</summary><p>Fewer points qualify as core, so clusters shrink or disappear and more points become noise. Only the biggest hubs survive.</p></details>
+</div>
+</article>

@@ -1,0 +1,77 @@
+<article class="module" id="m11-8" data-ch="11" data-t="Encoding Categorical Variables">
+<p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Encoding Categorical Variables</h1>
+<p class="needs">Needs: <a href="#m1-0a">The 4 levels of measurement</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Choose between one-hot and ordinal encoding</li><li>Explain the dummy-variable trap</li></ul></div>
+<p>Most ML algorithms work only with numbers. Categorical columns (strings like "Remote", "New York", "Senior") must be converted to numeric form. The right encoding method depends on the column's characteristics.</p>
+<h3>Method 1 — Ordinal Encoding</h3>
+<p>Use when the categories have a natural order (Junior &lt; Mid &lt; Senior, Small &lt; Medium &lt; Large).</p>
+<pre><code>seniority_map = {'Junior': 0, 'Mid': 1, 'Senior': 2, 'Manager': 3}
+sub['seniority_num'] = sub['seniority'].map(seniority_map)
+
+company_size_map = {'Small': 0, 'Medium': 1, 'Large': 2, 'Enterprise': 3}
+sub['company_size_num'] = sub['company_size'].map(company_size_map)</code></pre>
+<h3>Method 2 — One-Hot Encoding (Dummy Variables)</h3>
+<p>Use when categories have NO natural order (work_setting, region, job_category). Creates one binary column per category.</p>
+<div class="box analogy"><b>What One-Hot Encoding Literally Does to Your Data</b>
+
+<p>Say you have a <code>work_setting</code> column with 3 unique values. Before encoding:</p>
+<div class="tbl"><table>
+<thead><tr><th>row</th><th>work_setting</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Remote</td></tr>
+<tr><td>1</td><td>Hybrid</td></tr>
+<tr><td>2</td><td>On-site</td></tr>
+<tr><td>3</td><td>Remote</td></tr>
+</tbody>
+</table></div>
+<p>After <code>pd.get_dummies(df['work_setting'], prefix='ws', drop_first=True)</code>:</p>
+<div class="tbl"><table>
+<thead><tr><th>row</th><th>ws_On-site</th><th>ws_Remote</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>1</td><td>0</td></tr>
+<tr><td>3</td><td>0</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>"Hybrid" (the dropped reference) is row 1 — both new columns are 0, meaning "it's neither On-site nor Remote, so it must be Hybrid." The model learns this by exclusion. The original text column is then dropped; only the binary columns go into the model.</p>
+</div>
+<pre><code># pandas approach
+dummies = pd.get_dummies(sub['work_setting'], prefix='ws', drop_first=True)
+# drop_first=True: drops one column to avoid the dummy variable trap (perfect multicollinearity)
+sub = pd.concat([sub, dummies], axis=1)
+print(dummies.head())
+# Output columns: ws_On-site, ws_Remote  (Hybrid is the dropped reference category)
+
+# sklearn approach (for use inside a pipeline)
+from sklearn.preprocessing import OneHotEncoder
+ohe = OneHotEncoder(drop='first', sparse_output=False)
+ws_encoded = ohe.fit_transform(sub[['work_setting']])
+ws_df = pd.DataFrame(ws_encoded, columns=ohe.get_feature_names_out(), index=sub.index)
+sub = pd.concat([sub, ws_df], axis=1)</code></pre>
+<div class="box trap"><b>The Dummy Variable Trap</b>
+
+  If you one-hot encode a column with 3 categories (Remote, Hybrid, On-site) and keep all 3 dummy columns, the three columns are perfectly correlated (they always sum to 1). This causes multicollinearity in regression. <strong>Always use <code>drop_first=True</code> (pandas) or <code>drop='first'</code> (sklearn OHE)</strong> to remove one reference category.
+</div>
+<h3>Method 3 — C() in statsmodels OLS</h3>
+<p>When running regression with <code>statsmodels.formula.api</code>, you can embed categorical encoding directly in the formula using <code>C()</code>. Statsmodels handles one-hot encoding internally and chooses the reference category automatically.</p>
+<pre><code>import statsmodels.formula.api as smf
+
+# C(work_setting) one-hot encodes work_setting, dropping one reference category
+# C(region) does the same for region
+model = smf.ols('log_salary ~ years_exp + is_remote + n_skills + C(region)', data=sub).fit()
+print(model.summary())</code></pre>
+<h3>When to Use Each Method</h3>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Method</th></tr></thead>
+<tbody>
+<tr><td>Categories have a natural order (Low/Med/High)</td><td>Ordinal encoding (map to 0, 1, 2, …)</td></tr>
+<tr><td>Categories have NO order, ≤ 10 categories</td><td>One-hot encoding (pd.get_dummies, drop_first=True)</td></tr>
+<tr><td>Categories have NO order, many categories (city names, job titles)</td><td>Target encoding, embedding, or drop the column</td></tr>
+<tr><td>Regression with statsmodels formula API</td><td>C() notation in the formula string</td></tr>
+<tr><td>Binary (yes/no, remote/not)</td><td>Simple 0/1 mapping (most direct)</td></tr>
+</tbody>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m1-0a">The 4 levels of measurement</a></b><p>Nominal versus ordinal decides the encoding.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>When do you use one-hot encoding and when ordinal encoding?</summary><p>One-hot for unordered categories such as city. Ordinal for ordered ones such as S &lt; M &lt; L.</p></details><details><summary>Why does label-encoding a nominal city column mislead a linear model?</summary><p>It invents an order and distances (city 3 "greater" than city 1). One-hot removes the false ordering; drop one dummy to avoid perfect collinearity.</p></details></div>
+</article>

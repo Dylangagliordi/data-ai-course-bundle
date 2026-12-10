@@ -1,0 +1,48 @@
+<article class="module" id="m2-1" data-ch="2" data-t="pandas essentials">
+<p class="crumb">Chapter 2 · Python toolkit</p>
+<h1>pandas essentials for modeling</h1>
+<p class="needs">Needs: <a href="#m1-1">1.1</a>. Assumes you can open a Colab notebook and run a cell.</p>
+<div class="objectives"><b>Objectives</b><ul><li>Load, inspect, filter and summarize a dataset.</li><li>Build a subset with keyword and regex filters like Presentation 4 asks.</li></ul></div>
+<p>pandas holds tables in a <b>DataFrame</b> (usually named <code>df</code>). Each column is a <b>Series</b>. These are the moves you'll use constantly:</p>
+<pre><code>import pandas as pd
+from google.colab import drive
+drive.mount('/content/drive')
+
+df = pd.read_csv('/content/drive/MyDrive/Colab Notebooks/US_Data_AI_Jobs_2026.csv')
+
+df.shape            <span class="c"># (rows, columns) -> (2905, 21)</span>
+df.head()           <span class="c"># first 5 rows</span>
+df.info()           <span class="c"># column names, types, non-null counts</span>
+df.describe()       <span class="c"># mean, std, min, quartiles, max for numeric columns</span>
+df.isna().sum()     <span class="c"># missing values per column (the "missing-data audit")</span>
+df['state'].value_counts()   <span class="c"># how many postings per state</span></code></pre>
+<h2>Selecting and filtering</h2>
+<pre><code>df[['title', 'state', 'salary_min']]          <span class="c"># pick columns (note the double brackets)</span>
+df[df['is_remote'] == True]                    <span class="c"># rows where a condition holds</span>
+df[(df['state'] == 'KY') &amp; (df['salary_min'] &gt; 70000)]   <span class="c"># combine with &amp; (and), | (or); wrap each in ()</span></code></pre>
+<h2>Keyword and regex filters</h2>
+<p><b>Regex</b> (regular expressions) is a mini-language for text patterns. Your professor calls it out as important for Presentation 4. <code>str.contains</code> accepts one:</p>
+<pre><code>pattern = r'\b(data analyst|bi analyst|business intelligence)\b'
+mask = df['title'].str.contains(pattern, case=False, regex=True, na=False)
+sub = df[mask].copy()
+print(len(sub))     <span class="c"># aim for ~300-1,500; under ~150, clustering gets unstable</span></code></pre>
+<ul>
+<li><code>r'...'</code> is a <b>raw string</b>: backslashes are kept literally. Always use it for regex.</li>
+<li><code>\b</code> means a word boundary, so "bi analyst" won't match inside "rabbi analysts."</li>
+<li><code>|</code> means "or"; parentheses group the options.</li>
+<li><code>na=False</code> treats missing titles as non-matches instead of crashing.</li>
+</ul>
+<h3>Pulling numbers out of text</h3>
+<pre><code>sub['years_exp'] = (sub['description_text']
+    .str.extract(r'(\d+)\+?\s*(?:years|yrs)', expand=False)
+    .astype(float))</code></pre>
+<p><code>\d+</code> is one or more digits, the parentheses <em>capture</em> them, <code>\+?</code> is an optional plus sign, <code>\s*</code> is optional spaces, and <code>(?:years|yrs)</code> groups without capturing.</p>
+<div class="box trap"><b>Trap in a professor's reading</b><p>The Analytics Vidhya preprocessing article (Oct 26) splits text with <code>re.split('W+', text)</code>. Without the backslash and raw string, that splits on the capital letter W. The intended pattern is <code>re.split(r'\W+', text)</code>. Its stemming code also has an indentation error and references a column (<code>no_sw_msg</code>) it never created. Use the ideas, fix the code.</p></div>
+<h2>Grouping</h2>
+<pre><code>sub.groupby('state')['salary_min'].median().sort_values(ascending=False).head(10)</code></pre>
+<p>This is "split by state, take the median salary of each, sort, show top 10." You'll use the same pattern to profile clusters: <code>groupby('cluster')</code>.</p>
+<div class="check"><b>Check yourself</b>
+<details><summary>Write a filter for remote postings with salary_max over 100,000.</summary><pre><code>df[(df['is_remote'] == True) &amp; (df['salary_max'] &gt; 100000)]</code></pre></details>
+<details><summary>What does <code>r'\bsql\b'</code> match that <code>'sql'</code> wouldn't avoid?</summary><p>The plain string also matches "sql" inside "mysql" or "postgresql." The word boundaries only match the standalone word.</p></details>
+</div>
+</article>

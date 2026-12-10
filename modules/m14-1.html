@@ -1,0 +1,51 @@
+<article class="module" id="m14-1" data-ch="14" data-t="Linear vs Non-Linear Data Shape">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Linear vs Non-Linear Data Shape</h1>
+<p class="needs">Needs: <a href="#m3-6">Testing and diagnostics</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Recognise a linear versus non-linear data shape from a plot</li><li>Pick a first model for each</li></ul></div>
+<p>The shape of your data determines which model to reach for first</p>
+
+<h3>What "Linear Shape" Actually Means</h3>
+<p>Data has a linear shape when the relationship between your input features (X) and your target output (y) can be accurately represented by a straight line or a flat plane. The core equation:</p>
+<div class="math">y = m·x + c     (simple, one input)
+y = β₀ + β₁x₁ + β₂x₂ + …     (multiple inputs)</div>
+<p>The defining characteristic: a <strong>one-unit increase in X always causes the exact same change in y</strong>, no matter where you are on the number line. The rate of change is constant.</p>
+<div class="box analogy"><b>Real examples of linear relationships:</b><br/>
+  — Workers × hourly wage = total pay (each additional hour always adds the same dollar amount)<br/>
+  — Items in a box × item weight = total shipping weight (each item adds exactly 0.5 lbs)<br/>
+  — Square footage × cost per sq ft = construction cost (each sq ft costs a fixed $150)</div>
+<div class="box trap"><b>Exam trap</b><p>Linear doesn't mean "perfect" — it means the <em>rate of change is constant</em>. Data can scatter around a line and still be fundamentally linear. The question is whether the underlying relationship is straight, not whether every data point lands on it.</p></div>
+
+<h3>What "Non-Linear Shape" Means — And When to Use Random Forest</h3>
+<p>Non-linear data is any situation where the constant-rate-of-change assumption breaks down. The relationship curves, flattens out, jumps suddenly, or depends on <em>combinations</em> of variables — not just individual ones.</p>
+
+<div class="box analogy"><b>Signs your data is non-linear</b>
+<ul>
+<li>There's a threshold effect ("below 600 credit score, all bets are off")</li>
+<li>The relationship levels off past a certain point (diminishing returns)</li>
+<li>Two variables interact ("age only matters if income is also high")</li>
+<li>There are sudden spikes or plateau regions</li>
+<li>The scatter plot of X vs Y clearly bends or curves</li>
+</ul>
+</div>
+<div class="box analogy"><b>Why Random Forest handles this</b>
+<ul>
+<li>Makes zero assumptions about the shape of your data</li>
+<li>Splits space into rectangular decision regions ("boxes")</li>
+<li>Naturally captures interaction effects without explicit coding</li>
+<li>Robust to outliers, missing values, unscaled features</li>
+<li>No need to specify or guess the shape in advance</li>
+</ul>
+</div>
+
+<h3>The One Critical Tradeoff: Extrapolation</h3>
+<p>This is the most important practical difference between linear models and Random Forests — and it's frequently misunderstood.</p>
+
+<strong>Linear Regression — Can Extrapolate</strong>
+<p>Because the model is a mathematical formula (a line with a slope), it can project <em>beyond</em> the range of its training data. If you trained on houses priced $100k–$500k, it can predict a house priced at $700k.<br/><br/>This is a feature when the underlying relationship genuinely continues at the same rate. It's a bug when the real world has caps, plateaus, or thresholds.</p>
+<strong>Random Forest — Cannot Extrapolate</strong>
+<p>Because the model predicts by averaging <em>values it has already seen</em> in its training data, it is bounded by its training range. If the highest house price in training was $500k, the model cannot predict anything above $500k — it will cap out.<br/><br/>This is a feature when you don't want wild extrapolations. It's a bug when you genuinely need to predict beyond your training range.</p>
+
+<div class="box trap">The extrapolation ceiling is a hard mathematical limit — it's not an approximation or a quirk. A Random Forest literally cannot output a number higher than the maximum value in its training set for a regression task.</div>
+<div class="box p4"><b>Connection → <a href="#m3-6">Testing and diagnostics</a></b><p>Residual plots from m3-6 are how you detect the shape.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What shape suggests linear regression first?</summary><p>A roughly straight trend where Y changes by a constant amount per unit of X.</p></details><details><summary>Residuals curve in a U shape. What does that suggest?</summary><p>The relationship is non-linear; add polynomial terms or use a tree-based model.</p></details></div>
+</article>

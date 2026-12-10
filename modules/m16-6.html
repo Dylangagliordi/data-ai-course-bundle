@@ -1,0 +1,27 @@
+<article class="module" id="m16-6" data-ch="16" data-t="Refusal as a direction: steerable fine-tunes and abliteration">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Refusal as a direction: steerable fine-tunes and abliteration</h1>
+<div class="objectives"><b>Objectives</b><ul><li>State the refusal-direction finding conceptually</li><li>Distinguish steerable fine-tunes from abliteration</li></ul></div>
+<div class="box trap"><b>Read first.</b> This section explains published research (Arditi et al., 2024, "Refusal in language models is mediated by a single direction") and how community models differ. It is conceptual. Running an unfiltered model locally is generally legal, but model licenses (for example Llama's acceptable-use policy) and the law on what you produce still apply, and "no refusals" is not the same as "good judgment".</div>
+<h3>Three ways a model ends up not refusing</h3>
+<div class="tbl"><table><tr><th>Route</th><th>What happens</th><th>Cost</th></tr>
+<tr><td>Base model</td><td>Never learned to refuse (or to chat)</td><td>Free, awkward to use</td></tr>
+<tr><td>Steerable fine-tune (e.g. Hermes, Dolphin)</td><td>Start from base; SFT/DPO on data where the model follows the system prompt and refusal boilerplate is filtered out</td><td>Real GPU time and a curated dataset</td></tr>
+<tr><td>Abliteration</td><td>Start from instruct; remove one learned direction in activation space</td><td>Hours on one GPU, no new data</td></tr></table></div>
+<p>Steerable does not mean "never refuses". Such a model follows its system prompt, so a prompt that tells it to be cautious makes it cautious.</p>
+<h3>The linear algebra of abliteration</h3>
+<p>Inside the model, each token has a vector h (the residual stream). Run a set of prompts the model refuses and a set it answers, record h at a chosen layer, and average each set. The difference of the two averages points along "refusal-ness":</p>
+<div class="math">Refusal direction and projectionr̂ = (meanrefused − meananswered) / ‖meanrefused − meananswered‖
+h′ = h − (h · r̂) r̂</div>
+<p><strong>By hand (2-D toy):</strong> mean<sub>refused</sub> = (3, 1), mean<sub>answered</sub> = (1, 1). Difference = (2, 0), length 2, so r̂ = (1, 0). Take h = (2.5, 0.8). h · r̂ = 2.5. h′ = (2.5, 0.8) − 2.5·(1, 0) = <strong>(0, 0.8)</strong>. The refusal component is subtracted and the other coordinate is untouched. In a real model the same projection is baked into weight matrices that write into the residual stream (W′ = W − r̂ r̂ᵀ W), so no runtime step is needed.</p>
+<pre><code>import numpy as np
+m_ref, m_ans = np.array([3,1]), np.array([1,1])
+d = m_ref - m_ans; r_hat = d/np.linalg.norm(d)
+h = np.array([2.5, 0.8])
+print(h - (h @ r_hat) * r_hat)   # [0.  0.8]</code></pre>
+<div class="box analogy"><b>Why abliterated models can still hedge.</b> Real safety training is not guaranteed to live in exactly one straight line. If behavior is spread over several directions or nonlinear circuits, removing one direction removes much, not all. Models may also lose a little general quality because the removed direction was not used only for refusing. How many percent is lost differs by model; figures quoted in forums (such as "97–99% retained") are anecdotes, not measurements.</div>
+<h3>Why people abliterate the instruct model instead of retraining from base</h3>
+<p>Alibaba, Meta and others spend large budgets turning base weights into polished instruct weights (coding, tool calling, formatting). A hobbyist's fine-tune from base usually cannot match that polish, while abliteration keeps it and edits one direction. A steerable fine-tune built from base costs more but tends to behave more consistently because nothing is being "unplugged".</p>
+<div class="box trap"><b>Exam trap</b><p>"Abliteration retrains the model to answer." It does not train anything. It is a one-time projection on existing weights.</p></div>
+<div class="box p4"><b>Connection → Chapters 4–6 (PCA) and Chapter 7 (cosine)</b>A direction in vector space, a projection that removes one component, and mean-difference vectors are the same tools as PCA's principal axes and cosine similarity.</div>
+<div class="check"><b>Check yourself</b><details><summary>In the toy example, what is h′ if h = (4, 2)?</summary><p>h · r̂ = 4, so h′ = (4,2) − 4·(1,0) = (0, 2).</p></details><details><summary>Why would a system prompt saying "decline risky requests" still work on a steerable fine-tune like Hermes but not be needed for an abliterated model to behave?</summary><p>A steerable model was trained to obey the system prompt, so it follows that instruction. Abliteration only removed a refusal direction; it did not change how the model reads instructions, so it will also follow such a prompt. Neither removes your ability to add caution; both remove the weights-level default.</p></details></div>
+</article>

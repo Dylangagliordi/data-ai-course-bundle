@@ -1,0 +1,268 @@
+{
+ "id": "history-timeline",
+ "title": "Data and AI history, 1945 to 2026",
+ "tagline": "Read the course in the order the ideas were invented.",
+ "kind": "history",
+ "accent": "#a78bfa",
+ "phases": [
+  {
+   "title": "Prologue \u00b7 1945\u20131969",
+   "steps": [
+    {
+     "id": "m1-1",
+     "tier": "M"
+    },
+    {
+     "id": "m1-0f",
+     "tier": "M"
+    },
+    {
+     "id": "m0-2",
+     "tier": "M"
+    },
+    {
+     "id": "m18-1",
+     "tier": "M"
+    },
+    {
+     "id": "m9-1",
+     "tier": "M"
+    },
+    {
+     "id": "m9-2",
+     "tier": "M"
+    }
+   ]
+  },
+  {
+   "title": "Act I \u00b7 1970\u20131989",
+   "steps": [
+    {
+     "id": "m17-1",
+     "tier": "M"
+    },
+    {
+     "id": "m17-3",
+     "tier": "M"
+    },
+    {
+     "id": "m17-6",
+     "tier": "M"
+    },
+    {
+     "id": "m17-9",
+     "tier": "M"
+    },
+    {
+     "id": "m1-0c",
+     "tier": "M"
+    },
+    {
+     "id": "m17-15",
+     "tier": "M"
+    },
+    {
+     "id": "m16-12",
+     "tier": "M"
+    },
+    {
+     "id": "m15-1",
+     "tier": "M"
+    },
+    {
+     "id": "m9-4",
+     "tier": "M"
+    },
+    {
+     "id": "m9-6",
+     "tier": "M"
+    }
+   ]
+  },
+  {
+   "title": "Act II \u00b7 1990\u20132005",
+   "steps": [
+    {
+     "id": "m1-0e",
+     "tier": "M"
+    },
+    {
+     "id": "m1-0g",
+     "tier": "M"
+    },
+    {
+     "id": "m14-4",
+     "tier": "M"
+    },
+    {
+     "id": "m14-8",
+     "tier": "M"
+    },
+    {
+     "id": "m2-1",
+     "tier": "M"
+    },
+    {
+     "id": "m17-2",
+     "tier": "M"
+    },
+    {
+     "id": "m17-11",
+     "tier": "M"
+    },
+    {
+     "id": "m17-14",
+     "tier": "M"
+    }
+   ]
+  },
+  {
+   "title": "Act III \u00b7 2003\u20132014",
+   "steps": [
+    {
+     "id": "m9-18",
+     "tier": "M"
+    },
+    {
+     "id": "m2-2",
+     "tier": "M"
+    },
+    {
+     "id": "m9-9",
+     "tier": "M"
+    },
+    {
+     "id": "m9-8",
+     "tier": "M"
+    }
+   ]
+  },
+  {
+   "title": "Act IV \u00b7 2011\u20132017",
+   "steps": [
+    {
+     "id": "m9-5",
+     "tier": "M"
+    },
+    {
+     "id": "m10-5",
+     "tier": "M"
+    },
+    {
+     "id": "m10-8",
+     "tier": "M"
+    },
+    {
+     "id": "m2-3",
+     "tier": "M"
+    },
+    {
+     "id": "m9-7",
+     "tier": "M"
+    },
+    {
+     "id": "m17-4",
+     "tier": "M"
+    }
+   ]
+  },
+  {
+   "title": "Act V \u00b7 2017\u20132021",
+   "steps": [
+    {
+     "id": "m15-5",
+     "tier": "M"
+    },
+    {
+     "id": "m15-6",
+     "tier": "M"
+    },
+    {
+     "id": "m15-7",
+     "tier": "M"
+    },
+    {
+     "id": "m15-8",
+     "tier": "M"
+    },
+    {
+     "id": "m15-3",
+     "tier": "M"
+    },
+    {
+     "id": "m7-3",
+     "tier": "M"
+    },
+    {
+     "id": "m18-4",
+     "tier": "M"
+    },
+    {
+     "id": "m16-8",
+     "tier": "M"
+    }
+   ]
+  },
+  {
+   "title": "Act VI \u00b7 2021\u20132026",
+   "steps": [
+    {
+     "id": "m0-4",
+     "tier": "M"
+    },
+    {
+     "id": "m15-9",
+     "tier": "M"
+    },
+    {
+     "id": "m9-10",
+     "tier": "M"
+    },
+    {
+     "id": "m16-2",
+     "tier": "M"
+    },
+    {
+     "id": "m9-12",
+     "tier": "M"
+    },
+    {
+     "id": "m9-13",
+     "tier": "M"
+    },
+    {
+     "id": "m16-11",
+     "tier": "M"
+    },
+    {
+     "id": "m9-17",
+     "tier": "M"
+    },
+    {
+     "id": "m9-14",
+     "tier": "M"
+    },
+    {
+     "id": "m9-16",
+     "tier": "M"
+    },
+    {
+     "id": "m16-7",
+     "tier": "M"
+    },
+    {
+     "id": "m16-5",
+     "tier": "M"
+    },
+    {
+     "id": "m16-14",
+     "tier": "M"
+    },
+    {
+     "id": "m0-5",
+     "tier": "M"
+    }
+   ]
+  }
+ ]
+}

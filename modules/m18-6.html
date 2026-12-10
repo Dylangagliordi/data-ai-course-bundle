@@ -1,0 +1,82 @@
+<article class="module" id="m18-6" data-ch="18" data-t="Coreference Resolution &amp; Word Sense Disambiguation">
+<p class="crumb">Chapter 18 · NLP deep dive</p><h1>Coreference Resolution &amp; Word Sense Disambiguation</h1>
+<p class="needs">Needs: <a href="#m15-5">Attention: Looking Around for Context</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Define coreference resolution and word-sense disambiguation</li><li>Explain why both are hard</li></ul></div>
+<div class="box analogy"></div>
+<p>These two tasks represent some of the hardest unsolved problems in NLP — where machines still lag significantly behind humans.</p>
+<h3>Coreference Resolution</h3>
+<p>Coreference resolution identifies when different expressions in a text refer to the same entity. The pronouns "he," "she," "it," "they," and "this" only have meaning when you can trace what they refer back to.</p>
+<pre><code># The challenge:
+text1 = "Dr. Chen reviewed the incident report. She flagged the pressure anomaly."
+# "She" refers to "Dr. Chen" — same entity, different surface forms
+
+text2 = """Southern Star submitted its Q3 report to the FERC. The agency reviewed it
+and requested additional documentation. The company complied within 30 days."""
+# "The agency" = "FERC"
+# "it" = "Q3 report"
+# "The company" = "Southern Star"
+# Without resolving these, you can't track what happened to whom
+
+# spaCy does NOT include coreference resolution by default
+# neuralcoref is a popular add-on (but unmaintained)
+# Best current option: use a large language model
+
+# Example with spaCy + experimental coref (spaCy v3.5+):
+# import spacy
+# nlp = spacy.load("en_coreference_web_trf")  # requires transformer model
+# doc = nlp(text2)
+# for cluster in doc.spans:
+#     print(f"Cluster: {list(doc.spans[cluster])}")</code></pre>
+<div class="box trap">
+<b>Why coreference resolution is hard:</b>
+<ul>
+<li>"The city council refused the demonstrators a permit because <strong>they</strong> feared violence." — does "they" refer to the city council or the demonstrators? Humans disagree! This classic example (Winograd Schema) requires real-world reasoning about who typically fears whom</li>
+<li>"The trophy would not fit in the suitcase because <strong>it</strong> was too big." — "it" refers to the trophy. Change "big" to "small" and "it" refers to the suitcase. Same syntactic structure, different referent, based purely on world knowledge about size</li>
+<li>These examples require common sense reasoning about the physical world — far beyond pattern matching</li>
+</ul>
+</div>
+<h3>Word Sense Disambiguation (WSD)</h3>
+<p>Many words have multiple meanings. WSD is the task of identifying which sense a word is used in based on context.</p>
+
+<strong>Examples from IBM's NLP documentation:</strong>
+<ul>
+<li><strong>"pen"</strong> in "He used a <em>pen</em> to sign the document" → writing instrument</li>
+<li><strong>"pen"</strong> in "The livestock were secured in the <em>pen</em>" → enclosure</li>
+<li><strong>"bank"</strong> in "She deposited $500 at the <em>bank</em>" → financial institution</li>
+<li><strong>"bank"</strong> in "They picnicked on the river <em>bank</em>" → shoreline</li>
+<li><strong>"bass"</strong> in "He plays <em>bass</em> guitar" → musical register</li>
+<li><strong>"bass"</strong> in "We caught a <em>bass</em> at the lake" → fish species</li>
+</ul>
+<p>
+    WSD matters for: search relevance (don't return fishing results when user searches "bass guitar"), translation (the German word varies by sense), NER (is "Apple" the company or the fruit?), sentiment (did the reviewer say the movie was "sick" = bad or "sick" = great?)
+  </p>
+
+<pre><code>from nltk.wsd import lesk
+from nltk.tokenize import word_tokenize
+import nltk
+# nltk.download('wordnet')
+# nltk.download('punkt')
+
+# Lesk algorithm — overlap between word definition and context
+sentence1 = word_tokenize("I went to the bank to deposit money")
+sentence2 = word_tokenize("We fished on the bank of the river")
+
+sense1 = lesk(sentence1, 'bank')
+sense2 = lesk(sentence2, 'bank')
+
+print(f"Sense in sentence 1: {sense1.name()} — {sense1.definition()}")
+# bank.n.01 — sloping land especially the slope beside a body of water
+# (Note: Lesk algorithm is simple and often gets this wrong!)
+# The accuracy is ~50–60% on standard benchmarks for simple Lesk
+
+print(f"Sense in sentence 2: {sense2.name()} — {sense2.definition()}")
+
+# Modern approach: use BERT contextual embeddings
+# The embeddings for "bank" in context 1 vs context 2 will be measurably different
+# and you can cluster those embeddings to identify senses</code></pre>
+<div class="box analogy">
+<b>WSD + NER interaction:</b> "Apple released its Q4 earnings" — "Apple" is an ORG (company). "An apple fell from the tree" — "apple" is not a named entity. Standard NER models handle this reasonably well through context, but fail on edge cases: "Amazon is drowning in returns this quarter" — ORG or the river? Context usually makes it clear but automated systems still make these errors.
+</div>
+<div class="box p4"><b>Connection → <a href="#m15-5">Attention: Looking Around for Context</a></b><p>Attention is the mechanism LLMs use to handle both.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does coreference resolution link?</summary><p>Mentions that refer to the same entity, such as "Maria" and "she".</p></details><details><summary>Why is "bank" hard for WSD?</summary><p>The right sense depends on distant context that simple models do not capture.</p></details></div>
+</article>

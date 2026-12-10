@@ -1,0 +1,118 @@
+<article class="module" id="m3-9" data-ch="3" data-t="The 5 Error Metrics">
+<p class="crumb">Chapter 3 · Regression</p><h1>The 5 Error Metrics</h1>
+<p class="needs">Needs: <a href="#m3-3">How good is the fit?</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute SSE, MSE, RMSE, MAE and MAPE on the same predictions</li><li>State each metric's units and when it breaks</li></ul></div>
+<p>AN300 Module 2 and AN306 Chapter 3 together define five error metrics for evaluating regression models. You must know all five — their formulas, units, ranges, and what they are good for.</p>
+<h3>The Five Metrics — Full Definitions</h3>
+<div class="math">1.  SSE  = Σ(yᵢ − ŷᵢ)²                              # Sum of Squared Errors
+
+2.  MSE  = SSE / n                                    # Mean Squared Error
+
+3.  RMSE = √MSE = √(SSE / n)                          # Root Mean Squared Error = Sₑ
+
+4.  MAE  = (1/n) × Σ|yᵢ − ŷᵢ|                       # Mean Absolute Error
+
+5.  MAPE = (100/n) × Σ|yᵢ − ŷᵢ| / |yᵢ|              # Mean Absolute Percentage Error</div>
+<div class="box analogy"><b>Simple Example — All 5 Metrics on the Same 4 Predictions</b>
+
+<p>You built a model to predict apartment rent ($). Four test cases:</p>
+<div class="tbl"><table>
+<tr><th>Actual (y)</th><th>Predicted (ŷ)</th><th>Error (y−ŷ)</th><th>|Error|</th><th>Error²</th><th>|Error|/|y|</th></tr>
+<tr><td>$1,200</td><td>$1,250</td><td>−$50</td><td>$50</td><td>2,500</td><td>4.2%</td></tr>
+<tr><td>$1,500</td><td>$1,480</td><td>+$20</td><td>$20</td><td>400</td><td>1.3%</td></tr>
+<tr><td>$2,000</td><td>$1,800</td><td>+$200</td><td>$200</td><td>40,000</td><td>10.0%</td></tr>
+<tr><td>$900</td><td>$910</td><td>−$10</td><td>$10</td><td>100</td><td>1.1%</td></tr>
+</table></div>
+<p><strong>SSE</strong> = 2,500+400+40,000+100 = <strong>43,000</strong> (units: $²)</p>
+<p><strong>MSE</strong> = 43,000/4 = <strong>10,750</strong> (units: $²)</p>
+<p><strong>RMSE</strong> = √10,750 ≈ <strong>$103.68</strong> — "on average we're off by about $104"</p>
+<p><strong>MAE</strong> = (50+20+200+10)/4 = <strong>$70</strong> — "on average we're off by $70" (less influenced by the $200 outlier)</p>
+<p><strong>MAPE</strong> = (4.2+1.3+10.0+1.1)/4 = <strong>4.15%</strong> — "on average we're off by 4.15% of the actual rent"</p>
+<p>Notice: RMSE ($104) is higher than MAE ($70) because RMSE squares the $200 error, amplifying its effect. When outliers matter, use RMSE. When you want robustness, use MAE.</p>
+</div>
+<h3>Metric-by-Metric Breakdown</h3>
+<p><strong>SSE — Sum of Squared Errors</strong></p>
+<ul>
+<li><strong>Units:</strong> y² (if y is dollars, SSE is in dollars-squared — not interpretable by humans)</li>
+<li><strong>Range:</strong> 0 to ∞</li>
+<li><strong>Use:</strong> OLS optimization target only; not used to communicate model quality</li>
+<li><strong>Lower is better.</strong></li>
+</ul>
+<p><strong>MSE — Mean Squared Error</strong></p>
+<ul>
+<li><strong>Units:</strong> y² (still squared units, still not human-interpretable)</li>
+<li><strong>Range:</strong> 0 to ∞</li>
+<li><strong>Use:</strong> Common in machine learning loss functions; penalizes large errors heavily</li>
+<li><strong>Lower is better.</strong></li>
+</ul>
+<p><strong>RMSE — Root Mean Squared Error (also called Sₑ in statsmodels)</strong></p>
+<ul>
+<li><strong>Units:</strong> Same as y — if y is in dollars, RMSE is in dollars ✓</li>
+<li><strong>Range:</strong> 0 to ∞</li>
+<li><strong>Interpretation:</strong> "On average, our predictions are off by approximately $RMSE"</li>
+<li><strong>Lower is better.</strong></li>
+<li><strong>Sensitive to outliers</strong> (because squaring magnifies large errors before taking the root)</li>
+</ul>
+<p><strong>MAE — Mean Absolute Error</strong></p>
+<ul>
+<li><strong>Units:</strong> Same as y ✓</li>
+<li><strong>Range:</strong> 0 to ∞</li>
+<li><strong>Interpretation:</strong> "On average, our predictions are off by approximately $MAE"</li>
+<li><strong>Lower is better.</strong></li>
+<li><strong>Robust to outliers</strong> (absolute value does not square; large errors have proportional, not squared, influence)</li>
+</ul>
+<p><strong>MAPE — Mean Absolute Percentage Error</strong></p>
+<ul>
+<li><strong>Units:</strong> Percentage — dimensionless ✓</li>
+<li><strong>Range:</strong> 0% to ∞ (note: technically can exceed 100%)</li>
+<li><strong>Interpretation:</strong> "On average, our predictions are off by MAPE%"</li>
+<li><strong>Lower is better.</strong></li>
+<li><strong>Use when:</strong> comparing models across different scales (a model predicting $100K salaries vs. $5K salaries), or when percentage error is more meaningful than absolute error</li>
+<li><strong>Limitation:</strong> undefined when any yᵢ = 0 (division by zero)</li>
+</ul>
+<div class="box trap"><b>Exam Trap — RMSE / Sₑ Range</b><p><strong>RMSE (Sₑ) range is 0 to ∞ — NOT 0 to 1.</strong></p><p>This is the most commonly missed question in AN300/AN306 assessments. RMSE is in the same units as y. If you are predicting salary, RMSE could be $12,500 — that is not between 0 and 1. The metric that lives between 0 and 1 is <strong>R²</strong>, not RMSE. If an exam or quiz question asks "what is the range of RMSE?" — the answer is <strong>0 to ∞</strong>.</p></div>
+<div class="box trap"><b>Exam Trap — Only Unitless Metric</b><p><strong>MAPE is the ONLY error metric that is unitless (dimensionless).</strong></p><p>SSE, MSE, RMSE, and MAE are all in the units of y (or y² for SSE/MSE). MAPE divides the error by the actual value, so the units cancel: (dollars error) / (dollars actual) = no units, expressed as a percentage. When you see a question asking "which metric can compare models predicting different things?" or "which metric has no units?" — the answer is <strong>MAPE</strong>.</p></div>
+<h3>Computing All Five in Python</h3>
+<pre><code>import numpy as np
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+def all_regression_metrics(y_actual, y_predicted, label="Model"):
+    """Compute and print all 5 regression error metrics."""
+    n = len(y_actual)
+    residuals = y_actual - y_predicted
+
+    SSE  = np.sum(residuals ** 2)
+    MSE  = SSE / n
+    RMSE = np.sqrt(MSE)
+    MAE  = np.mean(np.abs(residuals))
+    # Avoid division by zero in MAPE
+    nonzero = y_actual != 0
+    MAPE = np.mean(np.abs(residuals[nonzero] / y_actual[nonzero])) * 100
+    R2   = r2_score(y_actual, y_predicted)
+
+    print(f"\n── {label} ──")
+    print(f"  SSE  = {SSE:&gt;12,.2f}  (units: y²;  range: 0 → ∞)")
+    print(f"  MSE  = {MSE:&gt;12,.2f}  (units: y²;  range: 0 → ∞)")
+    print(f"  RMSE = {RMSE:&gt;12,.2f}  (units: y;   range: 0 → ∞)")
+    print(f"  MAE  = {MAE:&gt;12,.2f}  (units: y;   range: 0 → ∞)")
+    print(f"  MAPE = {MAPE:&gt;11.2f}%  (unitless;   range: 0 → ∞)")
+    print(f"  R²   = {R2:&gt;12.4f}  (unitless;   range: 0 → 1)")
+    return {'SSE':SSE, 'MSE':MSE, 'RMSE':RMSE, 'MAE':MAE, 'MAPE':MAPE, 'R2':R2}
+
+# Usage
+metrics = all_regression_metrics(y, y_hat, label="Simple OLS: Salary ~ Experience")</code></pre>
+<h3>When to Use Which Metric</h3>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best Metric</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Communicating average error to a non-technical audience</td><td>MAE or RMSE</td><td>In interpretable units (e.g., "off by $8,200")</td></tr>
+<tr><td>Comparing two models on the same dataset</td><td>RMSE or R²</td><td>Lower RMSE = better; higher R² = better</td></tr>
+<tr><td>Comparing models on <em>different</em> datasets or scales</td><td>MAPE</td><td>Only unitless metric; scale-independent</td></tr>
+<tr><td>When outliers are present and shouldn't dominate</td><td>MAE</td><td>Not sensitive to large errors; RMSE penalizes them heavily</td></tr>
+<tr><td>Optimization / loss function during training</td><td>MSE or SSE</td><td>Differentiable; standard for gradient descent</td></tr>
+<tr><td>Reporting how much variance your model explains</td><td>R²</td><td>Intuitive: "explains X% of variance"</td></tr>
+</tbody>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m3-3">How good is the fit?</a></b><p>R² says how much variance is explained; these five metrics say how large the errors are in real units.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Which metrics are in the same units as y, and which are in squared units?</summary><p>RMSE and MAE are in y's units. SSE and MSE are in squared units.</p></details><details><summary>Actual values include zeros. Which metric fails and why?</summary><p>MAPE: it divides each error by the actual value, so zeros are undefined and tiny actuals blow it up.</p></details></div>
+</article>

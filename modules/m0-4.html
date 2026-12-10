@@ -1,0 +1,121 @@
+<article class="module" id="m0-4" data-ch="0" data-t="When AI replaces syntax">
+<p class="crumb">Chapter 0 · Start here</p>
+<h1>When AI replaces syntax — and when it doesn't</h1>
+<p class="lede">A framework for knowing which parts of a technical skill AI genuinely owns, and which parts remain yours to hold.</p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>State the two conditions under which AI can substitute for writing syntax yourself.</li>
+<li>Explain the two irreducible reasons SQL (and Python) syntax knowledge remains non-negotiable, tracing the reasoning chain that produces each.</li>
+<li>Apply the same compiler model to any tool to judge where your leverage actually lives.</li>
+</ul></div>
+
+<h2>The question</h2>
+<p>If you fully understand what you want to do with data — every join, filter, aggregation, every cleaning rule — do you need to understand the syntax an AI writes to accomplish it?</p>
+<p>The intuition is appealing: AI writes SQL, you review it, done. But the honest answer is more precise. AI replaces the need to <em>write</em> syntax under specific conditions, and doesn't under others. The conditions are what matter.</p>
+
+<div class="box analogy"><b>Analogy: the compiler model</b>
+<p>A compiler turns human-readable code into machine instructions. You write Python; the compiler handles the translation to CPU-speak. You don't need to know x86 assembly — but you do need to understand Python, because you're responsible for the logic, and the compiler only catches syntax errors, not intent errors.</p>
+<p>AI as a SQL compiler means: you supply the intent (joins, filters, grain), AI supplies the syntax. Your responsibility ends at the logic layer — except for one thing. You still need to read the output to verify the translation, because AI compilers make intent errors that syntax-only review never catches.</p></div>
+
+<h2>When AI genuinely replaces syntax authorship</h2>
+<p>Two conditions must both hold:</p>
+<ol>
+<li><b>Your specification is complete.</b> Every cleaning rule, every join key, every grain definition (one row = one what?), every edge case is stated. Nothing is left for AI to guess.</li>
+<li><b>You can read the output.</b> Not write it from scratch — read it. Enough to trace execution order, verify join conditions, and spot where the logic diverged from your intent.</li>
+</ol>
+<p>When both hold, AI is genuinely your compiler. You write logic; AI writes syntax. You act as reviewer, not author.</p>
+
+<div class="math">Your leverage in this model:
+  Strong domain logic + SQL literacy (reading) → AI compiler workflow
+  Weak specification → AI guesses → silent bugs
+  No SQL reading → can't verify → numbers look fine, results are wrong</div>
+
+<h2>The silent bug problem: why reading SQL is non-negotiable</h2>
+<p>The hardest bugs to catch aren't the ones that crash — they're the ones that run cleanly and return wrong numbers. SQL has two classic versions of this:</p>
+
+<h3>Bug 1: WHERE destroys your LEFT JOIN</h3>
+<div class="math">Your intent:
+  Keep all orders. Join refunds where status = 'approved'.
+  Sum revenue by customer.
+
+What AI writes:
+  SELECT o.customer_id, SUM(o.order_amount)
+  FROM orders o
+  LEFT JOIN refunds r ON o.order_id = r.order_id
+  WHERE r.status = 'approved'      -- THIS IS THE BUG
+  GROUP BY o.customer_id;
+
+What actually happens:
+  WHERE runs AFTER LEFT JOIN.
+  For orders with no refund, r.status = NULL.
+  NULL = 'approved' is false. Those rows are dropped.
+  Your LEFT JOIN silently became an INNER JOIN.
+  Result: 95% of your revenue is excluded. Output looks clean.</div>
+<p>The fix is <code>ON o.order_id = r.order_id AND r.status = 'approved'</code> — filtering inside the join condition instead of after it. No output check would reveal this error. Only reading the SQL shows it.</p>
+
+<h3>Bug 2: Join fan-out silently inflates SUM()</h3>
+<div class="math">Setup: one order ($100) has two matching refund rows.
+After LEFT JOIN: the order row is duplicated twice.
+SUM(order_amount) counts $100 twice → reports $200.
+
+SMD formula relevance: this is a grain violation.
+You expected: one row per order.
+You got:      one row per (order, refund) pair.
+
+Fix: aggregate or deduplicate refunds to one row per order_id
+     in a CTE BEFORE joining to orders.</div>
+<div class="box trap"><b>Trap: checking output won't save you</b>
+<p>Both bugs above return rows with valid-looking customer IDs and plausible dollar amounts. If you don't know revenue should be $X, the wrong number looks fine. This is why the SQL-reading skill specifically targets execution order, join conditions, and grain — not just "does the output have the right columns."</p></div>
+
+<h2>The two irreducible reasons to know SQL syntax</h2>
+<p>Once AI handles generation and first-pass review, two categories of situations remain where you need to write SQL yourself:</p>
+
+<div class="math">1. No-AI environments
+   Live technical interviews, timed assessments, air-gapped or
+   compliance-locked systems. These gatekeep your career and your access.
+   In those moments, knowing your intent earns zero points
+   if you can't write GROUP BY, HAVING, or a window function from memory.
+
+2. Surgical production edits
+   Production pipelines (dbt models, scheduled warehouse jobs) have
+   downstream dependencies. Dashboards expect exact column names and types.
+   Code reviewers read Git diffs line by line.
+   Letting AI rewrite a block risks: renamed aliases breaking dashboards,
+   altered CTEs failing overnight, reformatted code hiding what changed.
+   A 2-line manual edit is safer, faster, and audit-friendly.</div>
+
+<p>Everything else — boilerplate syntax, dialect quirks, obscure functions, first-draft query scaffolding — AI owns.</p>
+
+<div class="box p4"><b>Connection → course knowledge extends this framework</b>
+<p><b>Join fan-out is a grain violation</b> — the same question you ask before every regression model in <a href="#m3-1">Chapter 3</a>: "one row per what?" If you can answer that before modeling, you already know the question that catches a fan-out join.</p>
+<p><b>SQL execution order is a causal DAG.</b> The fixed order WHERE → JOIN → GROUP BY → HAVING → SELECT determines what population a number describes — the same way conditioning on a variable in a DAG (see <a href="#m1-6e">Module 1.6e</a>) changes your estimand. A WHERE clause that fires after a LEFT JOIN doesn't just "filter rows" — it changes the population being measured.</p>
+<p><b>Goodhart's Law applies to AI-generated queries</b> (<a href="#m1-6j">Module 1.6j</a>). When a SQL metric becomes a dashboard target, the query gets taken at face value. If AI optimized for "matching the prompt words" rather than your intent, the metric drifts from the construct — the same divergence Goodhart describes at scale.</p>
+<p><b>PSM uses the same join discipline</b> (<a href="#m1-6i">Module 1.6i</a>). Propensity score matching joins treated and control units. A one-to-many join there duplicates treated rows and inflates ATT — the same fan-out bug. Reading your PSM code with SQL join intuition is the same skill.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>You write: "Join orders to refunds on order_id. Keep all orders. Filter to approved refunds. Sum revenue." AI produces a LEFT JOIN with WHERE r.status = 'approved'. What's wrong and how do you fix it?</summary><p>WHERE runs after LEFT JOIN, so orders with no matching refund (r.status = NULL) fail the filter and are dropped — turning a LEFT JOIN into an INNER JOIN. Fix: move the filter into the ON clause: <code>ON o.order_id = r.order_id AND r.status = 'approved'</code>. That way non-matching rows keep their NULL and aren't dropped.</p></details>
+<details><summary>Name the two irreducible reasons SQL syntax knowledge remains non-negotiable, and explain why AI can't substitute for either.</summary><p>1. No-AI environments (live interviews, air-gapped systems): AI access is simply unavailable. Intent doesn't translate to points without syntax. 2. Surgical production edits: AI rewrites tend to touch more lines than necessary, breaking downstream dependencies and obscuring what changed in a code review. A 2-line manual edit is safer and auditable. Neither situation can be solved by prompting an AI, because in one the tool isn't there, and in the other the tool's behavior is exactly the problem.</p></details>
+</div>
+
+<h2>A real project, a real wall</h2>
+<p>In a hospital readmissions analysis joining three CMS datasets, AI generated this join:</p>
+<div class="math">INNER JOIN hospital_general_info g
+  ON h.facility_id = g.facility_id</div>
+<p>The query ran without error. It returned plausible row counts. It was silently wrong.</p>
+<p>CMS stores Facility ID as a number in one table and a string in two others. When opened in Excel, the numeric version had its leading zero stripped: <code>012345</code> became <code>12345</code>. The join key never matched, so hundreds of hospitals were silently dropped — not flagged, not errored, just gone.</p>
+<p>Reading the ON clause revealed the mismatch. The fix:</p>
+<div class="math">ON LPAD(CAST(h.facility_id AS VARCHAR), 6, '0')
+ = LPAD(CAST(g.facility_id AS VARCHAR), 6, '0')
+
+LPAD pads the ID to 6 characters with leading zeros.
+CAST converts numeric to string first.
+Result: both sides of the join now represent the same ID the same way.</div>
+<p>The same project had a second trap. CMS writes <b>"Too Few to Report"</b> as text directly into the numeric Excess Readmission Ratio column — because it's the same column they'd use for a real number, and they needed a way to signal suppression. A <code>CAST(... AS FLOAT)</code> would silently coerce those rows to NULL, removing small-volume hospitals from the analysis with no warning. The fix required knowing to filter first:</p>
+<div class="math">WHERE excess_readmission_ratio != 'Too Few to Report'
+  AND footnote IS NULL</div>
+<div class="box trap"><b>Both bugs share the same structure</b><p>The query runs. Output looks reasonable. The error is in what's missing — rows dropped because a key didn't match, or coerced to NULL because of a hidden type mismatch. No stack trace. No flag. The only way to catch them is to read what the join clause and WHERE clause actually do, and ask: who gets excluded here, and is that intentional?</p></div>
+<div class="box p4"><b>Connection → field selection as a reasoning act</b><p>In that same project, 30 original columns were narrowed to ~12 kept ones. Each column was classified: outcome variable (ERR), regression feature (unweighted HVBP domain scores), clustering feature (hospital type, ownership, state), join key (Facility ID), suppression filter (Footnote), or drop. The weighted HVBP domain scores were dropped specifically because they encode CMS reimbursement policy weights — measuring what CMS incentivizes, not what hospitals actually do. That's a confounding exclusion decision, the same judgment called for in <a href="#m1-6e">Module 1.6e</a>. AI generated the final SELECT list once the reasoning was supplied. The syntax was the easy part.</p></div>
+<div class="check"><b>Check yourself — from your own data</b>
+<details><summary>In the hospital project, the Facility ID existed as a number in one dataset and a string in two others. The join ran without error but dropped hundreds of hospitals. What's the minimum SQL literacy required to catch this — and what specifically would you look for?</summary><p>You need to read the ON clause and ask: are both sides of this condition the same type and format? LPAD(CAST(...AS VARCHAR), 6, '0') is the fix — zero-padding after converting to string. Without knowing what LPAD and CAST do, you can't evaluate whether the join key is actually matching. You don't need to write those functions from memory; you need to recognize them and understand what they assert.</p></details>
+<details><summary>CMS stored "Too Few to Report" as text in a numeric column. What two defenses protect your model from this — and what happens if you skip both?</summary><p>Defense 1: filter the string value out before casting (<code>WHERE excess_readmission_ratio != 'Too Few to Report'</code>). Defense 2: check the footnote column as a belt-and-suspenders suppression flag (<code>AND footnote IS NULL</code>). If you skip both and run CAST(... AS FLOAT), those rows become NULL and silently disappear from your dataset — removing small-volume hospitals and biasing your analysis toward larger facilities without any indication something went wrong.</p></details>
+</div>
+</article>

@@ -1,0 +1,42 @@
+<article class="module" id="m14-3" data-ch="14" data-t="Do All Models Start Linear Mathematically?">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Do All Models Start Linear Mathematically?</h1>
+<p class="needs">Needs: <a href="#m3-2">Least squares</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain that tree models do not start from a line</li><li>Say what each model family assumes</li></ul></div>
+<p>The mathematical foundation each model type is built on</p>
+
+<h3>The Short Answer: No</h3>
+<p>Models like Random Forest or Polynomial Regression are built on entirely different mathematical foundations. They don't start with a straight line and bend it — they think about data differently from the very first equation.</p>
+
+<h3>Linear Regression — Matrix Algebra &amp; Slopes</h3>
+<div class="math">y = β₀ + β₁x₁ + β₂x₂ + …</div>
+<p>Starting assumption: <em>the world is flat and proportional</em>. The math draws a perfectly straight plane through space and finds the single best tilt (slope) and height (intercept) to minimize the total distance between the plane and all data points (OLS — minimizing SSE).</p>
+<p>Key property: <strong>cannot bend</strong>. No matter how many features you add, the model is always a linear combination of them. It has no mechanism to represent a sharp threshold or a curve.</p>
+
+<h3>Random Forest — Set Theory &amp; Information Metrics</h3>
+<div class="math">Starting question: "Is x₁ &gt; 50?"  (a threshold, not a slope)</div>
+<p>No slopes or lines at all. The math is based on <strong>Gini Impurity</strong> and <strong>Variance Reduction</strong> — measuring how "pure" (homogeneous) a group of data points is.</p>
+<p>How it starts: looks at the entire dataset as one big pool and asks: <em>"Which single cut, using any threshold on any feature, produces the two resulting groups with the most internal similarity?"</em> It creates rectangular boxes by carving up the feature space with vertical or horizontal cuts. It never draws a diagonal slope — it always creates right-angle boundaries.</p>
+<div class="box analogy">Visualize it: Linear Regression draws a tilted plane through 3D space. Random Forest draws a city block map — rectangular regions, each with a different average value stamped inside it.</div>
+
+<h3>Polynomial Regression — Curves Built In from Day One</h3>
+<div class="math">y = β₀ + β₁x + β₂x² + β₃x³ + …</div>
+<p>The exponents (x², x³) are in the equation from the start — not added as corrections. Because of the powers, the math is fundamentally curved. A model with an x² term is a parabola at minimum. This isn't a linear model that was bent — it's a curved model that was designed that way from the starting equation.</p>
+
+<h3>The One Exception: Neural Networks Do Start Linear (Briefly)</h3>
+<p>Neural networks are the one case where the process <em>starts</em> with linear math and then deliberately introduces non-linearity.</p>
+<h3>1. Each neuron computes a linear combination: output = W·x + b (weights × inputs + bias)</h3>
+<h3>2. Immediately passes that result through an Activation Function (ReLU, Sigmoid, Tanh) which introduces a sharp bend</h3>
+<h3>3. Without the activation function, stacking hundreds of linear layers is mathematically equivalent to a single linear regression — it would never learn curves</h3>
+<div class="box trap"><b>Exam trap</b><p>If you removed all activation functions from a deep neural network, every layer's output would still be a linear combination of the inputs, and the entire network would collapse to being equivalent to a single linear regression equation. The activation function is what gives neural networks their power to model any shape.</p></div>
+
+<h3>Summary: Mathematical Foundations</h3>
+<div class="tbl"><table>
+<tr><th>Model</th><th>Core Math</th><th>How It Sees Space</th></tr>
+<tr><td>Linear Regression</td><td>Matrix algebra &amp; slopes</td><td>An unbending flat sheet or plane</td></tr>
+<tr><td>Random Forest</td><td>Information theory &amp; probability (Gini / MSE)</td><td>A city block map of rectangular regions</td></tr>
+<tr><td>Polynomial Regression</td><td>Multi-degree calculus — powers of x</td><td>A smooth wave or curve from day one</td></tr>
+<tr><td>Neural Networks</td><td>Linear combination → activation function → non-linearity</td><td>A highly flexible mesh that warps into almost any shape</td></tr>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m3-2">Least squares</a></b><p>Least squares fits a global formula; trees fit local averages.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Does a random forest bend a straight line?</summary><p>No. It partitions the feature space with threshold rules and averages outcomes in each region.</p></details><details><summary>Name one consequence of that.</summary><p>It cannot extrapolate beyond the training range; predictions plateau at the highest leaf values.</p></details></div>
+</article>

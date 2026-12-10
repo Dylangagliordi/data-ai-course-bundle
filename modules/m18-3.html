@@ -1,0 +1,114 @@
+<article class="module" id="m18-3" data-ch="18" data-t="Named Entity Recognition (NER) — Extracting Key Information">
+<p class="crumb">Chapter 18 · NLP deep dive</p><h1>Named Entity Recognition (NER) — Extracting Key Information</h1>
+<p class="needs">Needs: <a href="#m18-2">Part-of-Speech Tagging — Grammatical Role Analysis</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what NER extracts</li><li>Name the typical entity types</li></ul></div>
+<div class="box analogy"></div>
+<p><strong>Named Entity Recognition</strong> is the NLP task of identifying and classifying named entities in text — proper nouns, dates, money, locations, organizations, percentages, and more — into predefined categories. It's one of the most commercially valuable NLP capabilities because it converts unstructured text into structured data.</p>
+<h3>What NER Looks Like</h3>
+<p>Given a sentence, NER annotates spans of text with their entity type:</p>
+<p>
+Martin ⟨PERSON⟩ bought 300 shares of SAP ⟨ORG⟩ in 2016 ⟨DATE⟩
+<br/><br/>
+Southern Star ⟨ORG⟩ operates over 6,000 miles ⟨QUANTITY⟩ of pipeline in the Central United States ⟨GPE⟩
+<br/><br/>
+  The Q3 2024 ⟨DATE⟩ maintenance budget was $2.4M ⟨MONEY⟩, up 12% ⟨PERCENT⟩ YoY
+</p>
+<h3>NER in spaCy</h3>
+<pre><code>import spacy
+nlp = spacy.load("en_core_web_sm")
+
+text = """Southern Star Central Corp filed its Q3 2024 operations report with the
+FERC on November 15, 2024. The Midcontinent pipeline system transported
+3.2 billion cubic feet of natural gas at an average rate of $0.42 per MMBtu."""
+
+doc = nlp(text)
+
+print("Named Entities:")
+for ent in doc.ents:
+    print(f"  {ent.text:&lt;40} {ent.label_:&lt;12} {spacy.explain(ent.label_)}")
+
+# Output:
+# Southern Star Central Corp              ORG          Companies, agencies, institutions
+# Q3 2024                                 DATE         Absolute or relative dates
+# FERC                                    ORG          Companies, agencies, institutions
+# November 15, 2024                       DATE         Absolute or relative dates
+# Midcontinent                            GPE          Countries, cities, states
+# 3.2 billion cubic feet                  QUANTITY     Measurements (not money)
+# $0.42                                   MONEY        Monetary values
+# MMBtu                                   ORG          (misclassified — sm model limitation)
+
+# Visualize in notebook:
+from spacy import displacy
+displacy.render(doc, style="ent", jupyter=True)</code></pre>
+<h3>spaCy's Built-In Entity Types</h3>
+
+<h3>People &amp; Organizations</h3>
+<ul>
+<li><code>PERSON</code> — real or fictional people</li>
+<li><code>ORG</code> — companies, agencies, institutions</li>
+<li><code>NORP</code> — nationalities, religious or political groups</li>
+</ul>
+
+<h3>Locations</h3>
+<ul>
+<li><code>GPE</code> — countries, cities, states</li>
+<li><code>LOC</code> — non-GPE locations (mountains, rivers)</li>
+<li><code>FAC</code> — buildings, airports, highways</li>
+</ul>
+
+<h3>Numeric / Temporal</h3>
+<ul>
+<li><code>DATE</code> — absolute or relative dates</li>
+<li><code>TIME</code> — times smaller than a day</li>
+<li><code>MONEY</code> — monetary values</li>
+<li><code>QUANTITY</code> — measurements</li>
+<li><code>PERCENT</code> — percentages</li>
+<li><code>CARDINAL</code> — numerals not covered above</li>
+</ul>
+
+<h3>Custom NER: Training Your Own Entity Types</h3>
+<p>spaCy's pre-trained models work for general entities. For specialized domains (say, pipeline component types: <code>VALVE</code>, <code>COMPRESSOR</code>, <code>METER</code>), you train a custom NER model.</p>
+<pre><code>import spacy
+from spacy.training import Example
+
+# Training data format: (text, {"entities": [(start, end, label), ...]})
+TRAIN_DATA = [
+    ("The gate valve on Station 14 showed pressure loss",
+     {"entities": [(4, 14, "EQUIPMENT"), (19, 29, "LOCATION")]}),
+    ("Compressor Unit 3 at Elkhart failed during peak demand",
+     {"entities": [(0, 15, "EQUIPMENT"), (19, 26, "LOCATION")]}),
+    ("The mainline check valve near Chanute was replaced",
+     {"entities": [(4, 22, "EQUIPMENT"), (28, 35, "LOCATION")]}),
+]
+
+# Start from blank English model
+nlp = spacy.blank("en")
+ner = nlp.add_pipe("ner")
+ner.add_label("EQUIPMENT")
+ner.add_label("LOCATION")
+
+# Training loop
+optimizer = nlp.begin_training()
+for epoch in range(30):
+    losses = {}
+    for text, annotations in TRAIN_DATA:
+        example = Example.from_dict(nlp.make_doc(text), annotations)
+        nlp.update([example], sgd=optimizer, losses=losses)
+
+# Production pipeline typically needs 500–10,000 training examples
+# In practice: use Prodigy (explosion.ai's annotation tool) or Label Studio</code></pre>
+<h3>NER as Information Extraction — The Business Case</h3>
+<p>NER converts unstructured text into structured data that can be queried, aggregated, and analyzed. Think about what this unlocks:</p>
+
+<h3>Regulatory Document Processing</h3>
+<p>Pipeline companies receive thousands of pages of regulatory filings, incident reports, and inspection documents. NER can automatically extract: <em>locations mentioned, equipment types cited, dates of incidents, regulators involved, monetary penalties.</em> What took analysts hours becomes a database query.</p>
+
+<h3>Contract / Agreement Analysis</h3>
+<p>Extract parties (ORG), effective dates (DATE), dollar amounts (MONEY), and jurisdiction (GPE) from contracts automatically. Flag contracts where the MONEY amount exceeds a threshold or where the DATE falls within a certain window.</p>
+
+<div class="box src"><b>Southern Star angle</b>
+<strong>Southern Star Scenario:</strong> You're handed 1,200 maintenance work orders from the past 3 years. Manual analysis would take weeks. NER on work order descriptions → structured table with columns: Equipment Type, Station Location, Incident Date, Repair Cost, Lead Technician. Then you can query: "Show me all valve failures at Texas stations in Q3 that cost more than $50K."
+</div>
+<div class="box p4"><b>Connection → <a href="#m18-2">Part-of-Speech Tagging — Grammatical Role Analysis</a></b><p>NER builds on token-level tagging.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Give four common NER entity types.</summary><p>PERSON, ORG, GPE/location, DATE, MONEY, PERCENT.</p></details><details><summary>Why can NER mislabel "Apple"?</summary><p>It depends on context: the company or the fruit; models can be wrong on ambiguous names.</p></details></div>
+</article>

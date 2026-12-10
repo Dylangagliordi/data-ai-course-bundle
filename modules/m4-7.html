@@ -1,0 +1,35 @@
+<article class="module" id="m4-7" data-ch="4" data-t="K-means in Python">
+<p class="crumb">Chapter 4 · K-means clustering</p>
+<h1>K-means in Python, start to finish (numeric data)</h1>
+<p class="needs">Needs: Chapter 4, <a href="#m2-3">2.3</a></p>
+<p>A complete, numeric-feature example on the jobs file. (The text version for Presentation 4 is in Module 8.1.)</p>
+<pre><code>import pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+<span class="c"># 1. Features: numbers only, no missing values</span>
+features = ['salary_min', 'salary_max', 'years_exp', 'n_skills']
+sub['n_skills'] = sub['skills'].fillna('').str.split(',').str.len()
+d = sub.dropna(subset=features).copy()
+
+<span class="c"># 2. Scale</span>
+scaler = StandardScaler()
+X = scaler.fit_transform(d[features])
+
+<span class="c"># 3. Pick k</span>
+for k in range(2, 9):
+    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
+    print(k, round(km.inertia_, 1), round(silhouette_score(X, km.labels_), 3))
+
+<span class="c"># 4. Fit the chosen k and profile</span>
+km = KMeans(n_clusters=4, n_init=10, random_state=42).fit(X)
+d['cluster'] = km.labels_
+print(d.groupby('cluster')[features].median().round(0))
+print(d['cluster'].value_counts())
+
+<span class="c"># 5. Plot two of the features, colored and shaped by cluster</span>
+sns.scatterplot(data=d, x='years_exp', y='salary_min', hue='cluster', style='cluster', palette='tab10')
+plt.show()</code></pre>
+<div class="box trap"><b>Trap</b><p><code>salary_min</code> and <code>salary_max</code> are highly correlated, so together they effectively count salary twice in the distance. That's a choice; make it on purpose (or use their midpoint instead).</p></div>
+</article>

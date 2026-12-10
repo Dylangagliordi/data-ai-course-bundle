@@ -1,0 +1,115 @@
+<article class="module" id="m1-6e" data-ch="1" data-t="Spatial statistics: when location breaks independence">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Spatial statistics: when location breaks independence</h1>
+<p class="needs">Needs: <a href="#m1-5a">1.5a</a> (assumptions), <a href="#m1-5d">1.5d</a> (regression), <a href="#m1-5e">1.5e</a> (bias types)</p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain why spatial data violates the independence assumption and what goes wrong in standard regression.</li>
+<li>Define and compute Moran's I to test for spatial autocorrelation.</li>
+<li>Describe the spatial lag and spatial error models as alternatives to OLS.</li>
+<li>Know when spatial methods are needed for a business or policy question.</li>
+</ul></div>
+<p>Tobler's First Law of Geography: "Everything is related to everything else, but near things are more related than distant things." This beautiful idea is also a statistical nightmare. If your observations are locations (cities, census tracts, store sites, sensor stations), neighboring observations are almost certainly correlated — and that destroys the independence assumption that underpins t-tests, OLS, and most standard methods.</p>
+<h2>The problem: spatial autocorrelation</h2>
+<div class="box analogy"><b>Analogy: temperature across a country</b><p>If you measure temperature at 1,000 weather stations, stations that are 10 miles apart will have very similar temperatures. Stations 1,000 miles apart will be more independent. If you run a standard regression using these 1,000 stations as observations, you're treating Cincinnati and Dayton as independent data points — but they're 50 miles apart and share the same weather system. Your standard errors are too small, your t-statistics are too large, and your p-values are falsely significant. You have 1,000 observations but far fewer independent pieces of information.</p></div>
+<div class="math">Spatial autocorrelation: nearby units are more similar than distant units
+
+Positive spatial autocorrelation (most common): high values cluster with high values,
+  low values cluster with low values.
+  Examples: home prices (rich neighborhoods stay rich), crime rates, air pollution,
+  vegetation, disease incidence.
+
+Negative spatial autocorrelation (rare): high values are surrounded by low values.
+  Example: a chess-board pattern of alternating values.
+
+No spatial autocorrelation: observations at any two locations are as independent as a
+  random draw from the population. Standard regression is valid here.
+
+Why it matters for regression:
+  Assumption violated: observations are not independent (they're spatially correlated)
+  Consequence: standard errors are underestimated (you appear to have more precision
+               than you actually do — like re-interviewing the same person)
+  Result: inflated t-statistics, spuriously significant p-values, overconfident CIs</div>
+<h2>Moran's I: the spatial autocorrelation test</h2>
+<div class="math">Moran's I measures global spatial autocorrelation in a single number:
+  Range: -1 (perfect negative autocorrelation) to +1 (perfect positive autocorrelation)
+  Near 0: spatial randomness (like our null hypothesis)
+  Typical real-world values: 0.3–0.7 for geographic phenomena
+
+Formula:
+  I = (n / W) × [ΣᵢΣⱼ wᵢⱼ (xᵢ - x̅)(xⱼ - x̅)] / [Σᵢ (xᵢ - x̅)²]
+
+  n = number of locations
+  xᵢ = value at location i (home price, crime rate, etc.)
+  x̅ = mean
+  wᵢⱼ = spatial weight: 1 if i and j are neighbors, 0 otherwise (many weight schemes exist)
+  W = sum of all weights
+
+  Intuition: it's essentially a spatial version of autocorrelation.
+  If a high-value location has high-value neighbors, (xᵢ - x̅)(xⱼ - x̅) is positive,
+  and I is positive. If random, positive and negative terms cancel → I ≈ 0.
+
+Python (using PySAL):
+  import geopandas as gpd
+  from libpysal.weights import Queen
+  from esda.moran import Moran
+
+  gdf = gpd.read_file('counties.shp')   # a GeoDataFrame with county polygons
+  w = Queen.from_dataframe(gdf)          # queen contiguity: share any point = neighbors
+  w.transform = 'r'                      # row-standardize weights
+  moran = Moran(gdf['income'], w)
+  print(f"Moran's I = {moran.I:.4f}, p-value = {moran.p_sim:.4f}")
+  # e.g. I = 0.521, p = 0.001 -> significant positive spatial autocorrelation</div>
+<h2>Types of spatial weights</h2>
+<div class="math">How you define "neighbors" profoundly affects your results:
+
+  Rook contiguity:   share a full edge (like rook moves in chess). Stricter.
+  Queen contiguity:  share any edge OR corner (more common, usually preferred).
+  k-nearest neighbors: each location's k closest locations are neighbors (good for point data).
+  Distance band:     all locations within d km are neighbors (good when scale matters).
+  Inverse distance:  wᵢⱼ = 1/dist(i,j) — nearer neighbors get more weight.
+
+You must choose a weights scheme before analysis. This is a modeling decision.
+Always run a sensitivity check: does your conclusion change if you use rook vs queen,
+or 4-NN vs 8-NN? If yes, your results depend on the weights definition — be cautious.</div>
+<h2>When standard regression fails: spatial lag and spatial error models</h2>
+<div class="math">If Moran's I on your OLS residuals is significant, your model has a spatial problem.
+Two main fixes:
+
+Spatial Lag Model (SLM): the outcome at location i is influenced by the outcomes
+  at neighboring locations (spillover effects).
+  yᵢ = ρ Σⱼ wᵢⱼ yⱼ + β Xᵢ + εᵢ
+  ρ (rho): the spatial autocorrelation coefficient
+  Example: a city's crime rate is partly influenced by its neighbors' crime rates.
+  Use when: you think the outcome itself spreads geographically (contagion, spillover).
+
+Spatial Error Model (SEM): the error terms are spatially correlated (there's an
+  unmeasured variable that is itself spatially autocorrelated).
+  yᵢ = β Xᵢ + uᵢ   where   uᵢ = λ Σⱼ wᵢⱼ uⱼ + εᵢ
+  λ (lambda): spatial autocorrelation in the errors
+  Example: an unmeasured factor (soil quality, historical zoning) explains why nearby
+  observations have similar outcomes.
+  Use when: you think something you forgot to measure is spatially clustered.
+
+Python (spreg):
+  from spreg import ML_Lag, ML_Error
+  lag_model = ML_Lag(y, X, w=w)
+  err_model = ML_Error(y, X, w=w)
+  # Compare AIC/BIC; Lagrange Multiplier tests in OLS output suggest which to prefer</div>
+<h2>Practical guide: do you need spatial methods?</h2>
+<div class="math">Step 1: Is your data spatial? (observations are locations — addresses, census tracts, counties)
+  If No → spatial methods not needed.
+  If Yes → proceed.
+
+Step 2: Run standard OLS. Compute Moran's I on the residuals.
+  If Moran's I is not significant (p &gt; 0.05) → OLS is fine. Report and move on.
+  If Moran's I is significant → you have a spatial autocorrelation problem.
+
+Step 3: Run the Lagrange Multiplier (LM) tests (included in spreg OLS output).
+  LM-Lag significant, LM-Error not → use Spatial Lag Model
+  LM-Error significant, LM-Lag not → use Spatial Error Model
+  Both significant → use the one with the larger test statistic, or run both and compare</div>
+<div class="box p4"><b>Connection → Presentation 4 (geospatial job market analysis)</b><p>Your Presentation 4 job postings dataset has latitude/longitude. If you're analyzing salary_max or job count per county or metro area, those values are almost certainly spatially autocorrelated — tech hubs cluster in coastal metros, and neighboring cities share labor markets. A choropleth map of job counts per county + a Moran's I test would immediately show whether the spatial pattern is real or random. This is exactly the kind of analysis that impresses a data team because most analysts forget about spatial dependence entirely.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>You run OLS regressing county-level median household income on education level and unemployment rate. Moran's I on the residuals = 0.44, p = 0.001. What do you do?</summary><p>Your OLS residuals are spatially autocorrelated, which means OLS standard errors are underestimated and your p-values are too optimistic. Run the Lagrange Multiplier tests to determine whether a Spatial Lag Model (income spillover between neighboring counties) or Spatial Error Model (unmeasured spatially-clustered variable) is more appropriate. Likely the Spatial Lag Model — neighboring counties share labor markets, amenities, and commuting patterns that make incomes similar.</p></details>
+</div>
+</article>

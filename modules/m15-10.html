@@ -1,0 +1,73 @@
+<article class="module" id="m15-10" data-ch="15" data-t="What an LLM Actually Is (and Isn&#x27;t)">
+<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>What an LLM Actually Is (and Isn't)</h1>
+<p class="needs">Needs: <a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>State what an LLM is and is not</li><li>Spot over-claims about LLMs</li></ul></div>
+<p>Now you have all the pieces. Here's the complete honest picture:</p>
+<div class="box analogy"><b>What an LLM Is</b>
+
+<p>A very large neural network (transformer architecture, billions of parameters) trained on a massive text corpus to predict the next token. Through that training, it has implicitly learned language structure, world knowledge, reasoning patterns, and common sense — all encoded in its weights as statistical patterns. RLHF then shaped how it expresses those patterns in response to prompts.</p>
+<p>Under the hood: it's matrix multiplications, attention score computations, and softmax operations — all learned by backpropagation on the cross-entropy loss of next-token prediction.</p>
+</div>
+<h3>What LLMs are genuinely good at</h3>
+<ul>
+<li><strong>Language fluency:</strong> Grammar, style, tone, structure — from billions of examples</li>
+<li><strong>Pattern completion:</strong> Code, formulas, templates — anywhere the next token follows a pattern</li>
+<li><strong>Knowledge recall:</strong> Facts encoded during pre-training (with training data cutoff)</li>
+<li><strong>Transformation tasks:</strong> Summarize, translate, classify, extract — these map input text to output text</li>
+<li><strong>In-context learning:</strong> Give it examples in the prompt and it adapts behavior without retraining</li>
+<li><strong>Reasoning (via chain-of-thought):</strong> When prompted to "think step by step," models significantly improve at multi-step problems</li>
+</ul>
+<h3>What LLMs are not (common misconceptions)</h3>
+<div class="tbl"><table>
+<tr><th>Misconception</th><th>Reality</th></tr>
+<tr><td>"It understands what it's saying"</td><td>It predicts statistically likely next tokens. Whether this constitutes "understanding" is an open philosophical question. Practically: it behaves as if it understands for most tasks, but breaks on edge cases in ways a human wouldn't.</td></tr>
+<tr><td>"It knows everything"</td><td>It knows what was in its training data, up to its training cutoff date. Post-cutoff events, private documents, real-time data: it doesn't have access unless given in the prompt or via tools.</td></tr>
+<tr><td>"It retrieves the right answer"</td><td>It generates the most statistically likely continuation — which is usually the right answer, but can confidently produce plausible-sounding wrong answers ("hallucinations").</td></tr>
+<tr><td>"Bigger is always better"</td><td>Past a certain size, training data quality and instruction tuning matter more than raw parameter count. A well-tuned 70B model often outperforms a poorly-tuned 400B one.</td></tr>
+<tr><td>"It's doing something magical"</td><td>It's doing math. Very large-scale math, but math — matrix multiplications, attention scores, softmax, cross-entropy loss, gradient descent. The "magic" is an emergent property of that math at scale.</td></tr>
+</table></div>
+<h3>The road from here</h3>
+<p>
+<p>2017</p>
+<p>Transformer architecture published</p>
+<p>Replaced RNNs; enabled parallel processing of sequences</p>
+</p>
+<p>
+<p>2018–2019</p>
+<p>BERT, GPT-1, GPT-2 — pre-train then fine-tune era</p>
+<p>Showed that one pre-trained model could be adapted to many tasks</p>
+</p>
+<p>
+<p>2020</p>
+<p>GPT-3 — in-context learning at scale</p>
+<p>175B parameters; few-shot prompting without fine-tuning; first "it just works" moment</p>
+</p>
+<p>
+<p>2022</p>
+<p>InstructGPT / ChatGPT — RLHF unlocks helpfulness</p>
+<p>The first model the general public could productively use; 100M users in 2 months</p>
+</p>
+<p>
+<p>2023</p>
+<p>GPT-4, Claude 2, Gemini — multimodal, long context</p>
+<p>Can see images; 100K+ token context windows; near-expert performance on professional exams</p>
+</p>
+<p>
+<p>2024</p>
+<p>Reasoning models (o1, o3), agents, MCP</p>
+<p>Models that "think before answering"; tool use; autonomous multi-step task completion</p>
+</p>
+<p>
+<p>2025–now</p>
+<p>Agentic AI — LLMs as orchestrators</p>
+<p>LLMs calling tools, browsing the web, writing and running code, coordinating sub-agents — the system you're using right now</p>
+</p>
+<div class="box analogy">
+<b>The circle is complete.</b> You started this course with a table of numbers and learned how to describe it (Chapter 1), how to find patterns in it (Parts 2–9), and how that same underlying math — fit a function, minimize a loss, use derivatives to improve — scaled up to produce the AI systems reshaping every industry. The chain rule from Chapter 9 and the attention mechanism from Chapter 15 are both just elaborations of the core idea: adjust parameters iteratively to fit a function to data.
+</div>
+<p>
+<a href="https://claude.ai/artifact/LJ822at5RMbxuUZxjSgdpe" rel="noopener" target="_blank">← Part 8b: NLP Deep Dive (classical NLP foundation)</a>
+</p>
+<div class="box p4"><b>Connection → <a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a></b><p>Retrieval and tools are how you add facts the weights lack.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Give one limit that follows from "predicts the next token".</summary><p>It can state false things confidently (hallucinate), because fluent text is rewarded, not verified truth.</p></details><details><summary>Does an LLM look up facts in a database when it answers?</summary><p>Not by default. Facts come from the weights unless you add retrieval or tools.</p></details></div>
+</article>

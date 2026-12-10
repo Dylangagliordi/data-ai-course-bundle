@@ -1,0 +1,22 @@
+<article class="module" id="m16-9" data-ch="16" data-t="LoRA and QLoRA: training a sliver">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>LoRA and QLoRA: training a sliver</h1>
+<p class="needs">Needs: <a href="#m9-15">LoRA and catastrophic forgetting</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain LoRA's low-rank update</li><li>Compare LoRA and QLoRA memory</li></ul></div>
+<p><strong>Plain version:</strong> instead of changing a huge weight matrix W directly, freeze it and learn a small correction made of two skinny matrices: W′ = W + (α/r)·B·A, where A is r×k and B is d×r, with small rank r.</p>
+<div class="box analogy">Analogy<p>W is a printed textbook. Full fine-tuning rewrites the book. LoRA clips a thin set of sticky-note corrections to the pages. You can peel them off, swap them for another set, or share just the notes.</p></div>
+<p><strong>By hand:</strong> one 4096×4096 matrix has 16,777,216 numbers. With r = 16, B and A together hold 16·(4096 + 4096) = 131,072 numbers = <strong>0.78%</strong>. Applying that to all attention and MLP projections of Llama-3-8B (32 layers) gives 41,943,040 trainable numbers ≈ <strong>42 M, 0.52% of the model</strong>.</p>
+<h3>Why that fixes the memory problem</h3>
+<p>Training with the Adam optimizer commonly needs about 16 bytes per trained parameter (16-bit weights 2 + gradients 2 + 32-bit master copy 4 + two optimizer moments 8). <strong>Full fine-tune of 8.03 B:</strong> ≈ 128 GB. <strong>LoRA on 42 M parameters</strong> needs the optimizer state for only those: ≈ 0.7 GB, plus the frozen base. <strong>QLoRA</strong> also stores the frozen base in 4-bit (≈ 4.5 GB), then adds activations (which grow with sequence length and batch size). That is why QLoRA on an 8B model is a rent-one-GPU job rather than a cluster job, and why a 6 GB card is below the practical floor even before compatibility issues.</p>
+<pre><code>d = k = 4096; r = 16
+print(r*(d+k), d*k, r*(d+k)/(d*k))       # 131072 16777216 0.0078
+per_layer = r*(4096+4096)*2 + r*(4096+1024)*2 + r*(4096+14336)*3
+print(per_layer*32)                      # 41943040
+print(8.03e9*16/1e9)                     # ~128 GB full fine-tune (rule of thumb)</code></pre>
+<h3>Capacity, forgetting, and adapter swapping</h3>
+<ul><li><strong>Capacity ceiling:</strong> a small model has finite room. Training one adapter on many unrelated tasks dilutes each; pushing too hard causes <strong>catastrophic forgetting</strong> of general skills.</li>
+<li><strong>Multi-task mix:</strong> a blended dataset (say 40% Python, 30% SQL, 30% extraction) works if the model has room and the data is balanced.</li>
+<li><strong>Hot-swapping:</strong> keep one base model loaded and load different small adapters per task. Several runtimes support loading LoRA adapters; check your runner's current docs for the exact flag.</li></ul>
+<div class="box trap"><b>Exam trap</b><p>"Fine-tuning teaches a model new facts." It mostly shapes style, format and task habits. For facts that change or live in your documents, retrieval (<a href="#m16-12">10c.12</a>) is cleaner and updateable.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>For a 1024×4096 matrix with r = 8, how many LoRA numbers vs full?</summary><p>8·(1024+4096) = 40,960 vs 4,194,304 full → 0.98%.</p></details><details><summary>Why can LoRA make an 8B model fit on one rented GPU when full fine-tuning cannot?</summary><p>Optimizer state and gradients are needed only for the ~0.5% of parameters being trained; the frozen base can even be stored in 4 bits (QLoRA).</p></details></div>
+<div class="box p4"><b>Connection → <a href="#m9-15">LoRA and catastrophic forgetting</a></b><p>This is the working detail behind m9-15.</p></div>
+</article>

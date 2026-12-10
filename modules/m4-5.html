@@ -1,0 +1,18 @@
+<article class="module" id="m4-5" data-ch="4" data-t="When k-means fails">
+<p class="crumb">Chapter 4 · K-means clustering</p>
+<h1>Assumptions and failure modes</h1>
+<p class="needs">Needs: <a href="#m4-4">4.4</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>List what k-means quietly assumes.</li><li>Recognize data where it will fail.</li></ul></div>
+<p>K-means works best when clusters are roughly <b>round</b>, <b>similar in size and spread</b>, and features are on <b>comparable scales</b>. Every failure below comes from breaking one of those.</p>
+<div class="tbl"><table>
+<tr><th>Situation</th><th>What goes wrong</th><th>What to do</th></tr>
+<tr><td>Unscaled features</td><td>The big-unit column decides everything (Module 1.5)</td><td>StandardScaler first</td></tr>
+<tr><td>Non-round shapes (crescents, rings, long streaks)</td><td>Cuts shapes with straight boundaries</td><td>DBSCAN or hierarchical (single linkage)</td></tr>
+<tr><td>Very different cluster sizes</td><td>Steals points from the big cluster to balance</td><td>Check sizes; consider other methods</td></tr>
+<tr><td>Outliers</td><td>A single extreme point drags a centroid toward it, because means are sensitive</td><td>Investigate and cap or remove; or use DBSCAN, which labels noise</td></tr>
+<tr><td>Categorical features</td><td>"Average of KY and TX" is meaningless</td><td>One-hot (with care), or k-prototypes / k-modes</td></tr>
+<tr><td>Very many dimensions (text)</td><td>Distances all start to look alike; silhouettes go low</td><td>TF-IDF + cosine-style normalization; SVD to fewer dimensions; expect fuzzy clusters</td></tr>
+<tr><td>No real groups at all</td><td>K-means still returns k clusters</td><td>Check silhouette; ask whether the clusters mean anything</td></tr>
+</table></div>
+<div class="box analogy"><b>Why straight boundaries?</b><p>Each point goes to its nearest centroid. The border between two centroids is the set of points equally far from both, which is a straight line (a flat plane in more dimensions). So k-means carves space into convex cells, like a stained-glass window. Anything curved gets sliced wrong.</p></div>
+</article>

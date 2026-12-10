@@ -1,0 +1,23 @@
+<article class="module" id="ma-3" data-ch="22" data-t="Professor's sources">
+<p class="crumb">Appendix</p>
+<h1>Your professor's sources, mapped to this course</h1>
+<p class="lede">Every learning link from AN 306 announcements (Aug 12 to Nov 3), what it covers, and where it connects. Read on Nov 3, 2026.</p>
+<div class="tbl"><table>
+<tr><th>Announcement</th><th>Source</th><th>What it covers</th><th>Used in</th></tr>
+<tr><td>Week 1 Readings (Aug 12)</td><td>Colab Python notebooks, prompt-engineering guides, Medium / TDS / KDnuggets</td><td>Python basics; using ChatGPT to learn Python</td><td>Chapter 2 background</td></tr>
+<tr><td>Week 1 Dataset (Aug 25)</td><td>Kaggle data-cleaning notebooks (DS job postings)</td><td>Cleaning a job-postings dataset</td><td>2.1</td></tr>
+<tr><td>Feature Engineering Info (Sep 3)</td><td><a href="https://www.databricks.com/blog/what-is-feature-engineering" target="_blank" rel="noopener">Databricks</a>, <a href="https://www.kaggle.com/learn/feature-engineering" target="_blank" rel="noopener">Kaggle Learn: Feature Engineering</a>, <a href="https://builtin.com/articles/feature-engineering" target="_blank" rel="noopener">Built In</a></td><td>Scaling, encoding, imputation, log transforms; Kaggle's course includes a k-means-as-feature lesson</td><td>1.1, 1.5, 3.5, 4.1</td></tr>
+<tr><td>Dataset 2 &amp; Materials (Sep 10), Quiz Thursday (Sep 21)</td><td><a href="https://www.datacamp.com/blog/data-visualization-techniques" target="_blank" rel="noopener">DataCamp</a>, <a href="https://online.hbs.edu/blog/post/data-visualization-techniques" target="_blank" rel="noopener">HBS Online</a>, Digiteum, Salesforce, Data Engineer Academy, Kaggle EDA notebooks</td><td>Scatter, histogram, box plot, heatmap; dendrogram named in HBS's list</td><td>2.4, 3.4, 5.3</td></tr>
+<tr><td>Presentation 3 Overview Guide (Oct 6)</td><td>Three Medium SARIMA articles</td><td>Time-series forecasting</td><td>3.7</td></tr>
+<tr><td>Presentation 4 Overview (Oct 26)</td><td><a href="https://www.ibm.com/think/topics/natural-language-processing" target="_blank" rel="noopener">IBM</a>, <a href="https://www.techtarget.com/searchenterpriseai/definition/natural-language-processing-NLP" target="_blank" rel="noopener">TechTarget</a>, <a href="https://builtin.com/data-science/introduction-nlp" target="_blank" rel="noopener">Built In</a>, <a href="https://www.analyticsvidhya.com/blog/2021/06/text-preprocessing-in-nlp-with-python-codes/" target="_blank" rel="noopener">Analytics Vidhya</a>, <a href="https://explosion.ai/blog/modular-nlp-generative-ai" target="_blank" rel="noopener">Explosion</a>, Sapien</td><td>NLP pipeline, stopwords, stemming, bag of words, TF-IDF; plus the full Presentation 4 spec</td><td>0.3, Chapter 7, Chapter 8</td></tr>
+<tr><td>Job Links/Certs (Nov 3)</td><td>Career and certification links</td><td>Job search, not modeling</td><td>Not used</td></tr>
+</table></div>
+<h2>Corrections to watch for</h2>
+<ul>
+<li><b>Built In, feature engineering:</b> says standardization divides by the variance. It's the standard deviation (1.5). Its log-transform line is missing quotes (3.5).</li>
+<li><b>Analytics Vidhya, preprocessing:</b> <code>re.split('W+', ...)</code> should be <code>re.split(r'\W+', ...)</code>; the stemming code has an indentation error and a wrong column name (2.1).</li>
+<li><b>HBS vs DataCamp:</b> disagree on box-plot whiskers; seaborn uses 1.5 × IQR (2.4). HBS's description of correlation strength is oversimplified (3.4).</li>
+</ul>
+<h2>What I couldn't read</h2>
+<p>Medium (the three SARIMA articles), Kaggle notebooks and the Sapien article block automated readers, so I couldn't check their text. Nothing in this course depends on them; the k-means, regression and hierarchical material is standard and is taught here from scratch. None of the professor's links covers regression or clustering math directly, which is why most of this course is written from the ground up rather than summarized from his readings.</p>
+</article>

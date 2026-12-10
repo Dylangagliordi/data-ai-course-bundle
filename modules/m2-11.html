@@ -1,0 +1,120 @@
+<article class="module" id="m2-11" data-ch="2" data-t="Data Exploration Notebook">
+<p class="crumb">Chapter 2 · Python toolkit</p><h1>Data Exploration Notebook</h1>
+<p class="needs">Needs: <a href="#m11-5">EDA Workflow</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Run a first-pass data exploration on an unseen dataset</li><li>Turn what you see into questions for later modules</li></ul></div>
+<p>This lab assembles everything from Chapter 2 into a complete exploratory analysis of the AI Jobs dataset. Work through each step in a Colab notebook.</p>
+<h3>Objective</h3>
+<p>Produce a 5-chart exploratory data analysis (EDA) report for one specific job-title filter of your choice from the AI Jobs 2026 dataset.</p>
+<h3>Starter Code</h3>
+<pre><code>### LAB 2 — Data Exploration Notebook
+### AN306-002 | Student: [Your Name]
+
+# ── 0. Imports ──────────────────────────────────────────────────
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import StandardScaler
+import warnings
+warnings.filterwarnings('ignore')
+
+pd.set_option('display.max_columns', 50)
+pd.set_option('display.float_format', lambda x: f'{x:,.2f}')
+plt.style.use('seaborn-v0_8-whitegrid')
+
+# ── 1. Load Data ─────────────────────────────────────────────────
+# Replace with your actual data source
+df = pd.read_csv('/content/drive/My Drive/data/AI_Jobs.csv')
+print(f"Full dataset: {df.shape}")
+df.info()
+
+# ── 2. Filter to Your Job Title ──────────────────────────────────
+pattern = r'\b(data analyst|bi analyst)\b'   # ← change to your title
+mask = df['title'].str.contains(pattern, case=False, regex=True, na=False)
+sub = df[mask].copy()
+print(f"\nFiltered dataset: {len(sub):,} rows matching '{pattern}'")
+
+# ── 3. Missing Value Check ───────────────────────────────────────
+print("\nMissing values (%):")
+print(sub.isnull().mean().mul(100).round(1).sort_values(ascending=False))
+
+# ── 4. Five EDA Charts ───────────────────────────────────────────
+fig, axes = plt.subplots(2, 3, figsize=(16, 10))
+axes = axes.flatten()
+
+# Chart 1: Title frequency (top 10)
+counts = sub['title'].value_counts().head(10)
+axes[0].barh(counts.index, counts.values, color='steelblue')
+axes[0].set_title('Top 10 Job Titles')
+axes[0].invert_yaxis()
+
+# Chart 2: Salary distribution
+axes[1].hist(sub['salary_min'].dropna(), bins=30, color='steelblue', edgecolor='white')
+axes[1].axvline(sub['salary_min'].median(), color='tomato', lw=2, linestyle='--',
+                label=f"Median: \${sub['salary_min'].median():,.0f}")
+axes[1].set_title('Salary Distribution')
+axes[1].legend()
+
+# Chart 3: Work setting breakdown
+ws = sub['work_setting'].value_counts()
+axes[2].bar(ws.index, ws.values, color=sns.color_palette('tab10', len(ws)))
+axes[2].set_title('Work Setting')
+
+# Chart 4: Salary by work setting
+order = sub.groupby('work_setting')['salary_min'].median().sort_values(ascending=False).index
+sns.boxplot(data=sub, x='work_setting', y='salary_min', order=order, ax=axes[3])
+axes[3].set_title('Salary by Work Setting')
+
+# Chart 5: Top hiring companies
+companies = sub['company_name'].value_counts().head(10)
+axes[4].barh(companies.index, companies.values, color='mediumseagreen')
+axes[4].invert_yaxis()
+axes[4].set_title('Top 10 Hiring Companies')
+
+# Chart 6: Experience vs Salary scatter (if years_exp exists)
+if 'years_exp' in sub.columns:
+    axes[5].scatter(sub['years_exp'], sub['salary_min'], alpha=0.4, s=20)
+    axes[5].set_xlabel('Years of Experience')
+    axes[5].set_ylabel('Salary ($)')
+    axes[5].set_title('Experience vs. Salary')
+else:
+    axes[5].set_visible(False)
+
+plt.suptitle(f"EDA: {pattern} — {len(sub):,} Job Postings", fontsize=16, fontweight='bold', y=1.02)
+plt.tight_layout()
+plt.savefig('lab2_eda.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+# ── 5. Summary Statistics ────────────────────────────────────────
+print("\nSummary Statistics:")
+print(sub[['salary_min', 'salary_max']].describe().applymap(lambda x: f'\${x:,.0f}'))</code"></pre>
+<h3>Deliverables</h3>
+<ol>
+<li>A Colab notebook that runs clean top to bottom (<strong>Runtime → Restart and run all</strong>)</li>
+<li>5 charts, each with a descriptive title, labeled axes, and units</li>
+<li>A markdown cell below each chart with 2–3 bullet-point insights from that chart</li>
+<li>A final markdown summary: "Top 3 findings about [job title] in this dataset"</li>
+</ol>
+<h3>Common Errors and Fixes</h3>
+<div class="tbl"><table>
+<thead><tr><th>Error Message</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>KeyError: 'column_name'</code></td><td>Column doesn't exist in your filtered subset</td><td>Check <code>sub.columns.tolist()</code></td></tr>
+<tr><td><code>ValueError: Expected 2D array</code></td><td>Passed 1D array to sklearn</td><td>Use double brackets: <code>df[['col']]</code></td></tr>
+<tr><td><code>TypeError: can only concatenate str (not "float")</code></td><td>Tried to format a NaN</td><td>Add <code>.dropna()</code> before formatting</td></tr>
+<tr><td><code>SettingWithCopyWarning</code></td><td>Modifying a view instead of a copy</td><td>Add <code>.copy()</code> after filtering</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<div class="box analogy"><b>Chapter 2 Complete</b>
+
+  You can now navigate Colab confidently, use AI tools correctly, wrangle DataFrames with pandas, reshape arrays with NumPy, apply the scikit-learn fit/transform/predict pattern, and produce four types of publication-ready charts. Chapter 11 builds on this foundation to cover the full data-cleaning and feature-engineering pipeline.
+</div>
+
+<p>
+Chapter 2 of 16
+Next: Data Cleaning →
+</p>
+<div class="box p4"><b>Connection → <a href="#m11-5">EDA Workflow</a></b><p>The lab is a mini version of the EDA workflow in Chapter 11.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Name three checks you run before plotting anything on a new dataset.</summary><p>Shape, column types, and missing-value counts (head, info, describe cover all three).</p></details><details><summary>describe() shows a maximum salary 100 times the median. What next?</summary><p>Look at a histogram or box plot and the raw rows to decide whether it is a data-entry error, a real outlier, or a different population. Do not model until you know.</p></details></div>
+</article>

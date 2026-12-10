@@ -1,0 +1,65 @@
+<article class="module" id="m17-4" data-ch="17" data-t="GROUP BY and HAVING — Aggregating Data">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>GROUP BY and HAVING — Aggregating Data</h1>
+<p class="needs">Needs: <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Aggregate with GROUP BY</li><li>Filter groups with HAVING versus rows with WHERE</li></ul></div>
+<p>GROUP BY collapses multiple rows into summary rows — one row per group. It always works with an aggregate function: COUNT, SUM, AVG, MIN, MAX.</p>
+<h3>Basic GROUP BY</h3>
+<pre><code>-- Total maintenance cost per region
+SELECT  ps.region,
+        COUNT(mo.order_id)              AS total_orders,
+        SUM(mo.cost_usd)                AS total_cost,
+        AVG(mo.cost_usd)                AS avg_cost_per_order,
+        MIN(mo.order_date)              AS first_order,
+        MAX(mo.order_date)              AS most_recent_order
+FROM    maintenance_orders  AS mo
+INNER JOIN pipeline_segments AS ps
+    ON mo.segment_id = ps.segment_id
+GROUP BY ps.region
+ORDER BY total_cost DESC;</code></pre>
+<h3>COUNT(*) vs COUNT(column)</h3>
+<ul>
+<li><code>COUNT(*)</code> — counts all rows, including those with NULLs</li>
+<li><code>COUNT(column)</code> — counts rows where that column is NOT NULL</li>
+<li><code>COUNT(DISTINCT column)</code> — counts distinct non-null values</li>
+</ul>
+<pre><code>-- How many distinct segments had a Critical reading in 2026?
+SELECT  COUNT(DISTINCT segment_id) AS segments_with_critical_reading
+FROM    meter_readings
+WHERE   status = 'Critical'
+  AND   reading_date &gt;= '2026-01-01';</code></pre>
+<h3>HAVING — Filtering After Grouping</h3>
+<p>WHERE filters rows BEFORE grouping. HAVING filters aggregated groups AFTER grouping. You cannot use an aggregate function (SUM, COUNT, AVG) in a WHERE clause — that's what HAVING is for.</p>
+<pre><code>-- Which segments had total maintenance cost &gt; $50,000 in 2026?
+SELECT  ps.segment_name,
+        ps.region,
+        COUNT(mo.order_id)   AS order_count,
+        SUM(mo.cost_usd)     AS total_cost_2026
+FROM    maintenance_orders  AS mo
+INNER JOIN pipeline_segments AS ps
+    ON mo.segment_id = ps.segment_id
+WHERE   mo.order_date &gt;= '2026-01-01'       -- filter rows BEFORE grouping
+  AND   mo.completed = TRUE
+GROUP BY ps.segment_name, ps.region
+HAVING  SUM(mo.cost_usd) &gt; 50000           -- filter groups AFTER grouping
+ORDER BY total_cost_2026 DESC;</code></pre>
+<h3>Query Execution Order</h3>
+<p>SQL processes clauses in this order — different from the order you write them:</p>
+<p>
+① FROM / JOIN
+→
+② WHERE
+→
+③ GROUP BY
+→
+④ HAVING
+→
+⑤ SELECT
+→
+⑥ ORDER BY
+→
+⑦ LIMIT
+</p>
+<p>This is why you can't use a SELECT alias in WHERE — WHERE runs before SELECT. And why aggregates must go in HAVING — WHERE runs before GROUP BY.</p>
+<div class="box p4"><b>Connection → <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a></b><p>Same split-apply-combine in SQL form.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is the difference between WHERE and HAVING?</summary><p>WHERE filters rows before grouping; HAVING filters groups after aggregation.</p></details><details><summary>Why does SELECT region, cost ... GROUP BY region fail?</summary><p>cost is neither grouped nor aggregated; wrap it in SUM, AVG or add it to GROUP BY.</p></details></div>
+</article>

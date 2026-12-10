@@ -1,0 +1,25 @@
+<article class="module" id="m5-5" data-ch="5" data-t="Hierarchical in Python">
+<p class="crumb">Chapter 5 · Hierarchical clustering</p>
+<h1>Hierarchical clustering in Python</h1>
+<p class="needs">Needs: <a href="#m5-3">5.3</a>, <a href="#m2-3">2.3</a></p>
+<h2>SciPy: the tree and the dendrogram</h2>
+<pre><code>from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
+
+Z = linkage(X, method='ward')            <span class="c"># X scaled, numeric. Each row of Z = one merge</span>
+plt.figure(figsize=(10, 4))
+dendrogram(Z, truncate_mode='lastp', p=30)   <span class="c"># show only the last 30 merges so it's readable</span>
+plt.axhline(y=12, color='gray', ls='--')     <span class="c"># your cut</span>
+plt.show()
+
+labels = fcluster(Z, t=5, criterion='maxclust')   <span class="c"># cut to exactly 5 clusters (labels start at 1)</span>
+<span class="c"># or: fcluster(Z, t=12, criterion='distance')     # cut at height 12</span></code></pre>
+<p>Each row of <code>Z</code> is [cluster a, cluster b, merge height, size of new cluster], the same four columns you'd write in a hand-worked table.</p>
+<h2>scikit-learn: just the labels</h2>
+<pre><code>from sklearn.cluster import AgglomerativeClustering
+agg = AgglomerativeClustering(n_clusters=5, linkage='ward')
+labels = agg.fit_predict(X)</code></pre>
+<h2>On text (cosine distance)</h2>
+<pre><code>Xs = tfidf_matrix[:150].toarray()                       <span class="c"># a sample; trees get unreadable past ~150 leaves</span>
+Z = linkage(Xs, method='average', metric='cosine')     <span class="c"># Ward can't use cosine</span>
+dendrogram(Z, labels=sub['title'].iloc[:150].str[:30].tolist(), leaf_font_size=6)</code></pre>
+</article>

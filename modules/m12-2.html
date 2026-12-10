@@ -1,0 +1,102 @@
+<article class="module" id="m12-2" data-ch="12" data-t="Loading Stock Data with yfinance">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Loading Stock Data with yfinance</h1>
+<p class="needs">Needs: <a href="#m2-1">pandas essentials</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Download and inspect price data with yfinance</li><li>Prepare a clean, regularly indexed series for forecasting</li></ul></div>
+<p>AN306 P3 uses <strong>yfinance</strong>, a Python library that pulls historical stock and financial data from Yahoo Finance's API. This module walks through every step of loading, inspecting, and preparing data for forecasting.</p>
+<h3>Installation</h3>
+<pre><code># In Colab — run once per session
+!pip install yfinance --quiet</code></pre>
+<h3>Downloading Historical Prices</h3>
+<pre><code>import yfinance as yf
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import warnings
+warnings.filterwarnings('ignore')
+
+# ── Download stock data ──────────────────────────────────────────
+ticker = 'AAPL'       # Change to your P3 ticker
+start  = '2020-01-01'
+end    = '2024-12-31'
+
+df = yf.download(ticker, start=start, end=end, auto_adjust=True)
+print(f"Downloaded: {df.shape[0]} trading days")
+print(df.head())
+print(df.tail())
+print(f"\nColumns: {list(df.columns)}")
+print(f"Date range: {df.index[0].date()} to {df.index[-1].date()}")</code></pre>
+<h3>Understanding the Output Columns</h3>
+<div class="tbl"><table>
+<thead><tr><th>Column</th><th>Meaning</th><th>Typical Use in P3</th></tr></thead>
+<tbody>
+<tr><td>Open</td><td>Price at market open</td><td>Rarely used for forecasting</td></tr>
+<tr><td>High</td><td>Intraday high</td><td>Volatility analysis</td></tr>
+<tr><td>Low</td><td>Intraday low</td><td>Volatility analysis</td></tr>
+<tr><td><strong>Close</strong></td><td>Price at market close</td><td><strong>Primary target variable (y)</strong></td></tr>
+<tr><td>Volume</td><td>Shares traded</td><td>Feature engineering; volume spikes</td></tr>
+</tbody>
+</table></div>
+<div class="box trap"><b>auto_adjust=True</b>
+
+  Always pass <code>auto_adjust=True</code>. Without it, the Close price is not adjusted for stock splits or dividend payouts, which creates artificial jumps in the price series that will wreck your model. With <code>auto_adjust=True</code>, "Close" is the adjusted close — the fair historical price.
+</div>
+<h3>Preparing the DataFrame for Forecasting</h3>
+<pre><code># Select only Close price; rename for clarity
+prices = df[['Close']].copy()
+prices.columns = ['price']
+prices.index = pd.to_datetime(prices.index)
+
+# Drop any missing days (holidays, trading halts)
+prices = prices.dropna()
+
+# Add time-index features for regression models
+prices['t']        = np.arange(len(prices))             # integer time step (0, 1, 2, …)
+prices['year']     = prices.index.year
+prices['month']    = prices.index.month
+prices['dayofweek']= prices.index.dayofweek             # 0=Mon, 4=Fri
+prices['quarter']  = prices.index.quarter
+
+print(prices.head(10))
+print(f"\nShape: {prices.shape}")</code></pre>
+<h3>Visualizing the Raw Series</h3>
+<pre><code>fig, axes = plt.subplots(2, 1, figsize=(14, 8))
+
+# Price series
+axes[0].plot(prices.index, prices['price'], color='steelblue', lw=1.5)
+axes[0].set_title(f'{ticker} Adjusted Close Price', fontsize=14, fontweight='bold')
+axes[0].set_ylabel('Price ($)')
+axes[0].grid(True, alpha=0.3)
+
+# Volume (from original df)
+axes[1].bar(df.index, df['Volume']/1e6, color='steelblue', alpha=0.5, width=1)
+axes[1].set_title('Trading Volume (millions of shares)')
+axes[1].set_ylabel('Volume (M)')
+axes[1].grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.savefig('01_raw_series.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<h3>Train / Test Split for Time-Series</h3>
+<p>Time-series splits <strong>cannot be randomized</strong>. You must always use the most recent data as the test set — using future data to train a model and testing on the past is data leakage and produces artificially good metrics.</p>
+<pre><code># Use last 20% of data as test set
+split_idx = int(len(prices) * 0.80)
+train = prices.iloc[:split_idx].copy()
+test  = prices.iloc[split_idx:].copy()
+
+print(f"Train: {len(train)} days ({train.index[0].date()} → {train.index[-1].date()})")
+print(f"Test:  {len(test)} days ({test.index[0].date()} → {test.index[-1].date()})")
+
+# Visualize the split
+plt.figure(figsize=(14, 5))
+plt.plot(train.index, train['price'], color='steelblue', lw=1.5, label='Train')
+plt.plot(test.index,  test['price'],  color='tomato',    lw=1.5, label='Test')
+plt.axvline(x=train.index[-1], color='gray', linestyle='--', lw=1, label='Split')
+plt.title(f'{ticker} — Train/Test Split (80/20)')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig('02_train_test_split.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Dates become the DataFrame index, so the pandas indexing you learned applies directly.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why use adjusted close rather than close for returns or forecasts?</summary><p>Adjusted close accounts for splits and dividends, so changes reflect investor return rather than corporate actions.</p></details><details><summary>The downloaded index has gaps on weekends. Is that a bug?</summary><p>No, markets are closed. Decide whether to model trading days only or reindex and fill; state the choice.</p></details></div>
+</article>

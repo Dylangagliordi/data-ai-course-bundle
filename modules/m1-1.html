@@ -1,0 +1,28 @@
+<article class="module" id="m1-1" data-ch="1" data-t="Data as a table">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Data as a table: rows, columns and types</h1>
+<p class="needs">Needs: nothing. Start here.</p>
+<div class="objectives"><b>Objectives</b><ul><li>Name the parts of a dataset the way models see them.</li><li>Tell numeric from categorical variables, and know why it matters.</li></ul></div>
+<h2>Rows are observations, columns are variables</h2>
+<p>Every method in this course expects data shaped like a spreadsheet. Each <b>row</b> is one thing you observed (one job posting). Each <b>column</b> is one fact recorded about it (its state, its salary). The number of rows is written <code>n</code>. The number of feature columns is written <code>p</code>. A dataset with 900 postings and 5 features is "n = 900, p = 5."</p>
+<div class="tbl"><table>
+<tr><th>title</th><th>state</th><th>is_remote</th><th class="n">salary_min</th><th class="n">years_exp</th></tr>
+<tr><td>Data Analyst</td><td>KY</td><td>False</td><td class="n">62,000</td><td class="n">2</td></tr>
+<tr><td>BI Analyst</td><td>OH</td><td>True</td><td class="n">78,000</td><td class="n">3</td></tr>
+<tr><td>Data Engineer</td><td>TX</td><td>False</td><td class="n">110,000</td><td class="n">5</td></tr>
+</table></div>
+<p class="needs" style="margin-top:0">Illustrative rows in the shape of your dataset. <code>years_exp</code> is a feature you'd create with regex in Presentation 4.</p>
+<h2>Variable types</h2>
+<ul>
+<li><b>Numeric (quantitative):</b> numbers where arithmetic makes sense. Salary, years of experience, word count. You can average them.</li>
+<li><b>Categorical (qualitative):</b> labels. State, industry, job title. Averaging "KY" and "TX" is meaningless.</li>
+<li><b>Binary:</b> a categorical with two values, like <code>is_remote</code>. Stored as True/False or 1/0.</li>
+<li><b>Text:</b> free-form words, like <code>description_text</code>. Models can't use text directly. Chapter 7 turns it into numbers.</li>
+</ul>
+<p>Why this matters: regression and k-means only understand numbers. Categorical columns must be converted (Module <a href="#m3-5">3.5</a>, one-hot encoding), and text must be converted (Chapter 7). Feeding a model a column of state abbreviations encoded as 1, 2, 3... would tell it that Texas is "three times" Alabama, which is nonsense.</p>
+<div class="box src"><b>Connects to your professor's readings</b><p>The Databricks and Built In feature-engineering articles (Sep 3 announcement) describe this conversion step: "encoding non-numeric data" and one-hot encoding. Feature engineering is the name for building good numeric columns out of raw ones.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Is <code>company_industry</code> numeric or categorical?</summary><p>Categorical. It's a label; there's no meaningful average industry.</p></details>
+<details><summary>Your subset has 640 postings and you cluster on 1,200 TF-IDF word columns. What are n and p?</summary><p>n = 640, p = 1,200. Notice p &gt; n. That's normal for text, and it's part of why text clusters are fuzzy (Module 7.4).</p></details>
+</div>
+</article>

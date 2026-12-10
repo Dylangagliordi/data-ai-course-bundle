@@ -1,0 +1,40 @@
+<article class="module" id="m17-7" data-ch="17" data-t="SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF</h1>
+<p class="needs">Needs: <a href="#m17-4">GROUP BY and HAVING — Aggregating Data</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Use SUMIFS, COUNTIFS and AVERAGEIFS with several conditions</li><li>Nest IF logic safely</li></ul></div>
+<h3>SUMIFS — Sum with Multiple Conditions</h3>
+<p><em>The <code>--</code> comments in these examples explain the formulas; do not type them into Excel, which has no comment syntax in cells.</em></p>
+<pre><code>Syntax:
+=SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)
+
+Example — Total maintenance cost for completed Repair orders in the North region:
+=SUMIFS(D2:D500,       -- sum this column (cost_usd)
+        C2:C500, "Repair",   -- where order_type = "Repair"
+        E2:E500, "North",    -- AND region = "North"
+        F2:F500, TRUE)       -- AND completed = TRUE</code></pre>
+<h3>COUNTIFS — Count with Multiple Conditions</h3>
+<pre><code>=COUNTIFS(C2:C500, "Alert",    -- count rows where status = "Alert"
+           B2:B500, "&gt;=" &amp; DATE(2026,1,1))  -- AND reading_date &gt;= Jan 1 2026
+-- Note: use &amp; to concatenate the operator with a cell reference or function</code></pre>
+<h3>AVERAGEIFS — Average with Multiple Conditions</h3>
+<pre><code>=AVERAGEIFS(D2:D500,            -- average this column (flow_mcf)
+            E2:E500, "South",   -- where region = "South"
+            F2:F500, "Normal")  -- AND status = "Normal"</code></pre>
+<h3>Nested IF with AND / OR</h3>
+<pre><code>-- Categorize a reading as Red/Yellow/Green based on status and flow
+=IF(C2="Critical", "Red",
+  IF(AND(C2="Alert", D2&lt;500), "Red",
+    IF(C2="Alert", "Yellow",
+      "Green")))
+
+-- Using OR to combine conditions
+=IF(OR(C2="Critical", C2="Alert"), "Needs Review", "OK")
+
+-- IF with AND:
+=IF(AND(C2="Normal", D2&gt;1000), "High Normal Flow", "Standard")</code></pre>
+<div class="box trap">
+<b>Nested IF depth:</b> Excel allows up to 64 nested IFs, but anything beyond 3 levels becomes hard to maintain. Use IFS() (Excel 2019+) for cleaner multi-condition logic: <code>=IFS(C2="Critical","Red", C2="Alert","Yellow", TRUE,"Green")</code>. The <code>TRUE</code> at the end acts as the "else" fallback.
+</div>
+<div class="box p4"><b>Connection → <a href="#m17-4">GROUP BY and HAVING — Aggregating Data</a></b><p>SUMIFS is a one-cell conditional aggregation.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Write SUMIFS for cost where status is "Complete" and region is "North".</summary><p>=SUMIFS(cost, status, "Complete", region, "North")</p></details><details><summary>Why is SUMIFS better than a nested filter then sum?</summary><p>It stays live when data changes and needs no helper columns.</p></details></div>
+</article>

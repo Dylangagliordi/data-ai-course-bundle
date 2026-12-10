@@ -1,0 +1,17 @@
+<article class="module" id="m2-4" data-ch="2" data-t="Plotting what you model">
+<p class="crumb">Chapter 2 · Python toolkit</p>
+<h1>Plotting what you model</h1>
+<p class="needs">Needs: <a href="#m2-1">2.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Make the four plots this course relies on.</li></ul></div>
+<p>Your professor's visualization readings (Sep 10 and Sep 21: DataCamp, HBS, Digiteum) describe scatter plots as the tool for spotting relationships between two numeric variables, histograms for distributions, box plots for outliers, and heatmaps for correlation matrices. Those are exactly the four you need:</p>
+<pre><code>import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.histplot(sub['salary_min'], bins=30)                  <span class="c"># distribution: skew? gaps?</span>
+sns.boxplot(x='is_remote', y='salary_min', data=sub)      <span class="c"># compare groups, spot outliers</span>
+sns.scatterplot(x='years_exp', y='salary_min', data=sub)  <span class="c"># relationship -> regression</span>
+sns.heatmap(sub[['salary_min','salary_max','years_exp']].corr(), annot=True, cmap='Blues')
+plt.show()</code></pre>
+<p>For clusters, color the scatter by label: <code>sns.scatterplot(x=..., y=..., hue='cluster', style='cluster', data=sub)</code>. Using <code>style</code> as well as <code>hue</code> gives each cluster its own marker shape, so colorblind readers can still tell them apart.</p>
+<div class="box trap"><b>Trap: box plot whiskers</b><p>Two of the readings disagree. HBS says whiskers reach the min and max; DataCamp says they stop at 1.5 × IQR beyond the quartiles, with anything past that drawn as an outlier dot. Seaborn and matplotlib use the 1.5 × IQR rule. Say so if you use one in a slide.</p></div>
+</article>

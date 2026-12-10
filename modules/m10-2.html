@@ -1,0 +1,35 @@
+<article class="module" id="m10-2" data-ch="10" data-t="The Revenue Model: Setup Fees, Retainers, and 90% Margins">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>The Revenue Model: Setup Fees, Retainers, and 90% Margins</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain the two-part pricing structure (setup fee + retainer)</li>
+<li>Calculate MRR, infrastructure cost, and gross margin for a small agency</li>
+<li>Identify what drives margin expansion as the agency scales</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-1">Module 10.1</a></p>
+<h2>Why AI agencies charge premium prices at high margins</h2>
+<p>The core economic logic: you build an automated system once, host it for ~$30/month on a VPS, and charge the client every month it runs. The marginal cost of serving an additional client is near zero once you have templates and deployment scripts. This is the same economic structure as SaaS — but without the product development cycle, the support team, or the VC requirement.</p>
+<p>The standard pricing structure has two parts:</p>
+<ul>
+  <li><b>Setup fee:</b> $1,500–$12,000 paid once, up front. Covers your time to understand the client's workflow, configure n8n, deploy Docker, test, and onboard.</li>
+  <li><b>Monthly retainer:</b> $300–$2,500/month. Covers hosting, monitoring, maintenance, small updates, and your profit.</li>
+</ul>
+<div class="box analogy"><b>Analogy: HVAC installation</b>
+<p>An HVAC contractor charges a large installation fee (setup), then a smaller annual service contract (retainer). The installation fee covers their skilled labor. The service contract is nearly pure margin — they drive out twice a year and check that the system is running. Your setup fee covers configuration labor. Your retainer is you confirming workflows are firing and updating a prompt twice a quarter. The critical difference: HVAC contractors cannot serve 50 clients simultaneously. You can.</p></div>
+<h2>The SaaS math: a worked example</h2>
+<p>Suppose you have 10 med spa clients, each paying $997/month on a HIPAA-ready retainer.</p>
+<div class="math">
+  <p><b>MRR:</b> 10 × $997 = <b>$9,970</b></p>
+  <p><b>Infrastructure:</b> 3 VPS instances at $30 = $90/mo + Twilio SMS ~$50 + monitoring ~$20 = ~$200–300/mo</p>
+  <p><b>Gross margin:</b> ($9,970 − $300) ÷ $9,970 = <b>97%</b></p>
+  <p>Even at $500/mo infra (conservative, includes your time): ($9,970 − $500) ÷ $9,970 = <b>95%</b></p>
+</div>
+<div class="box trap"><b>Trap: confusing setup fee with profit</b>
+<p>The setup fee is not all profit — it covers your time. At the beginning, a $3,500 setup might take 20–30 hours, netting $100–175/hr. Respectable, but not transformative. The economic lever is the retainer book. At 10 clients paying $997/mo, you have $9,970 MRR with roughly 5–10 hours/month of maintenance. Build the retainer book, not the project backlog.</p></div>
+<div class="box p4"><b>Connection → Regression from Module 1</b>
+<p>Regress monthly churn probability on client size, industry, and months on retainer. Clients in month 1–3 churn at higher rates (integration pain). Clients past month 6 almost never churn (switching cost is high). This tells you to invest in great onboarding for month 1 — the same analytical move you used for Valvoline, applied to your own business.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>An agency has 8 clients paying $497/mo and 2 clients paying $1,500/mo. Infrastructure runs $400/mo. What is the gross margin?</summary><p>Revenue: (8 × $497) + (2 × $1,500) = $3,976 + $3,000 = $6,976. Gross profit: $6,576. Gross margin: $6,576 ÷ $6,976 = 94.3%.</p></details>
+<details><summary>Why does gross margin increase as the agency scales?</summary><p>Infrastructure costs scale sub-linearly — one VPS handles multiple clients, templates get reused, deployment scripts automate work that used to take hours. Revenue scales linearly. The ratio of revenue to costs improves as n grows — the same dynamic as software companies.</p></details>
+</div>
+</article>

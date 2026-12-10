@@ -1,0 +1,11 @@
+{
+ "id": "local-ai-agency",
+ "title": "Local AI and the agency stack",
+ "tagline": "Run models locally, build agents, package it for clients.",
+ "kind": "topic",
+ "accent": "#c084fc",
+ "chapters": [
+  16,
+  10
+ ]
+}

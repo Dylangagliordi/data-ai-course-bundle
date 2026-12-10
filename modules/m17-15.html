@@ -1,0 +1,59 @@
+<article class="module" id="m17-15" data-ch="17" data-t="R for Python users">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>R for Python users</h1>
+<p class="needs">Needs: <a href="#m2-1">pandas essentials</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Read basic R and map it to Python</li><li>State your R level honestly</li></ul></div>
+<p>The Southern Star posting lists R alongside Python. The qualifier in the qualifications section is "Experience or willingness to learn." You don't need to be an R expert — you need to be honest, confident, and demonstrate that you understand the ecosystem.</p>
+<h3>What R Is and When It's Used</h3>
+<p>R is a statistical computing language built for data analysis and visualization. It was designed by statisticians for statisticians — its core strengths are statistical modeling, hypothesis testing, and publication-quality visualizations. Python has largely caught up in most of these areas, which is why many teams use both or have migrated to Python-first workflows.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>R</th><th>Python</th></tr></thead>
+<tbody>
+<tr><td>Primary domain</td><td>Statistical analysis, academic research, bioinformatics</td><td>General-purpose: ML, NLP, web, automation, data engineering</td></tr>
+<tr><td>Visualization</td><td>ggplot2 (grammar of graphics — very powerful)</td><td>matplotlib, seaborn, plotly</td></tr>
+<tr><td>Data manipulation</td><td>dplyr + tidyr (tidyverse)</td><td>pandas</td></tr>
+<tr><td>Machine learning</td><td>caret, tidymodels</td><td>scikit-learn (larger ecosystem)</td></tr>
+<tr><td>Reporting</td><td>R Markdown, Quarto (document + code together)</td><td>Jupyter Notebooks</td></tr>
+<tr><td>Package ecosystem</td><td>CRAN (~20K packages)</td><td>PyPI (~500K packages)</td></tr>
+<tr><td>Key advantage</td><td>Statistical modeling depth, ggplot2 quality</td><td>ML ecosystem, production deployment, broader industry adoption</td></tr>
+</tbody>
+</table></div>
+<h3>Key R Packages to Know by Name</h3>
+<ul>
+<li><strong>tidyverse</strong> — meta-package including ggplot2 (viz), dplyr (data manipulation), tidyr (reshaping), readr (CSV import), stringr (strings), forcats (factors)</li>
+<li><strong>ggplot2</strong> — the gold standard for static statistical visualizations; uses a "grammar of graphics" (layers of aesthetics, geometries, scales)</li>
+<li><strong>dplyr</strong> — data manipulation with functions like <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code> — these map almost directly to pandas operations</li>
+<li><strong>tidyr</strong> — reshape data: <code>pivot_wider()</code> / <code>pivot_longer()</code> (equivalent to pandas <code>pivot_table</code> / <code>melt</code>)</li>
+<li><strong>caret / tidymodels</strong> — machine learning workflows (train/test split, cross-validation, model training)</li>
+</ul>
+<h3>R ↔ Python Concept Mapping</h3>
+<pre><code># Python pandas             # R dplyr equivalent
+df.head(5)                  head(df, 5)
+df[df['col'] &gt; 5]           filter(df, col &gt; 5)
+df[['a','b','c']]           select(df, a, b, c)
+df.assign(new=df['a']*2)    mutate(df, new = a * 2)
+df.groupby('col').mean()    df %&gt;% group_by(col) %&gt;% summarise(mean = mean(val))
+
+# The pipe operator in R: %&gt;% (or |&gt; in modern R)
+# Equivalent to Python method chaining: df.filter().groupby().agg()</code></pre>
+<pre><code># ggplot2 quick example (R) vs matplotlib (Python)
+
+# R — ggplot2
+library(ggplot2)
+ggplot(df, aes(x = region, y = cost_usd, fill = order_type)) +
+  geom_col() +
+  labs(title = "Maintenance Cost by Region", x = "Region", y = "Cost (USD)") +
+  theme_minimal()
+
+# Python — matplotlib/seaborn equivalent
+import seaborn as sns
+sns.barplot(data=df, x='region', y='cost_usd', hue='order_type')
+plt.title("Maintenance Cost by Region")</code></pre>
+<div class="box analogy">
+<b>Exact interview answer to "Do you know R?":</b><br/><br/>
+  "I know Python as my primary analytics language — I've used it for data cleaning, regression modeling, clustering, and NLP in my analytics coursework. I haven't done a large project in R, but I understand the ecosystem: the tidyverse handles data manipulation similarly to pandas, ggplot2 is the go-to for statistical visualization, and the syntax is conceptually similar enough that I could pick it up quickly. If the role uses R heavily, I'm confident I could be productive within a few weeks."<br/><br/>
+  This is honest, specific, and shows intellectual confidence without overclaiming.
+</div>
+<hr/>
+<div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>dplyr verbs map to pandas methods.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is the R equivalent of a pandas DataFrame?</summary><p>A data.frame (or tibble).</p></details><details><summary>How do you answer "do you know R?" when you are learning it?</summary><p>Say you know the concepts, can read and adapt R, and have used it in X; state willingness to learn.</p></details></div>
+</article>

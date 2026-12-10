@@ -1,0 +1,29 @@
+<article class="module" id="m9-9" data-ch="9" data-t="GPU kernels and compute efficiency">
+<p class="crumb">Chapter 9 · How AI training works</p>
+<h1>GPU kernels: the physical bottleneck of backpropagation</h1>
+<p class="needs">Needs: <a href="#m9-6">9.6</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what a GPU kernel is and why it controls training speed.</li><li>Define FLOP utilization and explain why standard PyTorch uses only 30-40% of theoretical peak.</li><li>Explain why software efficiency acts as a hardware multiplier.</li></ul></div>
+<p>Backpropagation, as you learned in Module 9.6, computes a derivative for every weight in the network. With billions of weights and millions of training examples, this is an enormous amount of math. The hardware doing that math is a GPU, and the software that tells the GPU exactly how to lay out the computation in its memory is called a <b>kernel</b>.</p>
+<h2>What a kernel actually does</h2>
+<p>A GPU has two levels of memory: fast on-chip <b>SRAM</b> (think: a tiny very fast scratchpad) and larger but much slower <b>VRAM</b> (think: the main memory across the chip). Every time math has to stop and fetch data from VRAM, the GPU sits idle waiting. A kernel is a program — usually written in CUDA or Triton — that specifies exactly which numbers live in SRAM during a computation and in what order operations happen, so the GPU spends as much time as possible doing math instead of waiting for memory.</p>
+<div class="box analogy"><b>Analogy</b><p>Imagine cooking a large meal. The countertop (SRAM) is small but right in front of you. The pantry (VRAM) is in another room. A naive cook runs to the pantry for every ingredient one at a time. A smart cook reads the full recipe first, pulls everything needed for the next five steps out of the pantry once, and then works through all five steps without leaving the kitchen. The smart cook finishes the same meal 2–3x faster — not because they cook faster, but because they waste less time walking.</p></div>
+<h2>Utilization and what optimized kernels achieve</h2>
+<p>Standard PyTorch runs at roughly <b>30–40% of a GPU's theoretical peak FLOPS</b> (floating-point operations per second). The rest of the time the GPU is waiting for memory. Well-designed kernels — such as FlashAttention (for transformer attention layers) or custom Triton kernels — push utilization to <b>85–95%</b>. The hardware hasn't changed; only the memory access pattern changed.</p>
+<div class="math">Effective throughput  =  Peak FLOPS  ×  Hardware utilization
+
+Standard PyTorch:    100 TFLOPS  ×  0.35  =  35 TFLOPS effective
+Optimized kernel:    100 TFLOPS  ×  0.90  =  90 TFLOPS effective
+
+Speedup:  90 / 35 ≈ 2.6×  — same chip, same electricity, 2.6× faster training</div>
+<p>At scale across a large training run, that factor of 2–3 translates directly into how much compute you can do per dollar. A team with better kernels can train a frontier model on a cluster half the size of a team with generic kernels.</p>
+<h2>Software efficiency as a hardware multiplier (and its geopolitical consequences)</h2>
+<p>US export controls restrict chip speeds above a threshold (the H100 and B200 are restricted; compliant chips like the H20 are allowed). But the total effective AI capability of a cluster is:</p>
+<div class="math">Total AI capability  =  Number of chips  ×  Software efficiency per chip</div>
+<p>A 3× software efficiency gain on legally exported H20 chips reaches the same effective compute as a banned H100 supercomputer. This is why export controls created an enormous incentive to improve kernels: the controlled variable (hardware speed) is only half the equation. Software is the uncontrolled half.</p>
+<div class="box p4"><b>Connection → RSP and capability thresholds</b><p>Anthropic's Responsible Scaling Policy sets thresholds around autonomous AI R&D and GPU kernel optimization. A model that can write its own optimized kernels can multiply its own training speed — which is why a 427× speedup benchmark triggered a danger threshold and caused Fable 5.2 to be intentionally capped at Opus 5.5-level capability for kernel work. The causal chain: better kernels → faster training → recursive self-improvement → accelerating AI capability. The RSP is causal inference applied to safety (compare <a href="#m1-6e">1.6e</a>): if the DAG has a path to a dangerous outcome, block the input node.</p></div>
+<div class="box trap"><b>Trap: confusing algorithmic efficiency with hardware speed</b><p>When someone says a model "runs 3× faster," they might mean the hardware is 3× more powerful, or the kernel is 3× better utilized, or the architecture activates 3× fewer parameters per token. These are different claims with different implications. Always ask: faster on the same hardware, or faster because of different hardware?</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Standard PyTorch achieves 35% utilization on your GPU. You rewrite a kernel in Triton and reach 85% utilization. By what factor does training speed up?</summary><p>0.85 / 0.35 ≈ 2.4×. Same chip, same electricity, 2.4× more gradient steps per hour.</p></details>
+<details><summary>Why can a software efficiency gain effectively bypass hardware export controls?</summary><p>Because total effective capability = chips × efficiency. A 3× kernel improvement on an allowed chip reaches the same effective FLOP throughput as a banned chip running at 100% utilization, without buying any restricted hardware.</p></details>
+</div>
+</article>

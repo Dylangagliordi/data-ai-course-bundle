@@ -1,0 +1,16 @@
+<article class="module" id="m16-4" data-ch="16" data-t="Constitutional AI, step by step">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Constitutional AI, step by step</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain the two phases of Constitutional AI</li><li>Say what replaces human rankings</li></ul></div>
+<p><strong>Plain version:</strong> instead of paying people to rank every harmful-versus-harmless pair, give an AI a short list of written principles and have it do two jobs: improve its own drafts, and judge pairs of drafts. Then train on those results.</p>
+<p>1</p><p><strong>Draft:</strong> the model answers a tricky prompt x, producing y₀ (possibly flawed).</p>
+<p>2</p><p><strong>Critique:</strong> shown a principle c, the model writes a critique r of y₀.</p>
+<p>3</p><p><strong>Revise:</strong> using r, it writes y₁.</p>
+<p>4</p><p><strong>SFT:</strong> discard y₀ and r. Train the model to maximize P(y₁ | x) with ordinary cross-entropy. The model learns to produce the revision on the first try.</p>
+<p>5</p><p><strong>AI preference labels:</strong> the SFT model writes two answers; an AI judge, given a principle, picks the better one.</p>
+<p>6</p><p><strong>Preference model + RL:</strong> train a preference model on those AI labels (Bradley–Terry, <a href="#m16-3">10c.3</a>), then run RL against it with a KL leash.</p>
+<p><strong>Why discard y₀ and r?</strong> The goal is the final behavior, not a model that writes critiques on demand. Cross-entropy only needs a target; y₁ is the target. The critique was scaffolding, like the rough work you do before writing a clean answer in an exam.</p>
+<div class="box analogy"><b>"Teaching the why" is a hypothesis, not a theorem.</b> A common claim is that principle-based training generalizes better than a checklist because explaining reasons is more compressible than memorizing rules. That is plausible and consistent with Anthropic's public statement that its constitution is written to explain and generalize rather than mechanically list rules, but no step of the math above forces it. The math is ordinary SFT plus preference-model RL; what differs is the text the data contains.</div>
+<div class="box trap"><b>Exam trap</b><p>"The model re-reads its constitution each time it answers." No. In Constitutional AI the principles are used while generating training data; afterwards they are baked into the weights. (OpenAI's deliberative alignment is different; see <a href="#m16-5">10c.5</a>.)</p></div>
+<div class="box p4"><b>Connection → <a href="#m15-9">10b.9</a></b>RLHF needs thousands of human rankings. CAI replaces the harmlessness rankings with AI rankings, which is why it is called RLAIF. Helpfulness rankings in the original paper still came from humans.</div>
+<div class="check"><b>Check yourself</b><details><summary>What exactly is the SFT target in the critique-revise phase?</summary><p>The revised answer y₁ given the original prompt x. The draft and critique are thrown away.</p></details><details><summary>A friend says "Claude looks up its constitution before replying." Give two things wrong with that picture.</summary><p>Principles shape training data and gradients, not a runtime lookup; and the model's behavior after training lives in numerical weights, not in a stored text it consults.</p></details></div>
+</article>

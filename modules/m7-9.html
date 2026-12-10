@@ -1,0 +1,72 @@
+<article class="module" id="m7-9" data-ch="7" data-t="Bag of Words and CountVectorizer">
+<p class="crumb">Chapter 7 · Text into numbers</p><h1>Bag of Words and CountVectorizer</h1>
+<p class="needs">Needs: <a href="#m7-2">TF-IDF</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Build a bag-of-words matrix with CountVectorizer</li><li>State what a bag of words keeps and discards</li></ul></div>
+<p>After cleaning, tokenizing, filtering, and normalizing, you have a list of tokens per document. The next step is converting these into numbers. The simplest approach is <strong>Bag of Words (BoW)</strong>: represent each document as a vector of word counts, ignoring word order.</p>
+<h3>The Concept</h3>
+<p>Given a corpus of 3 documents:</p>
+<pre><code>D1: "data science is great"
+D2: "science and data analytics"
+D3: "great analytics skills needed"</code></pre>
+<p>The vocabulary (unique words) = {analytics, and, data, great, is, needed, science, skills}. Each document becomes a vector of counts:</p>
+<div class="tbl"><table>
+<thead><tr><th>Document</th><th>analytics</th><th>and</th><th>data</th><th>great</th><th>is</th><th>needed</th><th>science</th><th>skills</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>D2</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>D3</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>This is the document-term matrix (DTM). Rows = documents, columns = vocabulary terms, cells = term frequency in that document.</p>
+<h3>CountVectorizer in scikit-learn</h3>
+<pre><code>from sklearn.feature_extraction.text import CountVectorizer
+import pandas as pd
+
+corpus = [
+    "data science is great",
+    "science and data analytics",
+    "great analytics skills needed"
+]
+
+# --- Basic CountVectorizer ---
+cv = CountVectorizer()
+dtm = cv.fit_transform(corpus)   # sparse matrix
+
+# Convert to dense DataFrame for inspection
+dtm_df = pd.DataFrame(dtm.toarray(), columns=cv.get_feature_names_out())
+print(dtm_df)
+
+# --- With options ---
+cv2 = CountVectorizer(
+    lowercase=True,          # lowercase (default True)
+    stop_words='english',    # built-in English stopwords
+    min_df=2,                # ignore terms appearing in fewer than 2 documents
+    max_df=0.95,             # ignore terms appearing in more than 95% of docs
+    max_features=5000,       # keep only top 5000 terms by frequency
+    ngram_range=(1, 2)       # include both unigrams AND bigrams
+)
+dtm2 = cv2.fit_transform(corpus)
+print("Vocabulary:", cv2.vocabulary_)   # {term: column_index}</code></pre>
+<h3>n-Grams</h3>
+<p>A <strong>unigram</strong> is a single word. A <strong>bigram</strong> is a pair of consecutive words. <code>ngram_range=(1,2)</code> includes both. Bigrams capture phrases: "not good" is very different from "not" and "good" separately.</p>
+<div class="box analogy">
+<b>🔑 Why n-grams matter — the "not good" problem:</b><br/>
+  With unigrams only, these two reviews look almost identical:<br/>
+<ul>
+<li>Review A: <em>"This product is <strong>not</strong> <strong>good</strong>."</em> → {not:1, good:1, product:1, ...}</li>
+<li>Review B: <em>"This product is <strong>very good</strong>."</em> → {very:1, good:1, product:1, ...}</li>
+</ul>
+  Review A is <strong>negative</strong>. Review B is <strong>positive</strong>. But their unigram vectors are nearly identical — the word "good" appears once in both. A BoW sentiment classifier trained on unigrams will be confused.<br/><br/>
+  With bigrams, Review A has the feature <code>not_good</code> and Review B has <code>very_good</code> — now the model can tell them apart. <strong>Negation ("not good", "never works", "can't recommend") is the most common case where bigrams beat unigrams.</strong>
+</div>
+<pre><code># Bigrams example
+cv_bigram = CountVectorizer(ngram_range=(2, 2))
+dtm_bigram = cv_bigram.fit_transform(["machine learning is powerful", "deep learning scales well"])
+print(cv_bigram.get_feature_names_out())
+# ['deep learning', 'is powerful', 'learning is', 'learning scales', 'scales well']</code></pre>
+<div class="box analogy">
+<b>The sparsity problem:</b> With a vocabulary of 10,000 words and 1,000 documents, the DTM is 1,000 × 10,000 = 10 million cells. Most documents use only a tiny fraction of the vocabulary, so the matrix is 95–99% zeros (sparse). scikit-learn's vectorizers return sparse matrices by default — do not call <code>.toarray()</code> on large corpora unless necessary (it loads the full dense matrix into RAM).
+</div>
+<div class="box p4"><b>Connection → <a href="#m7-2">TF-IDF</a></b><p>TF-IDF is a re-weighted bag of words; this is the unweighted version.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does one cell of a bag-of-words matrix hold, and what is thrown away?</summary><p>The count of a term in a document. Word order and grammar are discarded.</p></details><details><summary>Why is the matrix mostly zeros and how does scikit-learn store it?</summary><p>Each document uses a tiny part of the vocabulary. It is stored as a sparse matrix that records only non-zero entries.</p></details></div>
+</article>

@@ -1,0 +1,18 @@
+{
+ "id": "clustering-regression-core",
+ "title": "Clustering and regression from zero",
+ "tagline": "The original core: data as a table, lines, k-means, hierarchies, text, the capstone.",
+ "kind": "topic",
+ "accent": "#34d399",
+ "chapters": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ]
+}

@@ -1,0 +1,84 @@
+<article class="module" id="m19-10" data-ch="19" data-t="T-Distribution and T-Tests for Means">
+<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>T-Distribution and T-Tests for Means</h1>
+<p class="needs">Needs: <a href="#m1-5b">Hypothesis testing from first principles</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Choose t versus z</li><li>Run a one-sample t-test and state df</li></ul></div>
+<h3>When to Use t vs z</h3>
+<div class="tbl"><table>
+<tr><th>Situation</th><th>Use Z</th><th>Use T</th></tr>
+<tr><td>Inference on a <strong>proportion</strong></td><td>✅ Always (when CLT holds)</td><td>❌</td></tr>
+<tr><td>Inference on a <strong>mean</strong>, σ known</td><td>✅ Rare in practice</td><td>❌</td></tr>
+<tr><td>Inference on a <strong>mean</strong>, σ unknown (σ estimated by s)</td><td>❌</td><td>✅ Always use t</td></tr>
+<tr><td>Large n for means</td><td>✅ (t ≈ z anyway)</td><td>✅ Technically correct</td></tr>
+</table></div>
+<div class="box analogy">
+<b>Why the t-distribution?</b> When we use s (sample standard deviation) instead of σ (population standard deviation), we have extra uncertainty. The t-distribution accounts for this — it's wider than normal, especially for small samples. As n → ∞, t → z.
+</div>
+<h3>T-Distribution Properties</h3>
+<ul>
+<li>Symmetric and bell-shaped like normal, but with <strong>heavier tails</strong></li>
+<li>Defined by <strong>degrees of freedom (df) = n − 1</strong></li>
+<li>Smaller df → fatter tails → larger critical values → wider CIs</li>
+<li>As df → ∞, t-distribution → standard normal</li>
+</ul>
+<div class="box analogy">
+<b>💡 Why df = n − 1? And Why Smaller df = Fatter Tails?</b><br/>
+<strong>Why n − 1:</strong> To compute t = (x̄ − μ₀) / (s/√n), we need s — the sample standard deviation. But s is itself estimated from the same n data points we used to get x̄. Computing s uses up one "piece of information" (we lock in the mean first, then measure deviations from it). That's why we have n−1 free pieces of information left, not n. We say we "lose one degree of freedom to estimating the mean."<br/><br/>
+<strong>Why smaller df = fatter tails — in numbers:</strong> The t critical value for a 95% CI (two-tailed, α=0.05) depends on df:
+  <div class="tbl"><table>
+<tr><th>df (= n−1)</th><th>n</th><th>t* for 95% CI</th><th>vs z* = 1.96</th></tr>
+<tr><td>df = 2</td><td>n = 3</td><td><strong>4.303</strong></td><td>120% wider interval</td></tr>
+<tr><td>df = 9</td><td>n = 10</td><td><strong>2.262</strong></td><td>15% wider</td></tr>
+<tr><td>df = 29</td><td>n = 30</td><td><strong>2.045</strong></td><td>4% wider</td></tr>
+<tr><td>df = 99</td><td>n = 100</td><td><strong>1.984</strong></td><td>1% wider</td></tr>
+<tr><td>df = ∞</td><td>large n</td><td><strong>1.960</strong></td><td>= z* (identical)</td></tr>
+</table></div>
+  With only n=3 (df=2), you need a t* of 4.303 — your CI must be huge to account for how uncertain your s estimate is. With n=100 (df=99), t*≈1.984, almost identical to z*=1.96 — the small sample penalty has essentially vanished.
+</div>
+<h3>When is T Appropriate?</h3>
+<div class="math">Conditions for T-Procedures on Means
+1. Random sample
+
+2. Either: n ≥ 30 (CLT applies), OR distribution is approximately normal
+
+3. If n is small (n &lt; 30): look at the dotplot/histogram — no extreme outliers, no strong skew</div>
+<div class="box analogy"><b>From STA 296 Final Review Q19-20</b>
+
+<p>n=12, s=1.603 → Small sample. Must check if distribution looks normal from dotplot. If no outliers and roughly bell-shaped → <strong>Appropriate</strong></p>
+<p>n=10, s=9.28 → Very small sample with high variability. s=9.28 on a mean of 7.80 → massive spread. Need to check dotplot — if heavily skewed or outliers → <strong>Not Appropriate</strong></p>
+</div>
+<h3>T-Confidence Interval for a Mean</h3>
+<div class="math">T-Interval for μ
+x̄ ± t* × (s/√n)
+
+Where t* comes from t-distribution with df = n−1
+
+SE = s/√n  (standard error of the mean)</div>
+<h3>T-Test Statistic for a Mean</h3>
+<div class="math">T-Test Statistic
+t = (x̄ − μ₀) / (s/√n)
+
+Where μ₀ is the null hypothesis value
+
+df = n − 1</div>
+<div class="box analogy"><b>From STA 296 Test 2 Q35</b>
+
+<p>Test H₀: μ=26 vs Hₐ: μ≠26. Sample: n=75, x̄=25.5, s=5.4, SE=0.6</p>
+<p>t = (25.5 − 26) / 0.6 = −0.5 / 0.6 = <strong>−0.833</strong></p>
+</div>
+<h3>Sampling Distribution of the Mean</h3>
+<div class="math">Distribution of Sample Means (CLT for Means)
+Mean of x̄ distribution = μ  (centered at true population mean)
+
+SE of x̄ = σ / √n  (or use s/√n when σ unknown)
+
+As n increases: SE decreases, distribution gets narrower</div>
+<div class="box analogy"><b>From STA 296 Final Review Q13-14</b>
+
+<p>Population: doctoral grad debt, μ=$14,115, σ=$26,400</p>
+<p>n=200: SE = 26,400/√200 = 26,400/14.14 ≈ <strong>$1,866.48</strong></p>
+<p>n=500: SE = 26,400/√500 = 26,400/22.36 ≈ <strong>$1,180.68</strong></p>
+<p>Larger sample → smaller SE → more precise estimate of mean debt</p>
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-5b">Hypothesis testing from first principles</a></b><p>The test logic is from there; here is the specific t statistic.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why use t for a mean when σ is unknown?</summary><p>Using s adds uncertainty, so the t distribution has fatter tails, especially for small n.</p></details><details><summary>One-sample t-test with n = 20: degrees of freedom?</summary><p>n − 1 = 19.</p></details></div>
+</article>

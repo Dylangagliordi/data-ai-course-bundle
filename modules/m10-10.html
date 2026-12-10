@@ -1,0 +1,42 @@
+<article class="module" id="m10-10" data-ch="10" data-t="The Med Spa Vertical: Why This Market Is the Agency Standard">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>The Med Spa Vertical: Why This Market Is the Agency Standard</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain why med spas are the preferred starting vertical for AI agencies</li>
+<li>Name the eight core services an AI agency delivers to a med spa client</li>
+<li>Describe what makes med spa economics favorable for premium agency pricing</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-1">Module 10.1</a>, <a href="#m10-8">Module 10.8</a></p>
+<h2>Why med spas specifically</h2>
+<p>An AI agency can serve any business with repeated customer interactions and an operational workflow. So why start with med spas? Four reasons:</p>
+<div class="math">
+<p><b>1. Market size:</b> The US medical aesthetics market was $18B+ in 2026, growing at 12% YoY. 12% annual growth in an $18B market means roughly $2.2B in new spend entering the market every year. New spend = new clients who need operational infrastructure = new agency opportunities.</p>
+<p><b>2. High transaction value:</b> Med spa visits range $500–3,000+. A single Botox appointment: $600–900. A filler treatment: $1,200–2,500. A body contouring package: $2,500–8,000+. At these price points, recovering one no-show or converting one additional lead pays for a month of your agency retainer. The ROI math is easy to show.</p>
+<p><b>3. Operational pain is real and visible:</b> The typical med spa owner is a nurse practitioner or physician who is excellent at aesthetics and genuinely overwhelmed by operations: scheduling, follow-up, lead qualification, review management. They didn't become an NP to send 200 text messages per week. The pain you solve is not abstract — they feel it every day.</p>
+<p><b>4. Pricing tolerance:</b> Med spa owners understand that one recovered no-show ($600+) can exceed your monthly retainer ($497–997). The ROI story closes itself.</p>
+</div>
+<h2>The eight services an AI agency delivers to a med spa</h2>
+<div class="tbl"><table>
+<tr><th>Service</th><th>How it's delivered</th><th>HIPAA consideration</th></tr>
+<tr><td>AI Receptionist</td><td>n8n AI Agent node answers DMs/SMS 24/7, books appointments</td><td>HIPAA-aware — name + appointment = PHI</td></tr>
+<tr><td>Lead Qualification</td><td>n8n: score → route to premium or nurture sequence</td><td>Standard n8n (no PHI in qualification step)</td></tr>
+<tr><td>Consultation Booking</td><td>n8n integrates with GHL calendar, sends confirmation SMS</td><td>Standard n8n (booking confirmation = PHI)</td></tr>
+<tr><td>No-Show Recovery</td><td>n8n: 48hr + 2hr reminder sequence; rebooking offer post-no-show</td><td>HIPAA-aware — appointment records = PHI</td></tr>
+<tr><td>Review Generation</td><td>n8n: post-visit SMS sequence → Google/Yelp review link</td><td>Standard n8n</td></tr>
+<tr><td>Treatment Recommendation</td><td>AI Agent node: personalized upsell based on treatment history</td><td>HIPAA-aware — treatment history = PHI</td></tr>
+<tr><td>Rebooking Loop</td><td>n8n: auto-trigger 10–12 weeks post-visit with personalized re-engagement</td><td>Standard n8n</td></tr>
+<tr><td>Reputation Management</td><td>n8n + GHL: monitor and respond to reviews, suppress negative before public</td><td>Standard n8n</td></tr>
+</table></div>
+<h2>What "premium" means in this market</h2>
+<p>The word premium means your service is priced above commodity alternatives (Podium, Birdeye, generic CRM automation) because it delivers outcomes those platforms can't: an AI agent that qualifies leads by intent before they reach the front desk, a no-show recovery sequence that fires based on predicted risk (not just a standard 24-hour reminder), and treatment recommendation sequences that increase repeat visit rates. These are analytics-informed outcomes. They command $697–997+/mo vs. the $200–300/mo that a standard automation platform costs.</p>
+<div class="box analogy"><b>Analogy: a 24/7 operations team for $500/month</b>
+<p>A front desk coordinator at a med spa earns $18–22/hour. A full-time equivalent (40 hrs/week) costs $37,440–45,760/year before benefits. Your agency delivers the receptionist function (24/7 response to DMs and SMS, appointment booking, reminders, review requests) for $497–997/month = $5,964–11,964/year. It doesn't call in sick, doesn't miss a 2am lead inquiry, and doesn't have a tone problem on bad days. The economics aren't close.</p></div>
+<div class="box trap"><b>Trap: treating "med spa" as a monolithic client</b>
+<p>Med spas vary enormously: a single-NP solo practice (3 treatment rooms, $50K/month revenue) has completely different operational needs and budget tolerance than a multi-location franchise (12 treatment rooms across 3 locations, $400K/month revenue). Price your Starter tier ($1,500 setup + $297–497/mo) at solo practices. Price your Full-Scale tier ($7,500–12,000 setup + $1,500–2,500/mo) at multi-location operators. Never pitch a solo NP with enterprise pricing — and never undersell a multi-location operator who wants enterprise capability.</p></div>
+<div class="box p4"><b>Connection → Module 10.9 (AN 306 connections)</b>
+<p>The "treatment recommendation" and "no-show recovery" services are where your analytical models go to work. Treatment recommendation requires knowing the patient's treatment history and predicting what they're likely to book next — a classification problem using historical data. No-show recovery is most effective when targeted at high-risk patients first — a logistic regression output. The med spa vertical isn't just a business opportunity; it's the domain where AN 306 skills produce the clearest, most measurable ROI.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why does high transaction value ($600–900 average visit) make the agency ROI story easy to tell? Give a specific example.</summary><p>At $600/visit, a single recovered no-show covers a $497/month retainer. Example pitch: "If your practice has 20 appointments/week and a 15% no-show rate (industry average), that's 3 no-shows per week = $1,800/week in potential lost revenue. Our automated no-show recovery sequence (48hr + 2hr reminder + same-day rebooking offer) recovers an average of 1–2 of those per week. At 1 recovery/week = $600/week = $2,400/month recovered. Our retainer is $697/month. The math works in the first month." The high transaction value means even a small improvement in no-show recovery creates a multiple of the agency's cost. This makes the ROI justification a first-principles numbers exercise, not a belief exercise.</p></details>
+<details><summary>Which three of the eight med spa services require HIPAA-aware implementation, and what specifically makes them HIPAA-relevant?</summary><p>(1) AI Receptionist: handles name + appointment details over SMS/DMs — name combined with appointment type (e.g., "Your Botox consult is confirmed") constitutes PHI because it links an identifiable person to a healthcare service. (2) No-Show Recovery: appointment records (who had an appointment for what service, whether they attended) are PHI under HIPAA. (3) Treatment Recommendation: accesses and processes treatment history — what services a patient has received — which is PHI. The other five services either don't process PHI (lead qualification deals with pre-patient leads who have no treatment relationship yet) or use data that isn't PHI at that stage (review generation sends a generic request, not a treatment-specific one).</p></details>
+</div>
+</article>

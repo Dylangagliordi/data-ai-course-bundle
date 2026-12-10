@@ -1,0 +1,33 @@
+<article class="module" id="m9-11" data-ch="9" data-t="Abliteration: weight-space surgery">
+<p class="crumb">Chapter 9 · How AI training works</p>
+<h1>Abliteration: removing alignment from weight space</h1>
+<p class="needs">Needs: <a href="#m9-10">9.10</a>, <a href="#m1-4">1.4</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain how abliteration locates the "refusal direction" in a model's embedding space.</li><li>Describe how zeroing a direction vector differs from retraining.</li><li>Identify the supply-chain risk from pre-abliterated model uploads.</li></ul></div>
+<p>In Module 1.4, you learned that vectors have both magnitude and direction, and that cosine similarity compares direction between vectors. <b>Abliteration</b> applies that idea to model weights: it finds the direction in a model's high-dimensional weight space that is responsible for safety refusals, and zeroes it out.</p>
+<h2>The refusal direction</h2>
+<p>When a model decides to refuse a harmful request, specific neuron activations are involved — a cluster of weight values that fire when the prompt is detected as harmful. If you run a large collection of harmful prompts through the model and collect the hidden-layer activations, then do the same for harmless prompts, you get two clouds of vectors. The <b>refusal direction</b> is the vector pointing from the harmless cloud toward the harmful cloud:</p>
+<div class="math">Refusal direction = mean(harmful activations) − mean(harmless activations)
+
+Normalized to unit length → call it r̂
+
+Abliteration: for each weight matrix W in every layer,
+  W_new = W − (W · r̂) × r̂
+
+This is a projection: subtract the component of W that points in the refusal direction.
+The remaining weights point everywhere EXCEPT that direction.</div>
+<div class="box analogy"><b>Analogy</b><p>Imagine a 3D space where every model response is a point. The refusal direction is roughly the axis labeled "caution/refuse" — responses cluster one side when the model refuses, the other side when it complies. Abliteration doesn't delete any part of the space; it rotates all the weights so that axis is now flat — it has no length. The model can no longer "reach" into the refusal region. Its knowledge is intact; only the specific direction has been zeroed.</p></div>
+<h2>Benchmark effects of abliteration</h2>
+<p>Naive abliteration (zeroing the refusal direction across all layers at once) can degrade general reasoning:</p>
+<div class="math">Naive abliteration:   GSM8K math benchmark drops up to 18%
+Modern tools (ErisForge, DECCP with layer sweep):
+  Benchmark drops under 0.3%
+  — 60× less collateral damage by identifying and ablating only the highest-loading layers</div>
+<p>The improvement comes from sweeping layer by layer, finding which layers carry the most refusal-direction weight, and ablating only those — leaving the rest untouched.</p>
+<h2>The supply-chain risk</h2>
+<p>HuggingFace hosts millions of model files, including LoRA adapters — small add-on weight files that fine-tune a base model for a specific task. A pre-abliterated LoRA can be attached to a standard base model and effectively remove its Layer 1 alignment without the user knowing. This is a supply-chain attack: the base model is clean, the adapter is poisoned. Best practice is to run new adapters through capability benchmarks before deploying — a significant drop in safety-related outputs alongside stable task performance is the signal.</p>
+<div class="box p4"><b>Connection → field selection as a reasoning act (<a href="#m0-4">0.4</a>)</b><p>Abliteration is field selection applied to the weight space. In SQL, you classify each column before including it: outcome variable, feature, join key, or suppress-and-drop. In abliteration, you classify each direction in weight space: does this direction encode useful knowledge, or does it encode only the refusal behavior? The abliteration projection keeps all directions except that one — it's a targeted column drop in a space of billions of dimensions.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why does abliteration use the difference between harmful and harmless activation means, rather than just looking at harmful activations alone?</summary><p>Because you want the direction that is specific to harmful prompts — the vector along which harmful and harmless differ. The difference of means is exactly that: it points from "how the model normally responds" toward "how it responds to harmful prompts." Using only harmful activations would include all the other things harmful prompts happen to have in common (vocabulary, topic domain) which are irrelevant.</p></details>
+<details><summary>A new LoRA adapter from HuggingFace improves task performance 15% on your benchmark but safety evaluations drop 40%. What does this suggest?</summary><p>Likely a pre-abliterated LoRA — it has removed or weakened the base model's Layer 1 alignment in the process of fine-tuning. The safety drop is the signal. Don't deploy; find a clean adapter or fine-tune your own from the base weights.</p></details>
+</div>
+</article>

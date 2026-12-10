@@ -1,0 +1,11 @@
+{
+ "id": "statistics-from-zero",
+ "title": "Statistics from the ground up",
+ "tagline": "Distributions, tests, bootstrap, power.",
+ "kind": "topic",
+ "accent": "#f472b6",
+ "chapters": [
+  1,
+  19
+ ]
+}

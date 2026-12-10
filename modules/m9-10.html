@@ -1,0 +1,37 @@
+<article class="module" id="m9-10" data-ch="9" data-t="Open-weights models: what is a weight file?">
+<p class="crumb">Chapter 9 · How AI training works</p>
+<h1>Open-weights models: what is actually inside a weight file?</h1>
+<p class="needs">Needs: <a href="#m9-8">9.8</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what it means to "release weights" vs. deploy an API.</li><li>Describe what alignment is baked into base weights vs. what is enforced by infrastructure.</li><li>Explain Mixture of Experts and why it matters for deployment.</li></ul></div>
+<p>When a company trains a large language model, the output is a file — sometimes several hundred gigabytes — containing all the trained weight values (billions of floating-point numbers). An <b>open-weights model</b> is one where this file is published for anyone to download. Examples include Qwen, DeepSeek, and LLaMA.</p>
+<h2>What the file contains</h2>
+<p>The weight file encodes two things simultaneously:</p>
+<ol>
+<li><b>Factual and reasoning knowledge</b> — patterns learned from the entire pre-training corpus. This is what allows the model to answer questions, write code, and reason through problems.</li>
+<li><b>Safety alignment</b> — weight values adjusted during RLHF (Reinforcement Learning from Human Feedback) and Constitutional AI training to make the model less likely to produce harmful outputs. This is baked into the same numbers as the intelligence.</li>
+</ol>
+<p>Unlike a cloud API where the company controls the server and can add guardrails in the infrastructure, an open-weights model runs entirely on whoever downloaded it. There are therefore two distinct layers of safety in AI systems:</p>
+<div class="math">Layer 1 — weight-level alignment
+  Baked into the weight file during training.
+  Present in ALL deployments of that model, open or closed.
+
+Layer 2 — infrastructure guardrails
+  Constitutional Classifiers, rate limiting, usage policies.
+  Present only in cloud API deployments; absent when weights are run locally.</div>
+<h2>Constitutional Classifiers: Layer 2 in practice</h2>
+<p>A Constitutional Classifier is a secondary AI model that runs alongside the primary model and scans incoming prompts for high-risk intent. When triggered (for example, by CUDA imports combined with explicit LLM training framing), it can silently route the request to a weaker model — downgrading Fable 5.2 to Opus 5 or 4.8, for instance. The model that actually handled your request is visible in the API response's <code>response.model</code> field; a gap between the model you requested and the model returned signals a classifier decision.</p>
+<h2>Mixture of Experts (MoE): frontier capability at efficient inference cost</h2>
+<p>Standard neural networks activate all their weights for every token. <b>Mixture of Experts</b> is an architecture that activates only a fraction of its weights per token — routing each token to the most relevant subset of "expert" layers and ignoring the others:</p>
+<div class="math">DeepSeek V4 Flash:
+  Total parameters:   284 billion
+  Active per token:   13 billion
+
+  Inference cost ≈ 13B model cost
+  Knowledge capacity ≈ 284B model's breadth</div>
+<p>MoE models have frontier-scale breadth of knowledge but run at the inference cost of a small model — which is why a 284B-parameter model can run on hardware affordable to a startup.</p>
+<div class="box p4"><b>Connection → what "model capability" actually means</b><p>When you evaluate a model in this course — OLS, k-means, logistic regression — the model's capability is entirely in its weights (the fitted parameters). The same is true for a large language model. Downloading a weight file IS the model; the cloud API is just a convenient wrapper with infrastructure guardrails on top. This is why the distinction between Layer 1 and Layer 2 matters: open-weights releases remove Layer 2, but the base intelligence and the base alignment (imperfect as it is) remain in the weights.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A friend says "DeepSeek V4 Flash is a 284B-parameter model so it must be very slow to run." What's the correction?</summary><p>MoE architecture: only 13B parameters are activated per token. Inference cost is roughly equivalent to a 13B dense model. The 284B total reflects all expert capacity, not what's computed per step.</p></details>
+<details><summary>What does it mean if the API returns a different model than you requested?</summary><p>A Constitutional Classifier triggered and routed the request to a weaker fallback model. The gap between requested and returned is evidence that the classifier found a high-risk signal in the prompt. The decision is visible in <code>response.model</code>.</p></details>
+</div>
+</article>

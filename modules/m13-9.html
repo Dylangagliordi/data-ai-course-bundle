@@ -1,0 +1,227 @@
+<article class="module" id="m13-9" data-ch="13" data-t="Market Basket Analysis">
+<p class="crumb">Chapter 13 · Association rules</p><h1>Market Basket Analysis</h1>
+<p class="needs">Needs: <a href="#m13-4">mlxtend Implementation — Full Python Workflow</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Run market basket analysis on a grocery dataset</li><li>Turn a rule into a business action</li></ul></div>
+<p>This lab uses the <strong>Groceries dataset</strong> (from the R <code>arules</code> package), a classic market basket analysis dataset of 9,835 grocery transactions. We'll mine frequent itemsets, generate rules, and interpret the most actionable findings.</p>
+<h3>Setup — Load and Inspect</h3>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.cm as cm
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import fpgrowth, association_rules
+
+# --- Load the Groceries dataset ---
+# Option 1: Load from mlxtend's built-in datasets
+# (not always available; use the CSV approach below)
+
+# Option 2: Download from GitHub
+url = "https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/master/groceries.csv"
+raw = pd.read_csv(url, header=None)
+
+# Each row is one transaction (comma-separated items in one string)
+# Split into lists
+transactions = raw[0].str.split(',').tolist()
+print(f"Number of transactions: {len(transactions)}")
+print(f"Sample transaction: {transactions[0]}")
+print(f"Sample transaction: {transactions[1]}")</code></pre>
+<pre><code># --- Basic statistics ---
+lengths = [len(t) for t in transactions]
+print(f"Mean basket size:   {np.mean(lengths):.2f}")
+print(f"Median basket size: {np.median(lengths):.1f}")
+print(f"Max basket size:    {max(lengths)}")
+print(f"Min basket size:    {min(lengths)}")
+
+# Item frequency
+from collections import Counter
+all_items = [item for transaction in transactions for item in transaction]
+item_counts = Counter(all_items)
+print(f"\nTotal unique items: {len(item_counts)}")
+
+# Most common items
+top20 = pd.DataFrame(item_counts.most_common(20),
+                     columns=['item', 'count'])
+top20['support'] = top20['count'] / len(transactions)
+print(top20)</code></pre>
+<h3>Cell 2 — One-Hot Encode and Visualize Item Frequency</h3>
+<pre><code># --- Encode ---
+te = TransactionEncoder()
+te_array = te.fit(transactions).transform(transactions)
+df_te = pd.DataFrame(te_array, columns=te.columns_)
+
+print(f"One-hot matrix shape: {df_te.shape}")  # (9835, 169)
+
+# --- Plot top 20 items by support ---
+item_support = df_te.mean().sort_values(ascending=False).head(20)
+
+fig, ax = plt.subplots(figsize=(10, 6))
+bars = ax.barh(range(len(item_support)), item_support.values[::-1],
+               color='#7c8ff5', alpha=0.85, edgecolor='none')
+ax.set_yticks(range(len(item_support)))
+ax.set_yticklabels(item_support.index[::-1])
+ax.set_xlabel('Support (fraction of transactions)')
+ax.set_title('Top 20 Items by Support — Groceries Dataset')
+ax.axvline(x=0.1, color='red', linestyle='--', alpha=0.6, label='support = 0.10')
+ax.legend()
+plt.tight_layout()
+plt.savefig('item_frequency.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+print("Note: 'whole milk' appears in", f"{item_support['whole milk']:.1%}",
+      "of all transactions — the most common single item.")</code></pre>
+<h3>Cell 3 — Mine Frequent Itemsets with FP-Growth</h3>
+<pre><code># --- FP-Growth ---
+frequent_itemsets = fpgrowth(
+    df_te,
+    min_support=0.01,    # 1% = at least ~98 of 9,835 transactions
+    use_colnames=True,
+    max_len=4            # limit to 4-item rules for speed
+)
+
+frequent_itemsets['length'] = frequent_itemsets['itemsets'].apply(len)
+print(f"Frequent itemsets found: {len(frequent_itemsets)}")
+print("\nBreakdown by itemset length:")
+print(frequent_itemsets['length'].value_counts().sort_index())
+
+# Top 15 frequent 2-itemsets (most useful for rules)
+top_pairs = (frequent_itemsets
+             [frequent_itemsets['length'] == 2]
+             .sort_values('support', ascending=False)
+             .head(15))
+print("\nTop 15 frequent item pairs:")
+print(top_pairs[['support', 'itemsets']].to_string())</code></pre>
+<h3>Cell 4 — Generate and Filter Association Rules</h3>
+<pre><code># --- Generate rules ---
+rules = association_rules(
+    frequent_itemsets,
+    metric="confidence",
+    min_threshold=0.3    # start broad, we'll filter
+)
+
+print(f"Total rules generated: {len(rules)}")
+print(f"Rules with lift &gt; 1:   {(rules['lift'] &gt; 1).sum()}")
+print(f"Rules with lift &gt; 2:   {(rules['lift'] &gt; 2).sum()}")
+print(f"Rules with lift &gt; 3:   {(rules['lift'] &gt; 3).sum()}")
+
+# --- Apply multi-metric filter ---
+strong_rules = rules[
+    (rules['confidence'] &gt;= 0.50) &amp;
+    (rules['lift']       &gt;= 2.00) &amp;
+    (rules['support']    &gt;= 0.01)
+].copy()
+
+strong_rules['ant_len'] = strong_rules['antecedents'].apply(len)
+strong_rules['rule'] = strong_rules.apply(
+    lambda r: ', '.join(sorted(r['antecedents'])) + ' → ' +
+              ', '.join(sorted(r['consequents'])), axis=1
+)
+strong_rules = strong_rules.sort_values('lift', ascending=False)
+
+print(f"\nStrong rules (conf≥0.50, lift≥2.0, supp≥0.01): {len(strong_rules)}")
+print("\nTop 20 rules by lift:")
+print(strong_rules[['rule', 'support', 'confidence', 'lift']].head(20).to_string())</code></pre>
+<h3>Cell 5 — Rule Space Scatter Plot</h3>
+<pre><code># --- Scatter: support vs confidence, colored by lift ---
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+fig.patch.set_facecolor('#0f1117')
+for ax in axes:
+    ax.set_facecolor('#161922')
+
+# Plot 1 — full rule space
+sc = axes[0].scatter(
+    rules['support'], rules['confidence'],
+    c=np.log1p(rules['lift'] - 1),   # log scale for lift colour
+    cmap='RdYlGn', alpha=0.5, s=20, edgecolors='none'
+)
+cbar = plt.colorbar(sc, ax=axes[0])
+cbar.set_label('log(1 + (lift − 1))', color='#e2e8f0')
+cbar.ax.yaxis.set_tick_params(color='#e2e8f0')
+axes[0].set_xlabel('Support', color='#94a3b8')
+axes[0].set_ylabel('Confidence', color='#94a3b8')
+axes[0].set_title('All Rules — Support vs Confidence (color = lift)', color='#e2e8f0')
+axes[0].tick_params(colors='#64748b')
+axes[0].axhline(y=0.5, color='#f59e45', linestyle='--', alpha=0.7, linewidth=1)
+axes[0].axvline(x=0.01, color='#56d9b0', linestyle='--', alpha=0.7, linewidth=1)
+
+# Plot 2 — top 20 rules bar chart
+top20_rules = strong_rules.head(20).sort_values('lift')
+colors = cm.RdYlGn(np.linspace(0.4, 0.95, len(top20_rules)))
+axes[1].barh(range(len(top20_rules)), top20_rules['lift'],
+             color=colors, alpha=0.9)
+axes[1].set_yticks(range(len(top20_rules)))
+axes[1].set_yticklabels(top20_rules['rule'], fontsize=7, color='#e2e8f0')
+axes[1].set_xlabel('Lift', color='#94a3b8')
+axes[1].set_title('Top 20 Rules by Lift', color='#e2e8f0')
+axes[1].axvline(x=1, color='red', linestyle='--', alpha=0.5, linewidth=1)
+axes[1].tick_params(colors='#64748b')
+axes[1].set_facecolor('#161922')
+
+plt.tight_layout()
+plt.savefig('rule_space.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<h3>Cell 6 — Targeted Rule Search + Business Interpretation</h3>
+<pre><code># --- What leads customers to buy whole milk? ---
+def rules_for_item(rules_df, item, role='consequent'):
+    if role == 'consequent':
+        mask = rules_df['consequents'].apply(lambda x: item in x)
+    else:
+        mask = rules_df['antecedents'].apply(lambda x: item in x)
+    return rules_df[mask].sort_values('lift', ascending=False)
+
+milk_rules = rules_for_item(rules, 'whole milk', role='consequent')
+milk_rules['rule'] = milk_rules.apply(
+    lambda r: ', '.join(sorted(r['antecedents'])) + ' → whole milk', axis=1
+)
+
+print("=== Top 10 rules predicting whole milk purchase ===")
+print(milk_rules[['rule', 'support', 'confidence', 'lift']].head(10).to_string())
+
+# --- Mutual strongest rules (both directions high lift) ---
+print("\n=== Top overall rules by lift ===")
+print(strong_rules[['rule', 'support', 'confidence', 'lift']].head(10).to_string())
+
+# --- Business interpretation of top rule ---
+top_rule = strong_rules.iloc[0]
+ant = ', '.join(sorted(top_rule['antecedents']))
+cons = ', '.join(sorted(top_rule['consequents']))
+print(f"\n=== Business Interpretation of Top Rule ===")
+print(f"Rule:       {ant} → {cons}")
+print(f"Support:    {top_rule['support']:.4f}")
+print(f"Confidence: {top_rule['confidence']:.4f}")
+print(f"Lift:       {top_rule['lift']:.4f}")
+print(f"\nIn plain language:")
+print(f"  → {top_rule['support']:.1%} of all grocery baskets contain both '{ant}' and '{cons}'.")
+print(f"  → Customers who buy '{ant}' also buy '{cons}' {top_rule['confidence']:.1%} of the time.")
+print(f"  → That's {top_rule['lift']:.2f}x more likely than a random basket containing '{cons}'.")
+print(f"\nBusiness action: Place '{cons}' near '{ant}' in the store,")
+print(f"or offer a bundle discount on these items together.")</code></pre>
+<div class="box analogy">
+<b>Checklist before submitting Lab 7:</b>
+<ul>
+<li>✓ TransactionEncoder used to build one-hot matrix (not manual dummy variables)</li>
+<li>✓ fpgrowth used (not apriori) for speed</li>
+<li>✓ All three metrics — support, confidence, lift — reported for each rule</li>
+<li>✓ Rules filtered by all three metrics, not just one</li>
+<li>✓ Rule space scatter plot included</li>
+<li>✓ Top rules interpreted in business plain language</li>
+<li>✓ No causal language used (avoid "causes," "leads to" — use "associated with," "predicts")</li>
+<li>✓ Both FP-Growth result counts and rule count reported in write-up</li>
+</ul>
+</div>
+<h3>Common Lab Mistakes to Avoid</h3>
+<ul>
+<li><strong>Skipping TransactionEncoder:</strong> Manually looping to create dummy variables is error-prone. Use TransactionEncoder — it handles multi-item baskets and ordering correctly.</li>
+<li><strong>Using apriori on 10K+ row data:</strong> It will run, but slowly. Use fpgrowth.</li>
+<li><strong>Not setting use_colnames=True:</strong> Output shows integer indices instead of product names — unreadable.</li>
+<li><strong>Reporting only confidence:</strong> Always pair with lift. A "high confidence" rule with lift ≈ 1 is useless.</li>
+<li><strong>Treating rules as causal:</strong> Never write "buying diapers causes beer purchase." Write "diapers and beer are frequently co-purchased."</li>
+<li><strong>Not checking for NaN in lift:</strong> If a consequent has 100% support (appears in every transaction), you'll get lift = confidence/1 = confidence (fine), but items that never appear alone can cause NaN conviction values. Filter with <code>rules.dropna()</code> if needed.</li>
+</ul>
+
+<p>
+Chapter 7 of 16
+Next: Model Selection →
+</p>
+<div class="box p4"><b>Connection → <a href="#m13-4">mlxtend Implementation — Full Python Workflow</a></b><p>This lab runs that workflow on real data.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is the first sanity check after loading transactions?</summary><p>Number of transactions, number of distinct items and the most frequent items.</p></details><details><summary>You find {yogurt} → {whole milk} with lift 1.5. What action fits?</summary><p>Place them near each other or bundle a promotion; test the effect rather than assume it.</p></details></div>
+</article>

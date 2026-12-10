@@ -1,0 +1,136 @@
+<article class="module" id="m1-6f" data-ch="1" data-t="Causal inference: going beyond correlation">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Causal inference: going beyond correlation</h1>
+<p class="needs">Needs: <a href="#m1-5d">1.5d</a> (regression), <a href="#m1-5e">1.5e</a> (causation ladder, bias)</p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain the fundamental problem of causal inference and why regression alone doesn't solve it.</li>
+<li>Apply difference-in-differences (DiD) to estimate a causal effect from observational data.</li>
+<li>Explain instrumental variables (IV) and regression discontinuity (RD) at an intuitive level.</li>
+<li>Know which design to reach for in which situation.</li>
+</ul></div>
+<p>Correlation does not imply causation — everyone knows the slogan. What most people don't know is what <em>does</em> imply causation, and how to get it from real-world data without running a randomized experiment. Causal inference is the field that answers exactly that question.</p>
+<h2>The fundamental problem</h2>
+<div class="box analogy"><b>Analogy: the missing counterfactual</b><p>Imagine you want to know: does aspirin cure your headache? Ideally, you'd observe two parallel universes — one where you took the aspirin and one where you didn't — and compare them. But you can only live in one universe. The counterfactual (what would have happened if you hadn't taken aspirin?) is fundamentally unobservable. This is the core problem in all of causal inference: we observe outcomes for people who received the treatment, but we can only imagine what their outcomes would have been had they not received it.</p></div>
+<div class="math">Formal setup (Rubin causal model):
+  Yᵢ(1) = potential outcome for unit i if treated
+  Yᵢ(0) = potential outcome for unit i if not treated
+  Individual causal effect for unit i: Yᵢ(1) - Yᵢ(0)
+  Problem: we only ever observe ONE of these two outcomes. Never both.
+
+  Average Treatment Effect (ATE): E[Y(1) - Y(0)] = what we want to estimate
+  What we can naively compute: E[Y | Treatment=1] - E[Y | Treatment=0]
+  These are equal ONLY if treatment is randomly assigned (or as-good-as-random).
+
+Selection bias: people who choose to be treated often differ from those who don't,
+  in ways that also affect the outcome.
+  Example: people who go to the gym are healthier. But gym-goers are also more
+  health-conscious and have higher incomes. The correlation between gym attendance
+  and health overstates the causal effect of the gym.</div>
+<h2>Design 1: Difference-in-Differences (DiD)</h2>
+<p>DiD is the most widely used quasi-experimental method in economics and policy analysis. It compares the change over time in the treatment group to the change over time in the control group.</p>
+<div class="math">Setup:
+  Treatment group: received the policy/intervention at time T
+  Control group:   did not receive it
+  You observe both groups BEFORE and AFTER the intervention.
+
+DiD estimator:
+  DiD = (Y_treatment_after - Y_treatment_before) - (Y_control_after - Y_control_before)
+      = ΔY_treatment - ΔY_control
+
+Worked example:
+  Minimum wage increase in Kentucky but not in Tennessee (2024).
+  Outcome: restaurant employment.
+
+              Before (2023)   After (2025)   Change
+  Kentucky    100 jobs        98 jobs        -2 jobs
+  Tennessee   100 jobs        95 jobs        -5 jobs
+
+  DiD = (-2) - (-5) = +3 jobs
+  Interpretation: the minimum wage increase CAUSED +3 jobs per restaurant on average.
+  Without DiD: you'd see -2 jobs in KY and wrongly conclude the wage law destroyed jobs.
+  DiD reveals that employment would have fallen by 5 anyway (macro trend), so the wage
+  law actually helped.
+
+Key assumption: PARALLEL TRENDS
+  In the absence of treatment, treatment and control groups would have followed
+  the same trend. This cannot be directly tested (counterfactual!), but you can
+  check for parallel trends in the pre-treatment period.
+
+Python:
+  import statsmodels.formula.api as smf
+  # df has columns: employment, treated (1=KY, 0=TN), post (1=after, 0=before), state, year
+  model = smf.ols('employment ~ treated + post + treated:post', data=df).fit()
+  # Coefficient on treated:post is the DiD estimate
+  print(model.summary())</div>
+<div class="box trap"><b>Trap: parallel trends must hold, and you can never prove it</b><p>DiD fails if the treatment and control groups were on different trajectories even before the intervention. Example: if Kentucky restaurants were already declining faster than Tennessee before the minimum wage change, DiD will attribute that pre-existing trend to the policy. Always plot both groups over time before the intervention. If the trends diverge before treatment, your control group is not credible.</p></div>
+<h2>Design 2: Instrumental Variables (IV)</h2>
+<div class="math">Problem: You want to estimate the causal effect of X on Y, but X is endogenous
+  (correlated with the error term because of omitted variables or reverse causation).
+  OLS gives biased estimates.
+
+Solution: Find an instrument Z that:
+  1. Relevance: Z is correlated with X (the treatment)
+  2. Exclusion restriction: Z affects Y ONLY through X (no direct effect on Y)
+  3. Independence: Z is as-good-as-randomly assigned (not correlated with confounders)
+
+Worked example:
+  Question: does military service affect lifetime earnings?
+  Problem: who serves in the military is NOT random (selection bias — some enlist
+           for economic reasons; selection affects both service and earnings).
+  Instrument: Vietnam-era draft lottery numbers (1–365, randomly assigned by birthday)
+  - Relevance: low lottery number → drafted → more likely to serve (Z predicts X)
+  - Exclusion: a low lottery number affects earnings ONLY by increasing service
+               (a birthdate doesn't directly affect your salary 20 years later)
+  - Independence: lottery numbers were randomly assigned by birthday
+  Result (Angrist, 1990): military service caused a 15% reduction in earnings
+                          (OLS had underestimated this due to selection).
+
+Python (two-stage least squares):
+  from linearmodels.iv import IV2SLS
+  # First stage: predict treatment (served) from instrument (lottery_number)
+  # Second stage: regress outcome on predicted treatment
+  res = IV2SLS.from_formula('earnings ~ 1 + [served ~ lottery_number]', data=df).fit()
+  print(res.summary)</div>
+<h2>Design 3: Regression Discontinuity (RD)</h2>
+<div class="math">Setup: treatment assignment is determined by whether a continuous "running variable"
+  crosses a threshold. Units just below the threshold are the control group;
+  units just above are the treatment group. Near the threshold, assignment is
+  essentially random (a person scoring 69 vs 70 on a test is similar in every other way).
+
+Worked example:
+  Policy: students scoring &lt; 70 on a placement test must attend remedial reading.
+  Question: does remedial reading improve later test scores?
+  Running variable: placement test score
+  Threshold: 70
+  Outcome: 3rd grade reading score
+
+  Key insight: students scoring 68 vs 72 are nearly identical on every dimension
+  (intelligence, parental income, motivation) EXCEPT whether they attended remedial class.
+  Compare their 3rd grade scores — the difference is the causal effect of the program.
+
+Assumption: no one can precisely manipulate the running variable to be just above or
+  just below the threshold (no gaming). Check with a density test: if there's a suspicious
+  spike just above 70, students may be manipulating scores.
+
+Python:
+  import rdrobust
+  rdd = rdrobust.rdrobust(y=df['grade3_score'], x=df['placement_score'], c=70)
+  print(rdd)  # gives the LATE (Local Average Treatment Effect) at the threshold</div>
+<h2>When to use each design</h2>
+<div class="math">Design              When to use it                        Limitation
+-----               ------------------                    -----------
+RCT                 You can run an experiment              Often unethical/impossible/expensive
+DiD                 Policy applies to some regions/groups  Parallel trends assumption
+                    at a known point in time
+IV                  Endogenous treatment; have a           Instruments are hard to find;
+                    credible instrument                    estimates a local effect (LATE)
+RD                  Treatment depends on crossing a        Only valid very near the threshold;
+                    sharp threshold                        can't generalize far from cutoff
+OLS with controls   Weak: use only as a last resort or    Omitted variable bias always possible
+                    to build intuition</div>
+<div class="box p4"><b>Connection → m1-5e (causation ladder) and your Presentation 4</b><p>Module 1.5e laid out the causation ladder from correlation to RCT. DiD, IV, and RD are rungs 4–6 on that ladder — they're how economists achieve causal claims without running experiments. For your Presentation 4 job market analysis: if you want to claim that a region's investment in STEM education "caused" more data science jobs, you need a quasi-experimental design. DiD would work if some states adopted STEM programs before others — compare job growth in adopting vs non-adopting states before and after. Otherwise, you can only say "correlated with" not "caused."</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>You want to know if a new employee training program causes higher sales. HR gave the program to teams in Region A but not Region B. You have quarterly sales data for both regions for 3 years before and 1 year after the program launch. What's your design?</summary><p>Difference-in-Differences. Region A is your treatment group; Region B is your control. DiD = (sales change in A from before to after) minus (sales change in B from before to after). First, plot both regions' sales over the 3 pre-treatment years — if they were trending similarly, the parallel trends assumption is plausible. The DiD coefficient is your causal estimate of the program's effect on sales.</p></details>
+<details><summary>Your IV analysis produces a larger estimate of the treatment effect than your naive OLS. What could explain this?</summary><p>IV estimates the Local Average Treatment Effect (LATE) — the effect for "compliers" (people whose treatment status actually changed because of the instrument). If the instrument affects only the most motivated or responsive individuals, the LATE could be larger than the Average Treatment Effect (ATE) across everyone. For example, in the draft lottery case, the people induced to serve by their low lottery number may have had different earnings potential than the average person who would have served voluntarily.</p></details>
+</div>
+</article>

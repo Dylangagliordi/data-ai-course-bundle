@@ -1,0 +1,33 @@
+<article class="module" id="m12-10" data-ch="12" data-t="Choosing a Forecast Model">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Choosing a Forecast Model</h1>
+<p class="needs">Needs: <a href="#m12-3">Naïve Forecasting</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Choose among naive, smoothing, regression and SARIMA with a decision rule</li><li>Justify the choice from the data's features</li></ul></div>
+<p>With six models (Naïve, SMA, SES, Holt, Holt-Winters, Regression, SARIMA), you need a principled decision framework. This module gives you the step-by-step selection logic used in AN300 and AN306.</p>
+<h3>Decision Framework</h3>
+<div class="tbl"><table>
+<thead><tr><th>Question</th><th>Answer → Model Family</th></tr></thead>
+<tbody>
+<tr><td>Is there a clear trend?</td><td>Yes → Holt's, Holt-Winters, Regression, or SARIMA with d≥1</td></tr>
+<tr><td>Is there clear seasonality?</td><td>Yes → Holt-Winters (multiplicative if grows with trend), Regression + seasonal dummies, SARIMA with D≥1</td></tr>
+<tr><td>No trend, no seasonality (stationary)</td><td>SES, SMA, SARIMA with d=0</td></tr>
+<tr><td>Need a simple interpretable benchmark?</td><td>Naïve or SMA; always compute as a baseline</td></tr>
+<tr><td>Need the most flexible statistical model?</td><td>SARIMA — but requires stationarity checks and ACF/PACF analysis</td></tr>
+<tr><td>Need to explain "how much does January matter?"</td><td>Regression with seasonal dummies — coefficients are directly interpretable</td></tr>
+</tbody>
+</table></div>
+<h3>The Selection Rule</h3>
+<ol>
+<li>Always compute the Naïve baseline first</li>
+<li>Visually inspect the series: trend? seasonality? outliers?</li>
+<li>Fit candidate models appropriate for the observed patterns</li>
+<li>Compare all models using RMSE and MAPE on the <em>test set</em> (not training!)</li>
+<li>Select the model with the best test-set metrics — lower RMSE and lower MAPE</li>
+<li>Check residuals of the selected model — if they show patterns, the model is missing something</li>
+</ol>
+<div class="box analogy"><b>For P3: What to Report</b>
+
+  Your P3 presentation must show: (1) the raw price plot with the train/test split labeled, (2) a model comparison table with all 5 metrics, (3) the best model's forecast plotted against actuals, (4) a discussion of why that model outperformed the others, and (5) any limitations (e.g., SARIMA residuals not white noise = model could be improved).
+</div>
+<div class="box p4"><b>Connection → <a href="#m12-3">Naïve Forecasting</a></b><p>The baseline decides whether complexity is worth it.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Series has no trend and no seasonality. Which family?</summary><p>Naive or simple exponential smoothing; anything fancier is unnecessary.</p></details><details><summary>You need to explain the effect of a promotion on sales. Which model family?</summary><p>Regression with the promotion as a predictor, because coefficients are interpretable.</p></details></div>
+</article>

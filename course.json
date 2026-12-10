@@ -1,0 +1,434 @@
+{
+ "title": "Clustering & Regression from Zero",
+ "chapters": [
+  {
+   "n": 0,
+   "title": "Start here",
+   "modules": [
+    "m0-1",
+    "m0-2",
+    "m0-3",
+    "m0-4",
+    "m0-5",
+    "m0-6",
+    "m0-7"
+   ]
+  },
+  {
+   "n": 1,
+   "title": "Math foundations",
+   "modules": [
+    "m1-0a",
+    "m1-0b",
+    "m1-0c",
+    "m1-0d",
+    "m1-1",
+    "m1-2",
+    "m1-3",
+    "m1-4",
+    "m1-5",
+    "m1-6",
+    "m1-5a",
+    "m1-5b",
+    "m1-5c",
+    "m1-5d",
+    "m1-5e",
+    "m1-5f",
+    "m1-5g",
+    "m1-5h",
+    "m1-0f",
+    "m1-0g",
+    "m1-0e",
+    "m1-6a",
+    "m1-6b",
+    "m1-6c",
+    "m1-6d",
+    "m1-6e",
+    "m1-6f",
+    "m1-6g",
+    "m1-6h",
+    "m1-6i",
+    "m1-6j"
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Python toolkit",
+   "modules": [
+    "m2-1",
+    "m2-2",
+    "m2-3",
+    "m2-4",
+    "m2-5",
+    "m2-6",
+    "m2-7",
+    "m2-8",
+    "m2-9",
+    "m2-10",
+    "m2-11"
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Regression",
+   "modules": [
+    "m3-1",
+    "m3-2",
+    "m3-3",
+    "m3-4",
+    "m3-5",
+    "m3-6",
+    "m3-7",
+    "m3-8",
+    "m3-9",
+    "m3-10",
+    "m3-11",
+    "m3-12"
+   ]
+  },
+  {
+   "n": 4,
+   "title": "K-means clustering",
+   "modules": [
+    "m4-1",
+    "m4-2",
+    "m4-3",
+    "m4-4",
+    "m4-5",
+    "m4-6",
+    "m4-7"
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Hierarchical clustering",
+   "modules": [
+    "m5-1",
+    "m5-2",
+    "m5-3",
+    "m5-4",
+    "m5-5"
+   ]
+  },
+  {
+   "n": 6,
+   "title": "More clustering tools",
+   "modules": [
+    "m6-1",
+    "m6-2",
+    "m6-3",
+    "m6-4"
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Text into numbers",
+   "modules": [
+    "m7-1",
+    "m7-2",
+    "m7-3",
+    "m7-4",
+    "m7-5",
+    "m7-6",
+    "m7-7",
+    "m7-8",
+    "m7-9",
+    "m7-10",
+    "m7-11",
+    "m7-12",
+    "m7-13"
+   ]
+  },
+  {
+   "n": 8,
+   "title": "Capstone: Presentation 4",
+   "modules": [
+    "m8-1",
+    "m8-2",
+    "m8-3"
+   ]
+  },
+  {
+   "n": 9,
+   "title": "How AI training works",
+   "modules": [
+    "m9-1",
+    "m9-2",
+    "m9-3",
+    "m9-4",
+    "m9-5",
+    "m9-6",
+    "m9-7",
+    "m9-8",
+    "m9-9",
+    "m9-10",
+    "m9-11",
+    "m9-12",
+    "m9-13",
+    "m9-14",
+    "m9-15",
+    "m9-16",
+    "m9-17",
+    "m9-18",
+    "m9-19"
+   ]
+  },
+  {
+   "n": 10,
+   "title": "Agency & local AI stack",
+   "modules": [
+    "m10-1",
+    "m10-2",
+    "m10-3",
+    "m10-4",
+    "m10-5",
+    "m10-6",
+    "m10-7",
+    "m10-8",
+    "m10-9",
+    "m10-10",
+    "m10-11",
+    "m10-12",
+    "m10-7a",
+    "m10-9a",
+    "m10-10a",
+    "m10-10b",
+    "m10-11a",
+    "m10-12a",
+    "m10-12b",
+    "m10-13",
+    "m10-14",
+    "m10-15",
+    "m10-16",
+    "m10-17",
+    "m10-18"
+   ]
+  },
+  {
+   "n": 11,
+   "title": "Data cleaning & feature engineering",
+   "modules": [
+    "m11-1",
+    "m11-2",
+    "m11-3",
+    "m11-4",
+    "m11-5",
+    "m11-6",
+    "m11-7",
+    "m11-8",
+    "m11-9"
+   ]
+  },
+  {
+   "n": 12,
+   "title": "Time-series forecasting",
+   "modules": [
+    "m12-1",
+    "m12-2",
+    "m12-3",
+    "m12-4",
+    "m12-5",
+    "m12-6",
+    "m12-7",
+    "m12-8",
+    "m12-9",
+    "m12-10",
+    "m12-11",
+    "m12-12"
+   ]
+  },
+  {
+   "n": 13,
+   "title": "Association rules",
+   "modules": [
+    "m13-1",
+    "m13-2",
+    "m13-3",
+    "m13-4",
+    "m13-5",
+    "m13-6",
+    "m13-7",
+    "m13-8",
+    "m13-9"
+   ]
+  },
+  {
+   "n": 14,
+   "title": "Model selection & random forests",
+   "modules": [
+    "m14-1",
+    "m14-2",
+    "m14-3",
+    "m14-4",
+    "m14-5",
+    "m14-6",
+    "m14-7",
+    "m14-8",
+    "m14-9",
+    "m14-10",
+    "m14-11",
+    "m14-12",
+    "m14-13"
+   ]
+  },
+  {
+   "n": 15,
+   "title": "LLMs from the inside",
+   "modules": [
+    "m15-1",
+    "m15-2",
+    "m15-3",
+    "m15-4",
+    "m15-5",
+    "m15-6",
+    "m15-7",
+    "m15-8",
+    "m15-9",
+    "m15-10"
+   ]
+  },
+  {
+   "n": 16,
+   "title": "Local AI deep dive",
+   "modules": [
+    "m16-1",
+    "m16-2",
+    "m16-3",
+    "m16-4",
+    "m16-5",
+    "m16-6",
+    "m16-7",
+    "m16-8",
+    "m16-9",
+    "m16-10",
+    "m16-11",
+    "m16-12",
+    "m16-13",
+    "m16-14",
+    "m16-15"
+   ]
+  },
+  {
+   "n": 17,
+   "title": "Analytics job toolkit",
+   "modules": [
+    "m17-1",
+    "m17-2",
+    "m17-3",
+    "m17-4",
+    "m17-5",
+    "m17-6",
+    "m17-7",
+    "m17-8",
+    "m17-9",
+    "m17-10",
+    "m17-11",
+    "m17-12",
+    "m17-13",
+    "m17-14",
+    "m17-15"
+   ]
+  },
+  {
+   "n": 18,
+   "title": "NLP deep dive",
+   "modules": [
+    "m18-1",
+    "m18-2",
+    "m18-3",
+    "m18-4",
+    "m18-5",
+    "m18-6",
+    "m18-7",
+    "m18-8",
+    "m18-9",
+    "m18-10",
+    "m18-11"
+   ]
+  },
+  {
+   "n": 19,
+   "title": "Statistical inference from the ground up",
+   "modules": [
+    "m19-1",
+    "m19-2",
+    "m19-3",
+    "m19-4",
+    "m19-5",
+    "m19-6",
+    "m19-7",
+    "m19-8",
+    "m19-9",
+    "m19-10",
+    "m19-11",
+    "m19-12",
+    "m19-13"
+   ]
+  },
+  {
+   "n": 20,
+   "title": "AN 300 and JMP companion",
+   "modules": [
+    "m20-1",
+    "m20-2",
+    "m20-3",
+    "m20-4",
+    "m20-5",
+    "m20-6",
+    "m20-7",
+    "m20-8",
+    "m20-9",
+    "m20-10",
+    "m20-11"
+   ]
+  },
+  {
+   "n": 21,
+   "title": "Capstone projects & interviews",
+   "modules": [
+    "m21-1",
+    "m21-2",
+    "m21-3",
+    "m21-4",
+    "m21-5",
+    "m21-6",
+    "m21-7",
+    "m21-8"
+   ]
+  },
+  {
+   "n": 22,
+   "title": "Appendix",
+   "modules": [
+    "ma-1",
+    "ma-2",
+    "ma-3",
+    "ma-4",
+    "ma-5",
+    "ma-6",
+    "ma-7",
+    "ma-8"
+   ]
+  }
+ ],
+ "description": "A single-file interactive course for beginners: clustering and regression from zero, then statistics, Python, time series, association rules, NLP, LLMs, running models locally, SQL and BI tools, and interview preparation. A launch screen with learning paths, search and progress tracking, then a chapter reader. Each module explains a concept, works the numbers by hand, shows Python, flags traps and ends with check questions.",
+ "private_modules": [
+  "m0-7",
+  "m21-7",
+  "m21-8",
+  "m10-7a",
+  "m10-9a",
+  "m10-16"
+ ],
+ "path_order": [
+  "southern-star-interview",
+  "clustering-regression-core",
+  "sql-excel-bi",
+  "statistics-from-zero",
+  "data-prep-forecasting",
+  "nlp-llm",
+  "local-ai-agency",
+  "capstone-interviews",
+  "history-timeline"
+ ]
+}

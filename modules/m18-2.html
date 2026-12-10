@@ -1,0 +1,81 @@
+<article class="module" id="m18-2" data-ch="18" data-t="Part-of-Speech Tagging — Grammatical Role Analysis">
+<p class="crumb">Chapter 18 · NLP deep dive</p><h1>Part-of-Speech Tagging — Grammatical Role Analysis</h1>
+<p class="needs">Needs: <a href="#m7-8">Stemming and Lemmatization</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Define part-of-speech tagging</li><li>Use POS tags to filter tokens</li></ul></div>
+<div class="box analogy"></div>
+<p><strong>Part-of-speech (POS) tagging</strong> assigns a grammatical role to each token in a sentence: noun, verb, adjective, adverb, pronoun, preposition, conjunction, determiner, punctuation. This sounds simple but it's the foundation for almost every advanced NLP task.</p>
+<h3>Why POS Tagging Is Harder Than It Looks</h3>
+<p>The same word can be multiple parts of speech depending on context. POS tagging requires modeling context, not just looking words up in a dictionary.</p>
+<pre><code>import spacy
+nlp = spacy.load("en_core_web_sm")
+
+doc = nlp("I need to make a move before they make their move")
+for token in doc:
+    print(f"{token.text:&lt;15} {token.pos_:&lt;8} {token.tag_:&lt;6} {token.dep_}")
+
+# Output:
+# I               PRON     PRP    nsubj
+# need            VERB     VBP    ROOT
+# to              PART     TO     aux
+# make            VERB     VB     xcomp     ← "make" = VERB
+# a               DET      DT     det
+# move            NOUN     NN     dobj      ← "move" = NOUN here
+# before          SCONJ    IN     mark
+# they            PRON     PRP    nsubj
+# make            VERB     VBP    advcl     ← "make" = VERB again
+# their           PRON     PRP$   poss
+# move            NOUN     NN     dobj      ← "move" = NOUN again</code></pre>
+<div class="box analogy">
+<b>The word "make" appears twice, both times as a verb — but notice the tags differ:</b> <code>VB</code> (base form verb, used with "to make") and <code>VBP</code> (non-3rd-person-singular present). spaCy uses Penn Treebank tags (accessed via <code>token.tag_</code>) for fine-grained tagging and Universal POS tags (via <code>token.pos_</code>) for coarser, language-agnostic tagging.
+</div>
+<h3>spaCy's Full POS Tag Set</h3>
+
+<h3>Universal POS Tags (token.pos_)</h3>
+<ul>
+<li><code>NOUN</code> — noun (pipeline, gas, pressure)</li>
+<li><code>VERB</code> — verb (monitor, detect, flow)</li>
+<li><code>ADJ</code> — adjective (critical, high-pressure)</li>
+<li><code>ADV</code> — adverb (rapidly, unexpectedly)</li>
+<li><code>PRON</code> — pronoun (he, she, it, they)</li>
+<li><code>DET</code> — determiner (a, an, the)</li>
+<li><code>ADP</code> — adposition / preposition (in, on, at)</li>
+<li><code>CONJ</code> — conjunction (and, but, or)</li>
+<li><code>NUM</code> — numeral (100, three)</li>
+<li><code>PUNCT</code> — punctuation (., ,, :)</li>
+<li><code>PROPN</code> — proper noun (Southern Star, Texas)</li>
+</ul>
+
+<h3>What POS Tagging Unlocks</h3>
+<ul>
+<li><strong>Lemmatization:</strong> Correctly lemmatize "running" as "run" (verb) but "running" as "running" (noun, as in "a running") — same surface form, different base depending on POS</li>
+<li><strong>NER:</strong> Named entities are almost always noun phrases — POS narrows the candidates dramatically</li>
+<li><strong>Dependency parsing:</strong> Relationships between words are based on grammatical roles</li>
+<li><strong>Information extraction:</strong> "What verbs follow 'pipeline'?" — extract actions related to pipelines in regulatory docs</li>
+<li><strong>Chunking:</strong> Group consecutive tokens with compatible POS tags into phrases (noun chunks, verb phrases)</li>
+</ul>
+
+<pre><code>import spacy
+nlp = spacy.load("en_core_web_sm")
+
+# Noun chunk extraction — useful for pipeline operations
+text = "The natural gas pressure in the main transmission pipeline exceeded safe operating limits"
+doc = nlp(text)
+
+print("Noun chunks:")
+for chunk in doc.noun_chunks:
+    print(f"  '{chunk.text}' — root: '{chunk.root.text}' (dep: {chunk.root.dep_})")
+
+# Output:
+# 'The natural gas pressure' — root: 'pressure' (dep: nsubj)
+# 'the main transmission pipeline' — root: 'pipeline' (dep: pobj)
+# 'safe operating limits' — root: 'limits' (dep: pobj)
+
+print("\nAll verbs:")
+for token in doc:
+    if token.pos_ == "VERB":
+        print(f"  '{token.text}' (lemma: '{token.lemma_}')")</code></pre>
+<div class="box trap"><b>Interview Question</b><p><strong>"Why do you do lemmatization AFTER POS tagging?"</strong><br/>
+  Because the correct lemma depends on the part of speech. "saw" as a VERB lemmatizes to "see." "saw" as a NOUN lemmatizes to "saw" (the tool). Without POS, you can't know which lemma to return.</p></div>
+<div class="box p4"><b>Connection → <a href="#m7-8">Stemming and Lemmatization</a></b><p>Lemmatisers use the POS tag to return the correct base form.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a POS tagger output for each token?</summary><p>A grammatical label such as NOUN, VERB or ADJ.</p></details><details><summary>How could you use POS tags to pull skills from job postings?</summary><p>Keep nouns and noun phrases and drop verbs and function words before counting.</p></details></div>
+</article>

@@ -1,0 +1,58 @@
+<article class="module" id="m7-6" data-ch="7" data-t="Why Text Analytics?">
+<p class="crumb">Chapter 7 · Text into numbers</p><h1>Why Text Analytics?</h1>
+<p class="needs">Needs: <a href="#m7-1">Cleaning text, n-grams</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why text needs a pipeline before any model can use it</li><li>Name the stages of the pipeline in order</li></ul></div>
+<p>Roughly 80% of the world's data is <strong>unstructured</strong> — emails, reviews, social media posts, job descriptions, support tickets, news articles, contracts. None of it has a column labeled "rating" or "sentiment." Yet it contains enormous signal that numerical tables miss entirely.</p>
+<p>Natural Language Processing (NLP) is the set of techniques that converts raw text into numerical representations that machine learning algorithms can understand. The field bridges linguistics and statistics — you need both to interpret the output correctly.</p>
+<h3>Examples in Data Analytics Practice</h3>
+<ul>
+<li><strong>Customer reviews</strong> — extract which product features drive satisfaction or complaints</li>
+<li><strong>Job postings</strong> — identify in-demand skills, cluster roles by required competencies, track trends over time</li>
+<li><strong>Survey responses</strong> — topic-model open-ended responses to find themes without reading 10,000 answers manually</li>
+<li><strong>Social media</strong> — sentiment tracking, brand monitoring, event detection</li>
+<li><strong>Legal / compliance</strong> — clause extraction, contract similarity, anomaly detection in filings</li>
+<li><strong>Healthcare</strong> — ICD code prediction from clinical notes, adverse event detection</li>
+</ul>
+<h3>The NLP Pipeline — Big Picture</h3>
+<p>Every NLP project follows the same conceptual flow:</p>
+<p><strong>RAW TEXT</strong></p>
+
+<p>Unstructured strings — documents, posts, descriptions. May contain HTML, punctuation, URLs, emojis, inconsistent casing.</p>
+
+<p><strong>CLEAN</strong></p>
+
+<p>Lowercase, strip HTML/URLs/punctuation, remove noise. The goal is a normalized string that represents only meaningful content.</p>
+
+<p><strong>TOKENIZE</strong></p>
+
+<p>Split the string into individual tokens (words or sub-words). Now you have a list of strings instead of one big string.</p>
+
+<p><strong>FILTER</strong></p>
+
+<p>Remove stopwords (common words with no signal: "the", "a", "is"). Optionally filter by part of speech.</p>
+
+<p><strong>NORMALIZE</strong></p>
+
+<p>Stem or lemmatize — reduce words to their root form so "running," "runs," and "ran" all map to the same token.</p>
+
+<p><strong>VECTORIZE</strong></p>
+
+<p>Convert token lists to numbers. Options: Bag of Words (counts), TF-IDF (weighted counts), word embeddings (vectors). Now you have a numeric matrix.</p>
+
+<p><strong>MODEL</strong></p>
+
+<p>Apply ML: classification, clustering, topic modeling, similarity search, sentiment analysis. Standard sklearn/gensim on the numeric matrix.</p>
+
+<div class="box analogy">
+<b>Key packages in this part:</b>
+<code>nltk</code> (tokenization, stopwords, stemming, lemmatization),
+  <code>sklearn.feature_extraction.text</code> (CountVectorizer, TfidfVectorizer),
+  <code>sklearn.metrics.pairwise</code> (cosine_similarity),
+  <code>textblob</code> (simple sentiment),
+  <code>vaderSentiment</code> (social media sentiment),
+  <code>gensim</code> (LDA topic modeling),
+  <code>pyLDAvis</code> (LDA visualization)
+</div>
+<div class="box p4"><b>Connection → <a href="#m7-1">Cleaning text, n-grams</a></b><p>This module is the map; m7-1 onward are the stages.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why must text be vectorised before modelling?</summary><p>Models do arithmetic on numbers. Vectorising maps each document to a numeric vector such as counts, TF-IDF weights or embeddings.</p></details><details><summary>Why does the order of cleaning steps matter, for example lowercasing before stopword removal?</summary><p>Stopword lists are lowercase. If you remove stopwords before lowercasing, "The" survives while "the" is removed.</p></details></div>
+</article>

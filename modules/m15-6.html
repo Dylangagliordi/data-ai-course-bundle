@@ -1,0 +1,58 @@
+<article class="module" id="m15-6" data-ch="15" data-t="The Transformer Architecture">
+<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>The Transformer Architecture</h1>
+<p class="needs">Needs: <a href="#m9-2">The forward pass</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>List the parts of a transformer block</li><li>Explain why transformers train in parallel</li></ul></div>
+<p>The transformer (introduced in the 2017 paper "Attention Is All You Need") is the architecture that all modern LLMs are built on. It solved the core problem of earlier RNN-based models: RNNs processed words one at a time sequentially, which was slow and lost long-range context. Transformers process all tokens simultaneously and can attend to any position directly.</p>
+<h3>A transformer block: the repeating unit</h3>
+<pre><code>INPUT TOKENS (after embedding)
+         ↓
+┌─────────────────────────────────────────┐
+│          TRANSFORMER BLOCK (×N)          │
+│                                          │
+│  ┌─────────────────────────────────┐    │
+│  │   Multi-Head Self-Attention      │    │
+│  │   (every token looks at every    │    │
+│  │   other token, computes weights) │    │
+│  └───────────────┬─────────────────┘    │
+│                  ↓ + residual connection  │
+│  ┌─────────────────────────────────┐    │
+│  │   Layer Normalization            │    │
+│  └───────────────┬─────────────────┘    │
+│                  ↓                       │
+│  ┌─────────────────────────────────┐    │
+│  │   Feed-Forward Network (FFN)     │    │
+│  │   (two linear layers + ReLU)     │    │
+│  │   Applied identically to each   │    │
+│  │   token position                 │    │
+│  └───────────────┬─────────────────┘    │
+│                  ↓ + residual connection  │
+│  ┌─────────────────────────────────┐    │
+│  │   Layer Normalization            │    │
+│  └───────────────┬─────────────────┘    │
+└──────────────────┼──────────────────────┘
+                   ↓ (repeat this block N times)
+         OUTPUT REPRESENTATIONS
+                   ↓
+         Linear layer + Softmax
+                   ↓
+      PROBABILITY OVER NEXT TOKEN
+</code></pre>
+<div class="box analogy">
+<b>GPT-4 stacks ~96 of these blocks.</b> Each block refines the token representations: early blocks capture syntax and local patterns; later blocks capture high-level semantics and reasoning. The residual connections (the "+" arrows) ensure that information from earlier representations isn't lost as it passes through many layers — this is what allows very deep networks to train without gradients vanishing.
+</div>
+<h3>Positional encoding: telling the model where words are</h3>
+<p>Attention by itself is <em>order-agnostic</em> — "cat sat the mat on" and "the cat sat on the mat" would look the same to pure attention because all tokens attend to all others regardless of position. To fix this, transformers add a <strong>positional encoding</strong> to each embedding before the first transformer block — a vector that encodes each token's position in the sequence. This lets the model learn position-sensitive patterns like "subjects come before verbs."</p>
+<h3>How scale looks in practice</h3>
+<div class="tbl"><table>
+<tr><th>Model</th><th>Year</th><th>Parameters</th><th>Transformer Blocks</th><th>Key milestone</th></tr>
+<tr><td>GPT-1</td><td>2018</td><td>117M</td><td>12</td><td>Showed pre-train then fine-tune works</td></tr>
+<tr><td>BERT</td><td>2018</td><td>340M</td><td>24</td><td>Bidirectional (reads left AND right)</td></tr>
+<tr><td>GPT-2</td><td>2019</td><td>1.5B</td><td>48</td><td>"Too dangerous to release" (OpenAI)</td></tr>
+<tr><td>GPT-3</td><td>2020</td><td>175B</td><td>96</td><td>Few-shot learning, in-context examples</td></tr>
+<tr><td>GPT-4</td><td>2023</td><td>~1.8T*</td><td>~96</td><td>Multimodal, near-human performance on many benchmarks</td></tr>
+<tr><td>Claude 3.5</td><td>2024</td><td>Unknown</td><td>Unknown</td><td>Top reasoning, long context</td></tr>
+</table></div>
+<p>*GPT-4 architecture is not publicly disclosed; estimates vary widely.</p>
+<div class="box p4"><b>Connection → <a href="#m9-2">The forward pass</a></b><p>A transformer is a longer forward pass of the same kind.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Name the two main sub-layers of a transformer block.</summary><p>Self-attention and a feed-forward network (with residual connections and normalisation).</p></details><details><summary>Why do transformers train faster than RNNs?</summary><p>They process all tokens in a sequence in parallel instead of one step at a time.</p></details></div>
+</article>

@@ -1,0 +1,27 @@
+<article class="module" id="m3-6" data-ch="3" data-t="Testing and diagnostics">
+<p class="crumb">Chapter 3 · Regression</p>
+<h1>Train/test splits, overfitting and diagnostics</h1>
+<p class="needs">Needs: <a href="#m3-3">3.3</a>, <a href="#m3-5">3.5</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain overfitting and how a test set catches it.</li><li>Read a residual plot and list the four assumptions.</li></ul></div>
+<h2>Overfitting</h2>
+<p>A model that's too flexible memorizes the noise in its training rows. It scores beautifully on data it has seen and poorly on new data. The fix is to hold some rows back:</p>
+<pre><code>from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)</code></pre>
+<p>Fit on train, score on test. If train R² is 0.80 and test R² is 0.35, you've overfit. For time series (Presentation 3) you split by time instead: train on the past, test on the future, never shuffle.</p>
+<h2>The four assumptions (LINE)</h2>
+<ul>
+<li><b>L</b>inearity: the relationship is roughly a straight line.</li>
+<li><b>I</b>ndependence: rows don't influence each other. Near-duplicate postings break this, which is another reason for the duplicate audit.</li>
+<li><b>N</b>ormality of residuals: matters mostly for p-values and confidence intervals.</li>
+<li><b>E</b>qual variance (homoscedasticity): misses are about the same size across the range.</li>
+</ul>
+<h2>The residual plot</h2>
+<p>Plot residuals (y-axis) against predictions (x-axis). You want a shapeless band around zero.</p>
+<ul>
+<li><b>Curve</b> → the relationship isn't linear. Try a log or add a squared term.</li>
+<li><b>Funnel</b> (spread grows left to right) → unequal variance, common with salaries. Logging the target usually helps.</li>
+<li><b>A few far-out points</b> → outliers. Investigate them before deleting: they might be data errors (an hourly rate in a salary column) or real.</li>
+</ul>
+<pre><code>resid = y_test - model.predict(X_test)
+sns.scatterplot(x=model.predict(X_test), y=resid); plt.axhline(0, color='gray')</code></pre>
+</article>

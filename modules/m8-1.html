@@ -1,0 +1,73 @@
+<article class="module" id="m8-1" data-ch="8" data-t="The full pipeline">
+<p class="crumb">Chapter 8 · Capstone</p>
+<h1>The full Presentation 4 clustering pipeline</h1>
+<p class="needs">Needs: everything. This is the module to have open next to Colab.</p>
+<p>One notebook section, in order. Every step points back to the module that explains it.</p>
+<pre><code><span class="c"># ---------- 0. Setup (2.1) ----------</span>
+import re, numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.decomposition import TruncatedSVD
+
+df = pd.read_csv('/content/drive/MyDrive/Colab Notebooks/US_Data_AI_Jobs_2026.csv')
+
+<span class="c"># ---------- 1. Subset to your research question (2.1) ----------</span>
+pat = r'\b(data analyst|bi analyst|business intelligence|reporting analyst)\b'
+sub = df[df['title'].str.contains(pat, case=False, na=False)].copy()
+print('subset size', len(sub))                       <span class="c"># target 300-1,500</span>
+
+<span class="c"># ---------- 2. Clean + stopwords (7.1) ----------</span>
+def clean(t):
+    t = re.sub(r'&lt;[^&gt;]+&gt;|http\S+|www\.\S+|\S+@\S+', ' ', str(t)).lower()
+    return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9+#\s]', ' ', t)).strip()
+sub['clean'] = sub['description_text'].apply(clean)
+custom = {'experience', 'team', 'work', 'role', 'company', 'opportunity'}
+stop = list(ENGLISH_STOP_WORDS.union(custom))
+
+<span class="c"># ---------- 3. Near-duplicates (7.3) ----------</span>
+tf0 = TfidfVectorizer(stop_words=stop, min_df=2).fit_transform(sub['clean'])
+S = cosine_similarity(tf0)
+dup_i, dup_j = np.where(np.triu(S, k=1) &gt;= 0.95)
+print('near-duplicate pairs', len(dup_i))
+text = sub.drop(index=sub.index[np.unique(dup_j)])   <span class="c"># de-duplicated copy for text clustering only</span>
+
+<span class="c"># ---------- 4. TF-IDF (7.2) ----------</span>
+tfidf = TfidfVectorizer(stop_words=stop, ngram_range=(1, 2), min_df=5, max_df=0.8, max_features=3000)
+X = tfidf.fit_transform(text['clean'])
+
+<span class="c"># ---------- 5. Elbow + silhouette, k = 3..10 (4.4) ----------</span>
+rows = []
+for k in range(3, 11):
+    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
+    rows.append((k, km.inertia_, silhouette_score(X, km.labels_)))
+scores = pd.DataFrame(rows, columns=['k', 'inertia', 'silhouette'])
+print(scores.round(4))
+
+<span class="c"># ---------- 6. Fit chosen k, top terms, sizes (7.4, 4.6) ----------</span>
+K = 6
+km = KMeans(n_clusters=K, n_init=10, random_state=42).fit(X)
+text['cluster'] = km.labels_
+terms = tfidf.get_feature_names_out()
+order = km.cluster_centers_.argsort()[:, ::-1]
+for c in range(K):
+    print(c, (text.cluster == c).sum(), '|', ', '.join(terms[order[c, :10]]))
+
+<span class="c"># ---------- 7. Profile clusters in business terms (4.6) ----------</span>
+print(text.groupby('cluster').agg(n=('title', 'size'),
+      med_salary=('salary_max', 'median'), pct_remote=('is_remote', 'mean')).round(2))
+
+<span class="c"># ---------- 8. Plot (6.2) ----------</span>
+svd = TruncatedSVD(n_components=2, random_state=42)
+xy = svd.fit_transform(X)
+sns.scatterplot(x=xy[:, 0], y=xy[:, 1], hue=text.cluster, style=text.cluster, palette='tab10', s=18)
+plt.title(f'Clusters, 2-D SVD view ({svd.explained_variance_ratio_.sum():.0%} of variance shown)')
+plt.show()
+
+<span class="c"># ---------- 9. Stability check (4.6) ----------</span>
+from sklearn.metrics import adjusted_rand_score
+alt = KMeans(n_clusters=K, n_init=10, random_state=7).fit(X)
+print('ARI vs another seed', round(adjusted_rand_score(km.labels_, alt.labels_), 2))</code></pre>
+<div class="box trap"><b>Before you trust any number</b><p>Run the cells top to bottom in a fresh runtime (Runtime → Restart and run all). Colab notebooks that were run out of order often hold variables that no longer match the code, and your slides should match what the code produces today.</p></div>
+</article>

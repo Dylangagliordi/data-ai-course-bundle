@@ -1,0 +1,123 @@
+<article class="module" id="ma-1" data-ch="22" data-t="Glossary">
+<p class="crumb">Appendix</p>
+<h1>Glossary</h1>
+<div class="tbl"><table>
+<tr><th>Term</th><th>Meaning</th><th>Module</th></tr>
+<tr><td>Adjusted R²</td><td>R² penalized for the number of features</td><td>3.3</td></tr>
+<tr><td>Adjusted Rand index (ARI)</td><td>Agreement between two clusterings; 1 = identical, ~0 = chance</td><td>4.6</td></tr>
+<tr><td>Centroid</td><td>Mean point of a cluster</td><td>4.1</td></tr>
+<tr><td>Coefficient</td><td>A regression weight: change in y per unit of a feature, others held fixed</td><td>3.5</td></tr>
+<tr><td>Cosine similarity</td><td>Similarity of direction between two vectors, 0 to 1 for text</td><td>1.4</td></tr>
+<tr><td>Dendrogram</td><td>Tree diagram of hierarchical merges and their heights</td><td>5.3</td></tr>
+<tr><td>DBSCAN</td><td>Density-based clustering with eps and min_samples; labels noise −1</td><td>6.1</td></tr>
+<tr><td>Dummy / one-hot</td><td>0/1 columns representing categories</td><td>3.5</td></tr>
+<tr><td>Elbow method</td><td>Choosing k where inertia stops dropping quickly</td><td>4.4</td></tr>
+<tr><td>Euclidean distance</td><td>Straight-line distance</td><td>1.4</td></tr>
+<tr><td>Feature / target</td><td>Input column(s) X / the column y you predict</td><td>0.2</td></tr>
+<tr><td>Haversine</td><td>Distance along the earth's surface from lat/lon</td><td>6.1</td></tr>
+<tr><td>IDF</td><td>Inverse document frequency; rare words weigh more</td><td>7.2</td></tr>
+<tr><td>Inertia (WCSS)</td><td>Total squared distance from points to their centroids</td><td>4.3</td></tr>
+<tr><td>k-means++</td><td>Spread-out initialization for k-means</td><td>4.3</td></tr>
+<tr><td>LDA</td><td>Latent Dirichlet Allocation; documents as mixtures of topics</td><td>7.5</td></tr>
+<tr><td>Linkage</td><td>Rule for distance between clusters (single, complete, average, Ward)</td><td>5.2</td></tr>
+<tr><td>Local minimum</td><td>A stuck solution no single step improves</td><td>4.3</td></tr>
+<tr><td>Log transform (log1p)</td><td>Replaces x with log(x), or log(1 + x) when zeros exist, so each ×10 becomes a +1 step. Compresses right skew in positive, multi-order-of-magnitude data like income. A reshaper, so apply it before a linear scaler. <a href="#m1-5g">1.5g</a></td></tr>
+<tr><td>MaxAbs scaling</td><td>Divides by the largest absolute value, so every value lands in [−1, 1] and zeros stay exactly zero. The scaler to use on sparse data, where subtracting a mean would destroy sparsity. <a href="#m1-5g">1.5g</a></td></tr>
+<tr><td>MAE / RMSE</td><td>Average miss size / root mean squared miss</td><td>3.3</td></tr>
+<tr><td>Multicollinearity</td><td>Features so correlated their effects can't be separated</td><td>3.5</td></tr>
+<tr><td>N-gram</td><td>Sequence of n consecutive words</td><td>7.1</td></tr>
+<tr><td>OLS</td><td>Ordinary least squares: line minimizing SSE</td><td>3.2</td></tr>
+<tr><td>Overfitting</td><td>Fitting training noise; fails on new data</td><td>3.6</td></tr>
+<tr><td>Min-max scaling</td><td>(x − min) / (max − min), squashing a column into [0, 1]. Clean for hard-bounded data, but min and max are the most outlier-exposed statistics. <a href="#m1-5g">1.5g</a></td></tr>
+<tr><td>Power transform (Box-Cox, Yeo-Johnson)</td><td>Bends a skewed column toward a bell shape using a power λ the data chooses. Box-Cox needs all values above 0; Yeo-Johnson also handles zeros and negatives. <a href="#m1-5g">1.5g</a></td></tr>
+<tr><td>Unit-vector (L2) normalization</td><td>Divides each ROW by its own length so every row has length 1. Makes Euclidean distance rank neighbors the same as cosine similarity (distance² = 2(1 − cosine)). <a href="#m1-5g">1.5g</a></td></tr>
+<tr><td>PCA / SVD</td><td>Find the most informative low-dimensional view</td><td>6.2</td></tr>
+<tr><td>p-value</td><td>How surprising an estimate would be if the true effect were zero</td><td>3.8</td></tr>
+<tr><td>R²</td><td>Share of variation in y explained by the model</td><td>3.3</td></tr>
+<tr><td>Quantile transform</td><td>Replaces each value with its rank (percentile), giving a uniform or bell-shaped output. Neutralizes outliers completely but discards real distances. <a href="#m1-5g">1.5g</a></td></tr>
+<tr><td>Robust scaling</td><td>(x − median) / IQR. Uses the middle 50% of the data, so one extreme value cannot distort the ruler. Does not remove the outlier. <a href="#m1-5g">1.5g</a></td></tr>
+<tr><td>A2P 10DLC</td><td>The US carrier registration a business must complete before sending application-to-person texts from a local number. Slow (days to weeks), so it is the critical-path step to start on day one. <a href="#m10-14">10.14</a></td></tr>
+<tr><td>Debounce</td><td>Wait for a quiet gap (3 to 5 seconds) and treat a burst of messages as one before replying; each new message restarts the timer. <a href="#m10-14">10.14</a></td></tr>
+<tr><td>Function calling (tools)</td><td>Giving a model named actions (check availability, book, transfer) that your system runs for it; the agent can do only what its tools allow. <a href="#m10-14">10.14</a></td></tr>
+<tr><td>OAuth</td><td>A sign-in pop-up that gives a program limited, revocable access to an account without sharing the password. <a href="#m10-13">10.13</a></td></tr>
+<tr><td>Polling</td><td>Asking a source "anything new?" on a timer, as opposed to a webhook push. Cheap when a script does it and a model wakes only on change. <a href="#m10-15">10.15</a></td></tr>
+<tr><td>Tailnet (private overlay network)</td><td>A private network of devices you approved, reachable by stable private names with no inbound port open on your router. <a href="#m10-15">10.15</a></td></tr>
+<tr><td>Webhook</td><td>A URL that a system calls the instant an event happens (a form submit, a reply), pushing a small JSON packet to you. <a href="#m10-13">10.13</a></td></tr>
+<tr><td>Columnar file</td><td>A file that stores each column's values together instead of one row after another. Fast for scans and sums, slower for fetching one whole record. <a href="#m1-0f">1.0f</a></td></tr>
+<tr><td>Dictionary encoding</td><td>Replacing repeated values (like state names) with small integer ids plus a lookup table. <a href="#m1-0g">1.0g</a></td></tr>
+<tr><td>Parquet</td><td>A columnar, compressed, typed file format for analysis. Small on disk and fast to scan, but effectively write-once. Smaller file does not mean smaller DataFrame in RAM. <a href="#m1-0g">1.0g</a></td></tr>
+<tr><td>Predicate pushdown (min/max skipping)</td><td>Using each chunk's stored minimum and maximum to skip reading chunks that cannot match a filter. <a href="#m1-0g">1.0g</a></td></tr>
+<tr><td>Run-length encoding (RLE)</td><td>Storing a value and how many times it repeats instead of every repeat. Works best when rows are sorted. <a href="#m1-0g">1.0g</a></td></tr>
+<tr><td>Residual</td><td>Actual minus predicted</td><td>1.6</td></tr>
+<tr><td>Silhouette</td><td>(b − a) / max(a, b); cohesion vs separation, −1 to 1</td><td>4.4</td></tr>
+<tr><td>Standard deviation</td><td>Typical distance of values from the mean</td><td>1.2</td></tr>
+<tr><td>Standardization (z-score)</td><td>(x − mean) / SD</td><td>1.5</td></tr>
+<tr><td>Stopwords</td><td>Common words removed before vectorizing</td><td>7.1</td></tr>
+<tr><td>TF-IDF</td><td>Word weight: frequent in this doc, rare across docs</td><td>7.2</td></tr>
+<tr><td>Ward linkage</td><td>Merge that adds the least within-cluster squared error</td><td>5.2</td></tr>
+<tr><td>Accuracy</td><td>TP+TN / Total. Misleading for imbalanced classes; always pair with precision/recall. A model predicting majority class every time achieves high accuracy.</td><td>Ch 12</td></tr>
+<tr><td>Anomaly detection</td><td>Identifying data points that deviate significantly from expected patterns. Methods: z-score threshold, Isolation Forest, DBSCAN, rolling statistics.</td><td>Ch 21</td></tr>
+<tr><td>Autocorrelation</td><td>Correlation of a time series with a lagged version of itself. Measured by ACF plot. ACF at lag 1 near 1.0 = strong trend; ACF alternating = oscillation.</td><td>Ch 13</td></tr>
+<tr><td>Bag of Words (BoW)</td><td>Text representation counting word occurrences, discarding word order and grammar. Implemented via CountVectorizer. Limitation: treats all words as unrelated.</td><td>Ch 7</td></tr>
+<tr><td>BERT</td><td>Bidirectional Encoder Representations from Transformers. Encoder-only transformer model. Bidirectional context. Trained with masked language modeling. Best for classification, NER, QA — not text generation.</td><td>Ch 18</td></tr>
+<tr><td>Bias (statistical)</td><td>Systematic error — model consistently over- or under-predicts. High bias = underfitting. Opposite of variance. Bias-variance tradeoff: reducing one tends to increase the other.</td><td>Ch 11</td></tr>
+<tr><td>Binomial distribution</td><td>Probability distribution for the number of successes in n independent Bernoulli trials with probability p. Mean = np, Variance = np(1−p).</td><td>Ch 11</td></tr>
+<tr><td>Central Limit Theorem (CLT)</td><td>The sampling distribution of the sample mean approaches normal as sample size n → ∞, regardless of the population distribution. Requires n ≥ 30 as a rule of thumb.</td><td>Ch 11</td></tr>
+<tr><td>Classification</td><td>Supervised learning task where the target is a category. Binary (2 classes) or multiclass (3+). Algorithms: Logistic Regression, Decision Trees, Random Forest, SVM, KNN, Naive Bayes.</td><td>Ch 12</td></tr>
+<tr><td>Clustering</td><td>Unsupervised learning — grouping observations by similarity without labels. K-Means: minimize within-cluster variance. DBSCAN: density-based, finds arbitrarily shaped clusters, handles noise.</td><td>Ch 4–6</td></tr>
+<tr><td>Coefficient of Variation (CV)</td><td>σ/μ × 100%. Relative measure of dispersion, allows comparison across variables with different units or scales.</td><td>Ch 11</td></tr>
+<tr><td>Collinearity / Multicollinearity</td><td>High correlation between predictor variables. Inflates standard errors, makes individual coefficients unreliable. Diagnosed with VIF (variance inflation factor); VIF &gt; 10 is concerning.</td><td>Ch 3</td></tr>
+<tr><td>Confusion Matrix</td><td>2×2 (or N×N) table showing TP, TN, FP, FN counts. Foundation for all classification metrics.</td><td>Ch 12</td></tr>
+<tr><td>Correlation</td><td>(Part 2/3) Pearson r: linear relationship, −1 to +1. Spearman ρ: rank-based, handles nonlinear monotonic. Correlation ≠ causation.</td><td></td></tr>
+<tr><td>Cross-validation</td><td>Model evaluation technique splitting data into k folds; train on k−1, validate on 1, rotate. Gives robust generalization estimate. Use StratifiedKFold for classification.</td><td>Ch 12</td></tr>
+<tr><td>DAX</td><td>Data Analysis Expressions — formula language for Power BI. Calculated column vs. measure distinction: columns evaluated at table level; measures evaluated at filter context.</td><td>Ch 17</td></tr>
+<tr><td>Decision Tree</td><td>Model splitting data recursively by feature thresholds to maximize class purity (Gini impurity or entropy). High variance when deep — prone to overfitting. Use max_depth or pruning.</td><td>Ch 12</td></tr>
+<tr><td>Dependency parsing</td><td>NLP technique identifying syntactic relationships between words using directed arcs. spaCy's default parse tree. Used for SVO (subject-verb-object) extraction.</td><td>Ch 18</td></tr>
+<tr><td>Dimensionality reduction</td><td>Reducing feature count while preserving information. PCA: linear, maximizes variance. t-SNE / UMAP: nonlinear, preserves local structure, used for visualization.</td><td>Ch 4–6</td></tr>
+<tr><td>Ensemble methods</td><td>Combining multiple models. Bagging: Random Forest (parallel, reduces variance). Boosting: Gradient Boosting / XGBoost (sequential, reduces bias and variance).</td><td>Ch 12</td></tr>
+<tr><td>Entropy (information)</td><td>H = −Σ p log₂p. Measures impurity in a set. A perfectly pure set has entropy = 0. Used as splitting criterion in decision trees.</td><td>Ch 12</td></tr>
+<tr><td>Exponential smoothing</td><td>Time series forecasting assigning exponentially decreasing weights to past observations. α near 1 = responds quickly to recent values. ETS (Error-Trend-Seasonality) framework extends this.</td><td>Ch 13</td></tr>
+<tr><td>F1 Score</td><td>Harmonic mean of precision and recall: 2×(P×R)/(P+R). Balances the two. Use when both false positives and false negatives matter. Preferred metric for imbalanced classes over accuracy.</td><td>Ch 12</td></tr>
+<tr><td>Feature engineering</td><td>(Parts 4, 10) Creating new features from existing ones. E.g., age = today − install_date; utilization = flow / capacity; rolling_mean_7d. Often more impactful than model choice.</td><td></td></tr>
+<tr><td>Fine-tuning</td><td>Adapting a pre-trained model (e.g., DistilBERT) to a specific task with a smaller domain-specific dataset. Requires far less labeled data than training from scratch.</td><td>Ch 18</td></tr>
+<tr><td>Gini impurity</td><td>1 − Σ pᵢ². Measures class mixture in a decision tree node. 0 = perfectly pure, 0.5 = maximum impurity (binary). sklearn default splitting criterion.</td><td>Ch 12</td></tr>
+<tr><td>GloVe</td><td>Global Vectors for Word Representation. Static word embeddings trained on global co-occurrence matrix. Captures semantic relationships: king − man + woman ≈ queen. Used by spaCy's md/lg models.</td><td>Ch 18</td></tr>
+<tr><td>GPT</td><td>Generative Pre-trained Transformer. Decoder-only architecture. Autoregressive: predicts next token. Excels at text generation. Contrast with BERT (encoder, classification).</td><td>Ch 18</td></tr>
+<tr><td>Heteroscedasticity</td><td>Non-constant variance in regression residuals. Violates OLS assumption. Visible in residual-vs-fitted plot as fan shape. Remedy: log-transform the target, use WLS, or use robust standard errors.</td><td>Ch 3</td></tr>
+<tr><td>Hyperparameter</td><td>Model setting set before training (e.g., k in KNN, max_depth in Decision Tree, C in Logistic Regression). Tuned via GridSearchCV or RandomizedSearchCV on training/validation data, never test.</td><td>Ch 12</td></tr>
+<tr><td>IQR (Interquartile Range)</td><td>Q3 − Q1. Robust spread measure, unaffected by outliers. Outlier rule: values outside [Q1 − 1.5×IQR, Q3 + 1.5×IQR] flagged as outliers. Boxplot whiskers extend to this boundary.</td><td>Ch 2</td></tr>
+<tr><td>Isolation Forest</td><td>Anomaly detection algorithm isolating observations by random feature splits. Anomalies are isolated quickly (short path length). Requires no labeled anomalies (unsupervised).</td><td>Ch 21</td></tr>
+<tr><td>K-Means clustering</td><td>Algorithm assigning n points to k clusters by minimizing within-cluster sum of squared distances to centroids. Requires specifying k; sensitive to scale (always StandardScaler first); assumes spherical clusters.</td><td>Ch 4–6</td></tr>
+<tr><td>KNN (K-Nearest Neighbors)</td><td>Non-parametric classification/regression based on k closest training examples in feature space. Lazy learner — no model training, just distance computation at predict time. Sensitive to scale and high dimensionality.</td><td>Ch 12</td></tr>
+<tr><td>LDA (Latent Dirichlet Allocation)</td><td>Generative probabilistic model for topic modeling. Assumes documents are mixtures of topics; topics are distributions over words. Number of topics k must be specified.</td><td>Ch 7</td></tr>
+<tr><td>Lemmatization</td><td>Reducing words to their dictionary base form using vocabulary and morphological analysis. "ran" → "run", "better" → "good". Requires a language model. More accurate than stemming.</td><td>Ch 7</td></tr>
+<tr><td>Log transformation</td><td>Applying ln(x) or log10(x) to a right-skewed variable. Compresses the range, can fix heteroscedasticity. Important: coefficients in a log-target regression are interpreted as percentage changes (multiply by 100).</td><td>Ch 3</td></tr>
+<tr><td>Logistic Regression</td><td>Classification model applying sigmoid to a linear combination: p = 1/(1+e^−z). Despite the name, it's a classifier. Coefficients are log-odds; exponentiate for odds ratios.</td><td>Ch 12</td></tr>
+<tr><td>MAE (Mean Absolute Error)</td><td>Average of |actual − predicted|. Robust to outliers. In the same units as the target. Easier to explain to stakeholders than RMSE.</td><td>Ch 3</td></tr>
+<tr><td>MAPE (Mean Absolute Percentage Error)</td><td>Average of |actual−predicted|/|actual| × 100. Useful for comparing forecast accuracy across different scales. Undefined when actual = 0.</td><td>Ch 13</td></tr>
+<tr><td>Named Entity Recognition (NER)</td><td>NLP task identifying and classifying named entities in text: PERSON, ORG, GPE, LOC, DATE, MONEY, etc. spaCy: doc.ents; visualized with displacy.</td><td>Ch 18</td></tr>
+<tr><td>Normal distribution</td><td>Symmetric bell curve defined by μ and σ. 68-95-99.7 rule: 68% within 1σ, 95% within 2σ, 99.7% within 3σ. Many statistical tests assume normality (check with QQ plot or Shapiro-Wilk).</td><td>Ch 11</td></tr>
+<tr><td>Null hypothesis (H₀)</td><td>Default assumption of no effect or no difference. The p-value is the probability of observing your data (or more extreme) if H₀ were true. Rejecting H₀ does not prove H₁.</td><td>Ch 11</td></tr>
+<tr><td>PCA (Principal Component Analysis)</td><td>Linear dimensionality reduction finding orthogonal axes (principal components) of maximum variance. Components are combinations of original features. Requires standardized data.</td><td>Ch 4–6</td></tr>
+<tr><td>Polysemy</td><td>A word with multiple meanings. "bank" (financial institution vs. river bank). Challenge for NLP. Solved by contextual embeddings (BERT) vs. static embeddings (Word2Vec/GloVe) which assign one vector per word.</td><td>Ch 18</td></tr>
+<tr><td>Precision</td><td>TP / (TP + FP). Of all positive predictions, how many were actually positive? Low precision = many false alarms. Prioritize precision when FP cost is high (e.g., fraud teams with limited investigation capacity).</td><td>Ch 12</td></tr>
+<tr><td>R² (R-squared)</td><td>Proportion of variance in Y explained by the model. 1 − RSS/TSS. NOT "explains 72% of maintenance costs" — explains 72% of the variance in costs. Can be negative on out-of-sample data.</td><td>Ch 3</td></tr>
+<tr><td>Random Forest</td><td>Ensemble of decision trees trained on bootstrap samples (bagging). Feature randomness reduces correlation between trees. Reduces variance vs. a single tree. feature_importances_ for variable importance.</td><td>Ch 12</td></tr>
+<tr><td>Recall (Sensitivity)</td><td>TP / (TP + FN). Of all actual positives, how many did the model catch? Low recall = missing real positives. Prioritize recall in safety-critical settings (missed anomalies, undetected fraud).</td><td>Ch 12</td></tr>
+<tr><td>Regularization</td><td>(Part 4/5) Adding penalty for large coefficients to prevent overfitting. L1 (Lasso, α×Σ|β|): drives some to exactly 0 (feature selection). L2 (Ridge, α×Σβ²): shrinks all coefficients, doesn't zero them. ElasticNet: combination.</td><td></td></tr>
+<tr><td>RMSE (Root Mean Squared Error)</td><td>√(Σ(actual−pred)²/n). Penalizes large errors more than MAE (squaring amplifies outliers). Same units as target.</td><td>Ch 3</td></tr>
+<tr><td>ROC-AUC</td><td>Area Under the Receiver Operating Characteristic curve. Plots TPR vs FPR at all thresholds. AUC = 0.5 is random; AUC = 1.0 is perfect. Threshold-independent measure of discrimination ability.</td><td>Ch 12</td></tr>
+<tr><td>Seasonality</td><td>Repeating pattern in a time series with fixed period. E.g., gas demand peaks every winter. Additive: effect is constant. Multiplicative: effect scales with level of the series.</td><td>Ch 13</td></tr>
+<tr><td>Self-attention</td><td>Core mechanism of Transformers. Each token attends to all other tokens simultaneously. Formula: Attention(Q,K,V) = softmax(QKᵀ/√dk) · V. Enables capturing long-range dependencies.</td><td>Ch 18</td></tr>
+<tr><td>Silhouette score</td><td>Clustering quality metric. For each point: (b−a)/max(a,b) where a = avg dist to same cluster, b = avg dist to nearest other cluster. Range −1 to +1; higher is better. Used to find optimal k.</td><td>Ch 4–6</td></tr>
+<tr><td>Standardization (Z-score scaling)</td><td>(x − μ)/σ. Centers at 0, scales to unit variance. Required before distance-based algorithms (KNN, K-Means, PCA, SVM). Does NOT change the shape of the distribution.</td><td>Ch 3</td></tr>
+<tr><td>Stationarity</td><td>Time series property: constant mean, constant variance, constant autocovariance over time. Required for ARIMA models. Test: Augmented Dickey-Fuller. Fix with differencing.</td><td>Ch 13</td></tr>
+<tr><td>Transfer learning</td><td>Using knowledge from a model trained on one task (e.g., BERT on Wikipedia) to improve performance on a related task with less data. Fine-tuning adapts the pre-trained weights to new labels.</td><td>Ch 18</td></tr>
+<tr><td>Transformer</td><td>Neural network architecture based entirely on self-attention, introduced 2017. Processes entire sequence in parallel (vs. RNNs sequentially). Foundation of BERT, GPT, and all modern LLMs.</td><td>Ch 18</td></tr>
+<tr><td>Type I / Type II Error</td><td>Type I: False Positive — rejecting H₀ when it's true. Controlled by α. Type II: False Negative — failing to reject H₀ when it's false. Controlled by statistical power (1−β). Reducing one increases the other.</td><td>Ch 11</td></tr>
+<tr><td>VADER</td><td>Valence Aware Dictionary and sEntiment Reasoner. Lexicon-based sentiment analysis tuned for social media. Returns neg, neu, pos, compound scores. Compound ≥ 0.05 = positive; ≤ −0.05 = negative.</td><td>Ch 7</td></tr>
+<tr><td>Variance (statistical)</td><td>Model sensitivity to training data fluctuations. High variance = overfitting. Bias-variance tradeoff: more complex models → lower bias, higher variance.</td><td>Ch 11</td></tr>
+<tr><td>Word2Vec</td><td>Neural network producing dense word embeddings. CBOW: predict word from context. Skip-Gram: predict context from word. Captures semantic similarity and analogy relationships in vector space.</td><td>Ch 18</td></tr>
+<tr><td>XGBoost</td><td>Extreme Gradient Boosting. Sequential ensemble building trees to correct previous errors. L1/L2 regularization built in. Handles missing values natively. Dominant algorithm in tabular ML competitions.</td><td>Ch 12</td></tr>
+</table></div>
+</article>

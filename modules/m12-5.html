@@ -1,0 +1,98 @@
+<article class="module" id="m12-5" data-ch="12" data-t="Exponential Smoothing">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Exponential Smoothing</h1>
+<p class="needs">Needs: <a href="#m12-4">Simple Moving Average (SMA)</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Write the simple exponential smoothing update and interpret alpha</li><li>Distinguish SES, Holt and Holt-Winters by what they model</li></ul></div>
+<p><strong>Exponential Smoothing</strong> fixes the SMA's equal-weight problem. Instead of weighting all k periods equally, it gives <em>exponentially decreasing weight</em> to older observations — recent data matters more, but nothing is ever completely forgotten.</p>
+<h3>Simple Exponential Smoothing (SES)</h3>
+<div class="math">Forecast:    ŷ_{t+1} = α × y_t + (1 − α) × ŷ_t
+
+Expanded:    ŷ_{t+1} = α × y_t + α(1−α) × y_{t-1} + α(1−α)² × y_{t-2} + …</div>
+<p>Where α (alpha) is the <strong>smoothing parameter</strong>, 0 &lt; α &lt; 1:</p>
+<ul>
+<li><strong>α close to 1</strong> (e.g., 0.9): Recent observations dominate; model reacts quickly; similar to Naïve when α=1</li>
+<li><strong>α close to 0</strong> (e.g., 0.1): Old observations have high influence; model is very smooth and slow to react; similar to SMA with large k when α→0</li>
+<li><strong>Optimal α</strong> is chosen by minimizing SSE on the training data (statsmodels does this automatically)</li>
+</ul>
+<div class="box analogy"><b>Plain-English Example: Tracing α Through Actual Prices</b>
+
+<p>Suppose prices over three days were $100, $110, $105, and you want to forecast Day 4.<br/><br/>
+<strong>With α = 0.9</strong> (reacts fast — almost only uses yesterday):<br/>
+  After Day 1: forecast = $100<br/>
+  After Day 2: forecast = 0.9 × $110 + 0.1 × $100 = $99 + $10 = <strong>$109</strong><br/>
+  After Day 3: forecast = 0.9 × $105 + 0.1 × $109 = $94.50 + $10.90 = <strong>$105.40</strong><br/>
+Day 4 prediction: ~$105 — closely tracks yesterday's close<br/><br/>
+<strong>With α = 0.1</strong> (slow — still remembering prices from weeks ago):<br/>
+  After Day 1: forecast = $100<br/>
+  After Day 2: forecast = 0.1 × $110 + 0.9 × $100 = $11 + $90 = <strong>$101</strong><br/>
+  After Day 3: forecast = 0.1 × $105 + 0.9 × $101 = $10.50 + $90.90 = <strong>$101.40</strong><br/>
+Day 4 prediction: ~$101 — barely moved despite seeing $110 and $105<br/><br/>
+Use high α when price movements are real signals you want to follow. Use low α when you want to ignore short-term noise.</p>
+</div>
+<h3>Holt's Method — Trend-Adjusted Exponential Smoothing</h3>
+<p>SES has no trend component — it always reverts toward the recent mean. <strong>Holt's method</strong> adds a second equation to track the trend:</p>
+<div class="math">Level:    Lₜ = α × yₜ + (1 − α) × (Lₜ₋₁ + Tₜ₋₁)
+Trend:    Tₜ = β × (Lₜ − Lₜ₋₁) + (1 − β) × Tₜ₋₁
+Forecast: ŷₜ₊ₕ = Lₜ + h × Tₜ</div>
+<p>Where α smooths the level and β smooths the trend. h is the forecast horizon.</p>
+<h3>Holt-Winters — Trend + Seasonality</h3>
+<p>Holt-Winters (also called Triple Exponential Smoothing) adds a third equation for seasonality. This is the most general exponential smoothing model:</p>
+<div class="math">Level:    Lₜ = α × (yₜ / Sₜ₋ₘ)  + (1 − α) × (Lₜ₋₁ + Tₜ₋₁)   # multiplicative version
+Trend:    Tₜ = β × (Lₜ − Lₜ₋₁)  + (1 − β) × Tₜ₋₁
+Seasonal: Sₜ = γ × (yₜ / Lₜ)    + (1 − γ) × Sₜ₋ₘ
+Forecast: ŷₜ₊ₕ = (Lₜ + h × Tₜ) × Sₜ₋ₘ₊ₕ</div>
+<div class="box analogy"><b>Plain-English Example: What Each Holt-Winters Equation Actually Does</b>
+
+<p>Imagine you run an ice cream shop. Sales grow slowly each year (trend) and spike every summer (seasonality).<br/><br/>
+<strong>Level (Lₜ)</strong> — "What are sales like right now, stripped of the seasonal effect?"<br/>
+If July always sells 2× the monthly average, you divide today's July sales by that 2× seasonal factor to get the "true" base level. Then you blend it with your previous estimate of the base level.<br/><br/>
+<strong>Trend (Tₜ)</strong> — "How fast is the base level growing?"<br/>
+If Level was $5,000 last month and $5,100 this month, the trend grew by $100. Holt-Winters blends this new trend reading with the old trend estimate.<br/><br/>
+<strong>Seasonal (Sₜ)</strong> — "What is the seasonal multiplier for this month of year?"<br/>
+If actual July sales are 2.1× the current level, and last year July was 1.95× the level, the seasonal index updates toward 2.1 — learning that summers are getting relatively bigger.<br/><br/>
+<strong>Forecast</strong> — combine them: take the trending level (base + slope × horizon), then multiply by the seasonal factor from the same month last year. The result is a prediction that accounts for both long-term growth and seasonal patterns.</p>
+</div>
+<h3>Implementation with statsmodels</h3>
+<pre><code>from statsmodels.tsa.holtwinters import SimpleExpSmoothing, ExponentialSmoothing
+
+# ── Method 1: Simple Exponential Smoothing ───────────────────────
+ses_model = SimpleExpSmoothing(train['price'], initialization_method='estimated').fit()
+ses_forecast = ses_model.forecast(len(test))
+print(f"SES — Optimal alpha: {ses_model.model.params['smoothing_level']:.4f}")
+
+# ── Method 2: Holt's (trend, no seasonality) ────────────────────
+holt_model = ExponentialSmoothing(
+    train['price'],
+    trend='add',
+    seasonal=None,
+    initialization_method='estimated'
+).fit()
+holt_forecast = holt_model.forecast(len(test))
+
+# ── Method 3: Holt-Winters (trend + seasonality) ─────────────────
+# Requires seasonal_periods to match your data frequency
+# For daily data with ~252 trading days per year, m=252
+# For monthly data, m=12; for quarterly, m=4
+hw_model = ExponentialSmoothing(
+    train['price'],
+    trend='add',
+    seasonal='add',
+    seasonal_periods=252,
+    initialization_method='estimated'
+).fit()
+hw_forecast = hw_model.forecast(len(test))
+
+# ── Compare visually ─────────────────────────────────────────────
+plt.figure(figsize=(14, 6))
+plt.plot(test.index, test['price'],    color='steelblue', lw=2,   label='Actual')
+plt.plot(test.index, ses_forecast,     color='gold',      lw=1.5, linestyle='--', label='SES')
+plt.plot(test.index, holt_forecast,    color='orange',    lw=1.5, linestyle='--', label="Holt's")
+plt.plot(test.index, hw_forecast,      color='tomato',    lw=1.5, linestyle='--', label='Holt-Winters')
+plt.title(f'{ticker} — Exponential Smoothing Methods vs. Actual')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig('04_exp_smoothing.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<div class="box p4"><b>Connection → <a href="#m12-4">Simple Moving Average (SMA)</a></b><p>SES replaces the equal weights of an SMA with geometrically declining weights.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>With alpha = 0.3, last forecast 100, last actual 110, what is the new forecast?</summary><p>0.3×110 + 0.7×100 = 103.</p></details><details><summary>Which smoothing method handles trend plus seasonality?</summary><p>Holt-Winters. SES handles level only; Holt adds trend.</p></details></div>
+</article>

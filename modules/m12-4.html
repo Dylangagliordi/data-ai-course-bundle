@@ -1,0 +1,60 @@
+<article class="module" id="m12-4" data-ch="12" data-t="Simple Moving Average (SMA)">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Simple Moving Average (SMA)</h1>
+<p class="needs">Needs: <a href="#m12-3">Naïve Forecasting</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute a simple moving average of window k</li><li>Explain the lag versus smoothness trade-off in choosing k</li></ul></div>
+<p>A <strong>Simple Moving Average (SMA)</strong> smooths out short-term noise by averaging the most recent k observations. It tracks the trend without being distracted by day-to-day volatility.</p>
+<h3>The SMA Formula</h3>
+<div class="math">SMA_t = (y_t + y_{t-1} + … + y_{t-k+1}) / k</div>
+<p>Each period, the window slides forward by one observation — the oldest value drops off and the newest is added.</p>
+<div class="box analogy"><b>SMA Sliding Window — Step by Step With Numbers</b>
+
+<p>Using the same 5 Apple prices (Mon $182, Tue $185, Wed $180, Thu $183, Fri $186) with k=3 (3-day window):</p>
+<div class="tbl"><table>
+<tr><th>Day</th><th>Price</th><th>SMA(3) Calculation</th><th>SMA(3) Value</th></tr>
+<tr><td>Mon</td><td>$182</td><td>—</td><td>NaN (not enough data yet)</td></tr>
+<tr><td>Tue</td><td>$185</td><td>—</td><td>NaN (need 3 days)</td></tr>
+<tr><td>Wed</td><td>$180</td><td>(182 + 185 + 180) / 3</td><td><strong>$182.33</strong></td></tr>
+<tr><td>Thu</td><td>$183</td><td>(185 + 180 + 183) / 3</td><td><strong>$182.67</strong> ← Mon's $182 dropped off, Thu's $183 added</td></tr>
+<tr><td>Fri</td><td>$186</td><td>(180 + 183 + 186) / 3</td><td><strong>$183.00</strong> ← Tue's $185 dropped off, Fri's $186 added</td></tr>
+</table></div>
+<p>The SMA used as a one-step-ahead forecast: to predict Friday's price, you use Thursday's SMA(3) = $182.67 (computed from Mon–Wed data, shifted forward by one day). The actual Friday price is $186, so the error = $3.33. The SMA smoothed out the Wed dip ($180) but it's always slightly behind — it can't react until the new price is already in.</p>
+</div>
+<h3>Choosing k (Window Size)</h3>
+<ul>
+<li><strong>Small k</strong> (e.g., k=5): Reacts quickly to changes; still noisy; good for short-term signals</li>
+<li><strong>Large k</strong> (e.g., k=50 or k=200): Very smooth; slow to react; reveals long-run trend</li>
+<li><strong>Common choices in finance:</strong> 5-day (1 trading week), 20-day (1 trading month), 50-day, 200-day</li>
+</ul>
+<div class="box trap"><b>The SMA Lag Problem</b>
+
+  An SMA always lags the actual series — it cannot react until the data has already changed. This means it will never catch turning points quickly. The larger k, the more lag. This is SMA's fundamental limitation for forecasting (vs. its use in signal analysis).
+</div>
+<h3>Implementation</h3>
+<pre><code># Compute multiple SMAs
+prices['SMA_5']   = prices['price'].rolling(window=5).mean()
+prices['SMA_20']  = prices['price'].rolling(window=20).mean()
+prices['SMA_50']  = prices['price'].rolling(window=50).mean()
+prices['SMA_200'] = prices['price'].rolling(window=200).mean()
+
+# Plot all SMAs
+plt.figure(figsize=(14, 6))
+plt.plot(prices.index, prices['price'],   color='steelblue', lw=1,   alpha=0.7, label='Actual Price')
+plt.plot(prices.index, prices['SMA_5'],   color='gold',      lw=1.5, label='SMA(5) — 1 week')
+plt.plot(prices.index, prices['SMA_20'],  color='orange',    lw=1.5, label='SMA(20) — 1 month')
+plt.plot(prices.index, prices['SMA_50'],  color='tomato',    lw=2,   label='SMA(50)')
+plt.plot(prices.index, prices['SMA_200'], color='purple',    lw=2,   label='SMA(200)')
+plt.title(f'{ticker} — Moving Averages', fontsize=14, fontweight='bold')
+plt.ylabel('Price ($)')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig('03_moving_averages.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+# Using SMA(20) as a one-step-ahead forecast on the test set:
+# forecast for each test day = SMA computed through the previous day
+sma20_forecast = prices['price'].rolling(window=20).mean().shift(1)
+sma20_test = sma20_forecast.loc[test.index]</code></pre>
+<div class="box p4"><b>Connection → <a href="#m12-3">Naïve Forecasting</a></b><p>SMA with k = 1 is exactly the naive forecast.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Compute the 3-period SMA for 10, 12, 14.</summary><p>(10+12+14)/3 = 12.</p></details><details><summary>What happens when you increase k?</summary><p>The line gets smoother but reacts later to turning points, because it averages more old data.</p></details></div>
+</article>

@@ -1,0 +1,267 @@
+<article class="module" id="m7-13" data-ch="7" data-t="NLP on Job Postings">
+<p class="crumb">Chapter 7 · Text into numbers</p><h1>NLP on Job Postings</h1>
+<p class="needs">Needs: <a href="#m8-1">The full pipeline</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Run the full pipeline on job postings</li><li>Interpret top terms critically</li></ul></div>
+<p>This lab applies the full NLP pipeline to a dataset of data/analytics job postings. We clean text, extract skills, compute TF-IDF, find similar postings, perform sentiment analysis on descriptions, and run LDA topic modeling to discover job categories.</p>
+<div class="box analogy">
+<b>Relevance to Presentation 4:</b> The AN306 P4 group project uses a 2026 US data/analytics/AI job postings dataset. This lab mirrors exactly what P4 requires — text preprocessing, TF-IDF vectorization, clustering job postings by skills, and NLP-based feature extraction.
+</div>
+<h3>Setup — Install and Import</h3>
+<pre><code># Install in Colab (quiet = suppress output)
+!pip install vaderSentiment pyLDAvis contractions -q
+
+import pandas as pd
+import numpy as np
+import re, string
+import matplotlib.pyplot as plt
+import matplotlib.cm as cm
+
+import nltk
+for pkg in ['punkt', 'punkt_tab', 'stopwords', 'wordnet', 'averaged_perceptron_tagger_eng']:
+    nltk.download(pkg, quiet=True)
+
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords, wordnet
+from nltk.stem import WordNetLemmatizer
+import nltk
+
+from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.decomposition import LatentDirichletAllocation
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+STOP_WORDS = set(stopwords.words('english'))
+lemmatizer  = WordNetLemmatizer()
+vader       = SentimentIntensityAnalyzer()
+
+print("All imports successful.")</code></pre>
+<h3>Cell 2 — Load and Preview Data</h3>
+<pre><code># Load job postings dataset
+# (replace with actual file path or Colab upload)
+# df = pd.read_csv('job_postings.csv')
+
+# --- Synthetic example for standalone testing ---
+jobs_data = [
+    {"title": "Data Scientist", "description": "Seeking a data scientist with expertise in Python, machine learning, TensorFlow, and statistical modeling. Experience with SQL and cloud platforms preferred."},
+    {"title": "Data Analyst", "description": "Looking for a data analyst skilled in SQL, Excel, Tableau, and Python. Must communicate insights clearly to non-technical stakeholders."},
+    {"title": "Machine Learning Engineer", "description": "ML engineer role requiring deep learning, PyTorch, model deployment, MLOps, Docker, and Kubernetes experience."},
+    {"title": "Business Intelligence Analyst", "description": "BI analyst position using Power BI, DAX, SQL Server, and data warehouse design to build executive dashboards."},
+    {"title": "NLP Engineer", "description": "Natural language processing engineer with BERT, transformers, text classification, and Python skills for AI product development."},
+    {"title": "Data Engineer", "description": "Data engineer to build ETL pipelines using Spark, Airflow, Kafka, dbt, and cloud data warehouses like Snowflake."},
+    {"title": "AI Research Scientist", "description": "Research scientist publishing peer-reviewed work in reinforcement learning, generative AI, and large language models."},
+    {"title": "Analytics Manager", "description": "Analytics manager to lead a team, define KPIs, present findings to C-suite executives, and drive data-driven decision making."},
+]
+df = pd.DataFrame(jobs_data)
+
+print(f"Dataset: {len(df)} job postings")
+print(df.head())</code></pre>
+<h3>Cell 3 — Full Text Preprocessing Pipeline</h3>
+<pre><code># --- Preprocessing functions (paste from Module 8.11) ---
+def clean_text(text):
+    if pd.isna(text): return ''
+    text = str(text).lower()
+    text = re.sub(r'&lt;[^&gt;]+&gt;', ' ', text)
+    text = re.sub(r'http\S+|www\.\S+', ' ', text)
+    text = text.translate(str.maketrans('', '', string.punctuation))
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text
+
+def _get_wn_pos(tag):
+    if tag.startswith('J'):   return wordnet.ADJ
+    elif tag.startswith('V'): return wordnet.VERB
+    elif tag.startswith('N'): return wordnet.NOUN
+    elif tag.startswith('R'): return wordnet.ADV
+    return wordnet.NOUN
+
+def preprocess(text, custom_stops=None):
+    stops = STOP_WORDS.copy()
+    if custom_stops: stops.update(custom_stops)
+    cleaned = clean_text(text)
+    tokens  = word_tokenize(cleaned)
+    tokens  = [t for t in tokens if t.isalpha() and t not in stops and len(t) &gt; 2]
+    pos_tags = nltk.pos_tag(tokens)
+    lemmas  = [lemmatizer.lemmatize(t, pos=_get_wn_pos(p)) for t, p in pos_tags]
+    return lemmas, ' '.join(lemmas)
+
+# Apply to descriptions
+# Custom stops: words universal to job ads but not discriminative
+job_stops = {'experience', 'required', 'skill', 'ability', 'must', 'will', 'work',
+             'team', 'strong', 'excellent', 'year', 'role', 'position', 'seeking'}
+
+results = df['description'].apply(lambda x: preprocess(x, job_stops))
+df['tokens']       = results.apply(lambda x: x[0])
+df['no_stopwords'] = results.apply(lambda x: x[1])
+df['token_count']  = df['tokens'].apply(len)
+
+print("Preprocessing complete.")
+print(df[['title', 'no_stopwords', 'token_count']].to_string())
+
+# Top 20 most common tokens across all job postings
+from collections import Counter
+all_tokens = [t for tokens in df['tokens'] for t in tokens]
+top20_tokens = Counter(all_tokens).most_common(20)
+print("\nTop 20 tokens across all postings:")
+for tok, cnt in top20_tokens:
+    print(f"  {tok:&lt;20} {cnt}")</code></pre>
+<h3>Cell 4 — TF-IDF Vectorization and Most Important Terms per Role</h3>
+<pre><code># --- TF-IDF ---
+tfidf = TfidfVectorizer(
+    max_features=200,
+    min_df=1,
+    ngram_range=(1, 2),    # unigrams and bigrams
+    sublinear_tf=True
+)
+
+tfidf_matrix = tfidf.fit_transform(df['no_stopwords'])
+vocab = tfidf.get_feature_names_out()
+tfidf_df = pd.DataFrame(tfidf_matrix.toarray(), columns=vocab, index=df['title'])
+
+print(f"TF-IDF matrix: {tfidf_df.shape}")
+
+# Most important terms per job title
+print("\n=== Top 5 TF-IDF terms per role ===")
+for title in df['title']:
+    top_terms = tfidf_df.loc[title].sort_values(ascending=False).head(5)
+    print(f"\n{title}:")
+    for term, score in top_terms.items():
+        if score &gt; 0:
+            print(f"  {term:&lt;30} {score:.4f}")
+
+# --- Pairwise cosine similarity heatmap ---
+import seaborn as sns
+
+sim_matrix = cosine_similarity(tfidf_matrix)
+sim_df = pd.DataFrame(sim_matrix, index=df['title'], columns=df['title'])
+
+fig, ax = plt.subplots(figsize=(10, 8))
+sns.heatmap(sim_df, annot=True, fmt='.2f', cmap='Blues',
+            xticklabels=True, yticklabels=True, ax=ax,
+            linewidths=0.5, linecolor='#2d3348')
+ax.set_title('Job Posting Cosine Similarity (TF-IDF)', fontsize=13)
+ax.tick_params(axis='x', rotation=45)
+plt.tight_layout()
+plt.savefig('job_similarity_heatmap.png', dpi=150)
+plt.show()
+
+# Most similar pair
+np.fill_diagonal(sim_matrix, 0)   # zero diagonal to find off-diagonal max
+flat_idx = np.argmax(sim_matrix)
+row, col = np.unravel_index(flat_idx, sim_matrix.shape)
+print(f"\nMost similar pair: '{df['title'].iloc[row]}' and '{df['title'].iloc[col]}'")
+print(f"Cosine similarity: {sim_matrix[row, col]:.4f}")</code></pre>
+<h3>Cell 5 — Sentiment Analysis on Job Descriptions</h3>
+<pre><code># --- VADER sentiment on raw (not cleaned) descriptions ---
+# Use original text — VADER needs capitalization and punctuation signals
+
+def score_sentiment(text):
+    scores = vader.polarity_scores(str(text))
+    label = ('POSITIVE' if scores['compound'] &gt;= 0.05
+             else 'NEGATIVE' if scores['compound'] &lt;= -0.05
+             else 'NEUTRAL')
+    return pd.Series({
+        'vader_pos':      scores['pos'],
+        'vader_neg':      scores['neg'],
+        'vader_compound': scores['compound'],
+        'vader_label':    label
+    })
+
+sentiment = df['description'].apply(score_sentiment)
+df = pd.concat([df, sentiment], axis=1)
+
+print("=== Sentiment Scores by Job Title ===")
+print(df[['title', 'vader_compound', 'vader_label']].to_string())
+
+# Note: job descriptions tend to be neutral-to-positive
+# (they're aspirational, not emotional)
+print("\n\nSentiment distribution:")
+print(df['vader_label'].value_counts())
+
+# Most and least positively worded postings
+print(f"\nMost positive: {df.loc[df['vader_compound'].idxmax(), 'title']}")
+print(f"              compound={df['vader_compound'].max():.4f}")
+print(f"\nLeast positive: {df.loc[df['vader_compound'].idxmin(), 'title']}")
+print(f"               compound={df['vader_compound'].min():.4f}")</code></pre>
+<h3>Cell 6 — LDA Topic Modeling</h3>
+<pre><code># --- LDA: discover latent themes in job descriptions ---
+# Use CountVectorizer (count data, not TF-IDF)
+cv = CountVectorizer(
+    max_features=150,
+    min_df=1,
+    stop_words='english'
+)
+dtm = cv.fit_transform(df['no_stopwords'])
+cv_vocab = cv.get_feature_names_out()
+
+# With only 8 documents, 3 topics is reasonable
+n_topics = 3
+
+lda = LatentDirichletAllocation(
+    n_components=n_topics,
+    learning_method='batch',  # 'batch' better for small datasets
+    random_state=42,
+    max_iter=50
+)
+lda.fit(dtm)
+
+# --- Print top words per topic ---
+print("=== LDA Topics ===")
+for topic_idx, topic_weights in enumerate(lda.components_):
+    top_indices = topic_weights.argsort()[::-1][:8]
+    top_words = [cv_vocab[i] for i in top_indices]
+    print(f"Topic {topic_idx}: {', '.join(top_words)}")
+
+# --- Document-topic distribution ---
+doc_topics = lda.transform(dtm)
+df['dominant_topic'] = doc_topics.argmax(axis=1)
+df['topic_confidence'] = doc_topics.max(axis=1).round(3)
+
+print("\n=== Document-Topic Assignments ===")
+print(df[['title', 'dominant_topic', 'topic_confidence']].to_string())
+
+# --- Visualize topic distributions as stacked bar ---
+topic_df = pd.DataFrame(doc_topics.round(3),
+                         columns=[f'Topic {i}' for i in range(n_topics)],
+                         index=df['title'])
+topic_colors = ['#7c8ff5', '#56d9b0', '#f59e45']
+
+ax = topic_df.plot(
+    kind='barh', stacked=True, figsize=(10, 6),
+    color=topic_colors, alpha=0.85
+)
+ax.set_xlabel('Topic Proportion')
+ax.set_title('Document-Topic Distributions (LDA)')
+ax.set_facecolor('#161922')
+ax.figure.patch.set_facecolor('#0f1117')
+ax.tick_params(colors='#94a3b8')
+ax.legend(loc='lower right', facecolor='#161922', labelcolor='#e2e8f0')
+plt.tight_layout()
+plt.savefig('lda_topics.png', dpi=150)
+plt.show()
+
+print("\nInterpretation: assign human labels to each topic based on its top words.")
+print("Example: Topic 0 (python, machine, learning) → 'ML Engineering'")
+print("         Topic 1 (sql, data, analyst) → 'Data Analysis'")
+print("         Topic 2 (nlp, language, model) → 'AI/NLP Research'")</code></pre>
+<div class="box analogy">
+<b>Lab 8 Checklist:</b>
+<ul>
+<li>✓ All imports successful (vaderSentiment, pyLDAvis, contractions installed)</li>
+<li>✓ Pipeline uses raw string <code>r'\W+'</code> in any regex split (not <code>'W+'</code>)</li>
+<li>✓ Stopword column named <code>no_stopwords</code> throughout (not <code>no_sw_msg</code>)</li>
+<li>✓ Function bodies correctly indented (4 spaces relative to <code>def</code>)</li>
+<li>✓ <code>.transform()</code> used for query documents / test data (not <code>fit_transform</code>)</li>
+<li>✓ LDA uses CountVectorizer (count data), not TfidfVectorizer</li>
+<li>✓ VADER applied to <em>original</em> (not over-cleaned) text</li>
+<li>✓ Negation words ("not", "no", "never") NOT in stopwords if sentiment is the goal</li>
+<li>✓ Topics labeled with human-readable names after inspecting top words</li>
+<li>✓ All three visualizations: similarity heatmap, sentiment scores, topic distributions</li>
+</ul>
+</div>
+
+<p>
+Chapter 21 of 16
+Next: Advanced NLP Lab →
+</p>
+<div class="box p4"><b>Connection → <a href="#m8-1">The full pipeline</a></b><p>The Presentation 4 capstone is this lab with clustering added.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What do you inspect first after vectorising postings?</summary><p>Vocabulary size, the most frequent terms, sparsity, and whether boilerplate dominates.</p></details><details><summary>The top TF-IDF term in every cluster is "experience". What does that tell you?</summary><p>It is a generic term that does not separate clusters. Add it to a custom stopword list or lower max_df.</p></details></div>
+</article>

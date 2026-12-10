@@ -1,0 +1,60 @@
+<article class="module" id="m19-3" data-ch="19" data-t="Sampling Distributions">
+<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Sampling Distributions</h1>
+<p class="needs">Needs: <a href="#m1-6c">Bootstrap and resampling: inference without assumptions</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Describe a sampling distribution</li><li>State how the standard error shrinks with n</li></ul></div>
+<p>This is the <strong>single most important concept in statistics</strong>. Everything — confidence intervals, p-values, hypothesis tests — builds on this idea.</p>
+<h3>The Setup</h3>
+<p>Imagine a <strong>population</strong> — say, all U.S. adults. We want to know what proportion (p) support a policy. We can't ask everyone, so we take a <strong>sample</strong> and compute p̂ (p-hat), the sample proportion.</p>
+<div class="box analogy">
+<b>Key Insight:</b> If we took 1,000 different random samples from the same population, each sample would give a slightly different p̂. The distribution of <em>all those p̂ values</em> is called the <strong>sampling distribution</strong>.
+</div>
+<h3>What a Dot on a Dotplot Represents</h3>
+<p>When we simulate a sampling distribution (by taking many samples), each dot on a dotplot = <strong>one sample's statistic</strong>. It's not a data point — it's a summary of an entire sample.</p>
+<div class="box analogy"><b>Simulation Example</b>
+
+<p>Population: 60% of cats are right-pawed. We take 1,000 samples of n=42 cats each.</p>
+<ul>
+<li>Sample 1: 25/42 = 0.595 → one dot at 0.595</li>
+<li>Sample 2: 27/42 = 0.643 → one dot at 0.643</li>
+<li>Sample 3: 23/42 = 0.548 → one dot at 0.548</li>
+<li>... 1,000 dots form a bell-shaped distribution centered near 0.60</li>
+</ul>
+</div>
+<h3>Key Properties of Sampling Distributions</h3>
+
+<p><strong>For a sample proportion p̂:</strong></p>
+<div class="math">Center of sampling distribution
+Mean of p̂ = p  (the true population proportion)</div>
+<div class="math">Spread of sampling distribution
+SE(p̂) = √[ p(1−p) / n ]</div>
+<div class="box analogy">
+<b>💡 Simple Example — What n Does to SE:</b><br/>
+    Suppose p = 0.5 (a coin). Watch what doubling n does:<br/>
+    • n = 100: SE = √(0.5 × 0.5 / 100) = √0.0025 = <strong>0.05</strong> — your estimates typically land within ±5% of 0.5<br/>
+    • n = 400: SE = √(0.5 × 0.5 / 400) = √0.000625 = <strong>0.025</strong> — now within ±2.5%<br/>
+    You quadrupled the sample size to halve the SE. Precision grows with the <em>square root</em> of n, not n itself — going from n=100 to n=400 (4× bigger) only cuts SE in half. That's why polling is expensive: cutting margin of error in half requires 4× as many respondents.
+  </div>
+<p><strong>What this tells us:</strong></p>
+<ul>
+<li>Larger samples → <strong>smaller SE</strong> → sampling distribution is narrower → better estimates</li>
+<li>The sample proportion p̂ tends to be close to the true p</li>
+<li>Larger bags of M&amp;Ms (larger n) → smaller SE, more consistent estimates</li>
+</ul>
+
+<h3>Central Limit Theorem (CLT)</h3>
+<p>The <strong>Central Limit Theorem</strong> is one of the most remarkable facts in mathematics:</p>
+<div class="box analogy">
+<b>CLT Statement:</b> When sample size n is large enough, the sampling distribution of a sample proportion (or sample mean) is approximately <strong>normal</strong>, regardless of the shape of the original population distribution.
+</div>
+<p><strong>When is n "large enough" for proportions?</strong> Check both conditions:</p>
+<div class="math">CLT Conditions for Proportions
+np ≥ 10   AND   n(1−p) ≥ 10</div>
+<div class="box analogy"><b>From STA 296 Final Review Q3</b>
+
+<p>Population proportion = 0.65, sample size = 25.</p>
+<p>Check: np = 25 × 0.65 = 16.25 ✓ ≥ 10. n(1−p) = 25 × 0.35 = 8.75 ✗ &lt; 10.</p>
+<p><strong>Answer: No</strong>, the sample size is not large enough for CLT to apply.</p>
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-6c">Bootstrap and resampling: inference without assumptions</a></b><p>The bootstrap simulates the sampling distribution from one sample.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is a sampling distribution?</summary><p>The distribution of a statistic (for example the mean) over many samples of the same size.</p></details><details><summary>Sample mean with s = 10 and n = 25: standard error?</summary><p>SE = 10/√25 = 2.</p></details></div>
+</article>

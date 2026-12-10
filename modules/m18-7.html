@@ -1,0 +1,115 @@
+<article class="module" id="m18-7" data-ch="18" data-t="NLP vs. GenAI — Predictive vs. Generative Thinking">
+<p class="crumb">Chapter 18 · NLP deep dive</p><h1>NLP vs. GenAI — Predictive vs. Generative Thinking</h1>
+<p class="needs">Needs: <a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Contrast predictive NLP with generative AI</li><li>Choose which fits a task</li></ul></div>
+<div class="box analogy"></div>
+<p>This module covers one of the most practically important conceptual frameworks for anyone building NLP systems today — a framework developed by the team that makes spaCy, the library you've been using throughout this course.</p>
+<div class="box trap">
+<b>The key insight from explosion.ai:</b> "When all you have is ChatGPT, all problems look like LLM problems." There's a critical difference between using AI for <em>communication</em> vs. using it for <em>computation</em>.
+</div>
+<h3>The Generative vs. Predictive Distinction</h3>
+
+<h3>🗣 Generative AI (Computers ↔ Humans)</h3>
+<p>ChatGPT, Claude, Gemini. The <em>output</em> is text meant to be read and evaluated by a human. The human is the final judge of correctness.</p>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>Write a summary of this document</li>
+<li>Answer this customer question</li>
+<li>Draft a reply to this email</li>
+<li>Explain why this code is failing</li>
+</ul>
+<p>The human reads the output and decides if it's good. Quality is subjective.</p>
+
+<h3>🔧 Predictive AI / Classical NLP (Computers ↔ Computers)</h3>
+<p>NER, classification, extraction, clustering. The <em>output</em> is a structured prediction fed directly into another system. No human reads it — it goes straight into a database or triggers an action.</p>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>Classify this work order as URGENT / ROUTINE</li>
+<li>Extract all entity names from this contract</li>
+<li>Route this customer complaint to the right department</li>
+<li>Flag this sensor reading as ANOMALY or NORMAL</li>
+</ul>
+<p>The output is a label, a list, a score. Quality is objective and measurable (precision/recall/F1).</p>
+
+<h3>Why This Distinction Matters for Production Systems</h3>
+<pre><code># Scenario: Classify pipeline work orders as URGENT or ROUTINE
+
+# Option A: Use an LLM (generative approach)
+import openai
+def classify_llm(work_order: str) -&gt; str:
+    response = openai.chat.completions.create(
+        model="gpt-4",
+        messages=[{"role": "user", "content": f"Is this work order URGENT or ROUTINE?\n\n{work_order}"}]
+    )
+    return response.choices[0].message.content
+# Problems:
+# - $0.03/classification × 10,000 work orders/month = $300/month vs. $0 for a local model
+# - Response: "Based on the description, this appears to be URGENT..." (need to parse!)
+# - 2-3 second latency per call; not suitable for real-time systems
+# - Text is sent to OpenAI's servers (data privacy concern for regulated industries)
+# - Non-deterministic: same input can get different outputs on different runs
+
+# Option B: Train a text classifier (predictive approach)
+from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+import pandas as pd
+
+# After labeling ~200 work orders (1-2 hours of annotation work):
+work_orders = [
+    ("gas smell reported by homeowner near milepost 42", "URGENT"),
+    ("routine valve inspection due per 6-month schedule", "ROUTINE"),
+    ("pressure drop 15% below normal at station 7", "URGENT"),
+    ("update station logbook with monthly readings", "ROUTINE"),
+    # ... 196 more labeled examples
+]
+df = pd.DataFrame(work_orders, columns=["text", "label"])
+X, y = df["text"], df["label"]
+
+pipeline = Pipeline([
+    ("tfidf", TfidfVectorizer(ngram_range=(1,2))),
+    ("clf", LogisticRegression(C=1.0))
+])
+pipeline.fit(X, y)
+
+# Production characteristics:
+# - $0 per inference (runs locally)
+# - &lt;1ms latency (1000x faster)
+# - Deterministic (same input → same output every time)
+# - No data leaves your servers
+# - 94% accuracy on held-out test set (measurable, auditable)</code></pre>
+<div class="box analogy">
+<b>The explosion.ai framework in practice:</b> Use LLMs to <em>build</em> NLP systems, not only <em>as</em> NLP systems.
+  <ul>
+<li><strong>Use an LLM to generate training data:</strong> "Here are 10 URGENT work orders and 10 ROUTINE ones. Generate 50 more examples of each in the same style." Label 200 examples in minutes, not days</li>
+<li><strong>Use an LLM to annotate examples:</strong> GPT-4 can label training data at 85–90% human accuracy. Use it to bootstrap a dataset, then train a cheap local classifier</li>
+<li><strong>Use a small trained model in production:</strong> A DistilBERT fine-tuned on 1,000 examples often matches GPT-4 accuracy at 1/1000th the cost and 100x the speed</li>
+</ul>
+</div>
+<h3>The Six Qualities of Production NLP (Explosion.ai)</h3>
+
+<h3>🧩 Modular</h3>
+<p>Each component does one thing well and can be replaced independently. The NER model and the sentiment model are separate units, not one monolithic LLM call.</p>
+
+<h3>🔍 Transparent</h3>
+<p>You can inspect what the system is doing at every step. Black-box LLMs fail here — you can't audit why they made a particular prediction.</p>
+
+<h3>📊 Explainable</h3>
+<p>You can explain predictions to stakeholders. "It was classified URGENT because it matched these keywords at these TF-IDF weights" vs. "the neural network said so."</p>
+
+<h3>🔒 Data-Private</h3>
+<p>Proprietary text never leaves your infrastructure. Critical for regulated industries (FERC-regulated natural gas pipelines have strict data handling rules).</p>
+
+<h3>✅ Reliable</h3>
+<p>Deterministic output. Same input → same output. No "hallucinations." You can write unit tests for your NLP pipeline.</p>
+
+<h3>💰 Affordable</h3>
+<p>Runs on a CPU. Free to infer. A logistics company processing 1M documents/day can't pay $30K/day in API fees.</p>
+
+<blockquote>
+"Working prototypes are the best arguments." — Explosion.ai<br/><br/>
+<small>Don't debate whether an LLM or a classical model is better in the abstract. Build both. Measure them. The one with better F1 on your test set wins, regardless of its provenance.</small>
+</blockquote>
+<div class="box p4"><b>Connection → <a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a></b><p>Choosing the method follows the same reasoning.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>A task needs the same label set every time: classify tickets into 5 types. Which approach?</summary><p>Predictive NLP (a trained classifier): consistent, cheap and measurable.</p></details><details><summary>A task needs a drafted reply. Which approach?</summary><p>Generative AI, with human review.</p></details></div>
+</article>

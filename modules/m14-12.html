@@ -1,0 +1,56 @@
+<article class="module" id="m14-12" data-ch="14" data-t="Code: Linear Regression vs Random Forest on the Same Data">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Code: Linear Regression vs Random Forest on the Same Data</h1>
+<p class="needs">Needs: <a href="#m14-3">Do All Models Start Linear Mathematically?</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compare linear regression and a random forest on the same data</li><li>Observe extrapolation behaviour</li></ul></div>
+<p>Seeing how the models think differently through Python output</p>
+
+<h3>The Scenario</h3>
+<p>Give both models the same three training points — including a sudden spike at X=3 — and ask them to predict both within the training range (X=1,2,3) and beyond it (X=4). The divergence reveals their mathematical difference.</p>
+<div class="math">Training data:
+X = 1 → y = 10   (small, low)
+X = 2 → y = 20   (medium, still low)
+X = 3 → y = 100  (sudden spike!)</div>
+
+<h3>The Code</h3>
+<pre>import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+
+# Training data: 3 points with a sudden spike at X=3
+X_train = np.array([[1], [2], [3]])
+y_train = np.array([10, 20, 100])
+
+# Train both models
+linear_model = LinearRegression().fit(X_train, y_train)
+forest_model  = RandomForestRegressor(
+    n_estimators=10, random_state=42
+).fit(X_train, y_train)
+
+# Predict for X = 1, 2, 3 (seen) and X = 4 (unseen)
+X_test = np.array([[1], [2], [3], [4]])
+pred_lr = linear_model.predict(X_test)
+pred_rf = forest_model.predict(X_test)
+
+for x, lr, rf in zip([1,2,3,4], pred_lr, pred_rf):
+    print(f"X={x}  |  Linear: {lr:.1f}  |  RF: {rf:.1f}")</pre>
+
+<h3>Output Breakdown — Each Prediction Explained</h3>
+<div class="tbl"><table>
+<tr><th>X Input</th><th>True Y</th><th>Linear Reg.</th><th>Random Forest</th></tr>
+<tr><td>X = 1</td><td>10</td><td>−1.7 ❌</td><td>23.0 (closer)</td></tr>
+<tr><td>X = 2</td><td>20</td><td>43.3 ❌</td><td>26.0 (closer)</td></tr>
+<tr><td>X = 3</td><td>100</td><td>88.3 (close)</td><td>75.0 (pulled down)</td></tr>
+<tr><td>X = 4</td><td>Unknown</td><td>133.3 (extrapolates ↑)</td><td>75.0 (ceiling — can't go higher)</td></tr>
+</table></div>
+
+<h3>Why Each Model Produced These Numbers</h3>
+<h3>Linear Regression — Distorted by the Spike</h3>
+<p>Linear Regression is forced to draw ONE straight line through all three points. Because of the massive spike to 100 at X=3, the best-fit line tilts sharply upward. To preserve a straight line from low-left to high-right, the starting point of the line gets dragged below zero — that's why X=1 predicts -1.7, even though the real answer is 10. The model sacrificed accuracy at X=1 and X=2 to fit the overall slope.</p>
+<h3>Random Forest — Isolated the Spike</h3>
+<p>Random Forest doesn't draw lines. It boxes the data. It essentially decided: "X values around 1–2 → average to roughly 23. X value at 3 → average that region to 75 (not 100 because averaging across trees dampens single points)." Each region is treated independently. The spike at X=3 doesn't warp the predictions at X=1.</p>
+<h3>Extrapolation (X=4)</h3>
+<p>Linear Regression applies its slope and predicts 133.3 — it has no concept of a ceiling. Random Forest has no training data at X=4, so it assigns X=4 to the highest-valued region it knows (the X=3 box) and predicts 75.0. It literally cannot output anything higher than it saw in training.</p>
+<div class="box trap">Neither model is "right" here — the best model depends entirely on what the true relationship is. If the data truly keeps rising past X=3, Linear Regression is better. If X=3 was an outlier and the relationship normally plateaus, Random Forest is better. <strong>Knowing your data's real underlying shape is what determines model selection.</strong></div>
+<div class="box p4"><b>Connection → <a href="#m14-3">Do All Models Start Linear Mathematically?</a></b><p>Shows the earlier claim in output.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Predict at X = 4 beyond training data X = 1..3: which model keeps trending?</summary><p>Linear regression extrapolates the line; the forest returns roughly the last leaf value.</p></details><details><summary>Which would you use for forecasting growth beyond past values?</summary><p>A model that can extrapolate (linear or a time-series model), not a plain forest.</p></details></div>
+</article>

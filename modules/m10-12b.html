@@ -1,0 +1,221 @@
+<article class="module" id="m10-12b" data-ch="10" data-t="Two Setups, One Architecture: Good Actor vs. Bad Actor">
+<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<h1>Two Setups, One Architecture: Good Actor vs. Bad Actor</h1>
+<div class="objectives"><b>Objectives</b><ul>
+  <li>Describe the end-to-end practical setup for running open-weight models locally without weight modification risk</li>
+  <li>Compare the good-actor and bad-actor configurations of the three-loop architecture and identify where they diverge</li>
+  <li>Explain why the dual-use risk in this stack is concentrated in domain data and verifier choice, not in the loop architecture itself</li>
+  <li>Use the closed-API vs. open-weight distinction to explain why developer pressure toward open-weight models is structurally predictable</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-10a">m10-10a (verifier wall, GRPO, abliteration)</a>, <a href="#m10-11a">m10-11a (Loop A/B/C, model state, reward hacking)</a>, <a href="#m10-12a">m10-12a (verification funnel, Best-of-N, proxy testing)</a></p>
+
+<h2>The same machine, two different drivers</h2>
+<p>Everything in Ch. 10 describes one architecture: a three-loop system where Loop A optimizes hardware kernels, Loop B runs research experiments with human oversight, and Loop C fine-tunes specialist models on verified data. The architecture is neutral. What it produces depends entirely on two things: (1) what domain data you feed into it, and (2) what your verifier scores as "correct."</p>
+
+<p>A system that scores GPU kernel speed is a compute optimizer. A system that scores whether a phishing email evaded a spam filter is a phishing generator. The loops are identical. The verifier is different. This is the dual-use structure — not a hypothetical or a future risk, but a direct consequence of how the loop works, and understanding it clearly is the first step to reasoning about which setups are viable and why.</p>
+
+<h2>The good-actor setup: free near-frontier models that won’t change weights on you</h2>
+<p>The practical goal for a legitimate builder is: access to capable models at low recurring cost, with stable weights you control, running on hardware you own or can rent on demand. Here is the full end-to-end stack that achieves this.</p>
+
+<div class="math">
+<pre>
+PHASE 1 — Model selection (download once, serve indefinitely)
+
+Target: open-weight models in the 7B-14B parameter range
+Why: 7B-14B at 4-bit quantization fits on a single consumer GPU (16-24GB VRAM)
+     Capable enough for domain-specific tasks after fine-tuning
+     Small enough to run full training on a rented H100 for $10-30/session
+
+Best current options (open-weight, permissive license, stable weights):
+  Mistral 7B / Mistral-Nemo-12B — strong general-purpose base
+  Llama 3.1 8B / 70B — Meta's open-weight release, broad community tooling
+  Qwen 2.5 7B / 14B — strong on code and structured output tasks
+  Phi-3.5 mini 3.8B — extremely efficient, good for edge deployment
+
+What "won't change weights on you" means:
+  You downloaded the GGUF file. It lives on your disk.
+  The weights are fixed unless YOU run a fine-tuning job.
+  No company can silently update, retrain, or capability-cap your local copy.
+  Compare: GPT-4o updated silently in May 2024; developers noticed behavioral
+  changes but had no recourse because they own no weights.
+
+PHASE 2 — Serving layer (local inference)
+
+Tool: llama.cpp or Ollama (wraps llama.cpp with an API server)
+Format: 4-bit GGUF (quantized from the base 16-bit weights)
+  → 7B model at 4-bit: ~4GB on disk, ~5GB VRAM
+  → Runs on a 8GB GPU (RTX 3060), 24GB GPU (RTX 3090/4090), or Apple M-series
+
+What you get:
+  OpenAI-compatible REST API at localhost:11434
+  Any code that calls the OpenAI API can point to your local server instead
+  No tokens consumed, no rate limits, no per-call cost
+  Latency: 20-80 tokens/sec on a 4090 (fast enough for most agentic workflows)
+
+PHASE 3 — Fine-tuning layer (run on demand, not continuously)
+
+Tool: Unsloth + QLoRA (LoRA adapter on a 4-bit frozen base)
+Compute: rent a single H100 for $2-4/hour via RunPod, Vast.ai, or Lambda Labs
+Duration: 7B model fine-tuning run = 2-6 hours = $4-24 per training run
+Result: a LoRA adapter (~100MB file) that you merge back into your GGUF
+
+The LoRA adapter is the only file that changes. Base weights stay frozen.
+Merge once at the end. Serve the merged GGUF locally.
+You are now running a domain-tuned model at zero ongoing cost.
+
+PHASE 4 — Loop B data collection (ongoing, manual gate)
+
+Loop B: when your domain specialist produces an output that's wrong or incomplete,
+  → You correct it
+  → (prompt, correction) pair becomes a new SFT training example
+  → Accumulate 200-500 examples → trigger a new fine-tuning run
+  → Loop C: new LoRA adapter improves the specialist
+
+This is a flywheel you control entirely from your own hardware and rented compute.
+No API dependency. No weight changes you didn't trigger.
+</pre>
+</div>
+
+<div class="box analogy"><b>Analogy &mdash; why open-weight is like owning a physical tool vs. a subscription</b>
+<p>A closed-API model is a subscription to a service: the provider can change the terms, update the tool, or shut it down. You pay per use. You have no copy. An open-weight model is more like buying a physical tool: you paid once to download it, it works without an internet connection, and no one can change what's on your disk without your running a training job. The analogy breaks down in one place: the tool can be improved with effort (fine-tuning), which a physical hammer cannot. But the core ownership property holds: stable weights = stable behavior = predictable tool.</p>
+</div>
+
+<h2>The bad-actor setup: autonomous R&amp;D for harmful applications</h2>
+<p>The bad-actor configuration uses the same loop architecture with three key differences: (1) the verifier is redesigned to score harmful output quality, (2) abliteration is applied to remove refusal behavior from the base model, and (3) Loop B's human approval gate is either removed or automated with a proxy evaluator.</p>
+
+<div class="math">
+<pre>
+BAD-ACTOR CONFIGURATION
+
+Base model: same open-weight models (Mistral, Llama, Qwen)
+  → No capability difference from the good-actor base
+  → Open-weight is chosen for the same reason: no provider can intervene
+
+Step 1 — Abliteration
+  Run orthogonal activation steering on the base model
+  Subtract the "refusal direction" from the residual stream
+  Result: model complies with prompts it would otherwise refuse
+  Cost: runs in &lt;1 hour on the target model, requires small calibration set
+  What it does NOT do: add capability, improve reasoning, enable new knowledge
+  What it DOES do: remove the filter that blocks harmful output generation
+
+Step 2 — Domain data for harmful verifier
+  Phishing: verifier scores whether email evades spam classifier (automated)
+  Malware: verifier runs code in a sandbox, scores whether AV detection triggers
+  Exploit generation: verifier tests payload against target version of software
+  CBRN synthesis: verifier is harder to automate — often the bottleneck
+
+Step 3 — Loop A (kernel optimization) — OPTIONAL
+  Good actor uses Loop A to get more compute for legitimate training
+  Bad actor uses Loop A for the same reason: more efficient training runs
+  → This is where the architectures are most similar
+  → The kernel optimizer doesn't know what the outer loop is for
+
+Step 4 — Loop B WITHOUT human gate
+  Replace human approval with a proxy evaluator
+  Proxy: a second LLM that scores output quality on the harmful task
+  Problem: this is the verifier wall again — if the proxy can't distinguish
+  good harmful output from bad harmful output, the loop drifts
+  Result: the absence of a reliable automated verifier is the main
+  technical bottleneck for bad actors in novel-domain harmful generation
+
+Step 5 — Loop C: recursive fine-tuning
+  Verified harmful outputs become (prompt, response) pairs
+  New SFT/GRPO runs incrementally improve the specialist
+  The flywheel runs the same way as the good-actor version
+  Risk ceiling: bounded by the verifier quality (same as good actor)
+</pre>
+</div>
+
+<h2>Where the setups differ — and why</h2>
+<p>The architectures look nearly identical from a systems perspective. The differences that matter are not in the loop structure but in what the verifier can score and what happens at the Loop B gate.</p>
+
+<div class="math">
+<pre>
+COMPARISON TABLE
+
+                        GOOD ACTOR              BAD ACTOR
+                        ----------              ---------
+Base model              Same open-weight        Same open-weight
+Abliteration            Optional / no           Required
+  (why)                 Aligned models work     Aligned models refuse
+                        fine for coding         harmful task prompts
+
+Loop A verifier         Hardware clock          Hardware clock
+  (identical)           Objective, automated    Objective, automated
+
+Loop B gate             Human reviews           Proxy LLM or removed
+  (biggest diff)        Low automation ceiling  Verifier wall hits here
+                        Prevents bad loops      No reliable automated
+                                                grade for most novel tasks
+
+Loop C training data    Legitimate domain       Harmful task outputs
+  (the actual diff)     Booking dialogues       Malware, phishing, etc.
+                        Code reviews            Exploit payloads
+                        Clinical notes          Synthesis instructions
+
+Verifier for Loop C     Deterministic checks    Domain-specific, often
+                        (compiler, DB, tests)   manual or unreliable
+
+Hosting                 Local GPU + rented      Same (rented compute
+                        H100 on demand          behind VPN or in
+                                                jurisdictions with no
+                                                enforcement)
+
+Cost structure          Same                    Same
+
+Weight stability risk   None (self-controlled)  None (self-controlled)
+                        Provider irrelevant     Provider irrelevant
+</pre>
+</div>
+
+<p>The critical insight: <b>the bad-actor bottleneck is the verifier, not the architecture.</b> For well-defined harmful tasks (phishing, basic malware), automated verifiers exist and the loop runs efficiently. For novel dangerous tasks (new synthesis routes, novel exploit classes), no automated verifier exists yet — the bad actor faces the same verifier wall that limits Loop B for good actors. This is why the most dangerous capability jumps require human experts in the loop, not just more compute.</p>
+
+<h2>Why the setups are similar — and what that means</h2>
+<p>The practical setups are similar because the economic logic is identical. Both actors want: capable models, stable weights, low per-query cost, control over training runs, no provider dependency. Open-weight models solve all of these for both actors equally. This is not a design flaw — it's the same reason a hammer is useful for both construction and assault. The architecture is neutral; the verifier and the domain data are what differentiate use cases.</p>
+
+<p>What this means practically: restricting access to open-weight model files does not solve the bad-actor problem, because the capability gap between open-weight and closed-API is small and shrinking, the loop architecture adds capability on top of either starting point, and determined bad actors will host their own compute anyway. The effective controls are: (1) verifier availability — most of the genuinely dangerous tasks don't have reliable automated verifiers yet, which is the real bottleneck; (2) domain data — training data for novel harmful applications is itself hard to generate and label; (3) human expertise in the loop for novel applications, which is expensive and traceable.</p>
+
+<div class="box p4"><b>Connection &rarr; policy context (Anthropic Fable 5.2, November 2026)</b>
+<p>In November 2026, Anthropic acknowledged applying capability restrictions on frontier ML research skills through the Fable 5.2 API &mdash; specifically GPU kernel optimization and LLM architecture work. The stated reason was to prevent recursive self-improvement acceleration: a closed-API model helping users build better training loops that then produce better models faster than safety reviews can track.</p>
+<p>The developer community called it "sabotage" (silent behavioral degradation on specific task types). Anthropic denied sabotage, attributing the behavior to overcautious safety tuning. What's teachable here isn't the politics: it's the structural consequence. Closed-API capability restrictions push legitimate developers toward open-weight models for exactly the tasks being restricted &mdash; and open-weight models have no such restrictions. The same move that reduces risk for the provider increases risk concentration in the open-weight ecosystem. This is a predictable second-order effect, not an accident: when a provider closes a gate, the users who care most about what's behind it go around it. The Loop A kernel optimization workflow taught in m10-11a is a direct example: restricted via closed API, fully available via open-weight + local harness.</p>
+</div>
+
+<div class="math">
+<pre>
+PRACTICAL DECISION GUIDE: Which setup do you actually need?
+
+Goal: Run capable AI locally for agentic work, no recurring cost
+  → Phase 1-2 only: download 14B GGUF, run Ollama, done
+  → No fine-tuning, no loops, $0/month after hardware
+
+Goal: Domain specialist that improves from your corrections
+  → Phase 1-4: add QLoRA fine-tuning on rented H100
+  → Cost: $10-30/training run, run every 1-3 months as data accumulates
+
+Goal: Maximum capability from a small model
+  → Add Best-of-N inference (m10-12a): 14B model + local verifier
+  → For verifiable tasks (code, SQL, structured output) only
+
+Goal: Stable weights you can audit and version-control
+  → Any open-weight GGUF + git-tracked LoRA adapters
+  → Each fine-tuning run = a new tagged version
+  → Roll back by switching adapter files
+
+Goal: Avoid provider behavioral changes like Fable 5.2
+  → Open-weight only. The model you downloaded is frozen.
+  → No provider can silently update it.
+</pre>
+</div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>A colleague argues that the safest approach to AI capability risk is to restrict public access to open-weight model files above 7B parameters. Using the loop architecture from m10-11a and the verifier wall concept from m10-10a, explain why this restriction is unlikely to close the capability gap the colleague is worried about.</summary>
+<p>Three reasons, all from the architecture: First, the loop architecture adds capability on top of whatever base model you start with. A 7B model running Loop A for 500 rollouts can produce CUDA kernels that make a 7B model run significantly faster &mdash; the restriction on model size doesn't restrict the loop's ability to amplify whatever you start with. Second, the verifier wall is the actual bottleneck for the most dangerous applications, not the base model size. For a novel harmful task, no automated verifier exists yet, so the loop can't converge on dangerous output regardless of how large the base model is. Restricting model size does nothing to this bottleneck. Third, the capability gap between a 7B open-weight model and a closed-API model is already small for structured tasks (code, SQL, kernel writing) and shrinking. The specific tasks where model size matters most (novel reasoning, broad knowledge) are also the tasks where the verifier wall is hardest to implement, reducing the marginal risk from the size restriction.</p>
+</details>
+<details><summary>You run a medspa booking agency. You want a domain specialist that handles booking dialogues, appointment reschedules, and upsell conversations. Using the good-actor setup from this module, what is the minimum viable stack to get a stable, improving specialist with no recurring API cost? List the components, the one-time vs. recurring costs, and where your data comes from to trigger Loop C improvements.</summary>
+<p>Minimum viable stack: (1) Base model: Mistral-Nemo-12B or Llama 3.1 8B GGUF (download once, free, 5-8GB on disk). (2) Serving: Ollama running locally on any GPU with 8-16GB VRAM, or a Mac M-series with unified memory. Free after hardware. (3) Fine-tuning: QLoRA via Unsloth on a rented H100 (RunPod, $2-4/hour). Budget $15-30 for the first run. (4) Training data for the first run: synthetic booking dialogues you write yourself or generate via the base model, plus any real transcripts from your existing booking system. 200-500 examples is enough to start. Loop C improvements come from operational data: when the specialist produces a wrong rescheduling response or misses an upsell, you correct it &mdash; that correction becomes a new (prompt, corrected_response) SFT pair. Accumulate 100-200 of these, then run another fine-tuning session ($15-30). Recurring cost: zero API cost, $15-30 per fine-tuning run every 1-3 months as data accumulates. The LoRA adapter from each run is a ~100MB file you version-control. The base GGUF never changes.</p>
+</details>
+</div>
+<div class="box p4"><b>Next &rarr; putting the specialist to work for a client</b>
+<p>The medspa specialist above still needs plumbing and a safe launch. <a href="#m10-13">10.13</a> connects it to a client's leads, phone and calendar; <a href="#m10-14">10.14</a> builds, breaks and soft-launches it; <a href="#m10-15">10.15</a> shows how to reach the local machine it runs on without opening it to the internet.</p></div>
+</article>

@@ -1,0 +1,49 @@
+<article class="module" id="m4-4" data-ch="4" data-t="Choosing k">
+<p class="crumb">Chapter 4 · K-means clustering</p>
+<h1>Choosing k: the elbow and the silhouette</h1>
+<p class="needs">Needs: <a href="#m4-3">4.3</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Read an elbow plot.</li><li>Compute a silhouette value by hand and interpret the average.</li><li>Combine metrics with business judgment.</li></ul></div>
+<h2>The elbow method</h2>
+<p>Fit k-means for k = 1, 2, 3, … and plot inertia against k. Inertia drops fast at first (each new cluster splits a real group) and then flattens (new clusters just slice existing groups). The bend, the <b>elbow</b>, is a candidate k. Real data often has no clear elbow, which is why you need a second opinion.</p>
+<h2>The silhouette score</h2>
+<p>For each point i:</p>
+<div class="math">a(i) = average distance from i to the other points in its own cluster     (cohesion)
+b(i) = average distance from i to the points in the nearest OTHER cluster  (separation)
+s(i) = ( b(i) − a(i) ) / max( a(i), b(i) )</div>
+<ul>
+<li>s near <b>+1</b>: the point is much closer to its own cluster than to any other. Great.</li>
+<li>s near <b>0</b>: it's on the border between two clusters.</li>
+<li>s <b>negative</b>: it's probably in the wrong cluster.</li>
+</ul>
+<p>The <b>silhouette score</b> is the average s(i) over all points. Unlike inertia, it doesn't automatically improve with more clusters, so you can compare across k: higher is better.</p>
+<h3>Worked example</h3>
+<p>Clusters {1, 2, 3} and {10, 11, 12}. For the point 1: a = (1 + 2) / 2 = 1.5. b = (9 + 10 + 11) / 3 = 10. s = (10 − 1.5) / 10 = <b>0.85</b>. Doing every point gives 0.85, 0.89, 0.81, 0.81, 0.89, 0.85, average ≈ <b>0.85</b>. Very clean clusters.</p>
+<div class="tbl"><table>
+<tr><th>Average silhouette</th><th>Rough reading (numeric data)</th></tr>
+<tr><td>0.7 and up</td><td>Strong, clearly separated structure</td></tr>
+<tr><td>0.5 to 0.7</td><td>Reasonable structure</td></tr>
+<tr><td>0.25 to 0.5</td><td>Weak structure; clusters overlap</td></tr>
+<tr><td>below 0.25</td><td>Little separation. Normal for text; see Module 7.4</td></tr>
+</table></div>
+<div class="lab" id="lab-elbow"><div class="lab-head"><b>Lab · elbow and silhouette</b><span>Computed live on the data from the k-means stepper</span></div><div class="lab-body">
+<svg id="elSvg" viewBox="0 0 560 300" role="img" aria-label="Inertia and silhouette by number of clusters"></svg>
+<div class="controls"><button class="btn primary" id="elRun" type="button">Compute for k = 2 to 8</button><span class="needs" style="margin:0">Change the dataset in the stepper above, then recompute.</span></div>
+<div class="readout" id="elOut"></div>
+</div></div>
+<h2>When elbow and silhouette disagree</h2>
+<p>Your professor warns they may. That's fine. Pick a short list of candidates (say k = 4 and 6), fit both, read the clusters, and choose the one a hiring manager or job seeker could actually use. Then say exactly that in your slide: "Silhouette peaked at k = 4, the elbow suggested 6; we chose 5 because it separated cloud data engineering from BI reporting, which k = 4 merged." That's a justified k.</p>
+<pre><code>from sklearn.metrics import silhouette_score
+rows = []
+for k in range(3, 11):
+    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
+    rows.append({'k': k, 'inertia': km.inertia_, 'silhouette': silhouette_score(X, km.labels_)})
+scores = pd.DataFrame(rows)
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.5))
+ax[0].plot(scores.k, scores.inertia, marker='o'); ax[0].set_title('Elbow (inertia)')
+ax[1].plot(scores.k, scores.silhouette, marker='o'); ax[1].set_title('Silhouette')
+plt.show()</code></pre>
+<div class="check"><b>Check yourself</b>
+<details><summary>A point has a = 4 and b = 3. What's its silhouette, and what does it mean?</summary><p>s = (3 − 4) / 4 = −0.25. It's closer on average to another cluster than its own: probably misassigned.</p></details>
+<details><summary>Why can't you use the silhouette for k = 1?</summary><p>b(i) needs another cluster to compare against. With one cluster there is none.</p></details>
+</div>
+</article>

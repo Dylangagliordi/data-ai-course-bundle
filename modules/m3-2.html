@@ -1,0 +1,40 @@
+<article class="module" id="m3-2" data-ch="3" data-t="Least squares">
+<p class="crumb">Chapter 3 · Regression</p>
+<h1>Finding the best line: least squares</h1>
+<p class="needs">Needs: <a href="#m1-2">1.2</a>, <a href="#m1-6">1.6</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what "best fit" means.</li><li>Compute a slope and intercept by hand.</li></ul></div>
+<p>Of all possible lines, <b>ordinary least squares (OLS)</b> picks the one with the smallest sum of squared residuals (SSE). There's a formula for it, so no guessing is needed:</p>
+<div class="math">b₁ = Σ (xᵢ − x̄)(yᵢ − ȳ)  /  Σ (xᵢ − x̄)²
+b₀ = ȳ − b₁·x̄</div>
+<p>In words: the slope is how much x and y move together, divided by how much x moves on its own. The intercept then makes sure the line passes through the point (x̄, ȳ), the center of the data.</p>
+<h3>Worked example</h3>
+<p>Four postings: years of experience (x) and salary in $10K units (y).</p>
+<div class="tbl"><table>
+<tr><th class="n">x</th><th class="n">y</th><th class="n">x − x̄</th><th class="n">y − ȳ</th><th class="n">product</th><th class="n">(x − x̄)²</th></tr>
+<tr><td class="n">1</td><td class="n">2</td><td class="n">−1.5</td><td class="n">−2.5</td><td class="n">3.75</td><td class="n">2.25</td></tr>
+<tr><td class="n">2</td><td class="n">4</td><td class="n">−0.5</td><td class="n">−0.5</td><td class="n">0.25</td><td class="n">0.25</td></tr>
+<tr><td class="n">3</td><td class="n">5</td><td class="n">0.5</td><td class="n">0.5</td><td class="n">0.25</td><td class="n">0.25</td></tr>
+<tr><td class="n">4</td><td class="n">7</td><td class="n">1.5</td><td class="n">2.5</td><td class="n">3.75</td><td class="n">2.25</td></tr>
+<tr><th>x̄ = 2.5</th><th>ȳ = 4.5</th><th></th><th></th><th class="n">sum 8</th><th class="n">sum 5</th></tr>
+</table></div>
+<div class="math">b₁ = 8 / 5 = 1.6        b₀ = 4.5 − 1.6 × 2.5 = 0.5
+ŷ = 0.5 + 1.6x</div>
+<p>Each extra year adds 1.6 units ($16K). Predictions are 2.1, 3.7, 5.3, 6.9; residuals −0.1, 0.3, −0.3, 0.1; SSE = 0.01 + 0.09 + 0.09 + 0.01 = <b>0.20</b>. No other straight line gets a smaller SSE on these four points.</p>
+<div class="lab" id="lab-reg"><div class="lab-head"><b>Lab · least squares</b><span>Drag points. Tap empty space to add one. Try your own line with the sliders.</span></div><div class="lab-body">
+<svg id="regSvg" viewBox="0 0 560 340" role="img" aria-label="Scatter plot with fitted regression line"></svg>
+<div class="controls">
+<label><input type="checkbox" id="regResid" checked> show residuals</label>
+<label><input type="checkbox" id="regMine"> my line</label>
+<label>slope <input type="range" id="regM" min="-3" max="3" step="0.05" value="0.5"></label>
+<label>intercept <input type="range" id="regB" min="-4" max="10" step="0.1" value="3"></label>
+<button class="btn" id="regReset" type="button">Reset points</button>
+</div>
+<div class="readout" id="regOut"></div>
+</div></div>
+<p>Things to try: drag one point far away from the others and watch how much it tilts the line. That's why outliers matter so much in regression (squared errors punish big misses). Then turn on "my line" and try to beat OLS's SSE. You can't.</p>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why does the OLS line always pass through (x̄, ȳ)?</summary><p>Because b₀ = ȳ − b₁x̄. Plug in x = x̄ and you get ŷ = ȳ.</p></details>
+<details><summary>Fit a line to (0, 1), (1, 3), (2, 5).</summary><p>x̄ = 1, ȳ = 3. Products: (−1)(−2) + 0 + (1)(2) = 4. Σ(x − x̄)² = 2. b₁ = 2, b₀ = 3 − 2 = 1. ŷ = 1 + 2x, a perfect fit (SSE = 0).</p></details>
+</div>
+<div class="box p4"><b>Connection → gradient descent</b><p>OLS has a closed-form formula: plug in the data, compute b₁ and b₀, done. That's the analytical solution to minimizing SSE. When there are many features or the math gets too complex to solve in one shot, you use gradient descent instead — the iterative approach that neural networks, logistic regression and many other models rely on. Both OLS and gradient descent are trying to minimize the same kind of loss. OLS just happens to be a problem where calculus gives you the answer directly. <a href="#m9-5">Module 9.5</a> shows how gradient descent works; <a href="#m9-7">Module 9.7</a> shows they're two routes to the same destination.</p></div>
+</article>

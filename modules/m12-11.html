@@ -1,0 +1,151 @@
+<article class="module" id="m12-11" data-ch="12" data-t="P3 Stock Forecast Walkthrough">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>P3 Stock Forecast Walkthrough</h1>
+<p class="needs">Needs: <a href="#m12-12">Stock Forecast Project</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Lay out a complete forecasting notebook in the right order</li><li>Map each cell to a deliverable</li></ul></div>
+<p>This module assembles the complete P3 pipeline into a single, submission-ready notebook structure. Every cell below maps to a P3 deliverable.</p>
+<h3>Recommended Notebook Structure</h3>
+<pre><code>### ══════════════════════════════════════════════════════════════
+### AN 306 — Presentation 3: Stock Price Forecasting
+### Student: [Your Name] | Ticker: [TICKER] | Date: [Date]
+### ══════════════════════════════════════════════════════════════
+
+# ── CELL 1: Setup ────────────────────────────────────────────────
+!pip install yfinance pmdarima --quiet
+import yfinance as yf
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import warnings
+warnings.filterwarnings('ignore')
+
+from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.tsa.stattools import adfuller
+from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+import statsmodels.formula.api as smf
+
+TICKER    = 'MSFT'   # ← your stock
+START     = '2019-01-01'
+END       = '2024-12-31'
+SPLIT_PCT = 0.80</code></pre>
+<pre><code># ── CELL 2: Data Download &amp; Preparation ─────────────────────────
+raw = yf.download(TICKER, start=START, end=END, auto_adjust=True)
+prices = raw[['Close']].rename(columns={'Close': 'price'}).dropna()
+
+split_idx = int(len(prices) * SPLIT_PCT)
+train = prices.iloc[:split_idx].copy()
+test  = prices.iloc[split_idx:].copy()
+
+print(f"Ticker: {TICKER}")
+print(f"Train: {len(train)} days | Test: {len(test)} days")
+print(f"Price range: \${prices['price'].min():.2f} – \${prices['price'].max():.2f}")
+
+# ── CELL 3: Visualization — Raw Series + Split ───────────────────
+fig, ax = plt.subplots(figsize=(14, 5))
+ax.plot(train.index, train['price'], color='steelblue', lw=1.5, label='Training Period')
+ax.plot(test.index,  test['price'],  color='tomato',    lw=1.5, label='Test Period (Hold-out)')
+ax.axvline(x=train.index[-1], color='gray', linestyle='--', lw=1.5, alpha=0.8)
+ax.set_title(f'{TICKER} Adjusted Close Price — Train/Test Split', fontsize=14, fontweight='bold')
+ax.set_ylabel('Price ($)')
+ax.legend(fontsize=11)
+ax.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig('p3_01_raw_series.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<pre><code># ── CELL 4: All Forecasts ────────────────────────────────────────
+n_test = len(test)
+
+# 1. Naïve
+naive_pred = prices['price'].shift(1).loc[test.index]
+
+# 2. SMA(20)
+sma_pred = prices['price'].rolling(20).mean().shift(1).loc[test.index]
+
+# 3. Holt's (trend, no seasonality) — good for trending stocks
+holt = ExponentialSmoothing(train['price'], trend='add',
+                            initialization_method='estimated').fit()
+holt_pred = holt.forecast(n_test)
+
+# 4. Holt-Winters (trend + seasonality)
+try:
+    hw = ExponentialSmoothing(train['price'], trend='add', seasonal='add',
+                              seasonal_periods=252,
+                              initialization_method='estimated').fit()
+    hw_pred = hw.forecast(n_test)
+except Exception:
+    hw_pred = holt_pred   # fallback if seasonal model fails
+
+# 5. Regression (trend + monthly seasonality)
+train_reg = train.copy()
+train_reg['t'] = np.arange(len(train_reg))
+for m in range(2, 13):
+    train_reg[f'm{m}'] = (train_reg.index.month == m).astype(int)
+month_terms = ' + '.join([f'm{m}' for m in range(2, 13)])
+reg = smf.ols(f'price ~ t + {month_terms}', data=train_reg).fit()
+
+test_reg = test.copy()
+test_reg['t'] = np.arange(len(train_reg), len(train_reg) + n_test)
+for m in range(2, 13):
+    test_reg[f'm{m}'] = (test_reg.index.month == m).astype(int)
+reg_pred = reg.predict(test_reg)
+
+# 6. SARIMA — auto-select
+from pmdarima import auto_arima
+auto = auto_arima(train['price'], seasonal=False, stepwise=True,
+                  suppress_warnings=True, error_action='ignore')
+sarima_fit = SARIMAX(train['price'],
+                     order=auto.order,
+                     seasonal_order=(0,0,0,0),
+                     enforce_stationarity=False).fit(disp=False)
+sarima_pred = sarima_fit.get_forecast(n_test).predicted_mean</code></pre>
+<pre><code># ── CELL 5: Error Metrics Table ─────────────────────────────────
+def ts_metrics_row(actual, forecast, name):
+    r = actual - forecast
+    n = len(r)
+    SSE  = np.sum(r**2)
+    RMSE = np.sqrt(SSE/n)
+    MAE  = np.mean(np.abs(r))
+    nz   = actual != 0
+    MAPE = np.mean(np.abs(r[nz]/actual[nz]))*100
+    R2   = 1 - SSE/np.sum((actual - actual.mean())**2)
+    return {'Model':name, 'RMSE':round(RMSE,2), 'MAE':round(MAE,2),
+            'MAPE':round(MAPE,2), 'R²':round(R2,4)}
+
+act = test['price'].values
+
+results = pd.DataFrame([
+    ts_metrics_row(act, naive_pred.values,   'Naïve'),
+    ts_metrics_row(act, sma_pred.values,     'SMA(20)'),
+    ts_metrics_row(act, holt_pred.values,    "Holt's"),
+    ts_metrics_row(act, hw_pred.values,      'Holt-Winters'),
+    ts_metrics_row(act, reg_pred.values,     'Regression'),
+    ts_metrics_row(act, sarima_pred.values,  f'SARIMA{auto.order}'),
+])
+results = results.sort_values('RMSE').reset_index(drop=True)
+print("═══ MODEL COMPARISON ═══")
+print(results.to_string(index=False))
+print(f"\n✓ Best Model: {results.iloc[0]['Model']}  (RMSE={results.iloc[0]['RMSE']}, MAPE={results.iloc[0]['MAPE']}%)")</code"></pre>
+<pre><code># ── CELL 6: Best Model Plot ──────────────────────────────────────
+best_name  = results.iloc[0]['Model']
+best_preds = {'Naïve':naive_pred.values, "SMA(20)":sma_pred.values,
+              "Holt's":holt_pred.values, 'Holt-Winters':hw_pred.values,
+              'Regression':reg_pred.values, f'SARIMA{auto.order}':sarima_pred.values}
+best_arr = best_preds[best_name]
+
+fig, ax = plt.subplots(figsize=(14, 5))
+ax.plot(train.index[-100:], train['price'].iloc[-100:],
+        color='steelblue', lw=1.5, label='Historical (last 100 days)')
+ax.plot(test.index, test['price'],
+        color='steelblue', lw=2, alpha=0.5, label='Actual (Test)')
+ax.plot(test.index, best_arr,
+        color='tomato', lw=2, linestyle='--', label=f'Best: {best_name}')
+ax.set_title(f'{TICKER} Forecast — Best Model: {best_name}', fontsize=14, fontweight='bold')
+ax.set_ylabel('Price ($)')
+ax.legend(fontsize=11)
+ax.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig('p3_02_best_forecast.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<div class="box p4"><b>Connection → <a href="#m12-12">Stock Forecast Project</a></b><p>The project at the end of the chapter uses this structure.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>List the order of a forecast notebook.</summary><p>Load, inspect and plot, train/test split by time, baseline, candidate models, metrics table, residual check, final forecast with intervals.</p></details><details><summary>Why is the train/test split before model fitting?</summary><p>So no tuning decision touches the test period.</p></details></div>
+</article>

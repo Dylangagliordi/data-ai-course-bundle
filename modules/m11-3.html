@@ -1,0 +1,118 @@
+<article class="module" id="m11-3" data-ch="11" data-t="Detecting &amp; Handling Outliers">
+<p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Detecting &amp; Handling Outliers</h1>
+<p class="needs">Needs: <a href="#m1-0c">Choosing the right summary statistics</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Detect outliers with the IQR rule and z-scores</li><li>Decide whether to keep, cap or investigate an outlier</li></ul></div>
+<p>Outliers are observations that fall far from the bulk of the data. They matter for two reasons: (1) they can distort means, regression coefficients, and cluster shapes; (2) they may be real and interesting data points you should understand, not simply delete.</p>
+<h3>Detection Method 1 — IQR (Interquartile Range)</h3>
+<p>The IQR method identifies outliers as values beyond 1.5 × IQR from the box edges (Q1 and Q3). This is exactly what a box plot's whiskers show.</p>
+<div class="math">Q1 = 25th percentile  |  Q3 = 75th percentile  |  IQR = Q3 − Q1
+
+Lower fence = Q1 − 1.5 × IQR
+
+Upper fence = Q3 + 1.5 × IQR
+
+Outlier: any value &lt; lower fence OR &gt; upper fence</div>
+<div class="box analogy"><b>IQR Worked Example with Real Numbers</b>
+
+<p>Say your salary column has: Q1 = $65,000 and Q3 = $115,000.</p>
+<ul>
+<li>IQR = $115K − $65K = <strong>$50,000</strong></li>
+<li>Lower fence = $65K − (1.5 × $50K) = $65K − $75K = <strong>−$10,000</strong> (effectively 0 — salaries can't be negative)</li>
+<li>Upper fence = $115K + (1.5 × $50K) = $115K + $75K = <strong>$190,000</strong></li>
+</ul>
+<p>Any salary above $190K would be flagged as an outlier. A $500K CEO salary posting slipped into your Data Analyst dataset would be caught here. A $250K Data Scientist posting at a top tech firm might be a legitimate extreme — that's why you review flagged rows before deleting them.</p>
+</div>
+<pre><code>def iqr_outliers(series, multiplier=1.5):
+    """Return a boolean mask: True where value is an outlier by IQR."""
+    Q1 = series.quantile(0.25)
+    Q3 = series.quantile(0.75)
+    IQR = Q3 - Q1
+    lower = Q1 - multiplier * IQR
+    upper = Q3 + multiplier * IQR
+    return (series &lt; lower) | (series &gt; upper)
+
+# Detect outliers in salary_min
+outlier_mask = iqr_outliers(sub['salary_min'])
+print(f"Outliers: {outlier_mask.sum():,} rows ({outlier_mask.mean()*100:.1f}%)")
+print(sub.loc[outlier_mask, 'salary_min'].describe())
+
+# Visualize: box plot highlights them automatically
+import matplotlib.pyplot as plt
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+ax1.boxplot(sub['salary_min'].dropna(), vert=True)
+ax1.set_title('With Outliers')
+ax2.boxplot(sub.loc[~outlier_mask, 'salary_min'].dropna(), vert=True)
+ax2.set_title('Outliers Removed')
+plt.tight_layout()
+plt.show()</code></pre>
+<h3>Detection Method 2 — Z-Score</h3>
+<p>Flags values more than N standard deviations from the mean. More sensitive to extreme outliers than IQR; less robust for skewed data.</p>
+<pre><code>from scipy import stats
+
+z_scores = np.abs(stats.zscore(sub['salary_min'].dropna()))
+# Threshold: typically |z| &gt; 3 (more than 3 SD from mean)
+outlier_z_mask = z_scores &gt; 3
+print(f"Z-score outliers: {outlier_z_mask.sum():,}")</code></pre>
+<div class="box analogy"><b>Plain-English Example: What a Z-Score Means (and Why &gt; 3 Is the Threshold)</b>
+
+<p>A z-score measures how many standard deviations a value is from the mean. With mean salary = $90K and std = $20K:</p>
+<pre><code>salary = 90000  → z = (90000 - 90000) / 20000 = 0.0   (exactly average)
+salary = 110000 → z = (110000 - 90000) / 20000 = 1.0  (1 SD above average)
+salary = 150000 → z = (150000 - 90000) / 20000 = 3.0  (3 SDs above — flagged as outlier)
+salary = 500000 → z = (500000 - 90000) / 20000 = 20.5 (clear data error or CEO salary)</code></pre>
+<p>Why 3 as the threshold? Under a normal distribution, only about <strong>0.3% of values</strong> fall beyond 3 SDs from the mean (roughly 1 in 370). So flagging z &gt; 3 catches genuine extremes while leaving 99.7% of your data intact. A stricter threshold (z &gt; 2) would flag 5% of valid data; a looser one (z &gt; 4) might miss real problems. 3 is the common balance point. Important caveat: z-scores are calculated from the mean, so a single extreme outlier can inflate the mean and std enough to mask other outliers — that's why IQR (which uses quartiles) is preferred for skewed data like salary.</p>
+</div>
+<h3>What to Do With Outliers</h3>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>When</th><th>Code</th></tr></thead>
+<tbody>
+<tr><td><strong>Keep</strong></td><td>Outliers are real and legitimate (a true $500K salary)</td><td>Document; use median instead of mean for summaries</td></tr>
+<tr><td><strong>Remove</strong></td><td>Clearly erroneous data entry (salary = $1 or $10M)</td><td><code>df_clean = df[~outlier_mask].copy()</code></td></tr>
+<tr><td><strong>Cap (Winsorize)</strong></td><td>Want to retain the row but reduce extreme influence</td><td><code>df['salary_min'].clip(lower, upper)</code></td></tr>
+<tr><td><strong>Log transform</strong></td><td>Right-skewed distribution (salary, home prices, word counts)</td><td><code>df['log_salary'] = np.log1p(df['salary_min'])</code></td></tr>
+</tbody>
+</table></div>
+<h3>Winsorizing (Capping) Example</h3>
+<pre><code># Cap salary at the 1st and 99th percentiles
+p01 = sub['salary_min'].quantile(0.01)
+p99 = sub['salary_min'].quantile(0.99)
+sub['salary_winsorized'] = sub['salary_min'].clip(lower=p01, upper=p99)
+
+print(f"Original  min: \${sub['salary_min'].min():,.0f}   max: \${sub['salary_min'].max():,.0f}")
+print(f"Winsorized min: \${sub['salary_winsorized'].min():,.0f}   max: \${sub['salary_winsorized'].max():,.0f}")</code></pre>
+<h3>Log Transform for Right-Skewed Data</h3>
+<pre><code>import numpy as np
+
+# np.log1p(x) = log(1 + x) — safe for x=0, unlike np.log(x)
+sub['log_salary'] = np.log1p(sub['salary_min'])
+
+# Visualize the transformation
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+ax1.hist(sub['salary_min'].dropna(), bins=40, color='steelblue', edgecolor='white')
+ax1.set_title('Raw Salary (right-skewed)')
+ax2.hist(sub['log_salary'].dropna(), bins=40, color='mediumseagreen', edgecolor='white')
+ax2.set_title('Log(Salary) (more normal)')
+plt.tight_layout()
+plt.show()</code"></pre>
+<div class="box analogy"><b>Plain-English Example: np.log vs np.log1p — Why the +1?</b>
+
+<p><code>np.log(0)</code> is undefined (negative infinity). If your salary column ever contains a 0 — or if you later apply the same function to a word-count column where some rows have 0 occurrences — it blows up silently. <code>np.log1p(x)</code> computes <code>log(1 + x)</code>, which is safe for x = 0:</p>
+<pre><code>import numpy as np
+
+np.log(0)       # → -inf  (crashes or produces NaN in downstream math)
+np.log1p(0)     # → 0.0   (safe)
+
+np.log(1)       # → 0.0
+np.log1p(1)     # → 0.693
+
+np.log(90000)   # → 11.407
+np.log1p(90000) # → 11.408  (nearly identical for large values)</code></pre>
+<p>For values much larger than 1 (like salaries), the two are practically identical. For values near 0 (like word counts or small percentages), <code>log1p</code> is the safer choice. Convention in this course: <strong>always use <code>np.log1p</code></strong> for any financial or count column — it handles edge cases without you having to check first.</p>
+</div>
+<div class="box analogy"><b>ℹ Why Log Transform?</b>
+
+  Many statistical models (OLS regression) assume the target variable is normally distributed. Salary data is almost always right-skewed — a few very high earners pull the distribution. Taking the log compresses the right tail, making the distribution more symmetric. When you do regression on log-salary, the coefficients are interpreted as percentage changes rather than dollar changes.
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-0c">Choosing the right summary statistics</a></b><p>Outliers are why the median and IQR exist; this module is where you act on them.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What are the IQR fences?</summary><p>Lower: Q1 − 1.5×IQR. Upper: Q3 + 1.5×IQR.</p></details><details><summary>An "outlier" is a genuine billionaire customer. Do you drop it?</summary><p>No. Investigate first: a real value may be the signal. Consider a log transform, a robust method or a separate segment.</p></details></div>
+</article>

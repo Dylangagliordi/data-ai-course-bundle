@@ -1,0 +1,30 @@
+<article class="module" id="m20-10" data-ch="20" data-t="Text Mining: JMP Pitfalls &amp; Confirmed Rules">
+<p class="crumb">Chapter 20 · AN 300 and JMP companion</p><h1>Text Mining: JMP Pitfalls &amp; Confirmed Rules</h1>
+<p class="needs">Needs: <a href="#m20-8">Text Mining: Tokenize → Phrase → Term</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>List the confirmed JMP text-mining pitfalls</li><li>Avoid each in a new analysis</li></ul></div>
+<p> Everything that goes wrong — confirmed from graded exams</p>
+
+<h3>Pitfall 1: Reading Values Too Early</h3>
+<div class="box trap"><b>Exam trap</b><p>Every Recode, stop word addition, and stemming step changes term counts. If you record a count before all preprocessing is complete, that count is wrong. The confirmed correct final values in the airline review exercise: 157 total terms; count of 191 for airfranc·; count of 11 for servic·.</p></div>
+
+<h3>Pitfall 2: Right-Click Location for Stop Words</h3>
+<p>To add a custom stop word in JMP Text Explorer:</p>
+<h3>1. In the term list, find the term you want to remove</h3>
+<h3>2. Right-click on the term text itself in the Term column — not the row number, not the row background, but the actual text value</h3>
+<h3>3. Select "Add Stop Word" from the context menu</h3>
+<div class="box trap"><b>Exam trap</b><p>If you right-click the row background instead of the term text, you will NOT see "Add Stop Word." This is a JMP quirk that caused many students to get stuck. Right-click the TEXT, not the ROW.</p></div>
+
+<h3>Concept Distinctions Confirmed on Exams</h3>
+<div class="tbl"><table>
+<tr><th>Term</th><th>What It Does</th><th>Common Confusion</th></tr>
+<tr><td><strong>Recode</strong></td><td>Groups synonym words under one representative term (increases that term's count)</td><td>Confused with stemming</td></tr>
+<tr><td><strong>Stemming</strong></td><td>Reduces word variants to their common root form (jump/jumped/jumping → jump·)</td><td>Confused with stop words</td></tr>
+<tr><td><strong>Stop Words</strong></td><td>Removes high-frequency, low-information words like "the," "and," "is"</td><td>Confused with stemming</td></tr>
+<tr><td><strong>Phrasing</strong></td><td>Treats multi-word expressions as single terms ("New York" → one term)</td><td>Confused with tokenizing</td></tr>
+</table></div>
+
+<h3>Tokenizing vs. Stemming vs. Stop Words — The Test Question</h3>
+<div class="box trap">A common multiple-choice question: "What is the purpose of stemming?" — the correct answer is <em>"to reduce word variants to their common root form so related words are counted together."</em> Stop words = remove noise words. Recode = group synonyms. These three are frequently used as wrong-answer distractors for each other.</div>
+<div class="box p4"><b>Connection → <a href="#m20-8">Text Mining: Tokenize → Phrase → Term</a></b><p>The pitfalls come from violating that order.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Name one pitfall.</summary><p>Reading values too early, or adding stop words after reading counts.</p></details><details><summary>Why do these show up on exams?</summary><p>They are order-dependent mistakes that change results silently.</p></details></div>
+</article>

@@ -1,0 +1,105 @@
+<article class="module" id="m2-5" data-ch="2" data-t="Google Colab Basics">
+<p class="crumb">Chapter 2 · Python toolkit</p><h1>Google Colab Basics</h1>
+<p class="needs">Needs: <a href="#m2-1">pandas essentials</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Create, run and save a Colab notebook and explain what a runtime is</li><li>Explain why variables vanish when a session ends and how to prove a notebook runs top to bottom</li></ul></div>
+<p>Every project in this course runs inside <strong>Google Colab</strong>, a free, browser-based Jupyter environment that requires no local installation. Understanding how Colab works saves time and prevents the most common beginner errors.</p>
+<h3>What Colab Actually Is</h3>
+<p>Colab is a hosted Jupyter Notebook. Each notebook is stored in your Google Drive and runs on a Google-managed virtual machine (VM). When you open a notebook, Google spins up a fresh Python runtime — an isolated Linux container. That runtime lives for up to 12 hours before being recycled; if you are idle for 90 minutes, it disconnects.</p>
+<p><strong>What this means for you:</strong></p>
+<ul>
+<li>Every time you <em>reconnect</em>, you must re-run all cells from the top. Variables from a previous session do not survive.</li>
+<li>Files you upload during a session (e.g., CSV files dropped to the Files panel) disappear when the runtime resets. Mount Google Drive or use <code>gdown</code> to load data persistently.</li>
+<li>Packages that are not part of the default environment must be <code>pip install</code>-ed fresh each session.</li>
+</ul>
+<h3>Cell Types</h3>
+<div class="tbl"><table>
+<thead><tr><th>Cell Type</th><th>Purpose</th><th>How to Create</th></tr></thead>
+<tbody>
+<tr><td><strong>Code</strong></td><td>Python that runs on the runtime</td><td>Default; click + Code</td></tr>
+<tr><td><strong>Text (Markdown)</strong></td><td>Documentation, headings, math (LaTeX)</td><td>Click + Text</td></tr>
+</tbody>
+</table></div>
+<h3>Running Cells</h3>
+<ul>
+<li><strong>Shift+Enter</strong> — run this cell, move to the next</li>
+<li><strong>Ctrl+Enter</strong> — run this cell, stay here</li>
+<li><strong>Runtime → Run all</strong> — run every cell top to bottom</li>
+<li><strong>Runtime → Restart and run all</strong> — reset kernel then run all (use this before submitting)</li>
+</ul>
+<div class="box trap"><b>Warning — Cell Execution Order</b>
+
+  Colab runs cells in whatever order you click them. If you define <code>df</code> in cell 5 and use it in cell 3, running cell 3 first causes a <code>NameError</code>. Always run cells top to bottom. Before submitting any project, do <strong>Runtime → Restart and run all</strong> to verify the entire notebook runs clean.
+</div>
+<h3>Mounting Google Drive (Persistent Files)</h3>
+<pre><code>from google.colab import drive
+drive.mount('/content/drive')
+
+# After mounting, your Drive is at:
+# /content/drive/My Drive/
+
+# Load a CSV stored in Drive:
+import pandas as pd
+df = pd.read_csv('/content/drive/My Drive/data/AI_Jobs.csv')</code></pre>
+<div class="box analogy"><b>ℹ Info — Colab Pro</b>
+
+  The free tier is sufficient for all AN306 projects. Colab Pro offers more RAM and longer runtimes, but nothing in P1–P4 requires it.
+</div>
+<h3>Installing Packages</h3>
+<pre><code># Install a package not in the default runtime
+!pip install -q yfinance
+
+# The -q flag suppresses verbose output
+# Always put installs in the FIRST code cell of the notebook</code></pre>
+<h3>Default Pre-installed Packages</h3>
+<p>These are already installed on every Colab runtime — no <code>pip install</code> needed:</p>
+<div class="tbl"><table>
+<thead><tr><th>Package</th><th>Import Alias</th><th>What It Does</th></tr></thead>
+<tbody>
+<tr><td>numpy</td><td><code>np</code></td><td>Numerical arrays, math operations</td></tr>
+<tr><td>pandas</td><td><code>pd</code></td><td>DataFrames, data wrangling</td></tr>
+<tr><td>matplotlib</td><td><code>plt</code></td><td>Plotting foundation</td></tr>
+<tr><td>seaborn</td><td><code>sns</code></td><td>Statistical plots on top of matplotlib</td></tr>
+<tr><td>scikit-learn</td><td><code>sklearn</code></td><td>Machine learning estimators</td></tr>
+<tr><td>scipy</td><td><code>scipy</code></td><td>Statistical tests, distance metrics</td></tr>
+<tr><td>statsmodels</td><td><code>sm</code></td><td>OLS regression, SARIMA, diagnostics</td></tr>
+<tr><td>re</td><td><code>re</code></td><td>Regular expressions (standard library)</td></tr>
+</tbody>
+</table></div>
+<h3>Standard First Cell (always use this)</h3>
+<pre><code># ── Standard first cell ──────────────────────────────────────────
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from sklearn.cluster import KMeans
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import silhouette_score
+import warnings
+warnings.filterwarnings('ignore')
+
+# Display settings
+pd.set_option('display.max_columns', 50)
+pd.set_option('display.float_format', lambda x: f'{x:,.2f}')
+plt.style.use('seaborn-v0_8-whitegrid')
+print("Libraries loaded ✓")</code></pre>
+<div class="box analogy"><b>Habit</b>
+
+  Copy this first cell into every new notebook. The <code>warnings.filterwarnings('ignore')</code> line keeps output clean during presentations. The <code>pd.set_option</code> calls make DataFrames readable.
+</div>
+<h3>Keyboard Shortcuts Worth Memorizing</h3>
+<div class="tbl"><table>
+<thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><code>Shift+Enter</code></td><td>Run cell and go to next</td></tr>
+<tr><td><code>Ctrl+/</code></td><td>Comment / uncomment selected lines</td></tr>
+<tr><td><code>Ctrl+M B</code></td><td>Insert cell below (press M first to enter command mode)</td></tr>
+<tr><td><code>Ctrl+M D</code></td><td>Delete current cell</td></tr>
+<tr><td><code>Ctrl+M Z</code></td><td>Undo last cell operation</td></tr>
+<tr><td><code>Tab</code></td><td>Autocomplete (after typing part of a function/attribute)</td></tr>
+<tr><td><code>Shift+Tab</code></td><td>Show function docstring (hover help)</td></tr>
+</tbody>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Every code cell in the capstone (Chapter 8) runs in a notebook like this one, so the habit of restart-and-run-all is what makes your Presentation 4 pipeline reproducible.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is lost when a Colab runtime disconnects, and what survives?</summary><p>Everything held in memory (variables, loaded data, installed packages) is lost. The notebook file itself, with its code and saved outputs, survives in Drive. Re-run the cells from the top to rebuild the state.</p></details><details><summary>A notebook worked yesterday and raises NameError today. What are the two likeliest causes and the fix?</summary><p>The runtime was reset, or cells were run out of order so a variable was never defined in this session. Use Runtime → Restart and run all; if it runs top to bottom, the notebook is reproducible.</p></details></div>
+</article>

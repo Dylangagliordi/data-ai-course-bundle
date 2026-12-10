@@ -1,0 +1,25 @@
+<article class="module" id="m13-8" data-ch="13" data-t="Common Mistakes and Exam Traps">
+<p class="crumb">Chapter 13 · Association rules</p><h1>Common Mistakes and Exam Traps</h1>
+<p class="needs">Needs: <a href="#m13-2">Support, Confidence, and Lift — The Three Core Metrics</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Name the common association-rule mistakes</li><li>Correct each with the metric that exposes it</li></ul></div>
+<div class="box trap"><b>Exam trap</b><p><strong>Trap 1 — Confidence does not equal predictive accuracy.</strong> High confidence for A → B means "when A occurs, B occurs often." It says nothing about what happens when A does NOT occur. It is NOT accuracy in the classification sense. Association rules are not classifiers.</p></div>
+<div class="box trap"><b>Exam trap</b><p><strong>Trap 2 — Support is symmetric, confidence is not.</strong> support(A → B) = support(B → A) always. confidence(A → B) ≠ confidence(B → A) in general. Lift is symmetric: lift(A → B) = lift(B → A) always.</p></div>
+<div class="box trap"><b>Exam trap</b><p><strong>Trap 3 — Apriori property is anti-monotone for support, not confidence.</strong> The anti-monotone pruning rule — "if infrequent, all supersets infrequent" — applies to <em>support</em> only. Confidence does not follow this property. You cannot prune candidate itemsets based on the confidence of their subsets.</p></div>
+<div class="box trap"><b>Exam trap</b><p><strong>Trap 4 — min_support must be set before rules are generated.</strong> You cannot retroactively lower min_support after calling apriori() and expect to find more rules. Apriori prunes itemsets during the mining phase. If you lower min_support, you must re-run apriori() from scratch. The frequent_itemsets DataFrame only contains itemsets that met the original threshold.</p></div>
+<div class="box trap"><b>Exam trap</b><p><strong>Trap 5 — lift = 1 does not mean "no co-occurrence." </strong> Items with lift = 1 DO co-occur in some transactions. It means they co-occur at EXACTLY the rate you'd expect if they were independent. Items that never co-occur have support(A ∪ B) = 0 and confidence = 0, but lift is undefined (division by zero). mlxtend will return NaN for those.</p></div>
+<div class="box trap"><b>Exam trap</b><p><strong>Trap 6 — Association rules do not imply causation.</strong> Diapers and beer co-occurring doesn't mean buying diapers causes beer purchase (or vice versa). Both may be driven by a confounding variable (new parents restocking on a weekend). Association mining finds co-occurrence patterns, not causal mechanisms. Never interpret a rule as "buying A causes buying B."</p></div>
+<div class="box trap"><b>Exam trap</b><p><strong>Trap 7 — Lowering min_support is exponential in cost.</strong> Halving min_support can more than double (sometimes 10×) the number of frequent itemsets. The relationship is not linear. Always check item count and expected rule count before running with very low thresholds on large data.</p></div>
+<h3>Choosing min_support in Practice</h3>
+<div class="tbl"><table>
+<thead><tr><th>Dataset Size</th><th>Typical min_support</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td>&lt; 100 transactions</td><td>0.20 – 0.50</td><td>High threshold needed to avoid noise</td></tr>
+<tr><td>100 – 10,000</td><td>0.05 – 0.20</td><td>Standard range</td></tr>
+<tr><td>10,000 – 1M</td><td>0.01 – 0.05</td><td>Even rare rules have enough occurrences</td></tr>
+<tr><td>&gt; 1M transactions</td><td>0.001 – 0.01</td><td>Very rare co-occurrences still statistically reliable</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<div class="box p4"><b>Connection → <a href="#m13-2">Support, Confidence, and Lift — The Three Core Metrics</a></b><p>These traps are all failures to read the three metrics together.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why is confidence not accuracy?</summary><p>It only describes B given A, not predictions for baskets without A, and has no held-out test.</p></details><details><summary>Rule has confidence 0.9 and lift 0.98. Is it useful?</summary><p>No. The consequent is so common that the antecedent adds nothing.</p></details></div>
+</article>

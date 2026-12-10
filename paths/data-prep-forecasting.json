@@ -1,0 +1,13 @@
+{
+ "id": "data-prep-forecasting",
+ "title": "Clean data, forecast, find rules",
+ "tagline": "Cleaning, time series, association rules, model selection.",
+ "kind": "topic",
+ "accent": "#fb923c",
+ "chapters": [
+  11,
+  12,
+  13,
+  14
+ ]
+}

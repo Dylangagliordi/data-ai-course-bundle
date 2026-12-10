@@ -1,0 +1,51 @@
+<article class="module" id="m16-7" data-ch="16" data-t="Memory math: weights + KV cache">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Memory math: weights + KV cache</h1>
+<p class="needs">Needs: <a href="#m9-16">Quantization, GGUF, and local deployment</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute weight memory and KV-cache memory</li><li>Decide whether a model fits a GPU</li></ul></div>
+<p>To run fast, the model and its working memory must fit in GPU memory (VRAM). Two things take space.</p>
+<h3>1. Weights</h3>
+<p>Size = parameters × bits per weight ÷ 8. <strong>Quantization</strong> stores each weight in fewer bits (16 → 4.85 on average for the common Q4_K_M format). <strong>By hand:</strong> 8.03 billion × 4.85 ÷ 8 = 4.87 GB (4.53 GiB).</p>
+<h3>2. KV cache</h3>
+<p>For every token in the conversation, each layer stores a key and a value vector so attention (<a href="#m15-5">10b.5</a>) need not recompute them. Per token: 2 × layers × KV-heads × head-dim × bytes. For Llama-3.1-8B (32 layers, 8 KV heads, head-dim 128): 2·32·8·128 = 65,536 numbers = <strong>128 KiB per token at 16-bit</strong>. At 8,192 tokens that is <strong>1.0 GiB</strong>. Quantizing the cache to 8-bit (≈1.06 bytes/number with block scales) gives 0.53 GiB; 4-bit gives 0.28 GiB.</p>
+<h3>3. Worked fit test on a 6 GiB card</h3>
+<div class="tbl"><table><tr><th>Item</th><th>fp16 KV</th><th>q8_0 KV</th><th>q4_0 KV</th></tr>
+<tr><td>Weights (Q4_K_M)</td><td>4.53</td><td>4.53</td><td>4.53</td></tr>
+<tr><td>KV cache, 8k context</td><td>1.00</td><td>0.53</td><td>0.28</td></tr>
+<tr><td>Runtime overhead (assumed ≈0.7)</td><td>0.70</td><td>0.70</td><td>0.70</td></tr>
+<tr><td><strong>Total GiB</strong></td><td><strong>6.23</strong></td><td><strong>5.76</strong></td><td><strong>5.51</strong></td></tr>
+<tr><td>Fits 6 GiB?</td><td>No (spills to RAM)</td><td>Barely</td><td>Yes</td></tr></table></div>
+<p>The overhead figure is an assumption (CUDA context plus compute buffers varies by software and version); use the calculator to test your own numbers, then confirm with nvidia-smi on the real machine.</p>
+
+<div class="lab" id="lab-vram"><div class="lab-head"><b>Lab · VRAM calculator</b><span>Defaults are Llama-3.1-8B on a 6 GiB card. Edit any number.</span></div><div class="lab-body">
+<div class="controls">
+<label>Parameters (B) <input type="number" id="vc-p" value="8.03" step="0.01" min="0.1"></label>
+<label>Bits per weight <input type="number" id="vc-b" value="4.85" step="0.05" min="1"></label>
+<label>Layers <input type="number" id="vc-l" value="32" min="1"></label>
+<label>KV heads <input type="number" id="vc-h" value="8" min="1"></label>
+<label>Head dim <input type="number" id="vc-d" value="128" min="1"></label>
+<label>Context (tokens) <input type="number" id="vc-c" value="8192" min="1"></label>
+<label>KV cache <select id="vc-t"><option value="2">fp16</option><option value="1.0625">q8_0</option><option value="0.5625">q4_0</option></select></label>
+<label>Overhead (GiB) <input type="number" id="vc-o" value="0.7" step="0.1" min="0"></label>
+<label>Card VRAM (GiB) <input type="number" id="vc-v" value="6" step="0.5" min="1"></label>
+</div>
+<div class="readout" id="vc-out"></div>
+</div></div>
+<script>(function(){var ids=["p","b","l","h","d","c","t","o","v"];var E={};ids.forEach(function(k){E[k]=document.getElementById("vc-"+k);});
+function calc(){var g=function(k){return parseFloat(E[k].value)||0;};
+var w=g("p")*1e9*g("b")/8/Math.pow(2,30);
+var kv=2*g("l")*g("h")*g("d")*g("c")*g("t")/Math.pow(2,30);
+var tot=w+kv+g("o");var ok=tot<=g("v");
+document.getElementById("vc-out").innerHTML='<span>weights <b>'+w.toFixed(2)+' GiB</b></span><span>KV cache <b>'+kv.toFixed(2)+' GiB</b></span><span>overhead <b>'+g("o").toFixed(2)+' GiB</b></span><span>total <b>'+tot.toFixed(2)+' GiB</b></span><span>fits '+g("v")+' GiB? <b>'+(ok?"Yes":"No (spills to RAM)")+'</b></span>';}
+ids.forEach(function(k){E[k].addEventListener("input",calc);E[k].addEventListener("change",calc);});calc();})();</script>
+<h3>Hardware tiers (weights only, 4-bit-class quantization)</h3>
+<div class="tbl"><table><tr><th>Tier</th><th>Example</th><th>Weights ≈</th><th>Plan on card with…</th></tr>
+<tr><td>3B</td><td>Llama-3.2-3B</td><td>1.9 GB</td><td>4 GB + context room</td></tr>
+<tr><td>8B</td><td>Hermes-3-8B, Llama-3.1-8B</td><td>4.9 GB</td><td>6 GB tight; 8 GB comfortable</td></tr>
+<tr><td>14B</td><td>Qwen2.5-14B</td><td>8.9 GB</td><td>12 GB</td></tr>
+<tr><td>32B</td><td>Qwen2.5-32B</td><td>19.7 GB</td><td>24 GB tight</td></tr>
+<tr><td>70B</td><td>Llama-3.3-70B</td><td>42.8 GB</td><td>2×24 GB or 48 GB+ unified memory</td></tr></table></div>
+<p>Parameter counts are approximate and the right-hand column adds the KV cache and overhead above. Spilling layers to system RAM keeps the model running but speed collapses (<a href="#m16-8">10c.8</a> shows why).</p>
+<div class="box analogy"><b>Kernel and cache tricks shift you within a tier; they do not jump a tier.</b> A 14B model's weights alone (8.9 GB) exceed a 6 GB card no matter how the KV cache is compressed.</div>
+<div class="check"><b>Check yourself</b><details><summary>Compute the weights size of a 14.7B model at 4.85 bits.</summary><p>14.7e9 × 4.85 ÷ 8 ≈ 8.9 GB.</p></details><details><summary>You double context from 8k to 16k tokens. How does KV cache size change, and does the weights size change?</summary><p>KV cache doubles (it is linear in tokens): 1.0 → 2.0 GiB at fp16 for the 8B model. Weights stay the same, so on a small card the extra context is what pushes you over the edge.</p></details></div>
+<div class="box p4"><b>Connection → <a href="#m9-16">Quantization, GGUF, and local deployment</a></b><p>The bit-width in the memory formula is the quantisation level from m9-16.</p></div>
+</article>

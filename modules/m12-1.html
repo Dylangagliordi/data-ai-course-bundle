@@ -1,0 +1,44 @@
+<article class="module" id="m12-1" data-ch="12" data-t="What Time-Series Is">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>What Time-Series Is</h1>
+<p class="needs">Needs: <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why time-ordered data breaks the independence assumption</li><li>Name trend, seasonality and noise in a series</li></ul></div>
+<p>All of Chapter 3's regression assumed that observations are <em>independent</em> — the salary of one person gives no information about the salary of the next. Time-series data breaks that assumption fundamentally. In time-series data, observations are ordered in time, and tomorrow's value is closely related to today's.</p>
+<h3>Defining Characteristics</h3>
+<ul>
+<li><strong>Ordered index</strong> — the rows have a meaningful sequence (time stamps) that cannot be shuffled</li>
+<li><strong>Autocorrelation</strong> — a value at time t is correlated with the value at t−1, t−2, etc. (called lags)</li>
+<li><strong>Temporal patterns</strong> — trends (long-run upward or downward drift) and seasonality (repeating cycles at a fixed frequency)</li>
+</ul>
+<h3>The Four Components of a Time Series</h3>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Definition</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Trend (T)</strong></td><td>Long-run upward or downward direction</td><td>Stock price rising over 5 years</td></tr>
+<tr><td><strong>Seasonality (S)</strong></td><td>Repeating pattern at a fixed frequency</td><td>Retail sales spike every December</td></tr>
+<tr><td><strong>Cyclical (C)</strong></td><td>Multi-year swings not tied to a fixed period</td><td>Business cycles (expansion/recession)</td></tr>
+<tr><td><strong>Irregular / Noise (I)</strong></td><td>Random, unpredictable variation</td><td>Day-to-day stock price volatility</td></tr>
+</tbody>
+</table></div>
+<h3>Additive vs. Multiplicative Decomposition</h3>
+<p>When seasonal fluctuations are <strong>constant in size</strong> regardless of the trend level, use the <strong>additive</strong> model: Y = T + S + I. When seasonal fluctuations <strong>grow proportionally</strong> with the trend (a stock that goes from $10 to $100 has bigger swings when it's higher), use the <strong>multiplicative</strong> model: Y = T × S × I.</p>
+<div class="box analogy"><b>Plain-English Example: Additive vs. Multiplicative</b>
+
+<p>Imagine a retail store whose December holiday spike adds <strong>$500 in extra sales</strong> every year, regardless of whether the store's overall trend is $1,000/month or $10,000/month. That fixed $500 is <em>additive</em> — the spike size doesn't change with the base level.<br/><br/>
+Now imagine a competing store whose December spike is always <strong>50% above its usual monthly sales</strong>. When it was doing $1,000/month, the spike was +$500. Now it does $10,000/month, so the spike is +$5,000. The bigger the base, the bigger the spike. That's <em>multiplicative</em>.<br/><br/>
+Quick test: plot your data. If the seasonal peaks look the same height across all years → additive. If the peaks keep getting taller as the overall trend rises → multiplicative.</p>
+</div>
+<h3>The Forecasting Vocabulary</h3>
+<ul>
+<li><strong>In-sample / training period</strong> — historical data used to fit the model</li>
+<li><strong>Out-of-sample / test period</strong> — future data used to evaluate forecast accuracy</li>
+<li><strong>Forecast horizon (h)</strong> — how many periods ahead you want to predict</li>
+<li><strong>One-step-ahead forecast</strong> — predict only the very next period (h=1)</li>
+<li><strong>Multi-step forecast</strong> — predict h &gt; 1 periods ahead; errors compound</li>
+</ul>
+<div class="box analogy"><b>ℹ Time-Series vs. Cross-Sectional</b>
+
+  Cross-sectional data (Chapter 3) predicts y from x measured at one point in time — different observations across people, companies, or products. Time-series data predicts y_t from y_{t−1}, y_{t−2}, time index, and external variables measured across time for the same entity. The same stock, the same company — just moving through time.
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>m1-6a gives the statistics (stationarity, ACF); this chapter builds the forecasting toolkit on top.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why is ordinary regression a poor fit for raw time-series data?</summary><p>Observations are ordered and neighbours are correlated, so errors are not independent; standard errors and tests are then unreliable.</p></details><details><summary>Sales rise every December. Is that trend or seasonality?</summary><p>Seasonality: a pattern that repeats at a fixed period. Trend is a long-run rise or fall.</p></details></div>
+</article>

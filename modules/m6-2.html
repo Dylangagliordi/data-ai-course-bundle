@@ -1,0 +1,21 @@
+<article class="module" id="m6-2" data-ch="6" data-t="PCA for seeing clusters">
+<p class="crumb">Chapter 6 · More clustering tools</p>
+<h1>PCA and SVD: squashing many dimensions to plot them</h1>
+<p class="needs">Needs: <a href="#m1-3">1.3</a>, <a href="#m4-7">4.7</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what a principal component is.</li><li>Plot high-dimensional clusters in 2D, honestly.</li></ul></div>
+<p>Your text clusters live in 1,000+ dimensions. To "plot the clusters" (a Presentation 4 requirement), you need a 2D view. <b>Principal Component Analysis (PCA)</b> finds new axes that capture as much of the data's spread as possible:</p>
+<ul>
+<li><b>PC1</b> is the single direction along which the points vary the most.</li>
+<li><b>PC2</b> is the direction of most remaining variation, at a right angle to PC1.</li>
+<li>Project every point onto PC1 and PC2 and you have a 2D scatter that keeps as much spread as any 2D view can.</li>
+</ul>
+<div class="box analogy"><b>Analogy</b><p>Shine a flashlight on a 3D wire sculpture and look at its shadow on the wall. Some angles show you a meaningless blob; one angle shows the shape clearly. PCA finds the most informative angle for the shadow.</p></div>
+<p>For sparse TF-IDF matrices use <b>TruncatedSVD</b>, which does the same job without making the matrix dense:</p>
+<pre><code>from sklearn.decomposition import TruncatedSVD
+svd = TruncatedSVD(n_components=2, random_state=42)
+xy = svd.fit_transform(X_tfidf)
+print(svd.explained_variance_ratio_.sum())    <span class="c"># share of total variation this 2-D view keeps</span>
+sns.scatterplot(x=xy[:, 0], y=xy[:, 1], hue=labels, style=labels, palette='tab10', s=20)</code></pre>
+<div class="box trap"><b>Trap</b><p>On text, two components often keep under 10% of the variation. Clusters that look overlapped in the plot may be better separated in the full space, and vice versa. Always report the explained-variance number with the chart, and fit k-means on the full TF-IDF matrix, not on the 2D projection.</p></div>
+<p>A common middle path: reduce TF-IDF to about 50 to 100 SVD components, then run k-means on that. It removes noise and often makes clusters steadier. If you do, say so.</p>
+</article>

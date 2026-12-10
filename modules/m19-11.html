@@ -1,0 +1,49 @@
+<article class="module" id="m19-11" data-ch="19" data-t="Difference in Two Proportions">
+<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Difference in Two Proportions</h1>
+<p class="needs">Needs: <a href="#m1-5c">Comparison tests: when and why</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compare two proportions with a CI or test</li><li>Interpret a CI that contains zero</li></ul></div>
+<p>Often we compare two groups: does treatment work better than control? Are men and women different on some outcome?</p>
+<h3>Two Proportions vs Two Groups</h3>
+<ul>
+<li><strong>Two groups:</strong> Blue M&amp;Ms (milk chocolate) vs Blue M&amp;Ms (dark chocolate) → different populations → comparing proportions from two groups</li>
+<li><strong>Same group, two proportions:</strong> % of adults with positive opinion vs % with negative opinion → same people → comparing two proportions from the same group</li>
+</ul>
+<h3>Standard Error for Difference in Proportions</h3>
+<div class="math">SE for p̂₁ − p̂₂
+SE = √[ p̂₁(1−p̂₁)/n₁  +  p̂₂(1−p̂₂)/n₂ ]
+
+For hypothesis test (H₀: p₁=p₂), use pooled proportion:
+
+p̂_pool = (x₁ + x₂) / (n₁ + n₂)
+
+SE_pool = √[ p̂_pool(1−p̂_pool) × (1/n₁ + 1/n₂) ]</div>
+<h3>CI for Difference in Proportions</h3>
+<div class="math">95% CI for p₁ − p₂
+(p̂₁ − p̂₂) ± z* × SE</div>
+<div class="box analogy"><b>From STA 296 Final Review</b>
+
+<p>Female students: 124/1923 with &gt;$6K debt → p̂_f = 0.0645</p>
+<p>Male students: 61/1236 with &gt;$6K debt → p̂_m = 0.0494</p>
+<p>SE = √[0.0645(0.9355)/1923 + 0.0494(0.9506)/1236] = √[0.0000314 + 0.0000380] ≈ 0.0263</p>
+<p>95% CI: (0.0645−0.0494) ± 1.96(0.0263) = 0.0151 ± 0.0516 = <strong>(−0.0365, 0.0667)</strong></p>
+<p>Since 0 is in the interval, we can't conclude there's a significant difference at 5% level.</p>
+</div>
+<h3>Conditions to Check</h3>
+<div class="math">CLT Conditions for Two Proportions
+For each group: n₁p̂₁ ≥ 10, n₁(1−p̂₁) ≥ 10
+
+AND: n₂p̂₂ ≥ 10, n₂(1−p̂₂) ≥ 10</div>
+<h3>Distribution of Differences</h3>
+<div class="math">Sampling Distribution of p̂₁ − p̂₂
+Mean = p₁ − p₂
+
+SE = √[ p₁(1−p₁)/n₁ + p₂(1−p₂)/n₂ ]</div>
+<div class="box analogy"><b>From Final Review Q29-31</b>
+
+<p>Population A: p=0.45, n=50. Population B: p=0.38, n=40.</p>
+<p>Mean of p̂₁−p̂₂: 0.45 − 0.38 = <strong>0.07</strong></p>
+<p>SE = √[0.45(0.55)/50 + 0.38(0.62)/40] = √[0.00495 + 0.00589] = √0.01084 ≈ <strong>0.1041</strong></p>
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-5c">Comparison tests: when and why</a></b><p>This module fills in the two-proportion case.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Interval for p₁−p₂ is (−0.02, 0.08). Conclusion?</summary><p>Zero is plausible, so the data do not show a difference at 95%.</p></details><details><summary>Why use a pooled proportion in the test but not in the CI?</summary><p>Under H₀ the proportions are equal, so pooling is correct; the CI makes no such assumption.</p></details></div>
+</article>

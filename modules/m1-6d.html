@@ -1,0 +1,122 @@
+<article class="module" id="m1-6d" data-ch="1" data-t="Bayesian inference in practice: priors, posteriors, and credible intervals">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Bayesian inference in practice: priors, posteriors, and credible intervals</h1>
+<p class="needs">Needs: <a href="#m1-5b">1.5b</a> (hypothesis testing), <a href="#m1-5e">1.5e</a> (causation and Bayesian thinking)</p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain Bayes' theorem in plain English and apply it to update beliefs.</li>
+<li>Define prior, likelihood, and posterior and understand what each represents.</li>
+<li>Build a beta-binomial A/B test from first principles.</li>
+<li>Distinguish credible intervals from confidence intervals.</li>
+<li>Run a simple Bayesian model in PyMC.</li>
+</ul></div>
+<p>Classical (frequentist) statistics answers: "What's the probability of seeing data this extreme if the null hypothesis is true?" That's the p-value. Bayesian statistics answers a different question: "Given the data I've observed, what should I now believe about the parameter?" That's usually what you actually wanted to know.</p>
+<h2>Bayes' theorem from scratch</h2>
+<div class="math">The core equation:
+  P(hypothesis | data) = P(data | hypothesis) × P(hypothesis) / P(data)
+
+In plain English:
+  Posterior = Likelihood × Prior / Normalizing constant
+
+  Prior:       What you believed BEFORE seeing the data
+                (can be vague: "the conversion rate is probably between 1% and 20%")
+  Likelihood:  How probable the observed data is, given a particular hypothesis value
+                (the statistical model: Binomial, Normal, Poisson, etc.)
+  Posterior:   What you believe AFTER seeing the data
+                (a full probability distribution over the parameter, not just a point estimate)
+
+Frequentist: Parameters are fixed (true but unknown). Data is random.
+             "What data would we see if we ran this experiment many times?"
+Bayesian:    Data is fixed (we observed it). Parameters are uncertain, described by distributions.
+             "Given what we observed, what do we believe about the parameter?"</div>
+<div class="box analogy"><b>Analogy: updating your belief about a coin</b><p>You find a coin on the street. You don't know if it's fair. Your prior: "It's probably close to fair — maybe p(heads) is somewhere between 0.3 and 0.7." You flip it 10 times and get 8 heads. Your posterior: shift your belief upward — now you think p(heads) is probably around 0.6–0.8, but you're still uncertain. Flip it 1,000 times and get 800 heads. Now your posterior is very tightly centered near 0.8. The more data, the more the data overwhelms the prior. Bayesian updating is just formalizing this natural process.</p></div>
+<h2>A/B testing the Bayesian way: beta-binomial model</h2>
+<p>This is the most common real-world application. You have two landing pages (A and B). Each visitor either converts (1) or doesn't (0). What is the true conversion rate for each, and which is better?</p>
+<div class="math">The beta distribution: a prior over a probability (a number between 0 and 1)
+  Beta(α, β): α = prior "successes", β = prior "failures"
+  Beta(1, 1): completely flat (uniform) — we have no prior knowledge
+  Beta(5, 95): weakly informative — we expect about 5% conversion rate
+  Beta(50, 950): strongly informative — we're confident the rate is near 5%
+
+The magic of conjugacy:
+  Prior:     Beta(α, β)
+  Observe:   k conversions out of n visitors
+  Posterior: Beta(α + k, β + (n - k))   ← just add observations to parameters!
+  No MCMC needed. The formula updates analytically.
+
+Full worked example:
+  Variant A: 500 visitors, 42 conversions
+  Variant B: 500 visitors, 57 conversions
+  Prior for both: Beta(1, 1) = uniform (we know nothing going in)
+
+  Posterior A: Beta(1 + 42, 1 + 458) = Beta(43, 459)
+  Posterior B: Beta(1 + 57, 1 + 443) = Beta(58, 444)
+
+  Mean of Posterior A: 43 / (43 + 459) = 8.6%
+  Mean of Posterior B: 58 / (58 + 444) = 11.6%
+
+Python:
+  from scipy import stats
+  import numpy as np
+
+  # Posteriors
+  post_A = stats.beta(43, 459)
+  post_B = stats.beta(58, 444)
+
+  # 95% credible intervals
+  print(f'A: {post_A.interval(0.95)[0]:.3f} to {post_A.interval(0.95)[1]:.3f}')
+  print(f'B: {post_B.interval(0.95)[0]:.3f} to {post_B.interval(0.95)[1]:.3f}')
+
+  # P(B > A): sample from both posteriors and compare
+  samples_A = post_A.rvs(100_000)
+  samples_B = post_B.rvs(100_000)
+  prob_B_better = np.mean(samples_B > samples_A)
+  print(f'P(B > A) = {prob_B_better:.3f}')  # e.g. 0.934 means B is better 93.4% of the time</div>
+<h2>Credible intervals vs confidence intervals</h2>
+<div class="math">Frequentist 95% CI: "If I ran this experiment 100 times, 95 of my CIs would contain the true value."
+  You CANNOT say: "there is a 95% chance the true value is in this interval."
+  (The true value is fixed; your CI either contains it or it doesn't.)
+
+Bayesian 95% credible interval: "Given the data, there is a 95% probability that the
+  true value lies in this interval."
+  This IS what people naturally want from a CI. The Bayesian version gives it directly.
+
+Numerical example (from the A/B test above):
+  Credible interval for B: approximately [0.089, 0.148]
+  Interpretation: given 500 visitors and 57 conversions, we are 95% confident the true
+  conversion rate of variant B is between 8.9% and 14.8%.
+  Compare frequentist CI: stats.binom.interval(0.95, 500, 57/500) gives essentially the
+  same numbers when the prior is weak — the two frameworks agree on small samples with
+  flat priors, but diverge when prior information is strong.</div>
+<h2>Simple Bayesian model in PyMC</h2>
+<div class="math">When conjugacy doesn't apply (non-standard likelihoods, hierarchical models,
+  multiple parameters), use Markov Chain Monte Carlo (MCMC) sampling.
+
+PyMC is the standard Python library for Bayesian modeling.
+
+  import pymc as pm
+  import numpy as np
+
+  # Data: variant B, 500 visitors, 57 conversions
+  n_obs = 500
+  k_obs = 57
+
+  with pm.Model() as ab_model:
+      # Prior: uniform over [0, 1] (same as Beta(1, 1))
+      p = pm.Beta('p', alpha=1, beta=1)
+
+      # Likelihood: each visitor independently converts with probability p
+      conversions = pm.Binomial('conversions', n=n_obs, p=p, observed=k_obs)
+
+      # Sample from the posterior using NUTS (No-U-Turn Sampler)
+      trace = pm.sample(2000, return_inferencedata=True, progressbar=False)
+
+  # Summarize the posterior
+  print(pm.summary(trace))
+  # Gives: mean ≈11.6%, sd, 2.5% and 97.5% credible interval</div>
+<div class="box trap"><b>Trap: "non-informative" priors are still choices</b><p>A flat prior Beta(1,1) says every conversion rate from 0.001% to 99.9% is equally plausible before seeing data. For a landing page, this is unrealistic — you know typical B2B SaaS conversion rates are 2–10%, not 90%. Using a weakly informative prior like Beta(5, 95) incorporates that knowledge, makes estimates more stable with small samples, and is usually the right call. Document your prior choice and show sensitivity: does the conclusion change if you use a flatter prior? If not, your data is driving the result.</p></div>
+<div class="box p4"><b>Connection → m1-5b (hypothesis testing) and m1-5e (Bayesian thinking)</b><p>Module 1.5b introduced p-values and their limitations. Bayesian A/B testing solves those limitations directly: instead of a binary p &lt; 0.05 decision, you get P(B &gt; A) = 93.4% — a continuous probability that decision-makers actually understand. Major tech companies (Airbnb, Netflix, Booking.com) use Bayesian A/B testing because it gives actionable probabilities, works with optional stopping (you can peek at results), and handles multiple variants cleanly.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your boss says: "Just give me the probability that variant B is better than A." Can a t-test answer that? Can Bayesian A/B testing?</summary><p>A t-test cannot. It gives you p(data | H₀), which is the probability of seeing data this extreme if there's no difference — not the probability that B is better. Bayesian A/B testing CAN: by sampling from both posteriors, you get P(B &gt; A) directly. That's the number your boss wants.</p></details>
+<details><summary>You run a Bayesian A/B test and get P(B &gt; A) = 0.72. What do you decide?</summary><p>It depends on the stakes and cost of being wrong. 72% is not very high — there's a 28% chance A is actually better. For a low-stakes UI tweak, you might ship B. For a major pricing change, you'd want P(B &gt; A) &gt; 0.95 or run more trials. This is the power of Bayesian inference: you can explicitly trade off decision risk against information cost, rather than relying on an arbitrary 0.05 threshold.</p></details>
+</div>
+</article>

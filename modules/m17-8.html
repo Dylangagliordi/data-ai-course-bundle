@@ -1,0 +1,43 @@
+<article class="module" id="m17-8" data-ch="17" data-t="Text Functions">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Text Functions</h1>
+<p class="needs">Needs: <a href="#m2-7">Pandas — String Methods &amp; Regex Extraction</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Clean text with TRIM, LEFT, RIGHT, MID and CONCAT</li><li>Split combined fields</li></ul></div>
+<div class="tbl"><table>
+<thead><tr><th>Function</th><th>What it does</th><th>Example</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>TRIM(text)</code></td><td>Removes leading, trailing, and extra internal spaces</td><td><code>=TRIM("  Line 300  ")</code></td><td><code>"Line 300"</code></td></tr>
+<tr><td><code>LEFT(text, n)</code></td><td>First n characters</td><td><code>=LEFT("Line 300",4)</code></td><td><code>"Line"</code></td></tr>
+<tr><td><code>RIGHT(text, n)</code></td><td>Last n characters</td><td><code>=RIGHT("2026-07-15",4)</code></td><td><code>"7-15"</code> (the last 4 characters; for the year use <code>LEFT</code>)</td></tr>
+<tr><td><code>MID(text, start, n)</code></td><td>n characters starting at position start</td><td><code>=MID("2026-07-15",6,2)</code></td><td><code>"07"</code> (month)</td></tr>
+<tr><td><code>LEN(text)</code></td><td>Number of characters</td><td><code>=LEN("Line 300")</code></td><td><code>8</code></td></tr>
+<tr><td><code>UPPER/LOWER/PROPER</code></td><td>Change case</td><td><code>=PROPER("north region")</code></td><td><code>"North Region"</code></td></tr>
+<tr><td><code>CONCATENATE</code> / <code>&amp;</code></td><td>Join strings</td><td><code>=A2&amp;" - "&amp;B2</code></td><td><code>"S101 - North"</code></td></tr>
+<tr><td><code>SUBSTITUTE(text,old,new)</code></td><td>Replace text</td><td><code>=SUBSTITUTE(A2,"Line ","L-")</code></td><td><code>"L-300"</code></td></tr>
+<tr><td><code>FIND(find_text, within)</code></td><td>Position of a string (case-sensitive, errors on miss)</td><td><code>=FIND("-","2026-07-15")</code></td><td><code>5</code></td></tr>
+<tr><td><code>TEXTBEFORE/TEXTAFTER</code></td><td>Extract before/after a delimiter (Excel 365)</td><td><code>=TEXTBEFORE("Line 300 — North"," — ")</code></td><td><code>"Line 300"</code></td></tr>
+</tbody>
+</table></div>
+<pre><code>-- Practical: Extract year and month from a date column in text format "2026-07-15"
+Year:  =LEFT(A2, 4)                     → "2026"
+Month: =MID(A2, 6, 2)                   → "07"
+Day:   =RIGHT(A2, 2)                    → "15"
+
+-- Or if the column is a real Excel date (a number), use:
+Year:  =YEAR(A2)
+Month: =MONTH(A2)
+Day:   =DAY(A2)</code></pre>
+<h3>Remove Duplicates and Text to Columns</h3>
+<pre><code>Remove Duplicates:
+  Data tab → Data Tools group → Remove Duplicates
+  Choose which columns define "duplicate" — often you want to remove rows
+  where ALL columns match, not just one.
+
+Text to Columns:
+  Select the column → Data tab → Text to Columns
+  Choose Delimited (comma, tab, pipe, custom character)
+  or Fixed Width (characters at set positions)
+  Useful when you import a CSV that all loaded into one column, or
+  when a "Name, City" column needs to be split.</code></pre>
+<div class="box p4"><b>Connection → <a href="#m2-7">Pandas — String Methods &amp; Regex Extraction</a></b><p>Same cleaning with Excel functions.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does TRIM remove?</summary><p>Leading, trailing and repeated internal spaces.</p></details><details><summary>Why does a lookup fail on "Line 300 " versus "Line 300"?</summary><p>The trailing space makes the strings different; TRIM first.</p></details></div>
+</article>

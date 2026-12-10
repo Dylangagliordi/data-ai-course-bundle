@@ -1,0 +1,49 @@
+<article class="module" id="m20-8" data-ch="20" data-t="Text Mining: Tokenize → Phrase → Term">
+<p class="crumb">Chapter 20 · AN 300 and JMP companion</p><h1>Text Mining: Tokenize → Phrase → Term</h1>
+<p class="needs">Needs: <a href="#m7-11">The Full Text Preprocessing Pipeline</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Follow the tokenise, phrase, term pipeline</li><li>Apply the golden rule about intermediate counts</li></ul></div>
+<p> The 3-Step JMP Pipeline That Transforms Raw Text</p>
+
+<h3>The Golden Rule</h3>
+<div class="box trap"><b>Never read intermediate term counts.</b> Every Recode, every added stop word, every stemming operation changes term counts. Record your final values only after ALL preprocessing steps are complete. This was the source of confirmed exam errors.</div>
+<p>The confirmed correct final values after all steps in the Lee-Post airline review exercise: <strong>157 total terms</strong>; count of <strong>191</strong> for airfranc·; count of <strong>11</strong> for servic·; love and time share the same count as servic· (11), NOT staff.</p>
+
+<h3>Step 1: Tokenizing</h3>
+<p>Identify the smallest meaningful pieces of text, called tokens (or terms). JMP also:</p>
+<ul>
+<li>Converts all text to lowercase</li>
+<li>Uses a tokenizing method (Basic Words or Regular Expression/Regex — Regex is the default)</li>
+<li>Applies <strong>Recode</strong> — groups synonym terms together under a single term</li>
+</ul>
+<div class="box analogy"><b>Recode example:</b> "wonderful," "great," and "excellent" all mean the same thing → recode them all to "great." This increases that term's count and reduces the number of distinct terms. Recode happens during Tokenizing, not in a separate step.</div>
+
+<h3>Step 2: Phrasing</h3>
+<p>Specifies that certain multi-word phrases should be treated as a single term in the DTM.</p>
+<div class="box analogy"><b>Example:</b> "New York" should count as one term, not "new" and "york" separately.</div>
+<ul>
+<li>Set Maximum Words per Phrase (how many words can form a phrase)</li>
+<li>Set Maximum Number of Phrases</li>
+<li>Use "Add Phrases to Terms" to include them in the DTM</li>
+</ul>
+
+<h3>Step 3: Terming — Stop Words and Stemming</h3>
+<h3>Stop Words</h3>
+<p>Common, uninformative words that add noise. Examples: "the," "and," "is," "a," "to." Removing them focuses analysis on meaningful content words. JMP has built-in lists; you can also add custom stop words for domain-specific noise (e.g., "flight" in airline reviews).</p>
+<div class="box trap"><b>Exam trap</b><p>To add a custom stop word in JMP Text Explorer: right-click the <strong>term text itself</strong> in the Term column — NOT the row number and NOT the row background. If you right-click the row background, the "Add Stop Word" option will not appear. This JMP quirk is confirmed as a source of student errors.</p></div>
+<h3>Stemming</h3>
+<p>Reduces words to their root form by removing variable endings, grouping related words as a single term.</p>
+<div class="box analogy">Stemming examples:<br/>
+  "jump," "jumped," "jumping" → all become "jump·"<br/>
+  "service," "services," "servicing" → all become "servic·"<br/>
+  "Air France," "AirFrance" → "airfranc·"<br/><br/>
+  Stemmed terms appear with a <strong>dot suffix</strong> in JMP (e.g., "servic·", "airfranc·"). This is how you recognize them.</div>
+
+<h3>Full Correct Workflow Order</h3>
+<h3>1. Analyze → Text Explorer → set your column, tokenizing method, stemming option</h3>
+<h3>2. Run all Recode operations (combining synonyms) in the tokenizing step</h3>
+<h3>3. Run all Add Phrase to Term operations in the phrasing step</h3>
+<h3>4. Run all Add Stop Word operations in the terming step</h3>
+<h3>5. ONLY NOW read term counts, frequencies, and totals — the original data table accumulates columns across steps, you do not need to reset between parts</h3>
+<div class="box p4"><b>Connection → <a href="#m7-11">The Full Text Preprocessing Pipeline</a></b><p>JMP follows the same stages.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why should you not read term counts until processing is done?</summary><p>Every recode, stop word and stemming step changes counts.</p></details><details><summary>What is the order of the three stages?</summary><p>Tokenise, phrase, then term (with recodes and stop words).</p></details></div>
+</article>

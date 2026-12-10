@@ -1,0 +1,119 @@
+<article class="module" id="m1-5e" data-ch="1" data-t="Modern statistical considerations: power, bias, testing, and validity">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Modern statistical considerations: the stuff textbooks skip</h1>
+<p class="needs">Needs: <a href="#m1-5b">1.5b</a>, <a href="#m1-5d">1.5d</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Conduct a power analysis before collecting data.</li>
+<li>Name the six bias types that corrupt real analyses and how to mitigate each.</li>
+<li>Apply cross-validation and train/test splitting correctly.</li>
+<li>Explain what Bayesian inference adds beyond frequentist p-values.</li>
+</ul></div>
+<p>Knowing the formulas gets you 70% of the way. The last 30% is knowing every way an analysis can be subtly wrong despite being mathematically executed correctly.</p>
+<h2>Power analysis: how big does my sample need to be?</h2>
+<p>Running a study without a power analysis is like driving without headlights. You might get there, but you're just as likely to never detect a real effect and waste everyone's time.</p>
+<div class="math">Power is determined by four linked quantities. Fixing three determines the fourth:
+  1. Effect size (d, r, η² — how big is the difference you want to detect?)
+  2. Sample size n
+  3. Significance level α (usually 0.05)
+  4. Power (1 - β, usually target 0.80)
+
+If you want to detect a medium effect (d = 0.5) with 80% power and α = 0.05:
+  → Each group needs n ≈ 64 for an independent t-test.
+  → For a small effect (d = 0.2): n ≈ 394 per group!
+
+Python: from statsmodels.stats.power import TTestIndPower
+        analysis = TTestIndPower()
+        n = analysis.solve_power(effect_size=0.5, alpha=0.05, power=0.80)
+        # Returns: 63.77 → round up to 64 per group</div>
+<div class="box trap"><b>Trap: post-hoc power analysis</b><p>Running a power analysis AFTER you have your data, using your observed effect size, and concluding "we had enough power" is circular and meaningless. Power analysis is for planning (before data collection). After the fact, report confidence intervals instead — they communicate uncertainty without the circular logic.</p></div>
+<h2>The six bias types that corrupt analyses</h2>
+<div class="tbl"><table>
+<tr><th>Bias type</th><th>What it is</th><th>Example</th><th>Fix</th></tr>
+<tr><td><b>Selection bias</b></td><td>Your sample isn't representative of the population you're claiming to study</td><td>Job posting dataset only covers LinkedIn — systematically misses blue-collar and government roles</td><td>Random or stratified sampling; acknowledge scope limitations explicitly</td></tr>
+<tr><td><b>Survivorship bias</b></td><td>You only see the cases that "made it" — failures are invisible</td><td>Analyzing only currently-active companies to understand business success; crashed startups are absent</td><td>Actively seek out the failed cases; design your data collection to include them</td></tr>
+<tr><td><b>Confirmation bias</b></td><td>Stopping data collection or analysis when you find the result you wanted</td><td>Running tests until p &lt; 0.05, then stopping (p-hacking)</td><td>Pre-register hypotheses; specify stopping rules before collection; use sequential testing methods</td></tr>
+<tr><td><b>Omitted variable bias</b> (confounding)</td><td>A variable you left out drives both X and Y, creating a spurious correlation</td><td>Ice cream sales predict drowning rates (both driven by summer / hot weather)</td><td>Include confounders as controls in regression; use causal graphs (DAGs) to identify them</td></tr>
+<tr><td><b>Measurement bias</b></td><td>Your data doesn't accurately capture the concept you're trying to measure</td><td>Using "salary_max" from a posting as a proxy for actual paid salary (inflated; negotiation exists)</td><td>Validate measurements against ground truth; use multiple proxies; acknowledge limitations</td></tr>
+<tr><td><b>Reporting / publication bias</b></td><td>Significant or positive results are more likely to be published/shared</td><td>The literature on some interventions looks positive; null results are filed away</td><td>Pre-registration; registered reports; systematic reviews; be skeptical of one-sided evidence</td></tr>
+</table></div>
+<h2>Overfitting, underfitting, and cross-validation</h2>
+<div class="math">Overfitting: your model memorizes the training data (including its noise)
+             High training accuracy, low test accuracy.
+             Sign: R² on training data = 0.95; R² on holdout data = 0.41
+
+Underfitting: your model is too simple to capture the real pattern
+              Low accuracy on BOTH training and test data.
+
+Fix: proper train/test split + cross-validation
+
+Simple train/test split:
+  from sklearn.model_selection import train_test_split
+  X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+  model.fit(X_train, y_train)
+  score = model.score(X_test, y_test)   # evaluate on data the model never saw
+
+K-fold cross-validation (more reliable for small datasets):
+  from sklearn.model_selection import cross_val_score
+  scores = cross_val_score(model, X, y, cv=5, scoring='r2')
+  # Splits data into 5 folds; trains on 4, tests on 1; repeats 5 times; averages scores
+
+Rule: NEVER select your model based on test-set performance, then report that same test-set score.
+      That's data leakage — you've indirectly trained on the test set through your choices.</div>
+<h2>Multiple testing correction</h2>
+<div class="math">Problem: running m independent tests at α = 0.05 means you expect 0.05m false positives.
+
+Bonferroni correction (conservative):
+  Adjusted α = 0.05 / m
+  Use for: small m; when Type I errors are very costly (medical trials)
+  Trade-off: much harder to find significance; inflates Type II errors
+
+Benjamini-Hochberg (FDR control, less conservative):
+  Controls the False Discovery Rate (expected fraction of discoveries that are false)
+  Steps: sort p-values p(1) ≤ p(2) ≤ ... ≤ p(m)
+         find largest k where p(k) ≤ (k/m) × FDR_target (usually 0.05 or 0.10)
+         reject all null hypotheses for p(1) through p(k)
+  Use for: genomics, feature selection, any large-scale testing (many columns)
+
+Python: from statsmodels.stats.multitest import multipletests
+        reject, p_adj, _, _ = multipletests(p_values, alpha=0.05, method='fdr_bh')</div>
+<h2>Bayesian thinking: what frequentist p-values can't tell you</h2>
+<div class="math">Frequentist (p-value): P(data this extreme | H₀ is true)
+  What we want but can't get: P(H₀ is true | data we observed)
+
+Bayes' theorem connects them:
+  P(H | data) = P(data | H) × P(H) / P(data)
+  Posterior = Likelihood × Prior / Evidence
+
+Prior: your belief before seeing data
+Likelihood: how probable the data is under each hypothesis
+Posterior: updated belief after seeing data
+
+Bayes factor (BF):
+  BF = P(data | H₁) / P(data | H₀)
+  BF > 10: strong evidence for H₁;  BF > 100: decisive evidence
+  BF < 1/10: strong evidence for H₀
+  Advantage over p-values: BF can support H₀ (absence of effect); p-values cannot
+
+In practice: Bayesian A/B testing is becoming standard in industry (Google, Airbnb) because
+             it gives actionable "probability X is better than Y" instead of a binary significant/not.</div>
+<h2>Causation vs. correlation: the full toolkit</h2>
+<div class="math">Correlation identifies relationships. Causation requires design or stronger methods.
+
+Strength of causal evidence (weakest → strongest):
+  1. Cross-sectional correlation — weakest; confounders are everywhere
+  2. Longitudinal analysis (observing same subjects over time) — controls for stable confounders
+  3. Regression with controls (controlling for observed confounders)
+  4. Instrumental variables (IV) — uses a variable that affects X but not Y directly
+  5. Difference-in-differences (DiD) — natural experiments; compares change in treatment
+     vs. control group before and after a policy change
+  6. Regression discontinuity (RD) — exploits sharp cutoffs (e.g., scholarship above a GPA threshold)
+  7. Randomized controlled trial (RCT) — gold standard; random assignment eliminates confounding
+
+In data analytics work: you will almost always be at level 1–3. Be honest about this.
+"X is associated with Y" is defensible. "X causes Y" requires levels 4–7.</div>
+<div class="box p4"><b>Connection → every analysis you present to a business stakeholder</b><p>When you present findings from your Presentation 4 dataset, every table and chart implicitly claims something about the world. Naming the bias risks (selection: job postings are not all jobs; measurement: posted salary ≠ paid salary), stating whether you're making descriptive or inferential claims, and being explicit about what your sample represents vs. what it misses — that's what separates a junior analyst from a credible one. Executives expect confidence; statisticians expect honesty; great analysts deliver both.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your company wants to know if a new onboarding program improved 90-day retention. You compare retention for the 60 employees who went through the new program vs. 60 from the prior year who didn't. What bias threatens this analysis most?</summary><p>Selection bias / confounding. Employees who experienced the new program were hired in a different period than the control group — the economy, the labor market, the manager cohort, and many other things changed simultaneously. Any retention difference could be from the program OR from dozens of other differences between the two cohorts. The fix is a randomized trial (randomly assign new hires to old vs. new onboarding), or a difference-in-differences design that controls for the time-based differences.</p></details>
+<details><summary>You have 500 features and run OLS with all of them. R² on training data = 0.97. Should you report this?</summary><p>No — this is classic overfitting. With 500 features and presumably far fewer observations, OLS will memorize the training data perfectly. Report R² on a held-out test set (or cross-validated R²). Also consider Lasso to select the features that actually matter. A model that explains 97% of its own training data but 30% of new data is a liability, not an asset.</p></details>
+</div>
+</article>

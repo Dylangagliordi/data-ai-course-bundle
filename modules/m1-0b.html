@@ -1,0 +1,55 @@
+<article class="module" id="m1-0b" data-ch="1" data-t="Distribution shapes">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Distribution shapes: what does your data actually look like?</h1>
+<p class="needs">Needs: <a href="#m1-0a">1.0a</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Identify symmetric, right-skewed, left-skewed, heavy-tailed, and bimodal distributions from a histogram.</li><li>Explain what skewness does to the relationship between mean and median.</li></ul></div>
+<p>Once you know a column is Interval or Ratio (quantitative), you still can't choose the right summary statistics until you look at the <b>shape</b> of its distribution. A distribution is just the pattern of how values spread out — where most of them pile up, how far they stretch, whether there are multiple peaks.</p>
+<p>The core question is: does the data follow a bell curve? The answer controls everything downstream.</p>
+<h2>1. Symmetric / Normal (zero skew)</h2>
+<p>Values cluster evenly around a single center. The left and right sides mirror each other. Mean ≈ Median ≈ Mode all land at the peak.</p>
+<div class="math">Shape:  peak in the middle, equal tails on both sides
+
+Use:    Mean (center) + Standard Deviation (spread)
+Why:    Every value pulls equally on the mean. Squaring deviations in SD is fair because
+        there are no extreme outliers to amplify.</div>
+<p>Real examples: height, IQ scores, many measurement errors.</p>
+<h2>2. Right-skewed / Positively skewed (long tail to the right)</h2>
+<p>Most values pile up at the low end, but a few extreme high values drag a long tail to the right. The mean gets pulled toward those outliers; the median doesn't.</p>
+<div class="math">Mean &gt; Median &gt; Mode    (the three are no longer equal)
+
+Use:    Median (center) + IQR (spread) — both are outlier-resistant
+Why:    A handful of $400K postings raise the mean salary significantly;
+        the median only shifts slightly because it only cares about rank, not magnitude.
+
+Common in: income, revenue, house prices, session duration, wait times, salary data</div>
+<div class="box p4"><b>Connection → your salary columns</b><p><code>salary_max</code> in your Presentation 4 dataset will almost certainly be right-skewed: most postings cluster in the $60K–$120K range, but a few ML/AI roles post $250K+. Report median salary as the "typical" figure; use the mean only if you're forecasting total payroll (mean × n = total). The connection box in <a href="#m1-2">Module 1.2</a> makes this precise.</p></div>
+<h2>3. Left-skewed / Negatively skewed (long tail to the left)</h2>
+<p>Most values cluster at the high end, with a tail of low outliers to the left. Less common in business data.</p>
+<div class="math">Mean &lt; Median &lt; Mode
+
+Use:    Median + IQR
+Common in: easy exam scores (everyone gets 80–100; a few fail), age at retirement,
+           equipment lifespan, scores on ceiling-effect tasks</div>
+<h2>4. Heavy-tailed / High kurtosis (extreme outliers in both directions)</h2>
+<p>A sharp central peak with fat tails — extreme values occur much more often than a normal distribution would predict.</p>
+<div class="math">Use:    Median, IQR, or Trimmed Mean (drop top/bottom 5% before computing mean)
+Why:    SD is unreliable: squaring an outlier 10× the typical value adds 100× as much
+        variance. One rogue data point inflates SD dramatically.
+
+Common in: stock returns, viral social media posts, catastrophic insurance losses</div>
+<h2>5. Bimodal / Multimodal (two or more peaks)</h2>
+<p>Two distinct humps separated by a valley. This is a signal, not just a shape: it almost always means two distinct subpopulations are mixed together in the same column.</p>
+<div class="math">Action:  Split by the categorical driver that creates the two groups, THEN
+         summarize each group separately.
+
+Why:    The "average" lands in the valley between the two peaks — a value no one
+        actually has. Summarizing as one group hides the most important finding.
+
+Common in: salary by remote vs. in-person, test scores by student group,
+           job posting lengths by seniority level</div>
+<div class="box analogy"><b>Analogy</b><p>Imagine averaging the heights of jockeys and basketball players into one number. The "average" (~5'8") describes nobody in the room. Splitting the groups first gives you two meaningful averages.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your histogram of salary_max has a long right tail. Should you report mean or median as the "typical" salary? What about if you're forecasting the total payroll for all 2,905 postings?</summary><p>Right-skewed → report median as the typical salary. For total payroll: Total = Mean × n. The median doesn't add up. Here you intentionally want the mean, knowing it's inflated by outliers — that's the right number for a payroll forecast.</p></details>
+<details><summary>You plot session_duration and see two peaks: one around 2 minutes, one around 15 minutes. What should you do before computing any summary statistics?</summary><p>Find the categorical variable driving the two groups (new vs. returning users? mobile vs. desktop?) and split the data. Report a separate mean and SD for each group. Never average the two peaks together.</p></details>
+</div>
+</article>

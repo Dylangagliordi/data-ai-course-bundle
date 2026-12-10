@@ -1,0 +1,50 @@
+<article class="module" id="m17-1" data-ch="17" data-t="SQL from zero">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>SQL from zero</h1>
+<p class="needs">Needs: <a href="#m1-0e">ETL, data pipelines, and the three data roles</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what SQL does and when to use it instead of pandas</li><li>Read the shape of a relational table</li></ul></div>
+<p>SQL (Structured Query Language) is how you talk to relational databases. Every serious data role uses it. When you have a 10-million-row table in a database, you don't load it into pandas first — you query it with SQL, filter it down to what you need, and bring the result into Python. At Southern Star, pipeline meter readings, maintenance work orders, and safety incident records all live in databases you'll query with SQL.</p>
+<h3>Database Concepts First</h3>
+<p>A <strong>relational database</strong> stores data in tables. Each table is a named grid of rows and columns — exactly like a DataFrame, but stored on disk and queryable by multiple users simultaneously.</p>
+<div class="tbl"><table>
+<thead><tr><th>Concept</th><th>Definition</th><th>Pipeline Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Table</strong></td><td>A named set of rows with a fixed schema</td><td><code>pipeline_segments</code>, <code>maintenance_orders</code>, <code>meter_readings</code></td></tr>
+<tr><td><strong>Row</strong></td><td>One record — one entity or event</td><td>One maintenance work order</td></tr>
+<tr><td><strong>Column</strong></td><td>One attribute, same type for every row</td><td><code>segment_id</code>, <code>flow_rate_mcf</code>, <code>reading_date</code></td></tr>
+<tr><td><strong>Primary Key</strong></td><td>A column (or columns) that uniquely identifies each row</td><td><code>order_id</code> in <code>maintenance_orders</code></td></tr>
+<tr><td><strong>Foreign Key</strong></td><td>A column in one table that references the primary key of another table — creates the relationship</td><td><code>segment_id</code> in <code>meter_readings</code> references <code>segment_id</code> in <code>pipeline_segments</code></td></tr>
+</tbody>
+</table></div>
+<div class="box src"><b>Southern Star angle</b>
+Southern Star's Enterprise Excellence team likely works with tables like: pipeline segments by region, daily/hourly flow meter readings, maintenance work orders, safety incident logs, compression station performance metrics, and customer delivery records. Every time you answer a business question like "which segments had flow below contract minimum last quarter," you're writing SQL.
+</div>
+<h3>The Sample Schema We'll Use</h3>
+<pre><code>-- Three tables used in all examples below
+
+pipeline_segments
+  segment_id    INT PRIMARY KEY     -- unique ID per segment
+  segment_name  VARCHAR             -- e.g., "Line 300 — Owensboro N"
+  region        VARCHAR             -- 'North', 'South', 'East', 'West'
+  length_miles  DECIMAL
+  diameter_in   DECIMAL             -- pipe diameter in inches
+  install_year  INT
+
+meter_readings
+  reading_id    INT PRIMARY KEY
+  segment_id    INT FOREIGN KEY → pipeline_segments.segment_id
+  reading_date  DATE
+  flow_mcf      DECIMAL             -- flow in thousand cubic feet
+  pressure_psi  DECIMAL
+  status        VARCHAR             -- 'Normal', 'Alert', 'Critical'
+
+maintenance_orders
+  order_id      INT PRIMARY KEY
+  segment_id    INT FOREIGN KEY → pipeline_segments.segment_id
+  order_date    DATE
+  order_type    VARCHAR             -- 'Inspection', 'Repair', 'Replacement'
+  cost_usd      DECIMAL
+  completed     BOOLEAN             -- TRUE/FALSE
+  technician    VARCHAR</code></pre>
+<div class="box p4"><b>Connection → <a href="#m1-0e">ETL, data pipelines, and the three data roles</a></b><p>SQL is the extract-and-transform language of the pipeline described there.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why query a 10-million-row table with SQL before loading to pandas?</summary><p>The database filters and aggregates close to the data, so only the small result is moved into memory.</p></details><details><summary>What are a primary key and a foreign key?</summary><p>A primary key uniquely identifies a row; a foreign key is a column that points to another table's primary key.</p></details></div>
+</article>

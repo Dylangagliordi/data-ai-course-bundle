@@ -1,0 +1,45 @@
+<article class="module" id="m20-1" data-ch="20" data-t="Regression in JMP">
+<p class="crumb">Chapter 20 · AN 300 and JMP companion</p><h1>Regression in JMP</h1>
+<p class="needs">Needs: <a href="#m3-8">Regression in Python</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Fit and read a regression in JMP</li><li>Map JMP output to the Python output you already know</li></ul></div>
+<p>JMP (SAS Institute) is a point-and-click statistical software available through the University. Some AN306 assignments and demonstrations use JMP alongside Python. This module walks you through running and reading a regression in JMP.</p>
+<h3>Running Simple Linear Regression in JMP</h3>
+<ol>
+<li>Open your dataset in JMP (File → Open; JMP accepts CSV, Excel)</li>
+<li>Go to <strong>Analyze → Fit Y by X</strong></li>
+<li>Drag your <em>dependent variable</em> (e.g., salary_min) to the <strong>Y, Response</strong> box</li>
+<li>Drag your <em>independent variable</em> (e.g., years_exp) to the <strong>X, Factor</strong> box</li>
+<li>Click <strong>OK</strong></li>
+<li>In the scatter plot that appears, click the red triangle → <strong>Fit Line</strong></li>
+</ol>
+<h3>Running Multiple Regression in JMP</h3>
+<ol>
+<li>Go to <strong>Analyze → Fit Model</strong></li>
+<li>Drag your dependent variable to the <strong>Y</strong> box</li>
+<li>Select all independent variables and click <strong>Add</strong> to put them in the model</li>
+<li>For categorical variables: JMP automatically detects nominal columns and creates dummy variables</li>
+<li>Click <strong>Run</strong></li>
+</ol>
+<h3>Reading JMP Regression Output</h3>
+<div class="tbl"><table>
+<thead><tr><th>JMP Panel</th><th>What It Contains</th><th>Python Equivalent</th></tr></thead>
+<tbody>
+<tr><td>Summary of Fit</td><td>R-square, Adj R-square, Root Mean Square Error (= RMSE = Sₑ), Mean of Response</td><td>model.rsquared, model.rsquared_adj, √model.mse_resid</td></tr>
+<tr><td>Analysis of Variance</td><td>SSE, SST, F-ratio, p-value for overall model</td><td>model.fvalue, model.f_pvalue</td></tr>
+<tr><td>Parameter Estimates</td><td>Coefficient, Std Error, t-ratio, Prob&gt;|t| (p-value)</td><td>model.params, model.pvalues, model.tvalues</td></tr>
+<tr><td>Residual by Predicted Plot</td><td>Residual plot for assumption checking</td><td>Manual: scatter(fitted, resid)</td></tr>
+</tbody>
+</table></div>
+<div class="box trap"><b>JMP "Root Mean Square Error" = RMSE = Sₑ</b>
+
+  JMP labels the RMSE as "Root Mean Square Error" in the Summary of Fit panel. This is the same Sₑ you see in statsmodels. It is in the units of the dependent variable and its range is 0 to ∞. A value of 12,500 when predicting salary means predictions are off by roughly $12,500 on average — it does NOT mean 12,500 out of some maximum.
+</div>
+<h3>Exporting JMP Results</h3>
+<ul>
+<li>Right-click any JMP table → <strong>Copy Table</strong> → paste into Excel or your presentation</li>
+<li>Right-click any plot → <strong>Save Script to Journal</strong> → saves reproducible JMP script</li>
+<li>File → <strong>Export</strong> → save output as RTF, HTML, or PDF for a report</li>
+</ul>
+<div class="box p4"><b>Connection → <a href="#m3-8">Regression in Python</a></b><p>Same model, point-and-click.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Where do R², RMSE and coefficient p-values appear in JMP?</summary><p>In the Fit Model report: Summary of Fit and Parameter Estimates.</p></details><details><summary>Does JMP give different answers from statsmodels for the same model?</summary><p>No; the estimates agree, only the layout differs.</p></details></div>
+</article>

@@ -1,0 +1,25 @@
+<article class="module" id="m3-5" data-ch="3" data-t="Multiple regression">
+<p class="crumb">Chapter 3 · Regression</p>
+<h1>Multiple regression and categorical features</h1>
+<p class="needs">Needs: <a href="#m3-2">3.2</a>, <a href="#m1-1">1.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Interpret a coefficient "holding other features constant."</li><li>One-hot encode a categorical column and read dummy coefficients.</li></ul></div>
+<p>With more than one feature, the line becomes a flat surface (a plane, or a hyperplane in many dimensions), but the idea is identical: minimize SSE.</p>
+<div class="math">ŷ = b₀ + b₁x₁ + b₂x₂ + … + b_p x_p</div>
+<p>The key phrase is <b>"holding the others constant."</b> In <code>salary = 58 + 5.5·years + 7·remote</code>, the 7 means: compare two postings with the <em>same</em> years requirement; the remote one is predicted $7K higher. This is the main reason to use multiple regression: it untangles effects that are mixed together in a simple comparison.</p>
+<h2>Dummy (one-hot) variables</h2>
+<p>A categorical column becomes one 0/1 column per category. For <code>region</code> with values South, Midwest, West:</p>
+<div class="tbl"><table>
+<tr><th>region</th><th class="n">Midwest</th><th class="n">West</th></tr>
+<tr><td>South</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Midwest</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>West</td><td class="n">0</td><td class="n">1</td></tr>
+</table></div>
+<p>One category (South here) is dropped and becomes the <b>baseline</b>. Each dummy's coefficient is "difference from the baseline." A West coefficient of 12 means "West postings are $12K higher than comparable South postings." You drop one because the three columns would always add to 1, which duplicates the intercept (the "dummy variable trap").</p>
+<pre><code>X = pd.get_dummies(sub[['years_exp', 'is_remote', 'region']], drop_first=True)</code></pre>
+<h2>Transforming the target</h2>
+<p>Salaries are right-skewed. Modeling <code>log(salary)</code> often fits better, and coefficients become approximately percentage changes: a coefficient of 0.08 on remote ≈ "8% higher." The Built In reading shows the idea, though its code line <code>df[log_price] = np.log(df['Price'])</code> is missing quotes around the new column name; it should be <code>df['log_price']</code>.</p>
+<div class="box trap"><b>Trap: multicollinearity</b><p>If two features move almost in lockstep (salary_min and salary_max, or "years required" and "senior in title"), the model can't tell their effects apart. Coefficients become unstable and can even flip sign. Check the correlation heatmap and keep one of a highly correlated pair.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A model gives <code>remote</code> a coefficient of −3 (in $K), but remote postings have a higher average salary. Contradiction?</summary><p>Not necessarily. The coefficient holds other features constant. Remote postings might be more senior on average; once seniority is held fixed, remote could be slightly lower. Simple averages and multiple-regression coefficients answer different questions.</p></details>
+</div>
+</article>

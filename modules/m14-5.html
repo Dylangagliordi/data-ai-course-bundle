@@ -1,0 +1,36 @@
+<article class="module" id="m14-5" data-ch="14" data-t="Random Forest Step 2: Feature Subsets">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Random Forest Step 2: Feature Subsets</h1>
+<p class="needs">Needs: <a href="#m14-4">Random Forest Step 1: Bootstrapping</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why each split sees only a random subset of features</li><li>State how it reduces correlation between trees</li></ul></div>
+<p>The second source of diversity in the forest</p>
+
+<h3>The Problem Feature Subsets Solve</h3>
+<p>Suppose your dataset has 20 features, and one is incredibly predictive — say, credit score for loan default prediction. If every tree gets to see all 20 features at every split, they all immediately split on credit score first. Despite different bootstrapped rows, the trees would all look almost identical at the top levels of the tree. Still not diverse enough.</p>
+<p>Solution: at every split point, the tree only gets to see a randomly selected <em>subset</em> of features — not all of them.</p>
+
+<h3>The Math Standard</h3>
+<div class="math">Classification (predicting a category): m = √M features per split
+Regression (predicting a number):     m = M/3 features per split
+
+Where M = total number of features in your dataset</div>
+<p>So if you have 25 features and you're doing regression:</p>
+<ul>
+<li>At each split, the tree randomly picks <code>25/3 ≈ 8</code> features to consider</li>
+<li>It finds the best split from those 8 only — ignoring the other 17 at that node</li>
+<li>At the next split down, it randomly picks a different set of 8</li>
+</ul>
+<div class="box analogy"><b>Plain-English: Why √M for Classification, M/3 for Regression?</b>
+
+<p>These are empirical rules — discovered by researchers running thousands of experiments, not derived from a formula. But the logic makes sense:</p>
+<p><strong>Classification (√M):</strong> Category labels are sharp — either right or wrong. You need enough features to find a meaningful split, but not so many that every tree picks the same dominant feature. √M is aggressive randomness: with 100 features, each split only sees 10. This forces maximum diversity in which features each tree learns from.</p>
+<p><strong>Regression (M/3):</strong> Continuous targets have gradients — slightly wrong predictions still carry information. Regression trees need a bit more signal per split to find meaningful thresholds in continuous space. M/3 is less aggressive than √M: with 100 features, each split sees ~33. This balances diversity with enough features to make a good numeric prediction.</p>
+<p>Practical rule: start with these defaults. If your model is underfitting (too simple), try increasing <code>max_features</code>. If it's overfitting (high train, low test), try decreasing it.</p>
+</div>
+<div class="box analogy"><b>Effect on the dominant feature:</b> Even if credit score is the most powerful predictor, some splits in some trees will be made without it being available. Those trees learn to use other signals. This forces the forest to discover relationships in the data that a single-feature-dominant tree would have completely overlooked.</div>
+
+<h3>Combining Both Sources of Diversity</h3>
+<p>Between bootstrapping (different rows) and feature subsets (different columns at each split), every tree in the forest has seen a genuinely unique slice of the problem. Some trees will be weaker individually — but averaged together, the ensemble is stronger than any single tree.</p>
+<div class="box trap"><b>Exam trap</b><p>This two-layer randomness is why the technique is called <em>Random</em> Forest. The randomness isn't a bug — it's the core design principle. Removing the randomness and giving all trees the same data with all features turns it into a standard (and much weaker) decision tree ensemble called Bagging.</p></div>
+<div class="box p4"><b>Connection → <a href="#m14-4">Random Forest Step 1: Bootstrapping</a></b><p>Bootstrapping varies rows; feature subsets vary columns.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why restrict features at each split?</summary><p>Without it one strong predictor dominates every tree, so the trees look alike and averaging them helps little.</p></details><details><summary>A common default for classification feature subset size?</summary><p>The square root of the number of features.</p></details></div>
+</article>

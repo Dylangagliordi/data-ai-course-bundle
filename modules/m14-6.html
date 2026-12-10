@@ -1,0 +1,71 @@
+<article class="module" id="m14-6" data-ch="14" data-t="Random Forest Step 3: The Splitting Math">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Random Forest Step 3: The Splitting Math</h1>
+<p class="needs">Needs: <a href="#m3-2">Least squares</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute Gini impurity and the best split by hand</li><li>Explain variance reduction for regression trees</li></ul></div>
+<p>Gini Impurity and Variance Reduction from scratch</p>
+
+<h3>The Core Question at Every Split</h3>
+<p>The tree has a pool of data points and a subset of features. It needs to make a cut. It tests every possible threshold on every available feature and asks: <strong>"Which cut makes the resulting two groups most internally similar (most pure)?"</strong></p>
+<p>Purity is measured differently depending on the task.</p>
+
+<h3>For Classification: Gini Impurity</h3>
+<p>When you're predicting a category (Yes/No, Churn/Stay, Default/Pay), the algorithm uses Gini Impurity to measure how "mixed" a group is.</p>
+<div class="math">Gini Impurity = 1 − Σ(pᵢ)²
+
+Where pᵢ = proportion of class i in the group</div>
+<p><strong>Worked Example:</strong> A group has 10 items — 7 "Default" and 3 "Pay".</p>
+<div class="math">p_Default = 7/10 = 0.70
+p_Pay     = 3/10 = 0.30
+Gini = 1 − (0.70² + 0.30²) = 1 − (0.49 + 0.09) = 1 − 0.58 = 0.42</div>
+<p>Now imagine a cut produces a perfectly pure group (all 10 are "Default"):</p>
+<div class="math">p_Default = 10/10 = 1.0, p_Pay = 0
+Gini = 1 − (1.0²) = 1 − 1.0 = 0  ← Perfect purity!</div>
+<div class="box analogy">Gini = 0 → perfect purity (all items are the same class). Gini = 0.5 → maximally mixed (50/50 split between two classes). The algorithm picks the split with the greatest weighted Gini reduction across both resulting groups.</div>
+<div class="box analogy"><b>Comparing Two Candidate Splits: Weighted Gini in Action</b>
+
+<p>The algorithm tests every possible threshold and picks the one with the lowest <strong>weighted Gini</strong> — a weighted average of impurity across both resulting groups, weighted by group size. Here's two splits competing:</p>
+<p><strong>Dataset:</strong> 10 loans — 6 Default (D), 4 Pay (P).<br/>Starting node Gini = 1 − (0.6² + 0.4²) = <strong>0.48</strong> (fairly mixed).</p>
+<p><strong>Split A (income &gt; $50k):</strong><br/>
+    Left (≤ $50k, 6 items): 5D, 1P → Gini = 1 − (5/6)² − (1/6)² ≈ <strong>0.28</strong><br/>
+    Right (&gt; $50k, 4 items): 1D, 3P → Gini = 1 − (1/4)² − (3/4)² = <strong>0.375</strong><br/>
+    Weighted = (6/10)×0.28 + (4/10)×0.375 = 0.168 + 0.15 = <strong>0.318</strong></p>
+<p><strong>Split B (credit score &gt; 600):</strong><br/>
+    Left (≤ 600, 5 items): 5D, 0P → Gini = 0 (perfectly pure!)<br/>
+    Right (&gt; 600, 5 items): 1D, 4P → Gini = 1 − (1/5)² − (4/5)² = <strong>0.32</strong><br/>
+    Weighted = (5/10)×0 + (5/10)×0.32 = <strong>0.16</strong></p>
+<p><strong>Split B wins (0.16 &lt; 0.318).</strong> Credit score &gt; 600 is chosen because it perfectly isolates all 5 defaults on one side, nearly halving the weighted impurity vs. Split A.</p>
+</div>
+<div class="box analogy"><b>Memory Hook: Why Lower Gini = Better</b>
+
+<p>The formula <code>1 − Σ(pᵢ)²</code> feels backward at first — lower numbers mean "better." Here's the key to remembering it:</p>
+<p>Σ(pᵢ)² is the sum of squared probabilities. When a group is <strong>pure</strong> (all one class), one pᵢ = 1.0 and the rest = 0. So Σ(pᵢ)² = 1.0 — its maximum. Subtract from 1: Gini = 1 − 1 = <strong>0</strong>.</p>
+<p>When a group is <strong>perfectly mixed</strong> (50/50 between 2 classes), each pᵢ = 0.5. So Σ(pᵢ)² = 0.5² + 0.5² = 0.5. Gini = 1 − 0.5 = <strong>0.5</strong>.</p>
+<p>Think of it as: "How much is left after I account for the chance two random picks agree?" A pure group → two picks always agree → nothing left over → Gini = 0.</p>
+</div>
+
+<h3>For Regression: Variance Reduction (MSE)</h3>
+<p>When you're predicting a continuous number (price, revenue, temperature), purity means low variance — all the values in a group should be close to each other.</p>
+<div class="math">MSE = (1/n) × Σ(yᵢ − ȳ)²
+
+Where yᵢ = each actual value, ȳ = mean of the group</div>
+<p><strong>Worked Example:</strong> Group A has house prices [$150k, $200k, $180k]. Group B has [$400k, $450k, $420k].</p>
+<div class="math">Group A mean = $176.7k
+Group A MSE = [(150−176.7)² + (200−176.7)² + (180−176.7)²] / 3
+= [712.89 + 543.49 + 10.89] / 3 = 1267.27 / 3 ≈ 422.4
+
+Group B mean = $423.3k
+Group B MSE = [(400−423.3)² + (450−423.3)² + (420−423.3)²] / 3 ≈ 388.9</div>
+<p>Both groups have low internal variance — the split separated cheap houses from expensive ones cleanly. The algorithm computes the weighted MSE of both groups combined and picks the threshold that minimizes it most.</p>
+
+<h3>The Test-Every-Threshold Process</h3>
+<p>For a feature like "square footage" with values [800, 1200, 1800, 2500, 3200], the algorithm tests:</p>
+<ul>
+<li>Threshold = 1000: everything ≤ 1000 goes left, &gt; 1000 goes right → compute combined impurity</li>
+<li>Threshold = 1500: everything ≤ 1500 goes left, &gt; 1500 goes right → compute combined impurity</li>
+<li>Threshold = 2000: same</li>
+<li>…and so on for every unique value and every available feature</li>
+</ul>
+<p>The threshold that produces the lowest combined impurity (or highest impurity reduction) wins. That becomes the actual split point stored in the tree.</p>
+<div class="box p4"><b>Connection → <a href="#m3-2">Least squares</a></b><p>Variance reduction is the squared-error idea applied to splitting.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Gini for a node with 50% class A and 50% class B?</summary><p>1 − (0.5² + 0.5²) = 0.5, the maximum for two classes.</p></details><details><summary>What does the tree choose at each split?</summary><p>The feature and threshold that most reduce impurity (or variance) in the child nodes, weighted by size.</p></details></div>
+</article>

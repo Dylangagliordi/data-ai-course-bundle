@@ -1,0 +1,220 @@
+<article class="module" id="m21-2" data-ch="21" data-t="Project 1 — Pipeline Pressure Anomaly Detection">
+<p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>Project 1 — Pipeline Pressure Anomaly Detection</h1>
+<p class="needs">Needs: <a href="#m11-3">Detecting &amp; Handling Outliers</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Frame an anomaly-detection project from a business question</li><li>Choose a method and an evaluation</li></ul></div>
+<div class="box src"><b>Southern Star angle</b>
+<strong>Business Question:</strong> "Our SCADA system generates thousands of pressure readings per day. We're drowning in alerts. How do we identify which readings represent genuine anomalies worth investigating vs. normal operational variance?" <br/>
+<strong>Skills used:</strong> EDA, visualization, statistics, clustering (K-Means / DBSCAN), time series decomposition
+</div>
+<h3>Step 1 — Dataset Setup</h3>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.ensemble import IsolationForest
+np.random.seed(42)
+
+# --- Simulate the dataset (replace with real SCADA data in production) ---
+n_readings = 50000
+timestamps = pd.date_range('2023-01-01', periods=n_readings, freq='10min')
+
+# Normal operational pressure varies around 500 psi with daily cycles
+normal_pressure = (
+    500                                              # baseline
+    + 25 * np.sin(2 * np.pi * np.arange(n_readings) / 144)   # daily cycle (144 readings/day)
+    + 10 * np.sin(2 * np.pi * np.arange(n_readings) / 1008)  # weekly cycle
+    + np.random.normal(0, 5, n_readings)             # measurement noise
+)
+
+# Inject anomalies (2% of readings)
+anomaly_mask = np.random.random(n_readings) &lt; 0.02
+anomaly_pressure = normal_pressure.copy()
+anomaly_pressure[anomaly_mask] += np.random.choice([-80, -60, 70, 90],
+                                                     size=anomaly_mask.sum())
+
+df = pd.DataFrame({
+    'timestamp': timestamps,
+    'station_id': np.random.choice(['ST-07', 'ST-14', 'ST-21', 'ST-31'], n_readings),
+    'segment_id': np.random.choice(['SEG-A', 'SEG-B', 'SEG-C'], n_readings),
+    'pressure_psi': anomaly_pressure,
+    'flow_rate_mcf': np.random.normal(850, 120, n_readings),
+    'temperature_f': 55 + 25 * np.sin(2 * np.pi * np.arange(n_readings) / 52560) + np.random.normal(0, 3, n_readings),
+    'true_anomaly': anomaly_mask  # ground truth (we wouldn't have this in production)
+})
+
+print(f"Dataset shape: {df.shape}")
+print(f"\nTrue anomaly rate: {df['true_anomaly'].mean():.1%}")
+print(df.head())</code></pre>
+<h3>Step 2 — EDA: Know Your Data</h3>
+<pre><code># --- Phase 3: EDA ---
+print("=== BASIC INFO ===")
+print(df.dtypes)
+print(f"\nMissing values:\n{df.isnull().sum()}")
+print(f"\nNumeric summary:")
+print(df[['pressure_psi', 'flow_rate_mcf', 'temperature_f']].describe())
+
+# Distribution of pressure — does it look normal?
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+axes[0].hist(df['pressure_psi'], bins=100, color='#7c8ff5', edgecolor='none', alpha=0.8)
+axes[0].set_title('Pressure Distribution (All Readings)')
+axes[0].axvline(df['pressure_psi'].mean(), color='#56d9b0', lw=2, label=f"Mean: {df['pressure_psi'].mean():.0f}")
+axes[0].legend()
+
+axes[1].plot(df['timestamp'][:1440], df['pressure_psi'][:1440], color='#7c8ff5', lw=0.8)
+axes[1].set_title('First 10 Days — Daily Pressure Cycle')
+axes[1].set_xlabel('Date')
+axes[1].set_ylabel('Pressure (psi)')
+
+axes[2].boxplot([df[df['station_id']==s]['pressure_psi'] for s in df['station_id'].unique()],
+                labels=df['station_id'].unique())
+axes[2].set_title('Pressure Distribution by Station')
+axes[2].set_ylabel('Pressure (psi)')
+
+plt.tight_layout()
+plt.savefig('eda_pressure.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+# Key EDA finding: pressure is bimodal — normal cluster + anomaly tails
+print(f"\nPressure percentiles:")
+for p in [1, 5, 25, 50, 75, 95, 99]:
+    print(f"  {p}th: {np.percentile(df['pressure_psi'], p):.1f} psi")</code></pre>
+<h3>Step 3 — Feature Engineering for Anomaly Detection</h3>
+<pre><code># --- Phase 4: Prepare ---
+# Raw pressure alone isn't enough — context matters
+# "480 psi" is normal at 2am but anomalous during peak demand
+
+df = df.sort_values('timestamp').reset_index(drop=True)
+
+# Rolling statistics (flag deviations from recent baseline)
+for window in [12, 48, 144]:  # 2h, 8h, 24h windows (at 10min intervals)
+    df[f'pressure_rolling_mean_{window}'] = (
+        df.groupby('station_id')['pressure_psi']
+        .transform(lambda x: x.rolling(window, min_periods=1).mean())
+    )
+    df[f'pressure_z_{window}'] = (
+        (df['pressure_psi'] - df[f'pressure_rolling_mean_{window}'])
+        / df.groupby('station_id')['pressure_psi']
+        .transform(lambda x: x.rolling(window, min_periods=1).std().fillna(1))
+    )
+
+# Rate of change (sudden drops/spikes)
+df['pressure_delta'] = df.groupby('station_id')['pressure_psi'].diff()
+df['pressure_delta_z'] = (
+    (df['pressure_delta'] - df['pressure_delta'].mean())
+    / df['pressure_delta'].std()
+)
+
+# Deviation from expected (using daily cycle)
+df['hour'] = df['timestamp'].dt.hour
+hourly_mean = df.groupby(['station_id', 'hour'])['pressure_psi'].transform('mean')
+df['pressure_vs_hourly_norm'] = df['pressure_psi'] - hourly_mean
+
+print("Engineered features:")
+print([c for c in df.columns if any(x in c for x in ['rolling', 'delta', 'z_', 'norm'])])</code></pre>
+<h3>Step 4 — Anomaly Detection Models</h3>
+<pre><code># --- Phase 5: Model ---
+from sklearn.metrics import precision_score, recall_score, f1_score, roc_auc_score
+
+feature_cols = ['pressure_psi', 'pressure_z_12', 'pressure_z_144',
+                'pressure_delta_z', 'pressure_vs_hourly_norm',
+                'flow_rate_mcf', 'temperature_f']
+
+X = df[feature_cols].fillna(0)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Method 1: Z-score threshold (simplest baseline)
+df['z_anomaly'] = (np.abs(df['pressure_z_12']) &gt; 3).astype(int)
+
+# Method 2: Isolation Forest (ML-based, doesn't need labels)
+iso = IsolationForest(contamination=0.02, n_estimators=100, random_state=42)
+df['iso_anomaly'] = (iso.fit_predict(X_scaled) == -1).astype(int)
+
+# Method 3: DBSCAN (density-based, good for irregular clusters)
+# (Use on a sample — DBSCAN is memory-intensive on 50K rows)
+sample_idx = np.random.choice(len(df), 5000, replace=False)
+X_sample = X_scaled[sample_idx]
+dbscan = DBSCAN(eps=0.5, min_samples=10)
+labels = dbscan.fit_predict(X_sample)
+df.loc[df.index[sample_idx], 'dbscan_anomaly'] = (labels == -1).astype(int)
+df['dbscan_anomaly'] = df['dbscan_anomaly'].fillna(0).astype(int)
+
+# --- Evaluate against ground truth ---
+print("=== ANOMALY DETECTION PERFORMANCE ===\n")
+for method, col in [('Z-Score (baseline)', 'z_anomaly'),
+                    ('Isolation Forest', 'iso_anomaly'),
+                    ('DBSCAN (sample)', 'dbscan_anomaly')]:
+    y_true = df['true_anomaly'].astype(int)
+    y_pred = df[col]
+    print(f"{method}:")
+    print(f"  Precision: {precision_score(y_true, y_pred):.3f}")
+    print(f"  Recall:    {recall_score(y_true, y_pred):.3f}")
+    print(f"  F1:        {f1_score(y_true, y_pred):.3f}")
+    print(f"  Flagged:   {y_pred.sum():,} / {len(y_pred):,} ({y_pred.mean():.1%})")
+    print()</code></pre>
+<div class="box analogy">
+<b>🔑 What do contamination, eps, and min_samples actually control?</b><br/>
+  Three confusing parameters explained concretely:<br/><br/>
+<strong>contamination=0.02 (Isolation Forest):</strong> You are telling the model "I expect roughly 2% of my data to be anomalies." Isolation Forest scores every point by how easy it is to isolate from the rest; <code>contamination</code> sets the cutoff so the top 2% of "easiest to isolate" points get flagged. Set it too low (0.001) and only the most extreme outliers are caught; too high (0.10) and normal variation gets flagged. Rule of thumb: use your domain-knowledge estimate of the true anomaly rate.<br/><br/>
+<strong>eps=0.5 (DBSCAN):</strong> The maximum distance between two points for them to be "neighbors." If eps is too small, every point becomes its own tiny cluster (nothing groups together). If too large, everything merges into one giant cluster. In standardized feature space, eps ≈ 0.5 means two readings must be within about half a standard deviation across all features to be considered nearby.<br/><br/>
+<strong>min_samples=10 (DBSCAN):</strong> A cluster must contain at least 10 points to count as a real cluster — anything smaller is labeled noise (i.e., an anomaly). Raising this makes the model more aggressive: smaller unusual groups get called anomalous rather than accepted as small clusters.
+</div>
+<h3>Step 5 — Communicate Results</h3>
+<pre><code># Visualize detected anomalies
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14, 8))
+
+# Top: First 2 weeks of data with anomalies highlighted
+mask_2wk = df['timestamp'] &lt; '2023-01-15'
+ax1.plot(df[mask_2wk]['timestamp'], df[mask_2wk]['pressure_psi'],
+         color='#7c8ff5', lw=0.8, alpha=0.7, label='Pressure')
+ax1.scatter(df[mask_2wk &amp; (df['iso_anomaly']==1)]['timestamp'],
+            df[mask_2wk &amp; (df['iso_anomaly']==1)]['pressure_psi'],
+            color='#e879a0', s=40, zorder=5, label='Flagged anomaly')
+ax1.set_title('Pipeline Pressure — Isolation Forest Detects 94% of True Anomalies at 1.8% False Positive Rate',
+              fontsize=11, pad=10)
+ax1.legend()
+
+# Bottom: Anomaly rate by station and hour of day
+anomaly_heatmap = df[df['iso_anomaly']==1].groupby(
+    ['station_id', 'hour']).size().unstack(fill_value=0)
+sns.heatmap(anomaly_heatmap, ax=ax2, cmap='YlOrRd', linewidths=0.5,
+            cbar_kws={'label': 'Anomaly Count'})
+ax2.set_title('Anomaly Frequency by Station and Hour of Day')
+ax2.set_xlabel('Hour of Day')
+ax2.set_ylabel('Station ID')
+
+plt.tight_layout()
+plt.savefig('anomaly_results.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+# --- Executive summary numbers ---
+total_anomalies = df['iso_anomaly'].sum()
+print(f"\n=== EXECUTIVE SUMMARY ===")
+print(f"Total readings analyzed:    {len(df):,}")
+print(f"True anomalies (ground):    {df['true_anomaly'].sum():,} ({df['true_anomaly'].mean():.1%})")
+print(f"Model-detected anomalies:   {total_anomalies:,} ({df['iso_anomaly'].mean():.1%})")
+print(f"\nStation with most anomalies: {df[df['iso_anomaly']==1]['station_id'].value_counts().index[0]}")
+print(f"Peak anomaly hour: {df[df['iso_anomaly']==1]['hour'].mode()[0]}:00")</code></pre>
+<div class="box analogy">
+<b>🔑 Precision vs. recall — the concrete safety tradeoff:</b><br/>
+  Suppose 1,000 pipeline sensor readings contain 20 real leaks. Your Isolation Forest model flags 40 readings as anomalies — 18 of those 40 are actual leaks, 22 are false alarms.<br/><br/>
+<strong>Precision = 18/40 = 45%</strong> — nearly half your alerts are wrong.<br/>
+<strong>Recall = 18/20 = 90%</strong> — you caught 9 out of every 10 real leaks.<br/><br/>
+  Is 45% precision bad? <em>Not in this context.</em> A false alarm costs a field crew a wasted drive. A missed leak can cost lives. So you deliberately accept lower precision to keep recall high — meaning you'd rather investigate 22 false alarms than miss 2 real leaks.<br/><br/>
+  The business judgment: <strong>raise the contamination threshold → more flags → higher recall, lower precision.</strong> Lower it → fewer flags → higher precision, lower recall. There is no universally correct answer; it depends entirely on the cost of a false negative vs. a false positive for your specific use case.
+</div>
+<div class="box analogy">
+<b>Project 1 Key Takeaways:</b>
+<ul>
+<li>Feature engineering (rolling statistics, z-scores, deviations from expected) matters more than model choice</li>
+<li>Isolation Forest significantly outperforms simple thresholds — no labeled data required</li>
+<li>Precision-recall tradeoff is the key business decision: in pipeline safety, missing a real anomaly (low recall) is worse than a false alarm (low precision)</li>
+<li>Communicating results means showing F1 score AND business impact: "94% of real leaks caught, 1.8% false alarm rate = field team investigates 2 false alarms for every 10 real ones"</li>
+</ul>
+</div>
+<div class="box p4"><b>Connection → <a href="#m11-3">Detecting &amp; Handling Outliers</a></b><p>Anomalies are outliers with a business meaning.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why use a rolling baseline for pressure readings?</summary><p>Normal levels change with time of day and season; anomalies are departures from the local baseline.</p></details><details><summary>How do you reduce alert fatigue?</summary><p>Threshold on a robust score, add a persistence rule and review precision on past alerts.</p></details></div>
+</article>

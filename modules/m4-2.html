@@ -1,0 +1,44 @@
+<article class="module" id="m4-2" data-ch="4" data-t="The k-means algorithm">
+<p class="crumb">Chapter 4 · K-means clustering</p>
+<h1>The k-means algorithm, step by step</h1>
+<p class="needs">Needs: <a href="#m4-1">4.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Run k-means by hand on a small example.</li><li>Explain why it stops.</li></ul></div>
+<p>You choose <b>k</b>, the number of clusters. Then:</p>
+<ol>
+<li><b>Initialize:</b> place k centroids somewhere (for example, at k randomly chosen rows).</li>
+<li><b>Assign:</b> give every point to its nearest centroid.</li>
+<li><b>Update:</b> move each centroid to the mean of the points assigned to it.</li>
+<li><b>Repeat</b> steps 2 and 3 until no point changes cluster. That's <b>convergence</b>.</li>
+</ol>
+<p>That's the whole algorithm. Its name says it: <b>k</b> clusters, each represented by a <b>mean</b>.</p>
+<h3>Worked example (one dimension)</h3>
+<p>Points: 1, 2, 3, 10, 11, 12. k = 2. Start the centroids at 1 and 2 (a deliberately bad start).</p>
+<div class="tbl"><table>
+<tr><th>Round</th><th>Centroids</th><th>Assign (nearest centroid)</th><th>New centroids (means)</th></tr>
+<tr><td>1</td><td class="n">1, 2</td><td>{1} and {2, 3, 10, 11, 12}</td><td>1 and (2+3+10+11+12)/5 = 7.6</td></tr>
+<tr><td>2</td><td class="n">1, 7.6</td><td>{1, 2, 3} and {10, 11, 12} (2 is 1 from 1 but 5.6 from 7.6)</td><td>2 and 11</td></tr>
+<tr><td>3</td><td class="n">2, 11</td><td>{1, 2, 3} and {10, 11, 12}, no change</td><td>stop</td></tr>
+</table></div>
+<p>Even from a bad start, it found the obvious answer in two rounds.</p>
+<div class="lab" id="lab-km"><div class="lab-head"><b>Lab · k-means stepper</b><span>Step through assign and update. Tap the plot to add points.</span></div><div class="lab-body">
+<svg id="kmSvg" viewBox="0 0 560 360" role="img" aria-label="K-means clustering of two-dimensional points"></svg>
+<div class="controls">
+<label>k <select id="kmK"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>start <select id="kmInit"><option value="pp" selected>k-means++</option><option value="rand">random rows</option></select></label>
+<label>data <select id="kmData"><option value="blobs" selected>3 clear blobs</option><option value="five">5 blobs</option><option value="overlap">overlapping</option><option value="moons">two crescents</option><option value="uneven">big + small</option></select></label>
+</div>
+<div class="controls">
+<button class="btn primary" id="kmStep" type="button">Step</button>
+<button class="btn" id="kmRun" type="button">Run to the end</button>
+<button class="btn" id="kmRestart" type="button">New start</button>
+<button class="btn" id="kmNew" type="button">New data</button>
+</div>
+<div class="status" id="kmStatus"></div>
+<div class="readout" id="kmOut"></div>
+</div></div>
+<p>Things to try: set k = 4 on "3 clear blobs" and watch it split a real group in half (k-means always gives you exactly k clusters, even when that's wrong). Switch start to "random rows" and press "New start" a few times: sometimes you'll get a worse final answer. Then try "two crescents," where k-means fails no matter what (Module 4.5 explains why).</p>
+<div class="check"><b>Check yourself</b>
+<details><summary>Run k-means on 0, 1, 10, 11, 20, 21 with k = 3, starting centroids 0, 1 and 10.</summary><p>Assign: {0}, {1}, {10, 11, 20, 21}. Update: 0, 1, 15.5. Assign again: 10 is 9 from centroid 1 but 5.5 from 15.5, so nothing moves. It stops at {0}, {1}, {10, 11, 20, 21}, even though the obvious answer is {0, 1}, {10, 11}, {20, 21}. A bad start got it stuck. Module 4.3 measures how much worse this is.</p></details>
+<details><summary>Why is k-means guaranteed to stop?</summary><p>Each assign step and each update step can only lower (or keep) the total squared distance, and there are only finitely many ways to assign points. So it can't go on forever. It can stop at a mediocre answer, though (next module).</p></details>
+</div>
+</article>

@@ -1,0 +1,127 @@
+<article class="module" id="m12-9" data-ch="12" data-t="SARIMA — Implementation">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>SARIMA — Implementation</h1>
+<p class="needs">Needs: <a href="#m12-8">SARIMA — Theory</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Test stationarity with the ADF test and difference when needed</li><li>Fit SARIMA and check residuals</li></ul></div>
+<h3>Stationarity Check — ADF Test</h3>
+<pre><code>from statsmodels.tsa.stattools import adfuller
+
+def adf_test(series, name="Series"):
+    result = adfuller(series.dropna(), autolag='AIC')
+    print(f"\nADF Test: {name}")
+    print(f"  ADF Statistic : {result[0]:.4f}")
+    print(f"  p-value       : {result[1]:.4f}")
+    print(f"  Critical 5%   : {result[4]['5%']:.4f}")
+    if result[1] &lt; 0.05:
+        print("  → STATIONARY (p &lt; 0.05) — no differencing needed")
+    else:
+        print("  → NON-STATIONARY (p ≥ 0.05) — apply first difference (d=1)")
+    return result[1]
+
+adf_test(train['price'],          'Price Level (d=0)')
+adf_test(train['price'].diff(),   'First Difference (d=1)')</code></pre>
+<div class="box analogy"><b>Plain-English Example: What Is Stationarity?</b>
+
+<p>A series is <strong>stationary</strong> if its statistical properties (mean, variance) stay constant over time — it has no overall upward or downward trend and doesn't become more or less volatile over time.<br/><br/>
+<strong>Non-stationary example:</strong> Apple's stock price from 2010 to 2024. The mean keeps rising ($10 → $200 → $180). If you measured the average price in 2012 it was ~$80; in 2022 it was ~$160. The mean is not constant. ARIMA can't model this directly — it needs you to "difference" the series first.<br/><br/>
+<strong>Stationary after differencing:</strong> Instead of using the price itself, use the <em>daily change</em>: (+$2, −$1, +$3, −$0.50, …). Daily changes do fluctuate around a relatively stable mean near zero, regardless of whether the price is $80 or $160. That's what d=1 achieves.<br/><br/>
+<strong>ADF test intuition:</strong> The test checks "is there a unit root?" — a statistical way of asking "does this series drift systematically over time?" A p-value below 0.05 means the drift is NOT statistically significant → stationary. Counterintuitively, you <em>want</em> a low p-value here.</p>
+</div>
+<h3>ACF and PACF Plots</h3>
+<pre><code>from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+
+# Apply first difference if needed
+price_diff = train['price'].diff().dropna()
+
+fig, axes = plt.subplots(2, 2, figsize=(14, 8))
+
+# Level series ACF/PACF
+plot_acf(train['price'],  lags=40, ax=axes[0,0], title='ACF — Price Level')
+plot_pacf(train['price'], lags=40, ax=axes[0,1], title='PACF — Price Level')
+
+# Differenced series ACF/PACF
+plot_acf(price_diff,  lags=40, ax=axes[1,0], title='ACF — First Difference')
+plot_pacf(price_diff, lags=40, ax=axes[1,1], title='PACF — First Difference')
+
+plt.tight_layout()
+plt.savefig('06_acf_pacf.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+# Reading the plots:
+# ACF: spikes above the blue band = significant autocorrelation at that lag
+# PACF: cut-off at lag p → AR(p) suggests p AR terms
+# ACF: cut-off at lag q → MA(q) suggests q MA terms</code></pre>
+<h3>Auto-ARIMA — Finding the Best Parameters Automatically</h3>
+<pre><code># Install pmdarima for auto_arima (auto-selects p,d,q by AIC)
+!pip install pmdarima --quiet
+
+from pmdarima import auto_arima
+
+# For daily stock prices: no strong annual seasonality in short windows
+# Try ARIMA first (no seasonal layer), then add seasonal if needed
+arima_model = auto_arima(
+    train['price'],
+    start_p=0, start_q=0,
+    max_p=5,   max_q=5,
+    d=None,              # auto-detect d via ADF test
+    seasonal=False,      # no seasonal layer for daily prices
+    information_criterion='aic',
+    stepwise=True,
+    suppress_warnings=True,
+    trace=True           # print the search progress
+)
+
+print(f"\nBest model: ARIMA{arima_model.order}")
+print(arima_model.summary())</code></pre>
+<h3>Fitting SARIMA with statsmodels (Manual)</h3>
+<pre><code>from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+# SARIMA(p, d, q)(P, D, Q)[m]
+# For daily stock prices, a simple ARIMA(1,1,1) is a common starting point
+sarima_model = SARIMAX(
+    train['price'],
+    order=(1, 1, 1),          # (p, d, q) — non-seasonal
+    seasonal_order=(0, 0, 0, 0),  # no seasonal layer for daily
+    enforce_stationarity=False,
+    enforce_invertibility=False
+).fit(disp=False)
+
+print(sarima_model.summary())
+
+# Forecast on the test set
+sarima_forecast_obj = sarima_model.get_forecast(steps=len(test))
+sarima_forecast     = sarima_forecast_obj.predicted_mean
+conf_int            = sarima_forecast_obj.conf_int()
+
+# Plot with confidence interval
+plt.figure(figsize=(14, 6))
+plt.plot(train.index[-150:], train['price'].iloc[-150:], color='steelblue', lw=1.5, label='Train')
+plt.plot(test.index,  test['price'],      color='steelblue', lw=2, alpha=0.5, label='Actual')
+plt.plot(test.index,  sarima_forecast,    color='tomato',    lw=2, label='SARIMA Forecast')
+plt.fill_between(test.index,
+                 conf_int.iloc[:,0], conf_int.iloc[:,1],
+                 color='tomato', alpha=0.15, label='95% Confidence Interval')
+plt.title(f'{ticker} — SARIMA(1,1,1) Forecast')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig('07_sarima_forecast.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+m_sarima = ts_metrics(test['price'].values, sarima_forecast.values, "SARIMA(1,1,1)")</code></pre>
+<h3>SARIMA Diagnostic Plots</h3>
+<pre><code># Check that residuals are white noise (required for a valid SARIMA fit)
+sarima_model.plot_diagnostics(figsize=(14, 8))
+plt.suptitle('SARIMA Residual Diagnostics', fontsize=16, fontweight='bold')
+plt.tight_layout()
+plt.savefig('08_sarima_diagnostics.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+# Ljung-Box test on residuals (want p-value &gt; 0.05)
+from statsmodels.stats.diagnostic import acorr_ljungbox
+lb_test = acorr_ljungbox(sarima_model.resid, lags=[10, 20], return_df=True)
+print("\nLjung-Box Test on SARIMA Residuals:")
+print(lb_test)
+print("\nIf p-value &gt; 0.05: residuals are white noise → model is adequate")</code></pre>
+<div class="box p4"><b>Connection → <a href="#m12-8">SARIMA — Theory</a></b><p>This applies the theory to code.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>ADF p-value = 0.62. What does it say and what do you do?</summary><p>You cannot reject a unit root, so the series is likely non-stationary; difference it and test again.</p></details><details><summary>What should residuals of a good fit look like?</summary><p>Like white noise: no autocorrelation, roughly constant variance, centred at zero.</p></details></div>
+</article>

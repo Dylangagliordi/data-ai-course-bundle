@@ -1,0 +1,145 @@
+<article class="module" id="m7-11" data-ch="7" data-t="The Full Text Preprocessing Pipeline">
+<p class="crumb">Chapter 7 · Text into numbers</p><h1>The Full Text Preprocessing Pipeline</h1>
+<p class="needs">Needs: <a href="#m1-5h">Applying scalers without leakage</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Assemble clean, tokenise, filter, normalise and vectorise into one reusable function</li><li>Explain how the same pipeline protects against train/serve skew</li></ul></div>
+<p>Putting all the steps together into a reusable pipeline function. This is what you'll adapt for class projects and real datasets.</p>
+<pre><code>import re
+import string
+import nltk
+import pandas as pd
+import numpy as np
+
+nltk.download('punkt', quiet=True)
+nltk.download('punkt_tab', quiet=True)
+nltk.download('stopwords', quiet=True)
+nltk.download('wordnet', quiet=True)
+nltk.download('averaged_perceptron_tagger_eng', quiet=True)
+
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords, wordnet
+from nltk.stem import WordNetLemmatizer, PorterStemmer
+
+# ==============================================================
+# STEP 1: Text Cleaning
+# ==============================================================
+def clean_text(text):
+    """Remove HTML, URLs, punctuation; lowercase."""
+    if pd.isna(text):
+        return ''
+    text = str(text).lower()
+    text = re.sub(r'&lt;[^&gt;]+&gt;', ' ', text)         # HTML tags
+    text = re.sub(r'&amp;\w+;', ' ', text)            # HTML entities
+    text = re.sub(r'http\S+|www\.\S+', ' ', text) # URLs
+    text = re.sub(r'\S+@\S+', ' ', text)           # emails
+    text = text.translate(str.maketrans('', '', string.punctuation))
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text
+
+# ==============================================================
+# STEP 2: Tokenize and Remove Stopwords
+# ==============================================================
+STOP_WORDS = set(stopwords.words('english'))
+
+def tokenize_and_filter(text, custom_stops=None):
+    """Tokenize, remove stopwords and non-alpha tokens."""
+    stops = STOP_WORDS.copy()
+    if custom_stops:
+        stops.update(custom_stops)
+    tokens = word_tokenize(text)
+    return [t for t in tokens if t.isalpha() and t not in stops and len(t) &gt; 2]
+
+# ==============================================================
+# STEP 3: Lemmatize
+# ==============================================================
+lemmatizer = WordNetLemmatizer()
+
+def _get_wn_pos(tag):
+    if tag.startswith('J'):   return wordnet.ADJ
+    elif tag.startswith('V'): return wordnet.VERB
+    elif tag.startswith('N'): return wordnet.NOUN
+    elif tag.startswith('R'): return wordnet.ADV
+    return wordnet.NOUN
+
+def lemmatize_tokens(tokens):
+    """POS-tag and lemmatize a list of tokens."""
+    pos_tags = nltk.pos_tag(tokens)
+    return [lemmatizer.lemmatize(tok, pos=_get_wn_pos(tag))
+            for tok, tag in pos_tags]
+
+# ==============================================================
+# FULL PIPELINE
+# ==============================================================
+def preprocess_text(text, custom_stops=None, normalize='lemma'):
+    """
+    Full NLP preprocessing pipeline.
+
+    Parameters
+    ----------
+    text          : str — raw input text
+    custom_stops  : set — additional stopwords to remove
+    normalize     : 'lemma' or 'stem' or None
+
+    Returns
+    -------
+    tokens        : list of str — preprocessed tokens
+    joined        : str — tokens joined by space (for vectorizers)
+    """
+    # 1. Clean
+    cleaned = clean_text(text)
+    # 2. Tokenize and filter stopwords
+    tokens = tokenize_and_filter(cleaned, custom_stops)
+    # 3. Normalize
+    if normalize == 'lemma':
+        tokens = lemmatize_tokens(tokens)
+    elif normalize == 'stem':
+        stemmer = PorterStemmer()
+        tokens = [stemmer.stem(t) for t in tokens]
+    # 4. Join back for vectorizers
+    joined = ' '.join(tokens)
+    return tokens, joined
+
+# ==============================================================
+# APPLY TO A DATAFRAME
+# ==============================================================
+def preprocess_corpus(df, text_col, custom_stops=None, normalize='lemma'):
+    """
+    Apply full preprocessing to a text column in a DataFrame.
+    Adds 'clean_text', 'tokens', 'no_stopwords' columns.
+
+    Returns the modified DataFrame.
+    """
+    df = df.copy()
+
+    # Stage 1: basic cleaning
+    df['clean_text'] = df[text_col].apply(clean_text)
+
+    # Stage 2: full pipeline
+    results = df['clean_text'].apply(
+        lambda x: preprocess_text(x, custom_stops, normalize)
+    )
+    df['tokens']       = results.apply(lambda x: x[0])
+    df['no_stopwords'] = results.apply(lambda x: x[1])  # ← correct column name
+
+    # Stage 3: basic stats
+    df['token_count'] = df['tokens'].apply(len)
+
+    return df
+
+# Example usage
+sample_data = pd.DataFrame({
+    'id': [1, 2, 3],
+    'text': [
+        "Data scientists are analyzing trends in machine learning models.",
+        "Python programming skills are required for most data analysis jobs.",
+        "Statistical methods and visualization tools help communicate insights."
+    ]
+})
+
+processed = preprocess_corpus(sample_data, text_col='text')
+print(processed[['text', 'no_stopwords', 'token_count']].to_string())</code></pre>
+<div class="box analogy">
+<b>Column naming convention — from the source error:</b> The correct column after stopword removal is <code>no_stopwords</code>. This is what the pipeline above creates. The Analytics Vidhya article inconsistently refers to it as <code>no_sw_msg</code> in later code cells — a name that doesn't exist in their pipeline. All subsequent code in this course uses <code>df['no_stopwords']</code>.
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-5h">Applying scalers without leakage</a></b><p>Fit-on-train-only is the same rule you learned for scalers.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why fit the vectoriser on training text only?</summary><p>Fitting on test text leaks its vocabulary and IDF values into training. Fit on train, then only transform new text.</p></details><details><summary>What bug does using one function for both training and new text prevent?</summary><p>Train/serve skew: if new text is cleaned differently, the model sees features it never learned from.</p></details></div>
+</article>

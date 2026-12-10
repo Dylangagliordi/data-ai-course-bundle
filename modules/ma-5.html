@@ -1,0 +1,44 @@
+<article class="module" id="ma-5" data-ch="22" data-t="C — Source Error Register">
+<p class="crumb">Appendix</p><h1>C — Source Error Register</h1>
+<p class="needs">Needs: <a href="#m7-12">Exam Traps and Source Errors — Full NLP Register</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Learn the documented source errors</li><li>Avoid copying them</li></ul></div>
+<p>All 6 documented errors found in course source materials. Each is flagged with an error callout in the relevant Part of the course. <strong>These are errors in the original sources — the course presents the corrected version.</strong></p>
+
+<p>ERR-001</p>
+<p>Source: Analytics Vidhya · Appeared in: Chapter 7 (NLP Pipeline)</p>
+<strong>Missing raw string prefix on regex</strong>
+<p><strong>❌ As written:</strong> <code>re.split('W+', text)</code> — matches literal "W+" (a capital W followed by plus), not a word boundary.</p>
+<p><strong>✅ Correct:</strong> <code>re.split(r'\W+', text)</code> — the <code>r</code> prefix makes it a raw string; <code>\W</code> is the regex metacharacter for non-word characters.</p>
+
+<p>ERR-002</p>
+<p>Source: Analytics Vidhya · Appeared in: Chapter 7 (NLP Pipeline)</p>
+<strong>Column name mismatch in cleaning pipeline</strong>
+<p><strong>❌ As written:</strong> References column <code>no_sw_msg</code> in the next step, which was never created.</p>
+<p><strong>✅ Correct:</strong> The column created in the previous step was named <code>no_stopwords</code>; subsequent code must reference <code>no_stopwords</code>.</p>
+
+<p>ERR-003</p>
+<p>Source: Analytics Vidhya · Appeared in: Chapter 7 (NLP Pipeline)</p>
+<strong>Indentation errors in function bodies</strong>
+<p><strong>❌ As written:</strong> Multiple function bodies in the cleaning/preprocessing examples have inconsistent indentation that would raise <code>IndentationError</code> in Python.</p>
+<p><strong>✅ Correct:</strong> All code in the course uses consistent 4-space indentation. Run <code>autopep8</code> or verify in a linter before submitting code from online sources.</p>
+
+<p>ERR-004</p>
+<p>Source: Built In (builtin.com) · Appeared in: Chapter 3 (Regression)</p>
+<strong>Incorrect standardization definition</strong>
+<p><strong>❌ As written:</strong> "Standardization scales values by dividing by the variance of the feature."</p>
+<p><strong>✅ Correct:</strong> Standardization (Z-score scaling) divides by the <strong>standard deviation</strong> (σ), not variance (σ²). Formula: z = (x − μ)/σ. StandardScaler in sklearn implements this correctly.</p>
+
+<p>ERR-005</p>
+<p>Source: Built In (builtin.com) · Appeared in: Chapter 3 (Regression)</p>
+<strong>Missing quotes around column name in DataFrame indexing</strong>
+<p><strong>❌ As written:</strong> <code>df[log_price]</code> — Python attempts to evaluate <code>log_price</code> as a variable, raising <code>NameError: name 'log_price' is not defined</code>.</p>
+<p><strong>✅ Correct:</strong> <code>df['log_price']</code> — column names in DataFrame indexing must be string literals.</p>
+
+<p>ERR-006</p>
+<p>Source: HBS Working Knowledge · Appeared in: Chapter 2 (Visualization / EDA)</p>
+<strong>Incorrect description of boxplot whiskers</strong>
+<p><strong>❌ As written:</strong> Whiskers described as extending to the minimum and maximum values of the data.</p>
+<p><strong>✅ Correct (DataCamp / standard):</strong> Whiskers extend to the most extreme values within <strong>1.5×IQR</strong> of Q1 and Q3. Points beyond those bounds are plotted individually as outliers. Whiskers reaching the absolute min/max would make box plots uninformative for detecting outliers.</p>
+<div class="box p4"><b>Connection → <a href="#m7-12">Exam Traps and Source Errors — Full NLP Register</a></b><p>Related errors specific to text.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why keep an error register?</summary><p>So you do not re-learn wrong facts from the sources.</p></details><details><summary>What do you do if you spot a new source error?</summary><p>Verify against a primary reference, then add it here with the correction.</p></details></div>
+</article>

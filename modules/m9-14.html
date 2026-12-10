@@ -1,0 +1,44 @@
+<article class="module" id="m9-14" data-ch="9" data-t="Knowledge distillation: teacher to student">
+<p class="crumb">Chapter 9 · How AI training works</p>
+<h1>Knowledge distillation: teaching a small model using a big model's reasoning</h1>
+<p class="needs">Needs: <a href="#m9-5">9.5</a>, <a href="#m9-12">9.12</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what a teacher model and a student model are in distillation.</li><li>Describe what a "reasoning trace" is and why it matters for the student's training.</li><li>Interpret the DeepSeek-R1-0528 case study numbers.</li></ul></div>
+<p><b>Knowledge distillation</b> is a training technique where a large, expensive model (the <em>teacher</em>) generates detailed examples of its own reasoning, and a small model (the <em>student</em>) trains on those examples to learn the same patterns at a fraction of the compute cost.</p>
+<h2>Why reasoning traces, not just answers</h2>
+<p>If you train a student model only on input → final answer pairs, it learns the mapping but not the intermediate reasoning. Training on the teacher's full reasoning trace — the chain of intermediate steps that led to the answer — teaches the student <em>how to think about the problem</em>, not just what the answer was.</p>
+<div class="math">Teacher model (e.g. DeepSeek-R1: 671B parameters):
+  Input: math problem
+  Output: &lt;think&gt;
+    Let's denote the two integers as x and y.
+    We know x + y = 15 and x × y = 54.
+    Solving the system: x² − 15x + 54 = 0
+    Discriminant: 225 − 216 = 9
+    x = (15 ± 3) / 2  →  x = 9, y = 6
+  &lt;/think&gt;
+  Answer: 9 and 6.
+
+Student model (e.g. Qwen3-8B: 8B parameters):
+  Trained on (problem, full reasoning trace, answer) triples
+  Learns to produce &lt;think&gt; blocks of its own
+  At inference: generates similar intermediate reasoning → higher accuracy</div>
+<h2>The DeepSeek-R1-0528-Qwen3-8B case study</h2>
+<p>This distilled model is a worked example of how much distillation can achieve:</p>
+<div class="math">Teacher:  DeepSeek-R1  (671B parameters, state-of-art math reasoning)
+Student:  Qwen3-8B    (8B parameters — ~84× smaller by parameter count)
+
+AIME 2024 benchmark (competition math, 30 problems):
+  Student (distilled):   86% ≈ 25.8 / 30 problems correct
+  Comparison baseline:   GPT-4o scores roughly 9-13 / 30 on the same set
+
+What this means:
+  An 8B model, runnable on a laptop GPU, beats a frontier API-based
+  model on competition math — because it was trained on the teacher's
+  reasoning traces rather than just human-labeled examples.</div>
+<div class="box analogy"><b>Analogy</b><p>Imagine learning calculus from two sources. Source A gives you a textbook with worked problems showing only the final answer: ∫2x dx = x² + C. Source B gives you a master mathematician's scratch paper, showing every substitution, every check, every dead end they crossed out. Source B teaches you calculus; source A teaches you to recognize calculus answers. Distillation gives the student source B.</p></div>
+<div class="box trap"><b>Trap: distillation is not the same as fine-tuning on outputs</b><p>Fine-tuning on outputs means: take a student model, give it examples of (input, final answer), update weights. Distillation on reasoning traces means: give the student the full intermediate chain. The word "distillation" is sometimes used loosely to mean either. When evaluating claims about a small model's performance, check whether training used reasoning traces or just final answers — the difference in resulting capability is substantial.</p></div>
+<div class="box p4"><b>Connection → your SQL work in Presentation 4</b><p>Your Presentation 4 pipeline generates SQL queries. If you wanted to build a specialized local SQL model, the distillation path is: use a frontier model to generate 10,000 SQL queries plus the full reasoning trace (why this JOIN, why this WHERE condition, why GROUP BY instead of DISTINCT), then fine-tune Qwen3-8B on those traces. The resulting student would outperform the frontier model on your specific SQL patterns while running locally at zero API cost. This is the actual production path for the agency model in Module 9.17.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the key difference between training on (input, answer) pairs versus training on (input, reasoning trace, answer) triples?</summary><p>Training on answer pairs teaches the model to recognize correct outputs; it learns surface-level patterns. Training on reasoning traces teaches the model to generate intermediate steps that lead to correct outputs — it learns the underlying problem-solving strategy. For tasks requiring multi-step reasoning (math, SQL, code), trace-training produces significantly better generalization.</p></details>
+<details><summary>The DeepSeek-R1-0528-Qwen3-8B hits 86% on AIME 2024. Does this mean an 8B model is now smarter than the teacher model in general?</summary><p>No. It is smarter than GPT-4o on AIME-style competition math — a narrow domain where the teacher generated training traces. The student is a specialist, not a generalist. Outside competition math, it may perform far below the teacher model. Distillation trades breadth for depth in a specific domain.</p></details>
+</div>
+</article>

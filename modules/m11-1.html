@@ -1,0 +1,73 @@
+<article class="module" id="m11-1" data-ch="11" data-t="Data Quality Assessment">
+<p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Data Quality Assessment</h1>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Audit a dataset against common data-quality dimensions</li><li>Decide what to flag, fix or leave for each issue</li></ul></div>
+<p>Before writing a single line of transformation code, you need a complete picture of what is in the dataset and what is wrong with it. This module gives you a systematic checklist.</p>
+<h3>The 5-Point Quality Check</h3>
+<ol>
+<li><strong>Shape &amp; schema</strong> — how many rows, how many columns, what are the data types?</li>
+<li><strong>Missing values</strong> — which columns have NaN, how many, what pattern?</li>
+<li><strong>Duplicates</strong> — are there duplicate rows?</li>
+<li><strong>Value ranges</strong> — do numeric columns have implausible values (negative salary, age=200)?</li>
+<li><strong>Category cardinality</strong> — how many unique values per categorical column? Any typos/inconsistencies?</li>
+</ol>
+<h3>The Diagnostic Cell — Run This on Every New Dataset</h3>
+<pre><code>import pandas as pd
+import numpy as np
+
+def assess_quality(df, name="DataFrame"):
+    """Comprehensive data quality assessment."""
+    print(f"{'='*60}")
+    print(f"QUALITY ASSESSMENT: {name}")
+    print(f"{'='*60}")
+
+    # 1. Shape
+    print(f"\n[ SHAPE ]\nRows: {df.shape[0]:,}  |  Columns: {df.shape[1]}")
+
+    # 2. Data types
+    print(f"\n[ DTYPES ]\n{df.dtypes.to_string()}")
+
+    # 3. Missing values
+    missing = df.isnull().sum()
+    missing = missing[missing &gt; 0].sort_values(ascending=False)
+    if len(missing) &gt; 0:
+        pct = (missing / len(df) * 100).round(1)
+        miss_df = pd.DataFrame({'count': missing, 'pct': pct})
+        print(f"\n[ MISSING VALUES ]\n{miss_df.to_string()}")
+    else:
+        print("\n[ MISSING VALUES ] None ✓")
+
+    # 4. Duplicates
+    n_dup = df.duplicated().sum()
+    print(f"\n[ DUPLICATES ]\n{n_dup:,} duplicate rows ({n_dup/len(df)*100:.2f}%)")
+
+    # 5. Numeric ranges
+    print(f"\n[ NUMERIC RANGES ]\n{df.describe().round(2).to_string()}")
+
+    # 6. Cardinality of object columns
+    obj_cols = df.select_dtypes(include='object').columns
+    if len(obj_cols) &gt; 0:
+        print(f"\n[ CATEGORICAL CARDINALITY ]")
+        for col in obj_cols:
+            n_unique = df[col].nunique()
+            top3 = df[col].value_counts().head(3).to_dict()
+            print(f"  {col}: {n_unique} unique | top-3: {top3}")
+    print(f"{'='*60}\n")
+
+# Usage
+assess_quality(df, name="AI Jobs 2026")</code></pre>
+<h3>Red Flags to Document</h3>
+<div class="tbl"><table>
+<thead><tr><th>Red Flag</th><th>Example</th><th>What to Do</th></tr></thead>
+<tbody>
+<tr><td>Missing &gt; 50% of a column</td><td>60% of <code>years_exp</code> is NaN</td><td>Consider dropping the column or engineering it differently</td></tr>
+<tr><td>Impossible numeric values</td><td>salary_min = -50000</td><td>Replace with NaN, then impute or drop</td></tr>
+<tr><td>Duplicate rows</td><td>Same job listing twice</td><td>Deduplicate with <code>df.drop_duplicates()</code></td></tr>
+<tr><td>Mixed case in categories</td><td>"remote", "Remote", "REMOTE"</td><td>Normalize with <code>.str.lower().str.strip()</code></td></tr>
+<tr><td>Wrong dtype</td><td>Salary stored as "80,000" (string)</td><td>Clean and cast with <code>.astype(float)</code></td></tr>
+<tr><td>Near-zero variance</td><td>Column with 99.5% the same value</td><td>Drop — provides no signal for clustering/regression</td></tr>
+</tbody>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m1-1">Data as a table</a></b><p>Everything in Chapter 1 assumes each row is one thing and each column one measurement; this is how you check that.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Name the common data-quality dimensions.</summary><p>Completeness, validity, consistency, uniqueness (duplicates), accuracy and timeliness.</p></details><details><summary>An age column contains 240. Which dimension is violated and what is the first action?</summary><p>Validity. Check the source and units, then flag or correct it. Do not silently delete rows.</p></details></div>
+</article>

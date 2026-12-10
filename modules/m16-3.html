@@ -1,0 +1,40 @@
+<article class="module" id="m16-3" data-ch="16" data-t="The post-training family tree">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>The post-training family tree</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Place SFT, RLHF, DPO, RLVR and CAI in one family tree</li><li>Name the source of the "good" signal for each</li></ul></div>
+<p>Every method below answers the same question: <em>where does the "how good is this output" number come from?</em></p>
+<div class="tbl"><table><tr><th>Method</th><th>Source of the "good" signal</th><th>Needs a separate reward model?</th></tr>
+<tr><td>SFT</td><td>Target text written by humans (or by a model)</td><td>No — cross-entropy to the target</td></tr>
+<tr><td>RLHF</td><td>Human rankings → reward model</td><td>Yes</td></tr>
+<tr><td>RLAIF / CAI</td><td>An AI judge applying written principles → preference model</td><td>Yes</td></tr>
+<tr><td>DPO</td><td>Preference pairs, used directly in the loss</td><td>No</td></tr>
+<tr><td>RLVR (e.g. GRPO)</td><td>A program checks the answer (unit tests, exact match)</td><td>No — the checker is the reward</td></tr>
+<tr><td>Deliberative alignment</td><td>Model is taught the rule text and reasons over it before answering</td><td>Uses a judge with the rule text</td></tr></table></div>
+<h3>Piece 1 — turning two rankings into one probability (Bradley–Terry)</h3>
+<p>A preference model gives each response a score <em>r</em>. If humans or an AI judge compare A and B, we want the chance A wins. The Bradley–Terry rule is the same sigmoid you met in logistic regression (Chapter 3):</p>
+<div class="math">Bradley–TerryP(A ≻ B) = erA / (erA + erB) = sigmoid(rA − rB)</div>
+<p><strong>By hand:</strong> r<sub>A</sub> = 2.0, r<sub>B</sub> = 0.5. e² = 7.389, e<sup>0.5</sup> = 1.649. P = 7.389 / (7.389 + 1.649) = <strong>0.818</strong>. Same as sigmoid(1.5) = 0.818. Only the <em>gap</em> matters; adding 10 to both scores changes nothing. Training the preference model means adjusting its weights so this probability matches the observed winners.</p>
+<h3>Piece 2 — the leash (KL penalty)</h3>
+<p>RL pushes the policy toward high reward. Unchecked, it finds weird text that fools the reward model (<strong>reward hacking</strong>). The fix is to subtract a penalty for drifting from the starting model π<sub>ref</sub>:</p>
+<div class="math">RL objectivemaximize E[ r(x, y) − β · KL(π ‖ πref) ]</div>
+<p><strong>By hand</strong> (one token position, three candidate tokens): π = [0.7, 0.2, 0.1], π<sub>ref</sub> = [0.5, 0.3, 0.2].
+KL = 0.7·ln(1.4) + 0.2·ln(0.667) + 0.1·ln(0.5) = 0.2355 − 0.0811 − 0.0693 = <strong>0.0851</strong>. With β = 0.1 and reward 2.0, objective = 2.0 − 0.0085 = <strong>1.9915</strong>. Bigger β means a shorter leash.</p>
+<h3>Piece 3 — DPO skips the reward model</h3>
+<p>Direct Preference Optimization rewrites the same math so the policy itself acts as the reward model. For a winning response y<sub>w</sub> and losing y<sub>l</sub>: loss = −ln sigmoid( β · [ ln(π(y<sub>w</sub>)/π<sub>ref</sub>(y<sub>w</sub>)) − ln(π(y<sub>l</sub>)/π<sub>ref</sub>(y<sub>l</sub>)) ] ).
+<strong>By hand:</strong> winner log-ratio +0.4, loser −0.2, β = 0.1 → gap 0.6 → sigmoid(0.06) = 0.515 → loss = 0.663 (vs ln 2 = 0.693 when the model sees no difference). Gradient descent lowers the loss by raising the winner's probability relative to the reference and lowering the loser's.</p>
+<h3>Piece 4 — GRPO: a group is its own baseline</h3>
+<p>For RL with a checkable answer, sample a group of answers to one prompt and score each. Subtract the group mean and divide by the group standard deviation to get an <strong>advantage</strong>. <strong>By hand:</strong> four samples score [1, 0, 0, 1]. Mean 0.5, SD 0.5 → advantages [+1, −1, −1, +1]. Push probability up for the two passes and down for the two fails. No value network is needed, which saves memory. This is the z-score from Chapter 1 doing RL.</p>
+<pre><code>import numpy as np
+def bt(ra, rb): return np.exp(ra)/(np.exp(ra)+np.exp(rb))
+def kl(p, q):   return float(np.sum(np.array(p)*np.log(np.array(p)/np.array(q))))
+def dpo_loss(lw, ll, beta=0.1):
+    return float(-np.log(1/(1+np.exp(-beta*(lw-ll)))))
+def grpo_adv(r):
+    r = np.array(r, float); return (r-r.mean())/r.std()
+print(bt(2.0, 0.5))            # 0.8176
+print(kl([.7,.2,.1],[.5,.3,.2]))  # 0.0851
+print(dpo_loss(0.4, -0.2))     # 0.663
+print(grpo_adv([1,0,0,1]))     # [ 1. -1. -1.  1.]</code></pre>
+<div class="box trap"><b>Trap.</b> Casual summaries say a given lab "uses PPO/GRPO". The original Constitutional AI paper (Bai et al., 2022) used a PPO-style RL stage. GRPO was introduced for math reasoning (DeepSeek). Which algorithm a specific closed lab uses today is generally not published, so treat any claim about it as unverified.</div>
+<div class="box p4"><b>Connection → <a href="#m15-9">10b.9</a> and Chapter 3</b>RLHF's three steps from <a href="#m15-9">10b.9</a> are the first row pair of this table. Bradley–Terry is logistic regression on score gaps; GRPO's advantage is a z-score.</div>
+<div class="check"><b>Check yourself</b><details><summary>Why does adding 5 to every reward score not change Bradley–Terry probabilities?</summary><p>The probability depends only on r<sub>A</sub> − r<sub>B</sub>; a constant cancels.</p></details><details><summary>A policy's KL from the reference is 0.4, β = 0.5, raw reward 3. What is the penalized objective, and what happens if β is set to 0?</summary><p>3 − 0.5·0.4 = 2.8. With β = 0 nothing stops the policy drifting to reward-hacking text, so the raw reward can climb while real quality falls.</p></details><details><summary>Four samples score [1, 1, 1, 0]. What are the GRPO advantages?</summary><p>Mean 0.75, SD ≈ 0.433. Advantages ≈ [+0.58, +0.58, +0.58, −1.73]. The one failure gets a large negative push because it is rare.</p></details></div>
+</article>

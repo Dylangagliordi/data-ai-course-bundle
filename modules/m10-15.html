@@ -1,0 +1,94 @@
+<article class="module" id="m10-15" data-ch="10" data-t="Reaching a local agent box: private networks, polling and the heartbeat">
+<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<h1>Reaching a local agent box: private networks, polling and the heartbeat</h1>
+<p class="needs">Needs: <a href="#m10-12b">10.12b (the local stack you own)</a>, <a href="#m10-13">10.13 (webhooks and keys)</a>, <a href="#m10-12a">10.12a (cheap checks before expensive ones)</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain why a computer at home cannot be reached from outside by default, and compare the five ways people get around that.</li>
+<li>Describe a private overlay network (a "tailnet") and why it exposes nothing to the public internet.</li>
+<li>Design a pull-based link between a remote planner and a local worker: health, ledger, queue and a STOP flag.</li>
+<li>Compute why polling with a script costs a fraction of waking a model on every check, and what the machine's uptime really is.</li>
+</ul></div>
+<p>Module <a href="#m10-12b">10.12b</a> gave you a local stack: a model on your own hardware, weights nobody can change. A local box has a catch, though: it sits behind a home router, and anything that wants to help it from outside, a planner model, a phone, a teammate, cannot just call it. This module is the bridge. The running example is a worker agent (called Hermes in the paste) on a dedicated PC and a planner elsewhere that sends it work and reads its results.</p>
+
+<h2>Why you cannot just call your own PC</h2>
+<p>Your router does network address translation (NAT): many devices share one public address, and the router only lets in traffic that something inside asked for. A server on your PC is therefore invisible from outside, and that is a feature. The question is how to make exactly one outsider, and nobody else, able to reach it.</p>
+<div class="box analogy"><b>Analogy: an apartment building</b>
+<p>Your router is the front door of a building with one street address. Mail to "the building" gets nowhere unless the doorman knows which flat it is for. <b>Port forwarding</b> hangs a sign on the street saying "flat 4, knock here": anyone can find and try the door. A <b>public tunnel</b> is a rented street-level door someone else watches for you. A <b>private overlay</b> is a members-only corridor that connects flat 4 to the flats of people you approved, and the street never sees it.</p></div>
+
+<h2>The five ways, honestly compared</h2>
+<div class="tbl"><table>
+<tr><th>Approach</th><th>What it does</th><th>Cost / risk</th></tr>
+<tr><td>Port forwarding</td><td>Opens a port on your router to the PC</td><td>A door on the public internet that strangers can scan, and you must guard</td></tr>
+<tr><td>Public tunnel</td><td>A relay service gives your PC a public URL</td><td>Same exposure, plus a third party in the path</td></tr>
+<tr><td><b>Private overlay (Tailscale)</b></td><td>Devices you approve join one private network</td><td>Nothing public; needs the client program on both ends</td></tr>
+<tr><td>A rented server (VPS) instead</td><td>Run the worker in a data center</td><td>Always on and reachable, but monthly cost and you lose your own hardware and home IP</td></tr>
+<tr><td>Sync files (Drive / Git)</td><td>Pass queue and ledger as files</td><td>Simple, but it is passing notes: no health check, and a STOP flag does not land now</td></tr>
+</table></div>
+
+<h2>How the private overlay works</h2>
+<ol>
+<li>Each device installs a small client and signs in; an owner <b>approves</b> each new device once.</li>
+<li>Each approved device gets a stable private name and address. It keeps them when the router restarts or you move from a dorm to an apartment.</li>
+<li>Traffic between your devices is encrypted device to device. The overlay is built on the WireGuard protocol.</li>
+<li>No inbound port is opened on your router, so a port scan from outside finds nothing.</li>
+</ol>
+<p>A caveat from the paste is worth designing around: the planner is reaching in, and the worker cannot reach out to the planner. If the planner runs somewhere that only makes outgoing connections, the link is one-way: the worker never "calls" it. Whatever the worker has to say, it writes down and waits to be read.</p>
+
+<h2>The Hermes pattern: a worker that reads and writes files</h2>
+<p>The worker is already shaped like files, so the API stays tiny:</p>
+<div class="tbl"><table>
+<tr><th>Item</th><th>What it is</th><th>Who writes</th></tr>
+<tr><td><code>queue.json</code></td><td>The work list</td><td>Planner replaces; worker reads</td></tr>
+<tr><td>ledger</td><td>An append-only log of what the worker did</td><td>Worker appends; planner only reads</td></tr>
+<tr><td>STOP flag</td><td>A single on/off value the worker checks before each action</td><td>Planner sets; worker obeys</td></tr>
+<tr><td><code>/health</code></td><td>Is it alive, and when did it last check in</td><td>Worker</td></tr>
+</table></div>
+<div class="math">Suggested minimal endpoints (an extension, not from the paste), reachable only over the private network:
+  GET  /health            -&gt; {"alive": true, "last_beat": "2026-12-02T14:55:00Z"}
+  GET  /ledger?since=41   -&gt; entries 42, 43, ...  (read only the new ones)
+  PUT  /queue             -&gt; replace the work list
+  POST /stop              -&gt; set STOP = true, which the worker checks before every step</div>
+<p>The append-only ledger is the same discipline as keeping raw data untouched in Module <a href="#m1-0e">1.0e</a>: you can always replay what happened. Bind the API to the private-network address only, not to every network interface, and require a token anyway; an approved device list is one lock, not the only lock.</p>
+
+<h2>Polling: let a cheap script watch, and wake the expensive part only on change</h2>
+<p>Because the link is one-way, the planner pulls. Pulling every minute is free if a short script does it and only a <em>change</em> wakes the language model. This is the funnel from Module <a href="#m10-12a">10.12a</a> again: the cheap deterministic check goes first, the costly model goes last.</p>
+<div class="math">Illustrative: 3,000 tokens of context per model call; check every minute.
+Wake the model on every check:   1,440 checks/day x 3,000 = 4,320,000 tokens/day
+Script polls, model wakes on change only (6 changes/day):    6 x 3,000 =    18,000 tokens/day
+
+Ratio: 4,320,000 / 18,000 = 240 times cheaper. The script's polls cost no tokens at all.</div>
+<pre><code>import hashlib, time, urllib.request
+
+def digest(url):
+    raw = urllib.request.urlopen(url, timeout=3).read()   # tiny JSON: ledger length, STOP, last_beat
+    return hashlib.sha256(raw).hexdigest()
+
+last = digest(STATUS_URL)
+while True:
+    time.sleep(60)
+    d = digest(STATUS_URL)
+    if d != last:                    # something changed on the worker
+        last = d
+        wake_the_planner()           # only now does an expensive model get involved</code></pre>
+<p>Tested on a local mock server: over 10 polls with the worker changing twice, the script woke the planner twice and the other 8 polls cost nothing. Add one guard: if the <code>last_beat</code> time is older than a few minutes, that is itself a change worth waking for.</p>
+
+<h2>The heartbeat: the PC is a single point of failure</h2>
+<p>If the PC is asleep, off, or the overlay client is not running, the worker is unreachable <em>and</em> not working. Each requirement has to hold at the same time, so the chances multiply:</p>
+<div class="math">P(PC on) = 0.99     P(overlay client running) = 0.99     P(worker running) = 0.98   (illustrative)
+P(reachable and working) = 0.99 x 0.99 x 0.98 = 0.9605
+Downtime = (1 - 0.9605) x 365 = 14.4 days per year
+
+Three "mostly fine" parts make an unreliable whole.</div>
+<p>Startup checklist for a dedicated machine, each line closing one of those gaps: never sleep; overlay client and worker both start on boot (as services, not on login); the worker writes its heartbeat; a watchdog restarts a crashed worker; the STOP flag is a local file the worker reads, so it lands even if the network drops. A design question worth deciding in advance (this one is mine, not the paste's): if the worker cannot confirm the STOP flag for a long time, should it pause itself? For anything that spends money or sends messages, a pause is the safer default.</p>
+
+<div class="box trap"><b>Trap: "private" is not "safe"</b>
+<p>The overlay hides the door from strangers, but any approved device, or any program on one, can still knock. A stolen laptop on the network, a leaked token, or a worker that executes whatever the queue says all remain your problem. Keep the worker's permissions narrow (the same idea as giving the voice agent three tools in 10.14), and log every request in the ledger.</p></div>
+<div class="box p4"><b>Connection &rarr; 10.12b's stable weights, and the production agents of 10.13 and 10.14</b>
+<p>10.12b made the model yours: weights on your disk that no provider can change. This module makes the machine yours too, and keeps it reachable without opening it to the world. It is the other half of "no provider can change it": no provider can switch it off either, but now the uptime is your job, as the 14.4-day figure shows. In a client deployment (10.13), the same polling and heartbeat idea is how you notice that an agent has stopped before the client does.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Why can't you reach a PC on your home Wi-Fi from outside by default, and why is port forwarding a worse fix than a private overlay?</summary><p>Your router uses NAT and only admits traffic that something inside asked for, so the PC has no public address. Port forwarding opens a door on the public internet that anyone can scan and attack, whereas a private overlay opens no inbound port and only connects devices you approved.</p></details>
+<details><summary>Your planner polls the worker every 30 seconds with a script, and the worker changes 4 times a day. With 2,500 tokens per model call, compare waking the model on every poll with waking it on change.</summary><p>Every poll: 2 per minute x 1,440 = 2,880 polls/day x 2,500 = 7,200,000 tokens. On change only: 4 x 2,500 = 10,000 tokens. That is 720 times fewer, since polling by script costs no tokens.</p></details>
+<details><summary>The PC is on 98% of the time, the overlay client runs 99% of the time, and the worker runs 97% of the time. What fraction of the time is the worker reachable and working, and what does that mean per year?</summary><p>0.98 x 0.99 x 0.97 = 0.9411, so about 94.1%. Downtime is about 5.9%, roughly 21.5 days a year. Adding a watchdog and start-on-boot services raises the weakest factors.</p></details>
+</div>
+</article>

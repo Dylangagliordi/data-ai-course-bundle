@@ -1,0 +1,47 @@
+<article class="module" id="m1-0d" data-ch="1" data-t="Matching methods to data type">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Matching statistical methods to data type: the full landscape</h1>
+<p class="needs">Needs: <a href="#m1-0c">1.0c</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Choose the correct statistical test based on data type and distribution shape.</li><li>Identify which regression family matches a given target variable.</li><li>Know where "it depends" enters — and what it depends on.</li></ul></div>
+<p>Summary statistics describe a single column. But most analysis asks questions about relationships: Does group A differ from group B? Does X predict Y? For those questions, data type and distribution shape drive a second decision: which <b>statistical test</b> or <b>model</b> to use.</p>
+<h2>Parametric vs. non-parametric</h2>
+<p>The core split in statistics:</p>
+<ul>
+<li><b>Parametric tests</b> (t-tests, ANOVA, Pearson correlation, OLS regression) assume the data — or at least the residuals — follow a normal distribution. They use the actual values and are more powerful when the assumption holds.</li>
+<li><b>Non-parametric tests</b> (Mann-Whitney, Kruskal-Wallis, Spearman) make no distribution assumption. They work on ranks or medians, not raw values. Use them for skewed numerical data or ordinal data.</li>
+</ul>
+<h2>Choosing tests when comparing groups</h2>
+<div class="tbl"><table>
+<tr><th>Goal</th><th>Normal numerical (parametric)</th><th>Skewed numerical or ordinal (non-parametric)</th><th>Nominal categorical</th></tr>
+<tr><td>1 sample vs. a benchmark</td><td>One-sample t-test</td><td>Wilcoxon signed-rank</td><td>One-proportion Z-test</td></tr>
+<tr><td>2 independent groups</td><td>Independent t-test</td><td>Mann-Whitney U</td><td>Chi-square or Fisher's exact</td></tr>
+<tr><td>2 paired groups (before/after)</td><td>Paired t-test</td><td>Wilcoxon signed-rank</td><td>McNemar's test</td></tr>
+<tr><td>3+ independent groups</td><td>One-way ANOVA</td><td>Kruskal-Wallis</td><td>Chi-square independence</td></tr>
+<tr><td>Relationship between 2 variables</td><td>Pearson's r (linear)</td><td>Spearman's ρ (monotonic rank)</td><td>Cramér's V or Phi coefficient</td></tr>
+</table></div>
+<h2>Choosing the regression family (predictive models)</h2>
+<p>Your <b>target variable Y</b> determines which regression to use:</p>
+<div class="tbl"><table>
+<tr><th>Target Y</th><th>Method</th><th>Where you'll see it</th></tr>
+<tr><td>Continuous, symmetric (salary, price)</td><td>OLS Linear Regression</td><td><a href="#m3-1">Ch 3</a> — the main event</td></tr>
+<tr><td>Continuous, right-skewed (Y &gt; 0)</td><td>Log-linear regression — predict ln(Y), or GLM with Gamma distribution</td><td>Extension of Ch 3; apply log transform first</td></tr>
+<tr><td>Binary (remote / not remote, 0/1)</td><td>Logistic Regression — models probability (log-odds)</td><td><a href="#m3-7">Module 3.7</a></td></tr>
+<tr><td>Ordinal (Low / Med / High)</td><td>Ordinal Logistic Regression</td><td>Beyond this course; know it exists</td></tr>
+<tr><td>Count (whole numbers ≥ 0)</td><td>Poisson or Negative Binomial Regression</td><td>Beyond this course; for ticket counts, clicks</td></tr>
+<tr><td>Multi-class nominal (A / B / C)</td><td>Multinomial Logistic Regression</td><td>Beyond this course</td></tr>
+<tr><td>Messy mix of types, heavy skew, non-linear</td><td>Tree-based models (Random Forest, XGBoost)</td><td>Beyond this course; trees are invariant to skew</td></tr>
+</table></div>
+<div class="box analogy"><b>Why trees ignore skew</b><p>Decision trees split data using threshold rules ("salary &gt; 90K?"), not distances or averages. A log transformation on a skewed feature doesn't change which side of a threshold a row falls on — so trees don't need you to fix skew in your inputs. OLS regression, by contrast, needs residuals (the errors) to be roughly symmetric, so skewed Y-variables matter.</p></div>
+<h2>Where "it depends" finally enters</h2>
+<p>Once you've matched data type and shape to the valid options, three contextual factors break ties:</p>
+<ol>
+<li><b>Sample size.</b> The Central Limit Theorem says that if n is large enough (roughly 30–100+ depending on skew severity), the sampling distribution of the mean becomes approximately normal even when raw data is skewed. This means t-tests and OLS can be used reliably on large samples even if the original data isn't perfectly normal. With small n and heavy skew, go non-parametric.</li>
+<li><b>Decision objective.</b> Even on right-skewed salary data, mean vs. median is correct depending on the question. Median = typical experience. Mean = total forecast. The data doesn't decide — your question does.</li>
+<li><b>Interpretability vs. accuracy.</b> Linear regression gives exact coefficients you can explain to a business stakeholder ("$3K salary increase per year of experience"). XGBoost might be more accurate on messy data but can't give that clean number. Choose the tool that answers the stakeholder's actual question, not the one with the highest R².</li>
+</ol>
+<div class="box p4"><b>Connection → the whole course</b><p>Every model in this course is an application of this framework: OLS regression (Ch 3) requires a continuous, roughly symmetric target and normally distributed residuals. Logistic regression (Module 3.7) handles binary targets. K-means (Ch 4) is completely invariant to target type — there is no Y — but it's sensitive to the scale of your X features, which is why you standardize (Module 1.5) before clustering. The clustering methods in Chs 4–6 have no distributional assumptions, but their distance metrics implicitly treat all features as continuous and equally scaled. Text (Ch 7) uses cosine similarity instead of Euclidean distance precisely because raw word-count vectors are extremely right-skewed and sparse — cosine normalizes for that.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>You want to test whether remote postings have significantly higher salary_max than in-person postings. The salary histogram is right-skewed. Which test?</summary><p>Non-parametric, two independent groups: Mann-Whitney U test. (Alternatively, with large n, an independent t-test is robust due to the CLT — but Mann-Whitney is the strict choice for skewed data.)</p></details>
+<details><summary>Your target Y is "number of support tickets filed per customer per month" (0, 1, 2, 3…). Which regression family?</summary><p>Count data (discrete, non-negative integers) → Poisson Regression, or Negative Binomial if the variance is much larger than the mean (overdispersion). OLS would predict non-integer and negative values, which don't make sense for counts.</p></details>
+</div>
+</article>

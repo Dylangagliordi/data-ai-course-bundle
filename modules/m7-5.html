@@ -1,0 +1,26 @@
+<article class="module" id="m7-5" data-ch="7" data-t="LDA topics vs clusters">
+<p class="crumb">Chapter 7 · Text into numbers</p>
+<h1>LDA topics vs k-means clusters</h1>
+<p class="needs">Needs: <a href="#m7-4">7.4</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain the difference between a topic and a cluster.</li><li>Fit LDA and label topics.</li></ul></div>
+<p><b>Latent Dirichlet Allocation (LDA)</b> assumes each document is a <em>mixture</em> of topics and each topic is a mixture of words. A posting might be 70% "cloud engineering," 30% "ML." K-means gives each posting exactly one label (hard assignment); LDA gives proportions (soft assignment).</p>
+<div class="tbl"><table>
+<tr><th></th><th>K-means on TF-IDF</th><th>LDA</th></tr>
+<tr><td>Input</td><td>TF-IDF weights</td><td>Raw word counts (CountVectorizer)</td></tr>
+<tr><td>Output per doc</td><td>One cluster</td><td>A share for every topic</td></tr>
+<tr><td>Described by</td><td>Centroid's top terms</td><td>Topic's top words</td></tr>
+<tr><td>Choose</td><td>k</td><td>number of topics (your professor suggests 3 to 10)</td></tr>
+</table></div>
+<pre><code>from sklearn.decomposition import LatentDirichletAllocation
+cv = CountVectorizer(stop_words=stop, min_df=5, max_df=0.8)
+C = cv.fit_transform(sub['clean'])
+lda = LatentDirichletAllocation(n_components=6, random_state=42).fit(C)
+words = cv.get_feature_names_out()
+for t, comp in enumerate(lda.components_):
+    print(t, ', '.join(words[comp.argsort()[::-1][:12]]))
+
+import pyLDAvis, pyLDAvis.lda_model        <span class="c"># pip install pyLDAvis; older versions used pyLDAvis.sklearn</span>
+pyLDAvis.enable_notebook()
+pyLDAvis.lda_model.prepare(lda, C, cv)</code></pre>
+<p>In pyLDAvis, each circle is a topic; distance between circles shows how different topics are, and the bar chart on the right shows each topic's words. Give every topic a business label ("Topic 2: Cloud Data Engineering"). A nice slide move: compare your k-means clusters and LDA topics. If both methods find a similar group, that group is probably real.</p>
+</article>

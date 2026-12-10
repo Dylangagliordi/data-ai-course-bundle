@@ -1,0 +1,44 @@
+<article class="module" id="m7-1" data-ch="7" data-t="Cleaning text, n-grams">
+<p class="crumb">Chapter 7 · Text into numbers</p>
+<h1>Cleaning text, stopwords and n-grams</h1>
+<p class="needs">Needs: <a href="#m2-1">2.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Build a cleaning function and justify each step.</li><li>Choose and defend custom stopwords.</li><li>Make an n-gram chart.</li></ul></div>
+<p>Your professor's NLP readings (Oct 26: IBM, TechTarget, Built In, Analytics Vidhya) all describe the same pipeline: clean the text, split it into tokens, drop low-value words, then turn it into numbers with bag-of-words or TF-IDF. This module is the first half.</p>
+<h2>Cleaning</h2>
+<pre><code>import re
+def clean(t):
+    t = str(t)
+    t = re.sub(r'&lt;[^&gt;]+&gt;', ' ', t)          <span class="c"># HTML tags</span>
+    t = re.sub(r'http\S+|www\.\S+', ' ', t)  <span class="c"># URLs</span>
+    t = re.sub(r'\S+@\S+', ' ', t)           <span class="c"># emails</span>
+    t = t.lower()                            <span class="c"># "Python" and "python" become one word</span>
+    t = re.sub(r'[^a-z0-9+#\s]', ' ', t)     <span class="c"># keep letters, digits, and + # for c++ / c#</span>
+    return re.sub(r'\s+', ' ', t).strip()
+sub['clean'] = sub['description_text'].apply(clean)</code></pre>
+<p>Each step is a decision. Lowercasing loses a little information (the Analytics Vidhya reading notes that capitals can signal tone), but for job skills it's clearly worth it. Keeping <code>+</code> and <code>#</code> protects C++ and C#.</p>
+<h2>Tokens, stopwords, stemming</h2>
+<ul>
+<li><b>Tokenization:</b> splitting text into words. <code>TfidfVectorizer</code> does this for you.</li>
+<li><b>Stopwords:</b> very common words ("the," "and," "is") that carry little meaning. scikit-learn ships an English list.</li>
+<li><b>Stemming / lemmatization:</b> reducing "analyzing," "analyzed," "analysis" toward one root. Stemming chops (crazy → crazi); lemmatization uses a dictionary (geese → goose). Optional for this project; TF-IDF works fine without it.</li>
+</ul>
+<h2>Custom stopwords: the part you must justify</h2>
+<p>Job postings are full of words that appear everywhere and separate nothing: "experience," "team," "work," "role," "opportunity," "company." Adding these as custom stopwords helps clusters form around real differences. But your professor warns that removing a word like "remote" or "years" could destroy meaning your question needs. The rule:</p>
+<div class="box p4"><b>Presentation 4 · stopword rationale</b><p>Remove a word only if it is (1) extremely common across your subset <em>and</em> (2) irrelevant to your research question. Show the evidence: list each custom stopword with the share of postings it appears in. If your question is about remote work, "remote" stays even if it's common.</p></div>
+<pre><code>from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+doc_share = {w: sub['clean'].str.contains(rf'\b{w}\b').mean()
+             for w in ['experience', 'team', 'work', 'role', 'company', 'remote', 'years']}
+print(doc_share)                                    <span class="c"># your evidence table</span>
+custom = {'experience', 'team', 'work', 'role', 'company', 'opportunity', 'including'}
+stop = list(ENGLISH_STOP_WORDS.union(custom))</code></pre>
+<h2>N-grams</h2>
+<p>An <b>n-gram</b> is a run of n consecutive words. Unigrams: "machine," "learning." Bigrams: "machine learning." Trigrams: "power bi dashboards." Bigrams catch phrases whose meaning is lost when split.</p>
+<pre><code>from sklearn.feature_extraction.text import CountVectorizer
+cv = CountVectorizer(stop_words=stop, ngram_range=(2, 2), min_df=5)
+counts = cv.fit_transform(sub['clean'])
+top = pd.Series(counts.sum(axis=0).A1, index=cv.get_feature_names_out()).nlargest(20)
+top.sort_values().plot.barh(figsize=(7, 6), title='Top 20 bigrams'); plt.show()</code></pre>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your question is "which entry-level postings are remote?" Should "remote" and "entry" be stopwords?</summary><p>No. They're central to the question, so they stay, even if they're common.</p></details>
+</div>
+</article>

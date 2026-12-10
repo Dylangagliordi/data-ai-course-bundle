@@ -1,0 +1,25 @@
+<article class="module" id="m15-8" data-ch="15" data-t="Scale and Emergence: The Surprise">
+<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Scale and Emergence: The Surprise</h1>
+<p class="needs">Needs: <a href="#m9-8">The unifying picture</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Define emergent capability</li><li>Say what is debated about it</li></ul></div>
+<p>When researchers first scaled language models, they expected gradual, predictable improvement. What they got instead was something nobody fully anticipated: <strong>emergent capabilities</strong>.</p>
+<p>At certain parameter thresholds, models suddenly gained abilities that smaller models had zero performance on — not gradually, but as sharp jumps. 3-digit arithmetic: flat near zero until ~100B parameters, then suddenly 80%+ accuracy. Multi-step reasoning: flat then jump. Code generation: flat then jump.</p>
+<div class="box analogy"><b>Why This Is Surprising</b>
+
+<p>Imagine you're inflating a balloon. For a long time, nothing happens visually — the rubber just stretches. Then at a certain size, it suddenly becomes round and completely changes shape. Scaling laws have a similar feel: you add parameters and data, the next-token prediction loss decreases gradually, but at some scale the model suddenly generalizes in entirely new ways.</p>
+<p>Nobody programmed GPT-3 to do French translation. Nobody programmed it to solve SAT analogy questions. It learned these things as side effects of getting very good at next-token prediction on a diverse enough corpus.</p>
+</div>
+<h3>The scaling laws (Kaplan et al., 2020)</h3>
+<p>Researchers at OpenAI discovered that model performance follows predictable power laws as you scale three things: number of parameters (N), amount of training data (D), and compute budget (C). These Chinchilla scaling laws (refined 2022) established that optimal training uses roughly equal "compute" on model size and data: the Chinchilla result is roughly 20 training tokens per parameter, so a 70B-parameter model is compute-optimal at about 1.4 trillion tokens (not 70B tokens).</p>
+<div class="tbl"><table>
+<tr><th>Scale more of this</th><th>What happens to loss</th><th>Wall you hit</th></tr>
+<tr><td>Parameters (N)</td><td>Smooth decrease in loss</td><td>Need more data to match; memory cost</td></tr>
+<tr><td>Training data (D)</td><td>Smooth decrease in loss</td><td>Diminishing returns; data quality matters</td></tr>
+<tr><td>Compute (C)</td><td>Smooth decrease in loss</td><td>Cost and time</td></tr>
+</table></div>
+<div class="box analogy">
+<b>Why this matters for you:</b> The scaling laws explain why the AI field moved from "clever algorithms" to "just make it bigger." From 2020 to 2024, the dominant strategy in AI research was simply: more parameters + more data + more compute = better model. The algorithmic insights matter, but the scaling multiplies their effect.
+</div>
+<div class="box p4"><b>Connection → <a href="#m9-8">The unifying picture</a></b><p>Scale is more parameters, data and compute on the same recipe.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does "emergent" mean for LLMs?</summary><p>Abilities that appear sharply at some scale instead of improving smoothly.</p></details><details><summary>Name one reason some researchers question emergence.</summary><p>Apparent jumps can come from discontinuous metrics; with smoother metrics improvement looks gradual.</p></details></div>
+</article>

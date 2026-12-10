@@ -1,0 +1,16 @@
+<article class="module" id="m5-4" data-ch="5" data-t="Hierarchical vs k-means">
+<p class="crumb">Chapter 5 · Hierarchical clustering</p>
+<h1>Hierarchical vs k-means: when to use which</h1>
+<p class="needs">Needs: Chapters 4 and 5</p>
+<div class="tbl"><table>
+<tr><th></th><th>K-means</th><th>Hierarchical (agglomerative)</th></tr>
+<tr><td>Choose k</td><td>Before fitting</td><td>After, by cutting the tree</td></tr>
+<tr><td>Output</td><td>Flat labels + centroids</td><td>Full tree; flat labels at any cut</td></tr>
+<tr><td>Speed</td><td>Fast; fine for 100,000s of rows</td><td>Slow: compares all pairs, so memory grows with n². Comfortable up to a few thousand rows</td></tr>
+<tr><td>Randomness</td><td>Depends on the start (use n_init)</td><td>Deterministic: same data, same tree</td></tr>
+<tr><td>Shapes</td><td>Round, similar-size</td><td>Depends on linkage (single follows chains)</td></tr>
+<tr><td>Distances</td><td>Euclidean only</td><td>Any (Ward needs Euclidean)</td></tr>
+<tr><td>Best for</td><td>Large data, a known rough k, round groups</td><td>Small data, exploring how groups nest, showing structure visually</td></tr>
+</table></div>
+<p>A common workflow combines them: run hierarchical on a sample to see the structure and pick k, then run k-means on the full data with that k.</p>
+</article>

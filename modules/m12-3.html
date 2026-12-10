@@ -1,0 +1,55 @@
+<article class="module" id="m12-3" data-ch="12" data-t="Naïve Forecasting">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Naïve Forecasting</h1>
+<p class="needs">Needs: <a href="#m3-9">The 5 Error Metrics</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute a naive forecast and use it as the baseline</li><li>Explain why a fancier model must beat it</li></ul></div>
+<p>Naïve forecasting is the simplest possible model and the essential <strong>baseline</strong>. If your sophisticated model cannot beat the naïve forecast, it is not adding value.</p>
+<h3>The Naïve Forecast</h3>
+<div class="math">ŷ_{t+1} = y_t</div>
+<p>The prediction for the next period is simply the last observed value. The model assumes the series will stay exactly where it is.</p>
+<div class="box analogy"><b>Naïve Forecast in Action — 5 Days of Stock Prices</b>
+
+<p>Apple's close prices for 5 days: Mon $182, Tue $185, Wed $180, Thu $183, Fri $186. The naïve model's predictions:</p>
+<div class="tbl"><table>
+<tr><th>Day</th><th>Actual Price</th><th>Naïve Prediction (= yesterday's close)</th><th>Error</th></tr>
+<tr><td>Mon</td><td>$182</td><td>—</td><td>—</td></tr>
+<tr><td>Tue</td><td>$185</td><td>$182 (Mon's close)</td><td>−$3</td></tr>
+<tr><td>Wed</td><td>$180</td><td>$185 (Tue's close)</td><td>+$5</td></tr>
+<tr><td>Thu</td><td>$183</td><td>$180 (Wed's close)</td><td>−$3</td></tr>
+<tr><td>Fri</td><td>$186</td><td>$183 (Thu's close)</td><td>−$3</td></tr>
+</table></div>
+<p>Notice: the naïve model never tries to detect patterns. It just copies yesterday's price every single time. For stocks that follow a random walk (tomorrow's price = today's price + random noise), this is surprisingly hard to beat — any sophisticated model that claims to do better needs to prove it on the test set.</p>
+</div>
+<div class="box analogy"><b>ℹ Why Use Naïve as a Baseline?</b>
+
+  For many financial assets, the Naïve model is surprisingly hard to beat in one-step-ahead forecasts because stock prices exhibit random walk behavior. Any model you build should be evaluated by asking: <em>does this beat Naïve?</em> If not, you've over-engineered.
+</div>
+<h3>Implementation</h3>
+<pre><code># Naïve forecast: each prediction = last observed value
+# In practice: test predictions shift the training series by 1
+
+# One-step-ahead naïve on the test period:
+# forecast for test[0] = train[-1]; for test[1] = test[0]; etc.
+# The easiest implementation: use the entire series shifted by 1
+
+naive_pred = prices['price'].shift(1).dropna()
+
+# Align with test set
+naive_test = naive_pred.loc[test.index]
+
+# Plot
+plt.figure(figsize=(14, 5))
+plt.plot(train.index[-100:], train['price'].iloc[-100:], color='steelblue', lw=1.5, label='Train (last 100 days)')
+plt.plot(test.index,  test['price'],  color='tomato',    lw=1.5, label='Actual (Test)')
+plt.plot(test.index,  naive_test,     color='gold',      lw=1.5, linestyle='--', label='Naïve Forecast')
+plt.title(f'{ticker} — Naïve Forecast vs. Actual')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+<h3>Seasonal Naïve</h3>
+<p>A variant: predict using the same period from the previous cycle. For monthly data with annual seasonality, the forecast for January 2025 = January 2024's value:</p>
+<div class="math">ŷ_{t+1} = y_{t − m + 1}</div>
+<p>Where m = seasonal period (m=12 for monthly, m=5 for weekly trading days).</p>
+<div class="box p4"><b>Connection → <a href="#m3-9">The 5 Error Metrics</a></b><p>Every later model in this chapter is scored against this baseline using those metrics.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>State the naive forecast.</summary><p>The forecast for the next period equals the last observed value.</p></details><details><summary>A model has RMSE 4.2 and the naive baseline has RMSE 4.0. What do you conclude?</summary><p>The model adds no value on this data; it is worse than predicting "no change".</p></details></div>
+</article>

@@ -1,0 +1,151 @@
+<article class="module" id="m13-4" data-ch="13" data-t="mlxtend Implementation — Full Python Workflow">
+<p class="crumb">Chapter 13 · Association rules</p><h1>mlxtend Implementation — Full Python Workflow</h1>
+<p class="needs">Needs: <a href="#m11-8">Encoding Categorical Variables</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Encode transactions one-hot and run Apriori in mlxtend</li><li>Generate rules from frequent itemsets</li></ul></div>
+<p>Python's <code>mlxtend</code> library implements Apriori and FP-Growth for us. The workflow has three stages: encode the data, mine frequent itemsets, then generate rules.</p>
+<h3>Installing mlxtend</h3>
+<pre><code>pip install mlxtend</code></pre>
+<h3>Stage 1 — Encode Transactions into One-Hot Format</h3>
+<p>mlxtend requires a <strong>one-hot encoded DataFrame</strong> (also called the transaction matrix): each row is a transaction, each column is an item, cell = True/False (item in basket or not).</p>
+<pre><code>import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+# Raw transactions — list of lists
+transactions = [
+    ['milk', 'bread', 'eggs'],
+    ['milk', 'diapers', 'beer', 'cereal'],
+    ['bread', 'diapers', 'beer', 'cereal'],
+    ['milk', 'bread', 'diapers', 'beer'],
+    ['bread', 'cereal']
+]
+
+# Step 1: Fit TransactionEncoder
+te = TransactionEncoder()
+te_array = te.fit(transactions).transform(transactions)
+
+# Step 2: Convert to DataFrame
+df_te = pd.DataFrame(te_array, columns=te.columns_)
+print(df_te)
+#        beer  bread  cereal  diapers   eggs   milk
+# 0     False   True   False    False   True   True
+# 1      True  False    True     True  False   True
+# 2      True   True    True     True  False  False
+# 3      True   True   False     True  False   True
+# 4     False   True    True    False  False  False</code></pre>
+<h3>Stage 2 — Mine Frequent Itemsets with Apriori</h3>
+<pre><code># Step 3: Run Apriori to find frequent itemsets
+frequent_itemsets = apriori(
+    df_te,
+    min_support=0.4,         # at least 40% of transactions
+    use_colnames=True,       # use column names, not indices
+    max_len=None             # no limit on itemset size
+)
+
+# Sort by support descending
+frequent_itemsets.sort_values('support', ascending=False, inplace=True)
+print(frequent_itemsets.head(10))
+#    support         itemsets
+# 0      0.8          (bread)
+# 1      0.6         (cereal)
+# 2      0.6        (diapers)
+# ...
+# 7      0.6  (bread, cereal)
+# 8      0.6  (beer, diapers)
+
+# Add itemset length column for filtering
+frequent_itemsets['length'] = frequent_itemsets['itemsets'].apply(len)
+print(frequent_itemsets[frequent_itemsets['length'] &gt;= 2])</code></pre>
+<div class="box trap">
+<b>Important:</b> <code>apriori()</code> returns itemsets as <em>frozensets</em>. You can't index them with [0]. Use <code>list(itemset)</code> to convert when needed. The <code>use_colnames=True</code> argument is essential — without it, columns are integer indices and the output is unreadable.
+</div>
+<h3>Stage 3 — Generate Association Rules</h3>
+<pre><code># Step 4: Generate rules from frequent itemsets
+rules = association_rules(
+    frequent_itemsets,
+    metric="lift",           # filter by this metric
+    min_threshold=1.0        # minimum value for the metric
+)
+
+# Key columns returned:
+# antecedents, consequents — frozensets
+# antecedent support, consequent support — individual support values
+# support — joint support of the rule
+# confidence — P(consequent | antecedent)
+# lift — confidence / consequent support
+# leverage — support - (ant_support * cons_support)
+# conviction — (1 - cons_support) / (1 - confidence)
+
+print(rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']].to_string())
+#          antecedents    consequents  support  confidence      lift
+# 0          (cereal)        (bread)      0.6        1.00   1.25000
+# 1           (bread)       (cereal)      0.6        0.75   1.25000
+# 2         (diapers)         (beer)      0.6        1.00   1.66667
+# 3            (beer)       (diapers)     0.6        1.00   1.66667</code></pre>
+<h3>Filtering Rules Programmatically</h3>
+<pre><code># Filter by multiple conditions
+strong_rules = rules[
+    (rules['confidence'] &gt;= 0.7) &amp;
+    (rules['lift'] &gt; 1.2) &amp;
+    (rules['support'] &gt;= 0.05)
+].copy()
+
+# Sort by lift descending
+strong_rules.sort_values('lift', ascending=False, inplace=True)
+print(strong_rules.head(20))
+
+# Count rules meeting criteria
+print(f"Total rules found: {len(rules)}")
+print(f"Strong rules (conf≥0.7, lift&gt;1.2): {len(strong_rules)}")</code></pre>
+<h3>Converting Frozensets to Readable Strings</h3>
+<pre><code># Pretty-print rules as "A → B" format
+def rule_to_string(row):
+    ant = ', '.join(sorted(row['antecedents']))
+    cons = ', '.join(sorted(row['consequents']))
+    return f"{ant} → {cons}"
+
+strong_rules['rule'] = strong_rules.apply(rule_to_string, axis=1)
+print(strong_rules[['rule', 'support', 'confidence', 'lift']].to_string())</code></pre>
+<h3>Visualizing Rule Space</h3>
+<pre><code>import matplotlib.pyplot as plt
+import matplotlib.cm as cm
+import numpy as np
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+# --- Plot 1: Support vs Confidence (colored by lift)
+sc = axes[0].scatter(
+    rules['support'], rules['confidence'],
+    c=rules['lift'], cmap='RdYlGn',
+    alpha=0.7, s=80, edgecolors='none'
+)
+plt.colorbar(sc, ax=axes[0], label='Lift')
+axes[0].set_xlabel('Support')
+axes[0].set_ylabel('Confidence')
+axes[0].set_title('Association Rule Space')
+axes[0].axhline(y=0.7, color='red', linestyle='--', alpha=0.5, label='conf=0.7')
+axes[0].axvline(x=0.05, color='blue', linestyle='--', alpha=0.5, label='supp=0.05')
+axes[0].legend(fontsize=8)
+
+# --- Plot 2: Top N rules by lift (horizontal bar chart)
+top = rules.nlargest(15, 'lift').copy()
+top['rule'] = top.apply(rule_to_string, axis=1)
+top = top.sort_values('lift')
+
+axes[1].barh(range(len(top)), top['lift'], color='#7c8ff5', alpha=0.85)
+axes[1].set_yticks(range(len(top)))
+axes[1].set_yticklabels(top['rule'], fontsize=8)
+axes[1].axvline(x=1, color='red', linestyle='--', alpha=0.5, label='lift=1 (independence)')
+axes[1].set_xlabel('Lift')
+axes[1].set_title('Top 15 Rules by Lift')
+axes[1].legend(fontsize=8)
+
+plt.tight_layout()
+plt.savefig('association_rules.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<div class="box analogy">
+<b>Colab tip:</b> With large datasets, <code>apriori()</code> can produce hundreds of thousands of rules. Always start with high min_support and work down. Use <code>max_len=3</code> to limit to 3-item rules first, then explore larger combinations selectively.
+</div>
+<div class="box p4"><b>Connection → <a href="#m11-8">Encoding Categorical Variables</a></b><p>One-hot encoding again, this time for items in a basket.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What format must transactions be in for mlxtend?</summary><p>A one-hot (boolean) DataFrame: one row per transaction, one column per item.</p></details><details><summary>Which two functions run in order?</summary><p>apriori (or fpgrowth) to get frequent itemsets, then association_rules to get rules with metrics.</p></details></div>
+</article>

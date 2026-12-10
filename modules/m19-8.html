@@ -1,0 +1,48 @@
+<article class="module" id="m19-8" data-ch="19" data-t="Formula-Based CI for Proportions (Z-Interval)">
+<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Formula-Based CI for Proportions (Z-Interval)</h1>
+<p class="needs">Needs: <a href="#m19-4">Bootstrap Confidence Intervals (2×SE Method)</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Build a z-interval for a proportion</li><li>Check conditions first</li></ul></div>
+<p>The bootstrap method was an intuitive simulation approach. The formula-based method uses the mathematical result for the standard error directly.</p>
+<h3>Z-Interval for a Single Proportion</h3>
+<div class="math">Confidence Interval for p (Z-method)
+p̂ ± z* × SE
+
+Where: SE = √[ p̂(1−p̂) / n ]
+
+Critical values z*:
+
+90% CI → z* = 1.645
+
+95% CI → z* = 1.960
+
+99% CI → z* = 2.576</div>
+<div class="box analogy">
+<b>💡 Simple Example — Checking Z-Interval Conditions:</b><br/>
+<strong>Scenario A:</strong> n=200, p̂=0.08. Check: n·p̂ = 200×0.08 = 16 ✓, n·(1−p̂) = 200×0.92 = 184 ✓. Z-interval is valid.<br/>
+<strong>Scenario B:</strong> n=50, p̂=0.08. Check: n·p̂ = 50×0.08 = 4 ✗ (not ≥ 10). Z-interval is NOT valid — only 4 "successes" in the sample. The normal approximation breaks down with so few successes; use a different method (exact binomial).<br/>
+  The condition np̂ ≥ 10 ensures you have enough successes that the sampling distribution is roughly bell-shaped. With only 4 successes it's skewed, and the ±z×SE formula is unreliable.
+</div>
+<h3>Conditions to Check First</h3>
+<div class="math">Conditions for Valid Z-Interval
+1. Random sample
+
+2. n·p̂ ≥ 10  AND  n·(1−p̂) ≥ 10  (at least 10 successes and 10 failures)
+
+3. n ≤ 10% of population (independence)</div>
+<div class="box analogy"><b>Full Worked Example — From STA 296 Final Review</b>
+
+<p><strong>Setup:</strong> 20 of 42 cats are left-pawed. Construct a 95% CI for p.</p>
+<h3></h3><p>1</p><p><strong>Check conditions:</strong> n·p̂ = 42 × (20/42) = 20 ≥ 10 ✓. n·(1−p̂) = 22 ≥ 10 ✓.</p>
+<h3></h3><p>2</p><p><strong>Compute p̂:</strong> p̂ = 20/42 ≈ 0.476</p>
+<h3></h3><p>3</p><p><strong>Compute SE:</strong> SE = √[0.476 × 0.524 / 42] = √[0.2494/42] = √0.00594 ≈ 0.077</p>
+<h3></h3><p>4</p><p><strong>Compute CI:</strong> 0.476 ± 1.96 × 0.077 = 0.476 ± 0.151 =  — <strong>(0.325, 0.627)</strong></p>
+<h3></h3><p>5</p><p><strong>Interpret:</strong> We are 95% confident that the true proportion of domestic cats that are left-pawed is between 32.5% and 62.7%.</p>
+</div>
+<h3>Interpreting a CI Correctly</h3>
+<div class="box analogy">
+<b>Template:</b> "We are [confidence level]% confident that the true [parameter in context] is between [lower bound] and [upper bound]."
+</div>
+<div class="box trap"><b>Exam trap</b><p>Don't say "95% chance the parameter is in this interval." The parameter is fixed — the interval is what varies. The correct language is "95% confident."</p></div>
+<div class="box p4"><b>Connection → <a href="#m19-4">Bootstrap Confidence Intervals (2×SE Method)</a></b><p>Same idea with the standard error from a formula.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>p̂ = 0.4, n = 100, 95% CI?</summary><p>0.4 ± 1.96×√(0.4×0.6/100) = 0.4 ± 0.096 ≈ (0.304, 0.496).</p></details><details><summary>What conditions are needed?</summary><p>Random sample and at least about 10 successes and 10 failures.</p></details></div>
+</article>

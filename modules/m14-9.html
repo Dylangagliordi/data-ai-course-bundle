@@ -1,0 +1,40 @@
+<article class="module" id="m14-9" data-ch="14" data-t="Train/Test Split vs Bootstrapping">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Train/Test Split vs Bootstrapping</h1>
+<p class="needs">Needs: <a href="#m14-4">Random Forest Step 1: Bootstrapping</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Separate the train/test split from bootstrapping</li><li>Say when each happens</li></ul></div>
+<p>Two completely separate operations that are frequently confused</p>
+
+<h3>The Core Confusion</h3>
+<p>When you use a Random Forest, two separate "data splitting" operations happen. They look similar on the surface — both involve dividing up your data — but they serve completely different purposes and happen at completely different stages.</p>
+<div class="box trap"><b>Exam trap</b><p>Bootstrapping is NOT how you calculate your R² or final performance score. It is an internal training mechanism. The Train/Test split is what produces your final score. These are two separate events at two separate points in the pipeline.</p></div>
+
+<h3>Split A: The Global Train/Test Split</h3>
+<p><strong>Who does it:</strong> You, before training begins.<br/>
+<strong>When:</strong> The very first step, before any model sees your data.<br/>
+<strong>How:</strong> Usually 80/20 or 70/30 — a clean, non-overlapping partition.</p>
+<div class="box analogy">You split your 1,000 rows into:<br/>
+  — 800 rows → Training Data (the forest learns from these)<br/>
+  — 200 rows → Test Data (locked away in a drawer)<br/><br/>
+  The Random Forest is built entirely on the 800 training rows. Once training is complete, you unlock the test drawer and feed those 200 rows in. The model has never seen them. The gap between its predictions and the actual values on those 200 rows is your official R² score.</div>
+<p><strong>Purpose:</strong> Simulate deploying the model on data it's never seen. The test set is your proxy for the real world.</p>
+
+<h3>Split B: Bootstrapping (The Internal Split)</h3>
+<p><strong>Who does it:</strong> The Random Forest algorithm automatically, inside the training phase.<br/>
+<strong>When:</strong> During training, while building each individual tree.<br/>
+<strong>How:</strong> Random sampling with replacement from the 800 training rows.</p>
+<div class="box trap">The 200 test rows you held back never participate in bootstrapping. Bootstrapping happens entirely within the 800 training rows. The two splits operate at completely different levels of the pipeline.</div>
+<p><strong>Purpose:</strong> Create diverse, non-identical trees so the ensemble is more robust than any single tree alone.</p>
+
+<h3>The Two Splits Side by Side</h3>
+<div class="tbl"><table>
+<tr><th>Property</th><th>Train/Test Split (Global)</th><th>Bootstrapping (Internal)</th></tr>
+<tr><td>Who initiates it</td><td>You, the analyst, before training</td><td>The algorithm, automatically</td></tr>
+<tr><td>What data it uses</td><td>Your entire dataset</td><td>Only the training portion</td></tr>
+<tr><td>Replacement?</td><td>No — clean 80/20, no overlaps</td><td>Yes — same row can appear multiple times</td></tr>
+<tr><td>Purpose</td><td>Generate the final, honest R² score</td><td>Create diverse training pools per tree</td></tr>
+<tr><td>Output</td><td>Official model performance metrics</td><td>Diverse individual trees + OOB data</td></tr>
+<tr><td>When it happens</td><td>Once, before anything else</td><td>Hundreds of times, once per tree</td></tr>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m14-4">Random Forest Step 1: Bootstrapping</a></b><p>Both involve splitting data, for different purposes.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Which one is done to evaluate the model and which to build it?</summary><p>The train/test split evaluates; bootstrapping builds each tree inside the training set.</p></details><details><summary>Why is it wrong to call the OOB rows "the test set"?</summary><p>They are rows left out of one tree's sample, drawn from the training data; the true test set is never seen by any tree.</p></details></div>
+</article>

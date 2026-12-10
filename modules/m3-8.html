@@ -1,0 +1,47 @@
+<article class="module" id="m3-8" data-ch="3" data-t="Regression in Python">
+<p class="crumb">Chapter 3 · Regression</p>
+<h1>Regression in Python, start to finish</h1>
+<p class="needs">Needs: all of Chapter 3, <a href="#m2-3">2.3</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Fit, read and evaluate a salary regression on the Presentation 4 data.</li><li>Read a statsmodels summary table.</li></ul></div>
+<p>Two libraries, two purposes. <b>statsmodels</b> gives you a full statistical report (good for explaining). <b>scikit-learn</b> slots into pipelines and train/test workflows (good for predicting).</p>
+<h2>Explain: statsmodels</h2>
+<pre><code>import numpy as np
+import statsmodels.formula.api as smf
+
+d = sub.dropna(subset=['salary_min', 'years_exp']).copy()
+d = d[d['salary_min'] &gt; 20000]                    <span class="c"># drop hourly or junk values; say so in limitations</span>
+d['log_sal'] = np.log(d['salary_min'])
+d['remote'] = d['is_remote'].astype(int)
+<span class="c"># region isn't in the file: build it from state, e.g. a dict of state -> Census region</span>
+d['region'] = d['state'].map(state_to_region)
+
+m = smf.ols('log_sal ~ years_exp + remote + C(region)', data=d).fit()
+print(m.summary())</code></pre>
+<p><code>C(region)</code> tells statsmodels to one-hot encode for you. How to read the summary:</p>
+<div class="tbl"><table>
+<tr><th>Field</th><th>What it tells you</th></tr>
+<tr><td>coef</td><td>The b's. On a log target, 0.05 ≈ +5% per unit.</td></tr>
+<tr><td>std err</td><td>How uncertain each coefficient is.</td></tr>
+<tr><td>P&gt;|t| (p-value)</td><td>If the true effect were zero, how surprising this estimate would be. Below 0.05 is the usual "statistically significant" cutoff. It says nothing about whether the effect is <em>big</em>.</td></tr>
+<tr><td>[0.025, 0.975]</td><td>95% confidence interval for the coefficient. If it crosses 0, the direction is uncertain.</td></tr>
+<tr><td>R-squared / Adj. R-squared</td><td>Fit, and fit penalized for extra features.</td></tr>
+<tr><td>No. Observations</td><td>Rows actually used, after missing values were dropped. Check it; it's often far fewer than you think, because salary is missing for many postings.</td></tr>
+</table></div>
+<h2>Predict: scikit-learn</h2>
+<pre><code>from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score, mean_absolute_error
+
+X = pd.get_dummies(d[['years_exp', 'remote', 'region']], drop_first=True)
+y = d['salary_min']
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
+
+lr = LinearRegression().fit(X_tr, y_tr)
+pred = lr.predict(X_te)
+print('test R2', r2_score(y_te, pred), ' MAE $', mean_absolute_error(y_te, pred))
+print(dict(zip(X.columns, lr.coef_.round(0))))</code></pre>
+<div class="box trap"><b>Trap</b><p>Only a minority of postings disclose salary, and your professor notes only about 3% of descriptions mention salary in the text. Your regression describes <em>postings that disclose pay</em>, which may differ systematically from those that don't. That belongs in your limitations.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>The remote coefficient is 0.06 with CI [−0.02, 0.14] and p = 0.15. What can you say?</summary><p>Remote postings are estimated about 6% higher, but the interval includes zero, so with this sample you can't rule out no effect. Report it as "suggestive, not conclusive."</p></details>
+</div>
+</article>

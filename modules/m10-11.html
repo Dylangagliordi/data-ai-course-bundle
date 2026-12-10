@@ -1,0 +1,59 @@
+<article class="module" id="m10-11" data-ch="10" data-t="HIPAA for AI Agencies: What You Must Know Before Your First Med Spa Client">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>HIPAA for AI Agencies: What You Must Know Before Your First Med Spa Client</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Define PHI and give three examples specific to a med spa context</li>
+<li>Explain the four HIPAA penalty tiers and what triggers each</li>
+<li>Identify which tools in the standard agency stack have a BAA and which do not</li>
+<li>Apply the 2026 AI training data rule to tool selection</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-5">Module 10.5</a>, <a href="#m10-10">Module 10.10</a></p>
+<h2>What PHI is</h2>
+<p><b>PHI (Protected Health Information)</b> is any information that links an identifiable person to a healthcare service. Under HIPAA, an individual is identifiable if you have their name, phone number, email, address, date of birth, or any other identifier that could single them out. The "healthcare" part includes medical records, appointment records, payment records connected to treatment, and any communication about services received.</p>
+<div class="math">
+<p><b>PHI in a med spa context — specific examples:</b></p>
+<p>• A text message: "Hi [Patient Name], your Botox consultation is confirmed for Thursday at 2pm" — name + appointment type = PHI</p>
+<p>• An appointment record in your CRM: patient name + date + service + provider = PHI</p>
+<p>• A before/after photo: an identifiable person's face connected to a cosmetic procedure = PHI</p>
+<p>• A payment record: "[Name] paid $850 for Sculptra" = PHI</p>
+<p>• A lead form with name + phone + "interested in: Botox" — this is PRE-PHI. The person is not yet a patient. This is the gray zone: once they become a patient, the data retroactively becomes PHI.</p>
+</div>
+<h2>Penalty tiers: what happens when you get it wrong</h2>
+<div class="tbl"><table>
+<tr><th>Tier</th><th>Description</th><th>Per violation (2026)</th><th>Annual cap</th></tr>
+<tr><td>T1</td><td>Didn't know, couldn't have known</td><td>$145</td><td>$29,106</td></tr>
+<tr><td>T2</td><td>Reasonable cause, not willful neglect</td><td>$1,452</td><td>$73,011</td></tr>
+<tr><td>T3</td><td>Willful neglect, corrected</td><td>$14,564</td><td>$73,011</td></tr>
+<tr><td>T4</td><td>Willful neglect, not corrected</td><td>$73,011</td><td>$2.19M</td></tr>
+</table></div>
+<p>"Willful neglect" (Tiers 3 and 4) is what happens when you send PHI through Make.com or Zapier after being told they don't have a BAA, or when you use consumer ChatGPT to process patient appointment data. Ignorance is T1; knowing and not fixing is T3/T4.</p>
+<h2>The BAA chain: who has one and who doesn't</h2>
+<p>A <b>BAA (Business Associate Agreement)</b> is a contract required by HIPAA whenever you share PHI with a third-party vendor. If you use a tool to process PHI, that tool must sign a BAA with you (and they must maintain HIPAA-compliant infrastructure). Without a BAA, you are not legally permitted to send PHI to that tool.</p>
+<div class="tbl"><table>
+<tr><th>Tool</th><th>BAA available</th><th>Notes</th></tr>
+<tr><td>AWS / Azure</td><td>✅ Yes</td><td>Standard for HIPAA-covered entities</td></tr>
+<tr><td>Docker self-hosted</td><td>✅ Yes (you are the BA)</td><td>You own the infrastructure; no third-party PHI transmission</td></tr>
+<tr><td>Azure OpenAI</td><td>✅ Yes + PHI training opt-out</td><td>Use Azure OpenAI, not standard OpenAI API</td></tr>
+<tr><td>Twilio</td><td>✅ Yes</td><td>HIPAA-eligible via Twilio's BAA program</td></tr>
+<tr><td>Make.com (Integromat)</td><td>❌ No BAA on standard plans</td><td>DO NOT send PHI through Make</td></tr>
+<tr><td>Zapier</td><td>❌ No BAA on standard plans</td><td>DO NOT send PHI through Zapier</td></tr>
+<tr><td>Standard OpenAI API</td><td>❌ No BAA</td><td>DO NOT send PHI to standard ChatGPT API</td></tr>
+<tr><td>n8n self-hosted</td><td>✅ Yes (you are the BA)</td><td>You run it on your Docker VPS; PHI stays on your infrastructure</td></tr>
+</table></div>
+<h2>The 2026 AI training data rule</h2>
+<p>Beginning in 2026, regulators applied additional scrutiny to a new category of HIPAA risk: AI providers using PHI-containing data for model training. Even with a BAA, if the AI provider uses your API requests to improve their models, and those requests contain PHI, you have a potential HIPAA violation — because PHI is being used for a purpose (training) that your patients didn't consent to.</p>
+<div class="math">
+<p><b>The rule in practice:</b></p>
+<p>• <b>Standard OpenAI API:</b> Uses prompts for model improvement by default. No BAA. Double violation risk. Never use for PHI.</p>
+<p>• <b>Azure OpenAI:</b> Has a BAA, plus an opt-out from using your data for training. This is the correct choice for any AI Agent node that processes PHI in a med spa context.</p>
+<p>• <b>On-premise models (Ollama + Qwen/Llama on your VPS):</b> Data never leaves your server. Highest HIPAA protection. Use for the most sensitive PHI operations if Azure cost is a concern at scale.</p>
+</div>
+<div class="box trap"><b>Trap: assuming a BAA makes any tool HIPAA-compliant</b>
+<p>A BAA is necessary but not sufficient. The tool must also meet HIPAA's technical safeguards: encryption in transit (TLS/HTTPS), encryption at rest, access controls, audit logs, and breach notification. Docker self-hosted on a VPS with HTTPS (via Traefik, as deployed in Module 10.5) meets all of these if configured correctly. A BAA with a vendor who stores your PHI in an unencrypted database is a BAA that doesn't protect you in a breach. Know both the contractual requirement (BAA) and the technical requirement (safeguards).</p></div>
+<div class="box p4"><b>Connection → Module 10.5 (Docker isolation)</b>
+<p>Revisit why Docker on VPS is the foundation of HIPAA compliance for AI agencies. When you run n8n self-hosted, PHI never leaves your Docker container: patient names and appointment data are stored in Postgres (inside the container), processed by n8n (inside the container), and sent to Twilio or Azure OpenAI over encrypted HTTPS connections. The only PHI that leaves your infrastructure is what you explicitly send out — and you control which tools receive it. This is what makes the architecture HIPAA-capable from day one, without expensive HIPAA-specific software.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A new agency builder says: "I'll use Zapier for my med spa client's appointment reminders because it's easier to set up than n8n." What specific HIPAA risks does this create?</summary><p>Three problems: (1) Zapier has no BAA on standard plans — sending PHI (name + appointment type) through Zapier without a BAA is a HIPAA violation per se. (2) Zapier stores workflow execution logs on their servers — those logs may contain PHI from the payload, now stored with a vendor who has no BAA with the covered entity. (3) If Zapier uses the execution data for product improvement (analytics, debugging), PHI is being processed for unauthorized purposes. The correct path: n8n self-hosted on Docker VPS. Appointment reminders flow through n8n (which runs on your infrastructure, never transmits PHI to a third-party platform) → Twilio (BAA in place) → patient SMS. PHI never touches Zapier.</p></details>
+<details><summary>What is the difference between T1 and T4 HIPAA violations, and which tier would apply to knowingly sending PHI through Make.com after reading this module?</summary><p>T1 ("didn't know, couldn't have known") applies when a covered entity had no reasonable way to know a violation was occurring — e.g., a vendor breached your BAA without your knowledge. T4 ("willful neglect, not corrected") applies when the entity knew or should have known, was negligent, and took no corrective action. After reading this module — which explicitly states Make.com has no BAA on standard plans and that sending PHI through it is not permitted — knowingly doing it anyway is T3 at minimum (willful neglect, could argue corrected if you stop), T4 if you continue. The annual cap at T4 is $2.19M. The setup fee for the HIPAA-Ready tier is $3,500–5,000. The compliance cost is a rounding error relative to the exposure.</p></details>
+</div>
+</article>

@@ -1,0 +1,43 @@
+<article class="module" id="m1-0c" data-ch="1" data-t="Choosing the right summary statistics">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Choosing the right summary statistics: a decision tree</h1>
+<p class="needs">Needs: <a href="#m1-0a">1.0a</a>, <a href="#m1-0b">1.0b</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Use data type + distribution shape to pick the correct center and spread metric.</li><li>Explain the mean vs. median choice in business terms.</li></ul></div>
+<p>The two modules above give you a strict two-step decision tree. Use it every time you summarize a column.</p>
+<div class="math">Step 1: What is the data type?
+  → Nominal or Ordinal (categorical)?  → go to the Categorical path below.
+  → Interval or Ratio (numerical)?     → go to Step 2.
+
+Step 2 (numerical only): What is the distribution shape?
+  → Symmetric / normal?        → Mean + SD
+  → Skewed (right or left)?    → Median + IQR
+  → Heavy-tailed?              → Median + IQR, or trimmed mean
+  → Bimodal / multimodal?     → Split by group driver FIRST, then repeat from Step 1 for each group</div>
+<h2>Categorical path</h2>
+<div class="tbl"><table>
+<tr><th>Data type</th><th>Center</th><th>Spread</th><th>Notes</th></tr>
+<tr><td><b>Nominal</b></td><td>Mode</td><td>Frequencies, proportions</td><td>No mean or median — labels can't be averaged or ranked</td></tr>
+<tr><td><b>Ordinal</b></td><td>Median</td><td>IQR, percentiles</td><td>Mode is also valid; mean is a pragmatic approximation if you document the assumption</td></tr>
+</table></div>
+<h2>Numerical path</h2>
+<div class="tbl"><table>
+<tr><th>Shape</th><th>Center</th><th>Spread</th><th>Why</th></tr>
+<tr><td><b>Symmetric / normal</b></td><td>Mean</td><td>Standard deviation</td><td>Outliers are rare; every point pulls equally</td></tr>
+<tr><td><b>Right-skewed</b></td><td>Median</td><td>IQR (25th–75th percentile)</td><td>Mean is pulled right by outliers; median stays at the "typical" value</td></tr>
+<tr><td><b>Left-skewed</b></td><td>Median</td><td>IQR</td><td>Same logic, opposite direction</td></tr>
+<tr><td><b>Heavy-tailed</b></td><td>Median or trimmed mean</td><td>IQR</td><td>SD explodes because squaring outliers inflates variance</td></tr>
+<tr><td><b>Bimodal</b></td><td>Split first</td><td>Split first</td><td>An average across peaks is meaningless</td></tr>
+</table></div>
+<h2>The business twist: when the "wrong" metric is intentionally right</h2>
+<p>Even on right-skewed salary data, you sometimes <em>want</em> the mean:</p>
+<div class="math">Total revenue = Mean × n    (median × n ≠ total)
+
+Median tells you: what does a typical employee earn?
+Mean tells you:   what's the total payroll burden if I hire n people?</div>
+<p>Both questions are legitimate. The key is knowing which one you're answering, and not letting a skewed mean masquerade as a "typical" value.</p>
+<div class="box p4"><b>Connection → mean and SD in Module 1.2</b><p><a href="#m1-2">Module 1.2</a> derives mean and SD from scratch. Now you know the full picture: those formulas are correct and powerful — but only when the shape of your data justifies them. If you open a dataset and immediately compute the mean and SD on every column, you're assuming every column is symmetric. Check the histogram first.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A column has values: 2, 3, 3, 4, 100. Which summary is more honest, mean or median?</summary><p>Median. Mean = 112/5 = 22.4 — no value in the dataset is near 22. The 100 is an outlier pulling the mean to a misleading place. Median = 3, which correctly describes where most values sit.</p></details>
+<details><summary>You want to report the "typical" salary AND forecast total payroll for 500 hires. Which metric do you use for each?</summary><p>Typical salary → median (outlier-resistant, represents a real person's salary). Total payroll → mean (mean × 500 = sum of all salaries). Report both and explain why each is the right tool for its question.</p></details>
+</div>
+</article>

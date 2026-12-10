@@ -1,0 +1,44 @@
+<article class="module" id="m10-5" data-ch="10" data-t="Docker: How Agencies Deploy n8n in 60 Seconds">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>Docker: How Agencies Deploy n8n in 60 Seconds</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain the difference between a Docker Image and a Docker Container</li>
+<li>Describe what docker-compose.yml does and why it replaces manual server setup</li>
+<li>Trace the 6-step deployment that takes n8n from zero to live with HTTPS</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-3">Module 10.3</a></p>
+<h2>What Docker is and why it exists</h2>
+<p>Before Docker, deploying software meant installing dependencies manually on a server — the right version of Python, the right version of Postgres, the right system libraries — and praying it was compatible with what was already there. The classic failure mode: "it works on my machine." Solomon Hykes demo'd Docker at PyCon 2013 and described it as "shipping the entire machine, not just the code." The core idea: package an application with all its dependencies into a single portable unit.</p>
+<p>Today, 13 billion+ Docker container pulls have happened globally. It is the universal standard for software deployment.</p>
+<h2>Three concepts that explain everything</h2>
+<div class="math">
+<p><b>Image</b> — A frozen snapshot of a complete environment: the operating system, the software, and all its dependencies, in a single file. Think of it as a recipe card that never changes. You pull an image from Docker Hub (the library of images). Example: <code>docker pull n8nio/n8n</code> downloads the official n8n image.</p>
+<p><b>Container</b> — A running instance of an image. The image is the blueprint; the container is the building. You can run 10 containers from the same image simultaneously. Each is isolated: what happens in container A does not affect container B. When a container crashes, the image is unaffected — you spin up a fresh container in seconds.</p>
+<p><b>Compose</b> — A YAML file that defines multiple containers and how they talk to each other. Your n8n deployment typically needs three containers: n8n itself, a Postgres database (stores workflow data), and Traefik (a reverse proxy that handles HTTPS/SSL). Compose defines all three and their connections in one file. <code>docker compose up -d</code> starts all of them.</p>
+</div>
+<div class="box analogy"><b>Analogy: shipping containers</b>
+<p>Before standardized shipping containers, loading a cargo ship was a manual nightmare: different sizes, different packaging, different handling requirements. A single ship took weeks to load. After containers: one standard 20-foot metal box. Any crane can lift it. Any ship can carry it. Any port can unload it. Docker images are the software equivalent: a standard, portable box that any server can run, regardless of what else is installed on it.</p></div>
+<h2>The 6-step agency deployment</h2>
+<div class="math">
+<p><b>Step 1:</b> Rent a VPS (Virtual Private Server). DigitalOcean, Hetzner, or Vultr. $5–30/month. Ubuntu 22.04 LTS.</p>
+<p><b>Step 2:</b> SSH in and install Docker. <code>curl -fsSL https://get.docker.com | sh</code>. One command. Takes 60 seconds.</p>
+<p><b>Step 3:</b> Write a <code>docker-compose.yml</code> file defining three services: n8n (port 5678), Postgres (database), and Traefik (SSL/HTTPS proxy).</p>
+<p><b>Step 4:</b> Point your domain's DNS A record to the VPS IP address. Example: n8n.yourclientdomain.com → your VPS IP.</p>
+<p><b>Step 5:</b> Run <code>docker compose up -d</code>. Docker pulls the images, starts the containers, and Traefik automatically provisions an SSL certificate via Let's Encrypt.</p>
+<p><b>Step 6:</b> Navigate to n8n.yourclientdomain.com. n8n is live with HTTPS. Build workflows.</p>
+</div>
+<h2>Why these three properties matter for agency economics</h2>
+<div class="math">
+<p><b>Reproducibility:</b> Your docker-compose.yml is a template. The second client deployment takes 15 minutes, not 4 hours. The tenth takes 10 minutes. You are not setting up servers — you are running a script you already wrote.</p>
+<p><b>Speed:</b> When a container crashes, <code>docker compose restart n8n</code> brings it back in seconds. When a client needs a new server, you spin one up in 60 seconds. No manual reinstallation.</p>
+<p><b>Isolation:</b> Each client's workflows, credentials, and data live in a separate container stack. A bug in client A's setup cannot affect client B. This is also the foundation of HIPAA compliance — you can demonstrate that PHI is isolated within a container that only you control. See <a href="#m10-11">Module 10.11</a>.</p>
+</div>
+<div class="box trap"><b>Trap: confusing Docker and Docker Desktop</b>
+<p>Docker Desktop is a GUI application for Mac and Windows that makes it easy to run Docker locally. It is for development and testing. Your production n8n deployment for clients runs Docker Engine on a Linux VPS — no GUI, no Docker Desktop. The commands are the same; the environment is different. See <a href="#m10-6">Module 10.6</a> for OrbStack, the Docker Desktop replacement that makes local development 10x faster on Mac.</p></div>
+<div class="box p4"><b>Connection → Isolation in statistics (Module 1)</b>
+<p>The concept of container isolation maps directly to the concept of a holdout set in modeling. When you build a regression model, you withhold a test set that never touches the training process — this ensures your evaluation of the model is uncontaminated by the data it learned from. Docker containers enforce the same principle at the infrastructure level: each client's environment is isolated from every other, ensuring that a data leak or misconfiguration in one cannot contaminate another. Same intellectual move; different abstraction level.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the difference between a Docker Image and a Docker Container? Use an analogy that is not from this module.</summary><p>An Image is like a recipe (or a stamp, a mold, a cookie cutter). A Container is like the dish you cooked from that recipe (or the stamped impression, the molded object, the cookie). The recipe doesn't change when you cook from it. You can cook the same recipe 10 times and get 10 independent results. The n8n image is the recipe; each running n8n instance for each client is a container — spun up from the same blueprint, but isolated from each other.</p></details>
+<details><summary>Why does Compose matter for agency deployments? What would happen if you deployed n8n without it?</summary><p>Without Compose, you would need to manually start each container (n8n, Postgres, Traefik) with individual <code>docker run</code> commands, manually configure the network between them, and remember all the environment variables and volume mounts. Compose captures all of that in one YAML file. It becomes a reusable deployment template: for each new client, you copy the file, change the domain name and credentials, and run <code>docker compose up -d</code>. That is the difference between a 15-minute client deployment and a 4-hour manual setup.</p></details>
+</div>
+</article>

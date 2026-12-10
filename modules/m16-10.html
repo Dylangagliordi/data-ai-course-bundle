@@ -1,0 +1,15 @@
+<article class="module" id="m16-10" data-ch="16" data-t="Distillation and self-improvement loops">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Distillation and self-improvement loops</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Describe teacher-student distillation</li><li>Describe a self-improvement loop and its risks</li></ul></div>
+<p><strong>Teacher–student distillation:</strong> a big model writes high-quality answers for your task; a small model is fine-tuned on those (prompt, answer) pairs. The student is not smarter in general; it copies the teacher's behavior on the narrow task, using weights small enough to run locally.</p>
+<div class="tbl"><table><tr><th>Loop</th><th>Where the "good" signal comes from</th><th>Typical weakness</th></tr>
+<tr><td>Distillation (SFT)</td><td>Teacher outputs</td><td>Inherits teacher's mistakes; license/terms of the teacher matter</td></tr>
+<tr><td>Rejection sampling (STaR-style)</td><td>Model attempts many problems; a checker keeps only the passes; train on the keepers</td><td>Needs problems with checkable answers</td></tr>
+<tr><td>RLVR (GRPO etc.)</td><td>A verifier scores each attempt directly</td><td>Narrow reward → gaming if the checker has holes</td></tr>
+<tr><td>Trajectory export from an agent</td><td>Logged successful tool-call sequences become training pairs</td><td>Logs must be filtered; bad habits get reinforced too</td></tr></table></div>
+<h3>Guarding against drift</h3>
+<p>Unattended self-training can degrade a model (training on your own output narrows its distribution; "model collapse") or exploit a weak checker (reward hacking, <a href="#m16-3">10c.3</a>). Safeguards: a <strong>deterministic verifier</strong> (unit tests, exact-match, compiler), a <strong>held-out test set</strong> the loop never trains on, a KL leash or small learning rate, and keeping the previous checkpoint to roll back.</p>
+<div class="box analogy"><b>Teacher terms matter.</b> Using an open-weight model as teacher is governed by its license. Using a closed model's outputs to train a competing model can violate its terms of service. Check terms before generating a large dataset.</div>
+<div class="box p4"><b>Connection → Chapter 3 (train/test split)</b>The held-out test set that protects a self-training loop is the train/test split from Chapter 3 doing the same job: catching a model that looks great on data it has seen.</div>
+<div class="check"><b>Check yourself</b><details><summary>Why is a unit-test checker a safer reward than a model judge for code?</summary><p>It is deterministic and not fooled by fluent wrong answers; a judge model has its own biases and can be gamed.</p></details><details><summary>Your loop's training accuracy rises each night while accuracy on a held-out set falls. Diagnose it.</summary><p>Overfitting or reward hacking against the training verifier; the model is learning quirks of the checked set, not the skill. Stop, restore the last good checkpoint, widen or harden the verifier.</p></details></div>
+</article>

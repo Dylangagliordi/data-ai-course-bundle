@@ -1,0 +1,125 @@
+<article class="module" id="m1-6h" data-ch="1" data-t="Multilevel and mixed-effects models">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Multilevel and mixed-effects models: data with a natural hierarchy</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Identify when data has a hierarchical (nested) structure that violates OLS independence assumptions.</li>
+<li>Distinguish fixed effects from random effects.</li>
+<li>Fit a linear mixed-effects model in Python and interpret the output.</li>
+<li>Know when to use multilevel models vs. simpler alternatives.</li>
+</ul></div>
+<p>Ordinary regression assumes that every observation is independent of every other. Real data often violates this: students in the same school are more similar to each other than to students in another school. Employees in the same department share a manager. Patients at the same hospital share the same protocols. This clustering creates <b>grouped correlation</b> — and ignoring it produces standard errors that are too small, p-values that are too significant, and conclusions that are too confident.</p>
+
+<h2>The problem: why grouped data breaks OLS</h2>
+<div class="box analogy"><b>Analogy: surveying your friend group</b><p>Imagine you survey 100 people about their political views, but you drew all 100 from just 5 friend groups (20 per group). People in the same group aren't independent — they've influenced each other. If you treat all 100 as independent, you're pretending you have 100 independent data points when you effectively have something closer to 5. Your confidence intervals will be too narrow and you'll see "significance" that isn't really there.</p></div>
+<div class="math">Classic OLS assumption:  Cov(εᵢ, εⱼ) = 0  for all i ≠ j (all residuals are uncorrelated)
+
+With grouped data:
+  Students i and j in the same school have correlated residuals because they share:
+  - the same teachers, curriculum, socioeconomic environment
+  Ignoring this: standard errors are underestimated by a factor of √(cluster size) in the worst case.
+  A "p = 0.03" result might really be "p = 0.18" once clustering is accounted for.</div>
+
+<h2>The solution: fixed effects and random effects</h2>
+<div class="math">Full multilevel (mixed-effects) model:
+
+  Level 1 (individual):   Yᵢⱼ = β₀ⱼ + β₁Xᵢⱼ + εᵢⱼ
+  Level 2 (group):        β₀ⱼ = γ₀₀ + u₀ⱼ
+
+Combined:  Yᵢⱼ = γ₀₀ + β₁Xᵢⱼ + u₀ⱼ + εᵢⱼ
+
+where:
+  Yᵢⱼ   = outcome for person i in group j
+  γ₀₀   = grand mean intercept (fixed effect)
+  β₁    = slope on individual-level predictor X (fixed effect)
+  u₀ⱼ   = random deviation of group j's intercept from the grand mean
+           (random effect; assumed ~ N(0, τ²))
+  εᵢⱼ   = individual-level residual (assumed ~ N(0, σ²))
+
+Fixed effects:  the average effect of a predictor across all groups
+Random effects: how much groups vary around that average</div>
+
+<h2>Intraclass correlation (ICC): do you even need multilevel?</h2>
+<div class="math">ICC = τ² / (τ² + σ²)
+
+  = variance between groups / total variance
+  = proportion of total variance explained by group membership
+
+Rule of thumb:
+  ICC &lt; 0.05: grouping matters little; plain OLS is usually fine
+  ICC = 0.10–0.20: moderate clustering; mixed models recommended
+  ICC &gt; 0.25: strong clustering; multilevel essential
+
+Worked example:
+  You model employee salary. τ² (between-company) = 400, σ² (within-company) = 1600
+  ICC = 400 / (400 + 1600) = 0.20
+  20% of salary variance is explained by which company you work for.
+  → Mixed model recommended.</div>
+
+<h2>Python implementation with statsmodels and lme4-style formula</h2>
+<pre><code>import statsmodels.formula.api as smf
+
+# Random intercept model: each school gets its own intercept
+# (1 | school) means: allow intercept to vary randomly by school
+model = smf.mixedlm(
+    formula='test_score ~ years_exp + is_urban',   # fixed effects
+    data=df,
+    groups=df['school_id']                          # grouping variable
+).fit()
+print(model.summary())
+
+# Random slope model: effect of years_exp also varies by school
+model2 = smf.mixedlm(
+    formula='test_score ~ years_exp + is_urban',
+    data=df,
+    groups=df['school_id'],
+    re_formula='~years_exp'   # allow years_exp slope to vary by school
+).fit()
+
+# ICC calculation:
+import numpy as np
+between_var = float(model.cov_re.iloc[0, 0])    # random intercept variance
+within_var  = model.scale                        # residual variance
+icc = between_var / (between_var + within_var)
+print(f'ICC = {icc:.3f}')</code></pre>
+
+<h2>Interpreting the output</h2>
+<div class="math">Fixed effects (same as OLS output):
+  Intercept:    γ₀₀ = 72.4  → average predicted score when all predictors = 0
+  years_exp:    β₁  = 1.8   → each additional year of experience adds 1.8 points on average
+  is_urban:     β₂  = 3.2   → urban schools score 3.2 points higher on average
+
+Random effects (new — unique to multilevel models):
+  Group (school) variance:  τ² = 18.4
+  Residual variance:         σ² = 64.3
+  ICC = 18.4 / (18.4 + 64.3) = 0.22
+  22% of score variance is between schools, not between students.
+
+What this means in plain English:
+  Even after controlling for years_exp and urban location, schools still differ
+  substantially from each other. The random intercepts capture unmeasured
+  school-level factors (principal quality, neighborhood effects, funding).</div>
+
+<h2>Fixed effects regression: a simpler alternative</h2>
+<div class="math">Instead of modeling group variation, absorb it with group dummy variables.
+
+FE model:  Yᵢⱼ = αⱼ + β₁Xᵢⱼ + εᵢⱼ
+  αⱼ = one intercept per group (estimated directly, not as a distribution)
+
+Use fixed effects when:
+  - You care about controlling for group, not about estimating group variation
+  - Number of groups is small (10–30); estimating each intercept is feasible
+  - Groups are not a random sample of a larger population (e.g., the 50 US states exactly)
+
+Use random effects (multilevel) when:
+  - Groups are a random sample from a larger population (500 schools in a state)
+  - You want to predict for new, unseen groups
+  - You want to quantify how much groups vary (the ICC)
+  - You have many groups with few observations per group (FE estimates become noisy)</div>
+
+<div class="box p4"><b>Connection → job postings by state and company</b><p>Your Presentation 4 dataset has postings nested within states and companies. If you model salary, observations from the same company aren't independent — they share HR policies, pay bands, and culture. If you model remote rates, observations from the same state share labor law and cost-of-living. A mixed-effects model with <code>groups=df['company']</code> handles this correctly. For a simpler approach: add state dummies as fixed effects to absorb state-level variation without needing a full multilevel model.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>You run OLS on student test scores with 30 schools and 20 students per school. The ICC is 0.28. What's the problem with the OLS results, and what should you use instead?</summary><p>ICC = 0.28 means 28% of variance is between-school — a strong clustering effect. OLS treats all 600 students as independent when they're not. This underestimates standard errors, making coefficients look more significant than they are. You should use a mixed-effects model (random intercept by school at minimum), or at least cluster your standard errors by school.</p></details>
+<details><summary>Your random intercept model for salary shows τ² = 50 and σ² = 150. Calculate the ICC and interpret it.</summary><p>ICC = 50 / (50 + 150) = 0.25. 25% of salary variance is between companies, 75% is between individuals within the same company. This is substantial — a mixed model is appropriate. Put differently: knowing which company someone works at explains 25% of the salary variance even before looking at any individual-level features.</p></details>
+</div>
+</article>

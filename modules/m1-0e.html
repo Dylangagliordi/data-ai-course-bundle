@@ -1,0 +1,174 @@
+<article class="module" id="m1-0e" data-ch="1" data-t="ETL, data pipelines, and the three data roles">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>ETL, data pipelines, and the three data roles</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain what ETL means and what happens in each phase.</li>
+<li>Distinguish the three kinds of transformation and understand why each lives in a different phase.</li>
+<li>Describe how data engineer, data analyst, and data scientist roles naturally emerge from the pipeline.</li>
+<li>Know what gets automated vs. what stays manual, and why.</li>
+</ul></div>
+<p>Before you can analyze data, it has to exist somewhere clean and trustworthy. ETL is the process that makes that happen. Understanding it will make every other concept in this course click, because almost every project you will ever work on starts with the question: <em>where did this data come from and how clean is it?</em></p>
+
+<h2>What ETL actually means</h2>
+<p>ETL stands for <b>Extract, Transform, Load</b>. It is a specific data integration process — not a synonym for "everything a data person does." It describes one phase of the larger workflow: moving raw data from where it lives, cleaning and reshaping it, and storing it somewhere organized for analysis.</p>
+<div class="math">Extract:   Pull raw data from source systems.
+           Examples: a production database, an API, a CSV export, a web scrape,
+           server logs, a Salesforce CRM, a Google Analytics account.
+
+Transform: Clean and reshape the raw data into something usable.
+           Examples: fixing broken date formats, removing duplicate rows,
+           joining orders to customers, calculating profit = revenue - cost.
+
+Load:      Write the cleaned data into a destination where analysts can query it.
+           Examples: a data warehouse (Snowflake, BigQuery, Redshift),
+           a SQL database, a flat CSV or Parquet file.</div>
+<div class="box analogy"><b>Analogy: stocking a grocery store</b><p>Think of ETL as the supply chain that stocks a grocery store. Raw ingredients arrive from farms and factories (Extract). Workers sort, clean, package, and label them (Transform). Stock is placed on shelves in organized categories (Load). Now shoppers — the analysts — can grab exactly what they need to cook a meal. The shoppers didn't grow the food. They don't worry about the supply chain. But they absolutely depend on it being done correctly. If the dairy is mixed in with the produce, the whole store breaks down.</p></div>
+
+<h2>The three kinds of transformation — and why they live in different phases</h2>
+<p>This is the most confusing part for beginners: SQL queries and Python code appear in <em>every</em> phase. What differs is the <em>purpose</em> of the transformation, not the tool used to do it.</p>
+<div class="box trap"><b>Common confusion: "isn't all the query and cleanup stuff just ETL?"</b><p>No. You use SQL or Python in Phase 1 (ETL) to clean and prepare permanent tables. You use the same tools in Phase 2 (Analysis) to ask business questions against those clean tables. And you use them again in Phase 3 (Modeling) to reshape data for machine learning. The tool is the same; the job is different. It's like using a knife to prep vegetables, to serve food, and to trim a pie crust — same tool, three completely different jobs.</p></div>
+
+<h3>Phase 1: Structural &amp; hygiene transformations (ETL)</h3>
+<div class="math">Goal: Turn raw, messy data into clean, accurate, trustworthy tables.
+      Done once, automated nightly, benefits every team simultaneously.
+
+What it looks like:
+  - Joining raw sales logs with customer lists
+  - Fixing broken date formats ("2024-13-01" is not a date)
+  - Removing duplicate rows from a database sync
+  - Filling in nulls with sensible defaults
+  - Standardizing category names ("KY", "Ky.", "Kentucky" → all become "Kentucky")
+
+Key distinction from Phase 2:
+  DOES NOT aggregate or summarize rows. If you have 10,000 order rows,
+  Phase 1 still has 10,000 rows at the end. Each row is now cleaner.
+  Phase 1 adds columns and fixes values; it does not collapse rows into totals.
+
+Why you can't skip it:
+  If five different analysts calculate monthly revenue from raw logs,
+  they'll each handle the edge cases differently and get different numbers.
+  Executives will get contradictory reports. Phase 1 creates a single source of truth.</div>
+
+<h3>Phase 2: Business &amp; aggregation transformations (Analysis)</h3>
+<div class="math">Goal: Answer a specific business question using the clean Phase 1 tables.
+      Question-specific, often temporary, often tailored to one chart or report.
+
+What it looks like:
+  - GROUP BY state, month: sum revenue by region and time period
+  - Calculating month-over-month percent change
+  - Filtering to just the last 90 days for a sales dashboard
+  - Creating a flag: is_first_purchase = True when it's a customer's first order
+  - Bucketing ages into ranges: 18-24, 25-34, 35-44
+
+Why this CANNOT live in Phase 1:
+  Loss of detail: once you GROUP BY month in Phase 1, nobody can ever look at
+  daily trends again. The raw row is gone.
+  Combinatorial explosion: if you pre-computed every possible slice (by state,
+  by month, by product, by channel, by ...) you'd need millions of pre-computed tables.
+  Instability: the analyst is still exploring. "High-value customers" might be
+  defined as $500+ this week and $750+ next week while testing a hypothesis.
+  Lock it in Phase 1 and you'd need to rerun the whole pipeline each time.</div>
+
+<h3>Phase 3: Mathematical &amp; algorithmic transformations (Data Science / Modeling)</h3>
+<div class="math">Goal: Reshape clean data so machine learning algorithms can find patterns.
+      Specific to the model's mathematical requirements, not human readability.
+
+What it looks like:
+  - Scaling income from $0–$200,000 to a 0–1 range (normalization)
+  - One-hot encoding: "Kentucky", "Ohio", "Tennessee" → three 0/1 columns
+  - Creating behavioral signals: days_since_last_login, purchase_velocity_30d
+  - Log-transforming skewed revenue data so the model isn't thrown off by outliers
+  - Combining signup_date and last_login_date into days_active
+
+Why this CANNOT live in Phase 1:
+  Unreadable for humans: a business dashboard should show $42,000, not 0.042.
+  Data leakage: normalization uses the dataset's mean and standard deviation.
+  If you normalize in Phase 1 (before the train/test split), you've let test-set
+  information leak into training. This makes your model look better than it is.
+  Rule: ML transformations must happen AFTER splitting into train/test sets.
+
+Why this CANNOT live in Phase 2:
+  It's algorithm-specific, not question-specific. A logistic regression model
+  needs one-hot encoding; a tree model (Random Forest, XGBoost) does not.
+  You'd need a different Phase 2 for every model you try.</div>
+
+<h2>Quick decision rule: does a transformation belong in Phase 1 or 2?</h2>
+<p>Ask three questions about the transformation. If it passes all three, it belongs in Phase 1. If it fails any one, it stays in Phase 2.</p>
+<div class="tbl"><table>
+<tr><th>Question</th><th>Put in Phase 1 (ETL) if...</th><th>Put in Phase 2 (Analysis) if...</th></tr>
+<tr><td><b>Grain:</b> does it preserve row-level detail?</td><td>Adds a column per row without collapsing rows</td><td>Groups, filters, or summarizes rows</td></tr>
+<tr><td><b>Reusability:</b> does multiple teams/dashboards need the exact same number?</td><td>Yes — it's a shared company definition (revenue, profit, active_user)</td><td>No — it's one chart or one analyst's hypothesis</td></tr>
+<tr><td><b>Stability:</b> is the business logic locked in?</td><td>Yes — runs automatically every night, formula won't change</td><td>No — still exploring or tweaking the threshold</td></tr>
+</table></div>
+
+<h2>What gets automated vs. what stays manual</h2>
+<div class="math">Automated (runs on a schedule with no human involved):
+  Phase 1 — ETL pipelines: pull raw data overnight → clean it → update the warehouse.
+    Tools: Apache Airflow (orchestration), dbt (transforms in SQL), Fivetran (connectors)
+  Phase 2 — Dashboards: connect to clean tables → refresh charts daily for leadership.
+    Tools: Tableau, Power BI, Looker, Metabase
+
+Manual (requires a human analyst to investigate):
+  Ad-hoc questions: "Why did returns spike in Ohio last Tuesday?" There's no pipeline
+    for a question nobody thought to ask in advance.
+  Exploratory analysis (EDA): looking for patterns nobody expected, testing new
+    hypotheses, building a one-time slide deck for a board meeting.
+  Model development: choosing features, tuning hyperparameters, interpreting results.</div>
+
+<h2>How the three data roles emerge from this pipeline</h2>
+<p>In a small startup, one person owns every phase. As the company grows and data volume multiplies, the workload splits naturally along the same phase boundaries:</p>
+<div class="tbl"><table>
+<tr><th>Phase in workflow</th><th>Primary role</th><th>Core focus</th><th>Main output</th></tr>
+<tr><td>Raw data → clean tables (Phase 1)</td><td><b>Data Engineer</b></td><td>Building and maintaining automated pipelines; managing warehouses; ensuring data arrives clean and on schedule</td><td>Reliable, automated data pipelines and clean warehouse tables</td></tr>
+<tr><td>Clean tables → business answers (Phase 2)</td><td><b>Data Analyst</b></td><td>SQL queries against clean tables; BI dashboards; answering what happened and why; ad-hoc deep dives</td><td>Dashboards, reports, and insights on past performance</td></tr>
+<tr><td>Clean tables → predictions (Phase 3)</td><td><b>Data Scientist</b></td><td>Statistical modeling, machine learning, A/B testing, feature engineering for algorithms, forecasting</td><td>Predictive models and forecasts on what will happen</td></tr>
+</table></div>
+<div class="math">Why the analyst is NOT "doing ETL" in most of their job:
+  The analyst's work starts AFTER Phase 1 is done. They query clean tables,
+  build dashboards, and investigate business questions. They may write SQL that
+  looks like ETL (joins, filters, group-bys) but the goal is insight, not pipeline.
+
+Where it blurs in practice:
+  At smaller companies, analysts often build lightweight ETL pipelines themselves
+  (using dbt or Python scripts) because there's no dedicated data engineer.
+  At larger companies, there's a middle role — Analytics Engineer — who owns
+  the "Transform" step in SQL using dbt, bridging Phase 1 and Phase 2.
+
+What every role shares:
+  SQL, Python, understanding of data quality, ability to debug pipelines.
+  The difference is depth and ownership: engineers own the infrastructure;
+  analysts own the insights; scientists own the predictions.</div>
+
+<h2>Feature engineering across all three phases</h2>
+<p>"Creating a new column" happens in every phase. The phase is determined by who needs it and how permanent it should be:</p>
+<div class="tbl"><table>
+<tr><th>Phase</th><th>Owner</th><th>Example (using order_date)</th><th>Why built this way</th></tr>
+<tr><td>1 (ETL)</td><td>Data Engineer</td><td><code>order_date_est</code> (standardized timezone)</td><td>Everyone needs the same timezone; done once in the pipeline</td></tr>
+<tr><td>2 (Analysis)</td><td>Data Analyst</td><td><code>order_quarter</code> (Q1, Q2, Q3, Q4)</td><td>Easy grouping for executive charts; doesn't belong in the permanent table</td></tr>
+<tr><td>3 (Modeling)</td><td>Data Scientist</td><td><code>days_since_first_order</code> (integer)</td><td>Numerical signal for predicting churn; algorithm-specific, not human-readable</td></tr>
+</table></div>
+
+<h2>ELT: the modern variant</h2>
+<div class="math">Traditional ETL:  Extract → Transform → Load
+  Transform happens BEFORE loading. Expensive for large datasets.
+  Required when warehouses were too slow to transform inside them.
+
+Modern ELT:       Extract → Load → Transform
+  Load raw data first (cheap, fast storage in Snowflake/BigQuery).
+  Transform INSIDE the warehouse using SQL (dbt is the standard tool).
+  Preferred today because warehouses are powerful enough to run transformations,
+  and you preserve the raw data layer — you can always re-transform if the
+  business logic changes, without re-extracting from the source.
+
+For your work in class: this distinction doesn't change how you think about
+  the three phases or the analyst's job. It only changes where in the pipeline
+  the Transform step happens technically.</div>
+
+<div class="box p4"><b>Connection → your Presentation 4 (job postings pipeline)</b><p>Your Presentation 4 starts with a raw job postings CSV. What you do before analysis — dropping nulls, standardizing salary columns, cleaning location strings, exploding the skills column — is Phase 1 (ETL). What you do next — computing TF-IDF, running k-means, plotting cluster distributions, analyzing salary by region — is Phase 2 (Analysis). The model training (if you build one) or the PCA + t-SNE visualization is Phase 3. You'll do all three phases yourself because this is a class project, not a company with a data engineering team. In a real job, Phase 1 would already be done for you before you even open the file.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Your manager asks you to add a "days since last purchase" column to the company's core customer table so that every dashboard automatically has it. Which phase is this, and why?</summary><p>Phase 1 (ETL). It passes all three tests: (1) Grain — it's one value per customer row, doesn't collapse rows. (2) Reusability — every dashboard that uses the customer table will benefit from the same calculation. (3) Stability — "days since last purchase" has a clear, locked-in definition that won't change. Add it to the nightly pipeline. This becomes a shared company truth.</p></details>
+<details><summary>You want to test whether customers who buy on a holiday weekend have a higher 90-day repeat rate. You create an is_holiday_weekend flag. Phase 1 or 2?</summary><p>Phase 2 (Analysis). It fails the stability test: you're exploring a hypothesis, not implementing a permanent business definition. It also may fail reusability — this flag is specific to your one investigation. Build it in a Jupyter notebook or a temporary SQL query. If the analysis proves valuable and the company wants to track this permanently, you'd then graduate it to Phase 1.</p></details>
+<details><summary>You're building a churn prediction model. You scale each feature to 0–1 range before training. A colleague suggests doing this scaling in Phase 1 to save time. What's wrong with that idea?</summary><p>Data leakage. Scaling uses the mean and standard deviation of the data. If you scale in Phase 1 using the whole dataset, the test set's statistics have already influenced the scaler — the model has "seen" test data before being evaluated. This makes accuracy metrics look better than they really are. Scaling must happen after the train/test split, inside the Phase 3 pipeline, applied separately to train and test sets.</p></details>
+</div>
+</article>

@@ -1,0 +1,23 @@
+<article class="module" id="m9-4" data-ch="9" data-t="Derivatives and the direction of descent">
+<p class="crumb">Chapter 9 · How AI training works</p>
+<h1>Derivatives: which direction makes the loss worse?</h1>
+<p class="needs">Needs: <a href="#m9-3">9.3</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Interpret a derivative as "slope" on a loss curve.</li><li>Explain how the sign of a derivative tells you which direction to move a parameter.</li></ul></div>
+<p>Suppose you have one parameter w and you want to minimize a loss function L(w). Picture L as a curved valley. The derivative dL/dw is the slope at your current position:</p>
+<ul>
+<li>If the slope is <b>positive</b>, moving w to the right makes L go up. So you should move w to the <em>left</em>.</li>
+<li>If the slope is <b>negative</b>, moving w to the right makes L go down. So you should move w to the <em>right</em>.</li>
+<li>If the slope is <b>zero</b>, you're at a minimum (or a flat region). Stop.</li>
+</ul>
+<p>In both cases: move w in the <em>opposite direction</em> from the gradient. That's the core rule of gradient descent.</p>
+<h2>A concrete example</h2>
+<p>Say L = w² (a perfect parabola). dL/dw = 2w.</p>
+<div class="math">At w = 3:   slope = 6  (positive)  →  move w left  (decrease it)
+At w = −2:  slope = −4 (negative) →  move w right (increase it)
+At w = 0:   slope = 0  →  minimum found</div>
+<p>At every point, moving in the opposite direction of the slope reduces L. This is true for any smooth function, with any number of parameters.</p>
+<div class="box analogy"><b>Analogy</b><p>You're hiking in fog and can only feel the slope under your feet. If the ground slopes up to your right, step left. If it slopes up to your left, step right. Keep doing that and you'll reach a valley — a local minimum. This is literally gradient descent.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>L = (w − 5)². At w = 2, which direction should you move w?</summary><p>dL/dw = 2(w−5) = 2(−3) = −6. Slope is negative, so move w to the right (increase it toward 5). The minimum is at w = 5.</p></details>
+</div>
+</article>

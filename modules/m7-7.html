@@ -1,0 +1,64 @@
+<article class="module" id="m7-7" data-ch="7" data-t="Tokenization — Splitting Text into Meaningful Units">
+<p class="crumb">Chapter 7 · Text into numbers</p><h1>Tokenization — Splitting Text into Meaningful Units</h1>
+<p class="needs">Needs: <a href="#m15-2">Tokens: How Text Becomes Numbers</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why str.split() is not tokenisation</li><li>Choose a tokeniser and keep it consistent across training and new text</li></ul></div>
+<p>Tokenization is the process of breaking a string into a list of <strong>tokens</strong>. A token is usually a word, but can be a sentence, sub-word, or character depending on the task.</p>
+<h3>Why Tokenization Is Not Just str.split()</h3>
+<p>The naive approach is <code>text.split(' ')</code> (split on spaces). This fails in several cases:</p>
+<ul>
+<li>"don't" → ["don't"] — is this one token or two ("do" + "n't")?</li>
+<li>"New York" — two words but one concept</li>
+<li>"Hello!" → ["Hello!"] — the exclamation mark is attached to the word</li>
+<li>Multiple spaces, tabs, newlines — <code>split()</code> handles some but not all edge cases cleanly</li>
+</ul>
+<p>NLTK's word tokenizer handles contractions, punctuation separation, and other linguistic edge cases:</p>
+<pre><code>import nltk
+nltk.download('punkt')
+nltk.download('punkt_tab')   # required in newer NLTK versions
+
+from nltk.tokenize import word_tokenize, sent_tokenize
+
+text = "I don't think New York's prices are fair. It's crazy!"
+
+# Word tokenization
+tokens = word_tokenize(text)
+print(tokens)
+# ['I', 'do', "n't", 'think', 'New', 'York', "'s", 'prices',
+#  'are', 'fair', '.', 'It', "'s", 'crazy', '!']
+
+# Sentence tokenization
+sentences = sent_tokenize(text)
+print(sentences)
+# ["I don't think New York's prices are fair.", "It's crazy!"]</code></pre>
+<h3>Key Observations</h3>
+<ul>
+<li>"don't" becomes ["do", "n't"] — NLTK splits contractions into their components</li>
+<li>Punctuation (periods, exclamation marks) become separate tokens</li>
+<li>"New York's" becomes ["New", "York", "'s"] — the possessive is separated</li>
+<li>Case is preserved; lowercasing is a separate step</li>
+</ul>
+<h3>Alternative Tokenizers</h3>
+<pre><code>from nltk.tokenize import TweetTokenizer, RegexpTokenizer
+
+# TweetTokenizer — preserves @mentions, #hashtags, emoticons
+tweet_tok = TweetTokenizer()
+tweet = "I love #Python! @codemaster Great work :)"
+print(tweet_tok.tokenize(tweet))
+# ['I', 'love', '#Python', '!', '@codemaster', 'Great', 'work', ':)']
+
+# RegexpTokenizer — tokenize using a custom regex pattern
+# Pattern: match sequences of word characters (letters, digits, underscores)
+re_tok = RegexpTokenizer(r'\w+')
+print(re_tok.tokenize("Hello, world! This is test-1."))
+# ['Hello', 'world', 'This', 'is', 'test', '1']
+# Note: hyphens and punctuation are stripped by this pattern</code></pre>
+<div class="box analogy">
+<b>Which tokenizer to choose:</b><br/>
+<code>word_tokenize</code> — general English prose (articles, reviews, descriptions)<br/>
+<code>TweetTokenizer</code> — social media where @mentions and #hashtags are meaningful<br/>
+<code>RegexpTokenizer(r'\w+')</code> — simple word extraction when you just want alphanumeric tokens and don't care about contractions<br/>
+<code>sent_tokenize</code> — whenever you need sentence-level analysis before word tokenization
+</div>
+<div class="box p4"><b>Connection → <a href="#m15-2">Tokens: How Text Becomes Numbers</a></b><p>LLM tokenisers use sub-word pieces; the idea of choosing a unit of text is the same.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why is str.split() not enough?</summary><p>Punctuation stays glued to words ("great,"), contractions and hyphens are ambiguous, and some languages have no spaces. Tokenisers handle these rules.</p></details><details><summary>Give two defensible tokenisations of "don't".</summary><p>["don't"] or ["do", "n't"]. Either is fine if you use the same rule everywhere.</p></details></div>
+</article>

@@ -1,0 +1,95 @@
+<article class="module" id="m21-5" data-ch="21" data-t="Practice Problems by Topic">
+<p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>Practice Problems by Topic</h1>
+<p class="needs">Needs: <a href="#m8-3">Practice problems</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Practise core-concept problems under time pressure</li><li>Explain each answer aloud</li></ul></div>
+<p>These problems test core concepts from each part of the course. Each one is representative of the types of questions asked in analytics internship interviews and technical screens.</p>
+<h3>SQL</h3>
+<details><summary>SQL — Problem 1 Table: meter_readings(station_id, reading_date, gas_volume_mcf, pressure_psi) Write a query that returns, for each station, the month with the highest average daily gas volume and what that average was. Break ties by the most recent month. Show answer</summary><p>
+<pre><code>WITH monthly_avg AS (
+    SELECT
+        station_id,
+        DATE_TRUNC('month', reading_date) AS month,
+        AVG(gas_volume_mcf) AS avg_daily_volume
+    FROM meter_readings
+    GROUP BY station_id, DATE_TRUNC('month', reading_date)
+),
+ranked AS (
+    SELECT
+        station_id,
+        month,
+        avg_daily_volume,
+        RANK() OVER (
+            PARTITION BY station_id
+            ORDER BY avg_daily_volume DESC, month DESC  -- tie-break by most recent
+        ) AS rnk
+    FROM monthly_avg
+)
+SELECT station_id, month, avg_daily_volume
+FROM ranked
+WHERE rnk = 1
+ORDER BY station_id;</code></pre>
+</p></details>
+<details><summary>SQL — Problem 2 Table: maintenance_orders(order_id, segment_id, order_date, actual_cost, order_type) Find all segments where the total cost of UNPLANNED maintenance in 2024 exceeded the total cost of PLANNED maintenance in 2024 by more than $50,000. Return segment_id and the dollar difference. Show answer</summary><p>
+<pre><code>SELECT
+    segment_id,
+    SUM(CASE WHEN order_type = 'UNPLANNED' THEN actual_cost ELSE 0 END) AS unplanned_total,
+    SUM(CASE WHEN order_type = 'PLANNED' THEN actual_cost ELSE 0 END) AS planned_total,
+    SUM(CASE WHEN order_type = 'UNPLANNED' THEN actual_cost ELSE 0 END)
+    - SUM(CASE WHEN order_type = 'PLANNED' THEN actual_cost ELSE 0 END) AS excess
+FROM maintenance_orders
+WHERE YEAR(order_date) = 2024
+GROUP BY segment_id
+HAVING excess &gt; 50000
+ORDER BY excess DESC;</code></pre>
+</p></details>
+<h3>Statistics &amp; Regression</h3>
+<details><summary>Stats — Problem 1 Your regression model predicts maintenance cost with R² = 0.73. Your manager says "so the model explains 73% of maintenance costs." Is this correct? What does R² actually mean? Show answer</summary><p>
+<strong>Not quite.</strong> R² = 0.73 means the model explains <strong>73% of the variance in maintenance costs</strong>, not 73% of the costs themselves. <br/><br/>
+      Specifically: RSS (residual sum of squares) = 27% of TSS (total sum of squares). The model's predictions are 73% closer to actual costs than simply predicting the mean for every segment. <br/><br/>
+      A model with R² = 1.0 makes perfect predictions. R² = 0 means the model is no better than predicting the mean. R² can be negative if the model is worse than predicting the mean (possible with out-of-sample predictions).<br/><br/>
+<strong>Important context:</strong> High R² doesn't mean the model is good for decision-making if the remaining 27% of variance is systematic rather than random. Always check residual plots.
+    </p></details>
+<details><summary>Stats — Problem 2 You run a t-test comparing average pressure at Station A (n=100, mean=485, SD=22) vs. Station B (n=85, mean=491, SD=28). The p-value is 0.09. What do you conclude, and what are the limitations of this conclusion? Show answer</summary><p>
+<strong>Conclusion:</strong> At α = 0.05, we <em>fail to reject</em> the null hypothesis. There is insufficient evidence to conclude that the mean pressures differ between Station A and B.<br/><br/>
+<strong>Limitations:</strong>
+<ul>
+<li>p = 0.09 is NOT strong evidence that there is NO difference — it only means we can't be confident there IS one at this sample size. "Absence of evidence ≠ evidence of absence."</li>
+<li>The observed 6 psi difference (485 vs 491) may be practically significant for pipeline operations even if not statistically significant at α = 0.05</li>
+<li>Always report effect size (Cohen's d ≈ (491-485)/25 ≈ 0.24 — small effect) alongside p-value</li>
+<li>If this test has low power (Type II error risk), increasing sample size might cross the significance threshold</li>
+<li>Multiple comparison problem: if you ran this test for 20 station pairs simultaneously, you'd expect 1 false positive at α = 0.05</li>
+</ul>
+</p></details>
+<h3>Machine Learning</h3>
+<details><summary>ML — Problem 1 Your anomaly detection model achieves 99.1% accuracy on the test set. Your manager is thrilled. What critical concern should you raise? Show answer</summary><p>
+<strong>Class imbalance.</strong> If true anomalies represent 0.9% of readings, a model that predicts "NORMAL" for every single reading achieves 99.1% accuracy — with 0% recall on the class you actually care about.<br/><br/>
+<strong>What to report instead:</strong>
+<ul>
+<li><strong>Precision:</strong> Of the readings the model flagged as anomalies, what % were actually anomalies?</li>
+<li><strong>Recall:</strong> Of all true anomalies, what % did the model catch?</li>
+<li><strong>F1 score:</strong> Harmonic mean of precision and recall</li>
+<li><strong>ROC-AUC:</strong> Model's ability to distinguish anomalies at all thresholds</li>
+</ul>
+      In safety-critical pipeline operations, recall is paramount: missing a real leak is catastrophic. Accept lower precision (more false alarms) to maximize recall.
+    </p></details>
+<details><summary>ML — Problem 2 You train a K-Means clustering model on pipeline segments. How do you decide the right number of clusters (k)? Walk through the process. Show answer</summary><p>
+<strong>Three complementary approaches:</strong><br/><br/>
+      1. <strong>Elbow method:</strong> Plot inertia (within-cluster sum of squares) vs. k. Find the "elbow" where adding another cluster gives diminishing returns. Subjective but fast.<br/><br/>
+      2. <strong>Silhouette score:</strong> For each point, compare its distance to its own cluster centroid vs. the nearest other centroid. Score ranges -1 to +1; higher is better. Run for k=2–10, pick the k with the highest mean silhouette score. More principled than the elbow method.<br/><br/>
+      3. <strong>Domain knowledge:</strong> Does k=4 correspond to meaningful operational categories (High-pressure transmission, Distribution, Urban, Rural)? A statistically optimal k=7 that produces operationally meaningless clusters is worse than k=4 that maps to real categories a manager can act on.<br/><br/>
+<strong>Always combine statistical and domain-driven validation.</strong>
+</p></details>
+<h3>NLP</h3>
+<details><summary>NLP — Problem 1 What's the difference between stemming and lemmatization? When would you choose each? Show answer</summary><p>
+<strong>Stemming:</strong> Chops off word endings using rules, without understanding grammar. "Running" → "run", "Studies" → "studi" (truncated, not a real word). Fast, language-agnostic, but produces non-words.<br/><br/>
+<strong>Lemmatization:</strong> Returns the dictionary base form using vocabulary and morphological analysis. "Running" (verb) → "run". "Better" → "good". "Studies" → "study". Slower, requires a language model, produces real words.<br/><br/>
+<strong>When to use each:</strong>
+<ul>
+<li><strong>Stemming (PorterStemmer):</strong> Large-scale document retrieval where speed matters and approximate root is enough. Search engines often use stemming.</li>
+<li><strong>Lemmatization (spaCy):</strong> When token quality matters — feeding tokens into word embeddings, training classifiers where "good" vs "bett" matters, NER, any task where the tokens appear in output the user reads.</li>
+</ul>
+      In practice for a maintenance work order classifier: use lemmatization. The dataset is small enough that speed doesn't matter, and "failed" → "fail" is semantically correct while "failed" → "fail" via stemming also works — but "ran" → "run" (lemma) vs. "ran" → "ran" (stemmer fails here) makes lemmatization clearly better.
+    </p></details>
+<div class="box p4"><b>Connection → <a href="#m8-3">Practice problems</a></b><p>More problems in the same spirit.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>How should you use the practice problems?</summary><p>Attempt before opening the answer, then explain the reasoning aloud.</p></details><details><summary>What do you do when you miss one?</summary><p>Follow the link to the relevant module and redo the problem later.</p></details></div>
+</article>

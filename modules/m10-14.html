@@ -1,0 +1,101 @@
+<article class="module" id="m10-14" data-ch="10" data-t="Build, break, launch: speed-to-lead and voice agents">
+<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<h1>Build, break, launch: speed-to-lead and voice agents</h1>
+<p class="needs">Needs: <a href="#m10-13">10.13 (the three pipes)</a>, <a href="#m10-12a">10.12a (verifiers and Best-of-N)</a>, <a href="#m1-5e">1.5e (train/test and leakage)</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Trace the two standard architectures, SMS speed-to-lead and the voice receptionist, step by step.</li>
+<li>Find the critical path of a launch and explain why the slowest approval step starts on day one.</li>
+<li>Run the three edge-case tests (grounding, the messy human, calendar sync) and say what each one catches.</li>
+<li>Explain a soft launch and why week-one transcript audits are also your next training data.</li>
+</ul></div>
+<p>Module <a href="#m10-13">10.13</a> connected the pipes. This module is what flows through them, how you try to break it before a customer does, and how you switch it on without a bad week.</p>
+
+<h2>Scenario A: speed-to-lead (a form becomes a conversation)</h2>
+<div class="math">1  TRIGGER      form or lead ad submitted    -&gt; webhook fires to the orchestrator instantly
+2  LOG          name, phone, service         -&gt; written to the client's CRM
+3  OUTREACH     within ~10 seconds           -&gt; SMS: "Hi [Name], saw you asked about [Service]. Want this done this week?"
+4  LOOP         lead replies                 -&gt; webhook -&gt; chat history + knowledge base to the LLM
+                                              -&gt; LLM calls a calendar tool for open slots
+                                              -&gt; offers slots, books the one chosen</div>
+<p>Step 2 comes before step 3 on purpose. If the text fails, the lead still exists in the CRM. Writing the record first is the same defensive habit as saving raw data before cleaning it (Module <a href="#m1-0e">1.0e</a>).</p>
+
+<h2>Scenario B: the voice receptionist (a call becomes a booking)</h2>
+<div class="math">Caller speaks -&gt; speech-to-text -&gt; LLM decides -&gt; text-to-speech -&gt; caller hears
+Illustrative latency budget (the paste cites ~500-800 ms end to end; vendors vary):
+   speech-to-text 150 ms  +  LLM 300 ms  +  text-to-speech 150 ms  =  600 ms</div>
+<p>A voice platform (the paste names Vapi, Retell AI and Bland AI) runs that loop for you and attaches to your telephony number. The agent becomes useful through <b>function calling</b>: you give it named tools, each pointing at a webhook in your orchestrator.</p>
+<div class="tbl"><table>
+<tr><th>Tool</th><th>What it does</th><th>Failure it must handle</th></tr>
+<tr><td><code>check_availability</code></td><td>Asks the calendar API for open slots</td><td>Empty result: offer the next day, never invent a time</td></tr>
+<tr><td><code>book_appointment</code></td><td>Writes the event and customer info to the CRM or calendar</td><td>Slot just taken: refuse and re-offer</td></tr>
+<tr><td><code>transfer_call</code></td><td>Routes to a human's phone</td><td>Fire on anger, an emergency, or a request outside the rules</td></tr>
+</table></div>
+<p>After hang-up, the platform sends the transcript and recording to the orchestrator, which summarizes it and texts the owner: "New booking: John Doe, AC repair, tomorrow 2 PM." That summary is the owner's whole interface, which is the daily-digest idea from 10.13 at the scale of a single call.</p>
+
+<div class="box analogy"><b>Analogy: the model is a new hire; tools are the keys you hand it</b>
+<p>A new receptionist can chat all day, but cannot check the schedule or book anyone until you hand them the schedule and the pen. Function calling is handing the model exactly three keys and nothing else. That also caps the damage: an agent without a "delete appointment" tool cannot delete one, however a caller phrases the request.</p></div>
+
+<h2>The critical path: why the slowest step starts first</h2>
+<p>SMS from a business number must be registered with US carriers (A2P 10DLC registration), which needs the client's tax ID, business address and privacy-policy URL. The paste gives 3 to 10 business days for approval; real timing varies. You cannot send customer texts until it clears, no matter how good your build is.</p>
+<div class="math">Build work:           3 days
+Carrier approval:    10 days (worst case in the paste)
+
+Start approval AFTER the build:    3 + 10 = 13 days to go live
+Start approval on DAY 1, in parallel:    max(3, 10) = 10 days to go live
+
+Saved: 3 days, for free.</div>
+<p>This is the dependency idea this course is built on, seen from the other side: when steps are independent, you launch the longest wait first and fill the time with everything else. A compiler and a project manager do the same thing.</p>
+
+<h2>Break it before a customer does</h2>
+<h3>Test 1: the grounding ("hallucination") test</h3>
+<p>Ask for services the client does not offer, a discount that does not exist, a price that is not in the sheet. The correct reply is "I can't confirm that; I'll have someone call you." This is a verifier you can run cheaply: list 20 traps, check each answer against the knowledge base, and count failures. It is the same idea as the deterministic verifiers in Module <a href="#m10-12a">10.12a</a>, but for an agent that talks instead of one that writes code, and it belongs in your pre-launch checklist.</p>
+<h3>Test 2: the messy human (the debounce)</h3>
+<p>People send three short texts, not one paragraph. Without a wait, the agent replies to the first and again to the second. A <b>debounce</b> waits for a quiet gap (the paste suggests 3 to 5 seconds) and answers the burst once.</p>
+<div class="math">Quiet window = 4 s.   Texts at t = 0 s and t = 2 s
+  after t = 0:  timer starts, would fire at 4 s
+  after t = 2:  timer RESETS, now fires at 6 s
+  at t = 6 s:   one reply to "Do you do AC repair? Also, how soon can you come?"
+
+Texts at t = 0 s and t = 10 s  (gap &gt; window): two bursts, two replies (t = 4 s and t = 14 s).</div>
+<pre><code>def debounce(msgs, quiet=4.0):
+    """msgs: list of (t, text). One reply per burst of messages."""
+    out, cur = [], []
+    for t, m in msgs:
+        if cur and t - cur[-1][0] &gt;= quiet:            # silence long enough: close the burst
+            out.append((cur[-1][0] + quiet, " ".join(x for _, x in cur)))
+            cur = []
+        cur.append((t, m))
+    if cur:
+        out.append((cur[-1][0] + quiet, " ".join(x for _, x in cur)))
+    return out
+
+debounce([(0, "Do you do AC repair?"), (2, "Also, how soon can you come?")])
+# [(6.0, 'Do you do AC repair? Also, how soon can you come?')]
+debounce([(0, "hi"), (10, "are you there?")])
+# [(4.0, 'hi'), (14.0, 'are you there?')]</code></pre>
+<p>For voice, the matching test is interrupting the agent mid-sentence; it should stop talking and listen.</p>
+<h3>Test 3: calendar sync and the double-booking race</h3>
+<p>Book a fake slot by hand in the client's calendar and check that the agent stops offering it. Then go one step further: the agent checks availability at 2:00:00 and the customer says yes at 2:00:20. In those 20 seconds a staff member can take the slot. "Check, then book" is two separate steps, so the booking call must re-check, and the tool must be able to answer "slot gone" so the agent can re-offer. This is the same kind of gap as validating on one table and deploying on another (Module <a href="#m1-5e">1.5e</a>): what you checked is not necessarily what is true when you act.</p>
+
+<h2>Soft launch: switch on a slice, then read everything</h2>
+<ul>
+<li><b>After-hours first.</b> Run the agent only 5 PM to 8 AM, or on missed calls only. The front desk is untouched, and every lead it catches is one the business used to lose, so the benefit is easy to see.</li>
+<li><b>Audit every thread for 7 days.</b> Read each SMS thread and listen to call transcripts. Tweak phrasing, fix awkward pauses, adjust qualification rules to how customers really talk. Only then widen to 24/7 or add ad traffic.</li>
+</ul>
+<div class="math">Illustrative numbers (made up): 100 leads/month, 30 arrive after hours and used to wait until morning.
+Soft-launch week measures just those 30: contacted within 10 s, booked, escalated, mishandled.
+If 2 of 30 threads were mishandled, you found a 6.7% failure rate on a slice you chose,
+not on 100% of the client's business.</div>
+
+<div class="box trap"><b>Trap: auditing without a scoreboard</b>
+<p>Reading threads feels like diligence but, without a tally, it becomes a vibe. Before day one, decide the counts you will record: leads contacted in under a minute, bookings made, human escalations, wrong answers. Otherwise you cannot tell, a week later, whether the changes you made helped (Module <a href="#m1-6j">1.6j</a> warns what happens when a number you chase stops measuring what you meant).</p></div>
+<div class="box p4"><b>Connection &rarr; Loop B and C from 10.11a, and the medspa specialist</b>
+<p>Each audited thread where you fix the agent's reply is a (prompt, correction) pair, exactly the data Loop C turns into the next fine-tuning run in 10.12b. So the soft-launch week is not only quality control; it is the first batch of training examples, collected under human supervision. A deployed agent with a log of corrected replies is the flywheel from Chapter 10 with a real customer at the end of it.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>What is function calling, and why does giving an agent exactly three tools limit the damage a confused caller can cause?</summary><p>Function calling lets the model request a named action (check availability, book, transfer) that your system carries out through a webhook. The agent can only do what its tools allow, so with no cancel or delete tool, no wording from a caller can make it cancel or delete anything.</p></details>
+<details><summary>Build takes 4 days. Carrier SMS approval takes 3 to 10 business days. When must you submit the registration, and what is the earliest and latest go-live?</summary><p>Submit on day 1, in parallel with the build. Go-live is max(4, approval time): 4 days at best (approval 3) and 10 days at worst (approval 10). Submitting after the build would add 4 days to every case.</p></details>
+<details><summary>A customer texts "hi", then "I need a quote for a leaking pipe" 3 seconds later, and the agent sends two replies. What is missing, and what value would you choose?</summary><p>A debounce. Wait for a quiet window (3 to 5 seconds), restarting the timer on each new message, then answer the combined burst once. Too short a window still splits messages, too long makes the agent feel slow, so 4 seconds is a reasonable start to adjust from the audit logs.</p></details>
+<details><summary>Your tests show the agent never double-books in the sandbox, yet in week one it double-books twice. Name a likely cause that your tests missed.</summary><p>A race between checking availability and booking: the slot was free when offered and taken by staff or another channel before the customer confirmed. The fix is to re-check inside the booking step and return a "slot unavailable" result the agent can handle by re-offering, plus testing with two bookings arriving close together.</p></details>
+</div>
+</article>

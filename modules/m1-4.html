@@ -1,0 +1,39 @@
+<article class="module" id="m1-4" data-ch="1" data-t="Distance and similarity">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Distance and similarity</h1>
+<p class="needs">Needs: <a href="#m1-3">1.3</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute Euclidean and Manhattan distance by hand.</li><li>Compute cosine similarity and explain when it beats distance.</li></ul></div>
+<h2>Euclidean distance: the ruler</h2>
+<p>Straight-line distance, the length of a ruler laid between two points. In 2D it's the Pythagorean theorem. In more dimensions, you keep adding squared differences.</p>
+<div class="math">d(A, B) = √[ (a₁ − b₁)² + (a₂ − b₂)² + … + (a_p − b_p)² ]</div>
+<p>Example: A = (1, 2), B = (4, 6). Differences 3 and 4. d = √(9 + 16) = √25 = 5.</p>
+<p>K-means and Ward's hierarchical clustering use Euclidean distance.</p>
+<h2>Manhattan distance: the city grid</h2>
+<p>Add the absolute differences, like walking city blocks. Same A and B: |3| + |4| = 7. It's less dominated by one huge difference, which helps with outliers.</p>
+<h2>Cosine similarity: direction, not size</h2>
+<p>Sometimes two points are far apart but "about the same thing." Count words in three tiny postings, using the columns (python, sql, excel):</p>
+<div class="tbl"><table>
+<tr><th>Doc</th><th>Text</th><th>Vector</th></tr>
+<tr><td>D1</td><td>"python sql python"</td><td>(2, 1, 0)</td></tr>
+<tr><td>D2</td><td>"sql excel"</td><td>(0, 1, 1)</td></tr>
+<tr><td>D3</td><td>"python python python python sql sql"</td><td>(4, 2, 0)</td></tr>
+</table></div>
+<p>D3 is just a longer version of D1: same words, same proportions. Yet Euclidean distance says D1 is exactly as far from D3 (√(2² + 1² + 0²) ≈ 2.24) as it is from D2 (√(2² + 0² + 1²) ≈ 2.24), even though D2 is about something different. Make D3 longer still and it drifts even farther away. Distance is fooled by length. Cosine similarity measures the <em>angle</em> between the vectors instead:</p>
+<div class="math">cos(A, B) = (A · B) / ( |A| × |B| )
+
+A · B  ("dot product") = a₁b₁ + a₂b₂ + … + a_pb_p
+|A|    ("length")      = √(a₁² + a₂² + … + a_p²)</div>
+<ul>
+<li>D1 vs D3: dot = 8 + 2 + 0 = 10. |D1| = √5, |D3| = √20. cos = 10 / √100 = <b>1.0</b>. Same direction, same topic mix.</li>
+<li>D1 vs D2: dot = 0 + 1 + 0 = 1. |D2| = √2. cos = 1 / √10 ≈ <b>0.32</b>. Some overlap (sql).</li>
+</ul>
+<p>Cosine runs from 0 (nothing in common) to 1 (identical mix) for word counts, which can't be negative. <b>Cosine distance</b> is 1 − cosine similarity.</p>
+<div class="box p4"><b>Presentation 4</b><p>This is the "TF-IDF and cosine similarity" item: find the postings most similar to one you'd apply for, and flag near-duplicates at cosine ≥ 0.95. Postings vary wildly in length, which is exactly why text uses cosine instead of Euclidean.</p></div>
+<div class="lab" id="lab-dist"><div class="lab-head"><b>Lab · distance calculator</b><span>Edit the two vectors (comma-separated)</span></div><div class="lab-body">
+<div class="controls"><label>A <input id="distA" type="text" value="2, 1, 0" style="font:inherit;width:9em;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)"></label><label>B <input id="distB" type="text" value="4, 2, 0" style="font:inherit;width:9em;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)"></label></div>
+<div class="readout" id="distOut"></div></div></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Euclidean and Manhattan distance between (0, 0) and (3, 4)?</summary><p>Euclidean 5, Manhattan 7.</p></details>
+<details><summary>Two postings have cosine similarity 0.97. What does that mean, and what would you do in Presentation 4?</summary><p>They use nearly the same words in nearly the same proportions. At ≥ 0.95 they're flagged as near-duplicates. Your professor says to decide and explain whether multi-location copies are duplicates or legitimate postings, not delete them automatically.</p></details>
+</div>
+</article>

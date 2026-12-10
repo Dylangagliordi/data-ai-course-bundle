@@ -1,0 +1,43 @@
+<article class="module" id="m1-5" data-ch="1" data-t="Scaling features">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Scaling: why units can wreck a distance</h1>
+<p class="needs">Needs: <a href="#m1-2">1.2</a>, <a href="#m1-4">1.4</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Show how one big-unit column can dominate distance.</li><li>Standardize a value with a z-score; min-max scale a value.</li><li>Know when to scale.</li></ul></div>
+<h2>The problem</h2>
+<p>Three postings, described by salary (dollars) and years of experience:</p>
+<div class="tbl"><table>
+<tr><th>Posting</th><th class="n">Salary</th><th class="n">Years</th></tr>
+<tr><td>A</td><td class="n">85,000</td><td class="n">2</td></tr>
+<tr><td>B</td><td class="n">90,000</td><td class="n">8</td></tr>
+<tr><td>C</td><td class="n">70,000</td><td class="n">3</td></tr>
+</table></div>
+<p>Raw Euclidean distance: A to B is √(5,000² + 6²) ≈ 5,000. A to C is √(15,000² + 1²) ≈ 15,000. So "A is closest to B." But look: B wants 8 years and A wants 2. In any human sense, A (an entry-level role) looks more like C. The salary column, measured in thousands of units, completely drowns out years, measured in single digits. The model never even sees experience.</p>
+<h2>The fix: put every column on the same scale</h2>
+<h3>Standardization (z-score)</h3>
+<div class="math">z = (x − mean) / standard deviation</div>
+<p>A z-score says "how many SDs above or below average." Every standardized column has mean 0 and SD 1. Suppose across your subset salary has mean $90K and SD $15K, and years has mean 4 and SD 3:</p>
+<div class="tbl"><table>
+<tr><th>Posting</th><th class="n">z salary</th><th class="n">z years</th></tr>
+<tr><td>A</td><td class="n">(85−90)/15 = −0.33</td><td class="n">(2−4)/3 = −0.67</td></tr>
+<tr><td>B</td><td class="n">0.00</td><td class="n">1.33</td></tr>
+<tr><td>C</td><td class="n">−1.33</td><td class="n">−0.33</td></tr>
+</table></div>
+<p>Now A to B = √(0.33² + 2.00²) ≈ <b>2.03</b>, and A to C = √(1.00² + 0.33²) ≈ <b>1.05</b>. A is now closest to C. Same data, opposite conclusion, just from scaling.</p>
+<h3>Min-max normalization</h3>
+<div class="math">x_scaled = (x − min) / (max − min)        → every value lands between 0 and 1</div>
+<p>Simple, but one extreme outlier squeezes everyone else into a tiny range. Standardization is the usual default for k-means and hierarchical clustering.</p>
+<div class="box trap"><b>Trap in a professor's reading</b><p>The Built In feature-engineering article (Sep 3) says standardization divides by the <em>variance</em>. It's the <b>standard deviation</b>. Dividing by variance would give the wrong units. The formula above is the correct one.</p></div>
+<h2>When to scale</h2>
+<ul>
+<li><b>Always</b> for distance-based methods with numeric columns in different units: k-means, hierarchical, DBSCAN, k-nearest-neighbors. The Built In article says the same: k-means requires scaled features.</li>
+<li><b>Not needed</b> for TF-IDF text vectors: scikit-learn's <code>TfidfVectorizer</code> already normalizes each row to length 1 (Module 7.2).</li>
+<li><b>Optional</b> for plain linear regression: the predictions don't change, only the size of the coefficients. Scaling helps if you want to compare coefficient sizes.</li>
+<li><b>Careful with latitude/longitude</b>: they're already in the same units, and for DBSCAN on a map you use a special distance (haversine) instead (Module 6.1).</li>
+</ul>
+<div class="box analogy"><b>Go deeper: why this formula works, and what else is on the menu</b><p>Three follow-up modules open this one up. <a href="#m1-5f">1.5f</a> takes z = (x − mean) / SD apart into its two jobs and shows which model families care about units. <a href="#m1-5g">1.5g</a> works min-max, robust, log, Box-Cox, quantile and L2 by hand and says when to pick each. <a href="#m1-5h">1.5h</a> shows how to apply them without leaking test data.</p></div>
+<div class="box p4"><b>Presentation 4 · "normalized measure"</b><p>The same instinct powers your required normalized measure: raw posting counts favor big states, so you divide by population (jobs per million residents) or adjust salary by cost of living. Scaling features and normalizing a metric are cousins: both stop a big-unit number from dominating a comparison.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A salary of $120K when the mean is $90K and SD is $15K. z-score?</summary><p>(120 − 90) / 15 = 2.0. Two SDs above average.</p></details>
+<details><summary>You cluster postings on salary_max and number of skills listed without scaling. What happens?</summary><p>The clusters will basically be salary bands. Skill count, measured in single digits, will have almost no effect on distance.</p></details>
+</div>
+</article>

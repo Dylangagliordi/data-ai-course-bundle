@@ -1,0 +1,20 @@
+<article class="module" id="m4-1" data-ch="4" data-t="What a cluster is">
+<p class="crumb">Chapter 4 · K-means clustering</p>
+<h1>What a cluster is</h1>
+<p class="needs">Needs: <a href="#m0-2">0.2</a>, <a href="#m1-4">1.4</a>, <a href="#m1-5">1.5</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Define a cluster and a centroid.</li><li>State the two goals every clustering balances.</li></ul></div>
+<p>A <b>cluster</b> is a group of rows that are more similar to each other than to rows in other groups. "Similar" means "close," using one of the distances from Module 1.4.</p>
+<p>Good clusters balance two goals:</p>
+<ul>
+<li><b>Cohesion:</b> members of a cluster are close to each other (tight).</li>
+<li><b>Separation:</b> different clusters are far apart (distinct).</li>
+</ul>
+<p>A <b>centroid</b> is the average point of a cluster: take the mean of every feature over the cluster's members. If a cluster has postings with (salary, years) of (60, 1), (64, 2) and (68, 3), its centroid is (64, 2). The centroid is the cluster's "typical member," and it's what you'll describe in your slides.</p>
+<div class="box analogy"><b>Analogy</b><p>Imagine pinning every job posting on a giant corkboard so similar postings sit near each other. Clusters are the clumps of pins you'd circle with a marker. Centroids are where you'd stick a label for each clump.</p></div>
+<h2>Why businesses cluster</h2>
+<ul>
+<li><b>Segmentation:</b> customer types, product types, job types.</li>
+<li><b>Summarizing:</b> 900 postings become 5 described groups a manager can read.</li>
+<li><b>Feature engineering:</b> the Kaggle Feature Engineering course your professor linked (Sep 3) has a whole lesson on using k-means cluster labels as a new feature for a later model.</li>
+</ul>
+</article>

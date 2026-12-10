@@ -1,0 +1,107 @@
+<article class="module" id="m13-2" data-ch="13" data-t="Support, Confidence, and Lift — The Three Core Metrics">
+<p class="crumb">Chapter 13 · Association rules</p><h1>Support, Confidence, and Lift — The Three Core Metrics</h1>
+<p class="needs">Needs: <a href="#m1-5b">Hypothesis testing from first principles</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute support, confidence and lift from counts</li><li>Say why lift is needed beyond confidence</li></ul></div>
+<p>Three numbers describe every association rule. You need all three — no single metric is sufficient.</p>
+<h3>Support</h3>
+<p>Support measures <strong>how common an itemset is</strong>. It is the fraction of all transactions that contain the itemset.</p>
+<div class="math">support(A) = count(transactions containing A) / total transactions</div>
+<p>Support applies to <em>any</em> itemset, not just rules. For the rule A → B:</p>
+<div class="math">support(A → B) = support(A ∪ B) = count(A and B together) / N</div>
+<p>Using the five transactions above, let's compute support for {diapers}:</p>
+<ul>
+<li>Transactions containing diapers: T2, T3, T4 → count = 3</li>
+<li>Total transactions: N = 5</li>
+<li>support({diapers}) = 3/5 = <strong>0.60</strong></li>
+</ul>
+<div class="box trap">
+<b>Low support = unreliable rule.</b> A rule might appear to have perfect confidence while being based on only 2 transactions. Setting a minimum support threshold filters out rules that are statistically noise — they happened to co-occur once or twice by chance.
+</div>
+<div class="box analogy">
+<b>🔑 Why low support rules are dangerous — a concrete example:</b><br/>
+  Suppose you have 10,000 transactions. You find the rule <strong>{wasabi} → {soy sauce}</strong> with confidence = 1.0 and support = 0.0003 (3 transactions). Three people bought both items. Perfect confidence — yes, those 3 all bought soy sauce too. But is this actionable? Should you reorganize your store based on 3 customers?<br/><br/>
+  Compare to <strong>{bread} → {butter}</strong> with confidence = 0.68 and support = 0.12 (1,200 transactions). Less than "perfect" confidence, but based on 1,200 real co-purchases. The bread/butter insight is <em>actionable</em>. The wasabi insight is noise that happens to look perfect.<br/><br/>
+<strong>Rule of thumb:</strong> In a dataset of 10,000 transactions, min_support = 0.01 means a rule needs to appear in at least 100 transactions before you trust it. Start there, then lower it if you need rarer patterns.
+</div>
+<h3>Confidence</h3>
+<p>Confidence measures <strong>how reliable the rule is</strong>, given that the antecedent occurred. It is a conditional probability:</p>
+<div class="math">confidence(A → B) = support(A ∪ B) / support(A) = P(B | A)</div>
+<p>Confidence is "if someone bought A, what fraction of the time did they also buy B?"</p>
+<p>Example: rule {diapers} → {beer}</p>
+<ul>
+<li>Transactions with both diapers AND beer: T2, T3, T4 → count = 3, support = 3/5 = 0.60</li>
+<li>Transactions with diapers only: T2, T3, T4 → support = 3/5 = 0.60</li>
+<li>confidence({diapers} → {beer}) = 0.60 / 0.60 = <strong>1.00</strong></li>
+</ul>
+<p>Perfect confidence! Every time diapers appear, beer appears too in this tiny dataset.</p>
+<div class="box trap"><b>Exam trap</b><p>Confidence is a conditional probability, not joint probability. confidence(A → B) ≠ confidence(B → A). A rule and its reverse can have wildly different confidences. If confidence(A → B) = 0.9, that tells you nothing about confidence(B → A).</p></div>
+<h3>Lift</h3>
+<p>Lift is the most important of the three for <em>actionability</em>. It measures <strong>how much more often A and B co-occur than expected if they were independent</strong>.</p>
+<div class="math">lift(A → B) = confidence(A → B) / support(B) = support(A ∪ B) / (support(A) × support(B))</div>
+<p>Interpretation:</p>
+<ul>
+<li><strong>lift = 1</strong> → A and B are independent; knowing A tells you nothing about B</li>
+<li><strong>lift &gt; 1</strong> → A and B co-occur <em>more</em> than chance; positive association</li>
+<li><strong>lift &lt; 1</strong> → A and B co-occur <em>less</em> than chance; negative association (substitutes)</li>
+</ul>
+<p>Example: rule {diapers} → {beer}</p>
+<ul>
+<li>confidence({diapers} → {beer}) = 1.00</li>
+<li>support({beer}) = count(T2,T3,T4)/5 = 3/5 = 0.60</li>
+<li>lift = 1.00 / 0.60 = <strong>1.667</strong></li>
+</ul>
+<p>Beer appears with diapers 1.67× more often than it appears generally. That's a meaningful positive association.</p>
+<div class="box analogy">
+<b>💡 Lift Removes the Base Rate — Why We Can't Use Confidence Alone</b><br/>
+  Imagine "whole milk" appears in 25% of all baskets. Any customer buying <em>anything</em> has a 25% baseline chance of also having milk. So a rule that gets confidence = 0.25 for milk is actually worthless — it's just the base rate.
+  <br/><br/>
+  Lift fixes this by dividing out that baseline (support of the consequent):
+  <div class="tbl"><table>
+<tr><th>Rule</th><th>Confidence</th><th>support(milk) = 0.25</th><th>Lift</th><th>Meaning</th></tr>
+<tr><td>{random item} → {milk}</td><td>0.25</td><td>÷ 0.25</td><td><strong>1.00</strong></td><td>No real association — just the base rate</td></tr>
+<tr><td>{cereal} → {milk}</td><td>0.38</td><td>÷ 0.25</td><td><strong>1.52</strong></td><td>52% more likely than chance — real signal</td></tr>
+<tr><td>{cereal, yogurt} → {milk}</td><td>0.55</td><td>÷ 0.25</td><td><strong>2.20</strong></td><td>Dairy shoppers strongly co-purchase milk</td></tr>
+<tr><td>{non-dairy creamer} → {milk}</td><td>0.10</td><td>÷ 0.25</td><td><strong>0.40</strong></td><td>60% less likely — a substitute, not complement</td></tr>
+</table></div>
+<strong>Key insight:</strong> Confidence = 0.38 looks mediocre until you realize the baseline is only 0.25. Lift = 1.52 reveals the genuine association. The non-dairy creamer row (lift = 0.40) also reveals a negative association — people buying creamer are <em>less</em> likely to also buy milk, which you'd never see from confidence alone.
+</div>
+<div class="box trap"><b>Exam trap</b><p>Lift is symmetric: lift(A → B) = lift(B → A). Support is also symmetric. Confidence is NOT symmetric. This asymmetry is why you should always examine both directions of a rule.</p></div>
+<h3>Putting It Together</h3>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>Measures</th><th>Range</th><th>Threshold</th></tr></thead>
+<tbody>
+<tr><td>Support</td><td>Frequency / prevalence of the itemset</td><td>0 to 1</td><td>min_support (e.g., 0.01–0.05)</td></tr>
+<tr><td>Confidence</td><td>Reliability of rule, given antecedent</td><td>0 to 1</td><td>min_confidence (e.g., 0.5–0.8)</td></tr>
+<tr><td>Lift</td><td>Strength of association vs. independence</td><td>0 to ∞</td><td>lift &gt; 1 (meaningful); &gt; 1.5 (strong)</td></tr>
+</tbody>
+</table></div>
+<div class="box analogy">
+<b>Rule of thumb for minimum thresholds:</b><br/>
+  With millions of transactions (e-commerce), min_support as low as 0.001 (0.1%) can still catch important patterns. With hundreds of transactions (small survey), you might need 0.1 (10%) to avoid noise. Always tune thresholds to your domain. Confidence ≥ 0.5 and lift ≥ 1.0 are common starting points.
+</div>
+<h3>Additional Metrics: Conviction and Leverage</h3>
+<p>Two other metrics you may encounter:</p>
+
+<h3>Leverage</h3>
+<p>leverage(A → B) = support(A ∪ B) − support(A) × support(B)</p>
+<p>Measures how much more co-occurrence there is than expected under independence. Zero means independence. Ranges from −1 to 1. Similar story to lift, but in additive rather than ratio form. mlxtend computes it.</p>
+
+<h3>Conviction</h3>
+<p>conviction(A → B) = (1 − support(B)) / (1 − confidence(A → B))</p>
+<p>Measures how often the rule makes an incorrect prediction. High conviction = rule rarely fails. Ranges from 0 to ∞; conviction = 1 means independence; ∞ means perfect confidence (rule never wrong in one direction). Less commonly used than lift.</p>
+
+<div class="box analogy">
+<b>💡 Conviction by Hand — Why the Formula Goes to Infinity</b><br/>
+  Using a tiny 5-transaction dataset where {diapers} → {beer} holds perfectly (every diaper purchase includes beer), and support(beer) = 0.60:<br/><br/>
+  conviction = (1 − support(B)) / (1 − confidence)<br/><br/>
+<strong>Perfect rule — diapers → beer</strong> (confidence = 1.00, support(beer) = 0.60)<br/>
+  conviction = (1 − 0.60) / (1 − 1.00) = 0.40 / 0.00 = <strong>∞</strong><br/>
+  Every single diaper transaction in our data also contains beer — zero failures. When confidence = 1.0, the denominator (1 − 1.0) = 0, and dividing by zero signals "this rule has zero failures," which is represented as infinity.<br/><br/>
+<strong>Moderate rule — bread → cereal</strong> (confidence = 0.75, support(cereal) = 0.60)<br/>
+  conviction = (1 − 0.60) / (1 − 0.75) = 0.40 / 0.25 = <strong>1.60</strong><br/>
+  This rule is 60% better than random. At conviction = 1.0, bread and cereal would be independent (knowing someone bought bread tells you nothing about cereal). Conviction = 1.60 means the rule performs better than that baseline.<br/><br/>
+<strong>Quick reference:</strong> conviction = 1 → independence (no predictive value); conviction &gt; 1 → rule beats random; conviction = ∞ → perfect rule (confidence = 1.0, never fails).
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-5b">Hypothesis testing from first principles</a></b><p>Lift compares observed co-occurrence with the independence expectation, the same logic as a test.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>100 baskets: 20 have A, 40 have B, 15 have both. Compute support, confidence and lift for A → B.</summary><p>Support 15/100 = 0.15; confidence 15/20 = 0.75; lift = 0.75 / 0.40 = 1.875.</p></details><details><summary>Lift = 1 means what?</summary><p>A and B occur together exactly as often as if independent, so the rule carries no information.</p></details></div>
+</article>

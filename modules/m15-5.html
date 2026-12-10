@@ -1,0 +1,38 @@
+<article class="module" id="m15-5" data-ch="15" data-t="Attention: Looking Around for Context">
+<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Attention: Looking Around for Context</h1>
+<p class="needs">Needs: <a href="#m1-4">Distance and similarity</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Describe attention as weighting other words by relevance</li><li>Explain why it fixes "bank" ambiguity</li></ul></div>
+<p>The word "attention" in this context means: <strong>when processing a word, how much should the model focus on each other word in the sequence?</strong></p>
+<div class="box analogy"><b>The Reading Analogy</b>
+
+<p>When you read "The bank near the river flooded," your brain pays extra attention to "river" when it processes "bank" — because "river" resolves the ambiguity. When you read "She deposited money at the bank," your brain pays attention to "deposited" and "money" instead. You automatically focus on the most relevant words based on the context.</p>
+<p>Attention mechanisms give a neural network this same ability: for each word being processed, compute a score for how relevant every other word is, and use those scores to build a richer representation of the current word.</p>
+</div>
+<h3>How attention actually computes these scores</h3>
+<p>For each token, the model creates three vectors from its embedding:</p>
+<ul>
+<li><strong>Query (Q)</strong> — "What information am I looking for?" (What does the current token need to understand?)</li>
+<li><strong>Key (K)</strong> — "What information do I offer?" (What does each other token represent?)</li>
+<li><strong>Value (V)</strong> — "What information will I actually give?" (The content that gets passed forward)</li>
+</ul>
+<p>The attention score between two tokens is computed as the dot product of Q and K (then scaled and softmaxed). High dot product = high relevance. The model then takes a weighted sum of all Value vectors, where the weights are the attention scores.</p>
+<div class="math">Attention(Q, K, V) = softmax(Q·Kᵀ / √dₖ) · V</div>
+<div class="box analogy">
+<b>Intuitive breakdown of the formula:</b><br/>
+<strong>Q·Kᵀ</strong> — multiply every query against every key to get a score for every pair of tokens. A high score = "this token is relevant to me."<br/>
+<strong>/ √dₖ</strong> — divide by the square root of the dimension size to keep scores from getting too large (which would cause the softmax to saturate).<br/>
+<strong>softmax(…)</strong> — convert the scores into probabilities that sum to 1 (how much attention to pay to each token).<br/>
+<strong>· V</strong> — take a weighted average of the value vectors using those probabilities. The result is a new representation of the current token, enriched with information from the most relevant context tokens.
+</div>
+<h3>Multi-head attention: looking from many angles</h3>
+<p>Instead of computing attention once, transformers run it multiple times in parallel with different learned Q/K/V weight matrices — these are called <strong>attention heads</strong>. Each head learns to attend to different types of relationships:</p>
+<ul>
+<li>One head might track subject-verb agreement ("The cats <em>are</em>" vs "The cat <em>is</em>")</li>
+<li>Another head might track pronoun-antecedent relationships ("She" refers back to "Maria")</li>
+<li>Another might track positional proximity</li>
+<li>Another might track semantic similarity</li>
+</ul>
+<p>The outputs of all heads are concatenated and projected back to the original dimension size. This lets the model simultaneously capture many different types of linguistic relationships.</p>
+<div class="box p4"><b>Connection → <a href="#m1-4">Distance and similarity</a></b><p>Attention weights come from dot-product similarity.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does attention compute for each word?</summary><p>A weighted mix of the other words' representations, with weights based on relevance.</p></details><details><summary>How can the model tell river bank from money bank?</summary><p>Attention pulls in "river" or "loan" context, changing the representation of "bank".</p></details></div>
+</article>

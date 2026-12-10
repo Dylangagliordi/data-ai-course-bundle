@@ -1,0 +1,101 @@
+<article class="module" id="m7-10" data-ch="7" data-t="Sentiment Analysis">
+<p class="crumb">Chapter 7 · Text into numbers</p><h1>Sentiment Analysis</h1>
+<p class="needs">Needs: <a href="#m7-5">LDA topics vs clusters</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Score text sentiment with a lexicon tool</li><li>Judge when a lexicon score is not trustworthy</li></ul></div>
+<p>Sentiment analysis classifies text as positive, negative, or neutral. There are two main approaches: <strong>lexicon-based</strong> (look up words in a sentiment dictionary) and <strong>machine-learning-based</strong> (train a classifier on labeled data). We focus on lexicon-based, which requires no labeled training data.</p>
+<h3>VADER — Valence Aware Dictionary and Sentiment Reasoner</h3>
+<p>VADER is specifically designed for <strong>social media text</strong> — short, informal, with capitalization, punctuation, and emojis as sentiment signals. It handles:</p>
+<ul>
+<li>ALL CAPS intensification ("GREAT" vs. "great")</li>
+<li>Punctuation intensification ("great!!!" vs. "great")</li>
+<li>Negation ("not good" → negative)</li>
+<li>Degree modifiers ("very good," "barely good")</li>
+<li>Emojis and common slang</li>
+</ul>
+<pre><code>pip install vaderSentiment</code></pre>
+<pre><code>from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+analyzer = SentimentIntensityAnalyzer()
+
+texts = [
+    "The product is amazing! Best purchase I've made.",
+    "Absolutely terrible. Never buying again.",
+    "It's okay. Nothing special.",
+    "GREAT QUALITY!! Fast shipping!!!",
+    "Not bad at all, actually pretty good.",
+    "not good"   # negation
+]
+
+for text in texts:
+    scores = analyzer.polarity_scores(text)
+    print(f"\nText: {text}")
+    print(f"  neg={scores['neg']:.3f}  neu={scores['neu']:.3f}  pos={scores['pos']:.3f}  compound={scores['compound']:.4f}")
+
+    # Classify using compound score
+    if scores['compound'] &gt;= 0.05:
+        label = 'POSITIVE'
+    elif scores['compound'] &lt;= -0.05:
+        label = 'NEGATIVE'
+    else:
+        label = 'NEUTRAL'
+    print(f"  → {label}")</code></pre>
+<h3>VADER Scores Explained</h3>
+<div class="tbl"><table>
+<thead><tr><th>Score</th><th>Range</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>pos</code></td><td>0 to 1</td><td>Proportion of text that is positive sentiment</td></tr>
+<tr><td><code>neg</code></td><td>0 to 1</td><td>Proportion of text that is negative sentiment</td></tr>
+<tr><td><code>neu</code></td><td>0 to 1</td><td>Proportion of text that is neutral</td></tr>
+<tr><td><code>compound</code></td><td>−1 to +1</td><td>Normalized, weighted composite score. The main classification metric.</td></tr>
+</tbody>
+</table></div>
+<p>pos + neg + neu ≈ 1.0 (they sum to 1 within floating point precision).</p>
+<h3>Applying VADER to a DataFrame</h3>
+<pre><code>import pandas as pd
+
+# Example review DataFrame
+df = pd.DataFrame({
+    'review_id': [1, 2, 3, 4, 5],
+    'review_text': [
+        "Love this product! Works perfectly.",
+        "Waste of money. Broke after one day.",
+        "Decent quality, but shipping was slow.",
+        "AMAZING!!! Will definitely buy again!!!",
+        "Not the best, not the worst."
+    ]
+})
+
+# Apply VADER
+def get_sentiment(text, analyzer):
+    scores = analyzer.polarity_scores(str(text))
+    return pd.Series({
+        'vader_neg':      scores['neg'],
+        'vader_neu':      scores['neu'],
+        'vader_pos':      scores['pos'],
+        'vader_compound': scores['compound'],
+        'vader_label':    'POSITIVE' if scores['compound'] &gt;= 0.05
+                         else 'NEGATIVE' if scores['compound'] &lt;= -0.05
+                         else 'NEUTRAL'
+    })
+
+sentiment_df = df['review_text'].apply(lambda x: get_sentiment(x, analyzer))
+df = pd.concat([df, sentiment_df], axis=1)
+print(df[['review_text', 'vader_compound', 'vader_label']].to_string())
+
+# Sentiment distribution
+print("\nSentiment distribution:")
+print(df['vader_label'].value_counts())</code></pre>
+<h3>TextBlob — Simpler Alternative</h3>
+<pre><code>from textblob import TextBlob
+
+text = "The movie was surprisingly good, though the ending felt rushed."
+blob = TextBlob(text)
+print(f"Polarity:    {blob.sentiment.polarity:.3f}")    # -1 (negative) to +1 (positive)
+print(f"Subjectivity:{blob.sentiment.subjectivity:.3f}") # 0 (objective) to 1 (subjective)
+
+# Polarity &gt; 0 → positive; &lt; 0 → negative; = 0 → neutral
+# Subjectivity: 0 = fact-based ("The book has 300 pages"); 1 = opinion-based ("It's wonderful")</code></pre>
+<div class="box trap"><b>Exam trap</b><p>VADER's compound score ranges from −1 to +1. The classification thresholds are: compound ≥ 0.05 = POSITIVE; compound ≤ −0.05 = NEGATIVE; between −0.05 and 0.05 = NEUTRAL. These are VADER's recommended thresholds — not 0 and 1. If you use 0 as the threshold, you misclassify weakly negative text.</p></div>
+<div class="box p4"><b>Connection → <a href="#m7-5">LDA topics vs clusters</a></b><p>Sentiment is a supervised-style score; topics and clusters are unsupervised. Know which question you are asking.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What range does VADER's compound score take?</summary><p>−1 (most negative) to +1 (most positive), a normalised sum of word valences.</p></details><details><summary>Why can a lexicon misread "not bad" or sarcasm, and what is one mitigation?</summary><p>Lexicons score words mostly independently, handle negation only partly, and cannot detect sarcasm. Validate on a labelled sample or use a trained classifier.</p></details></div>
+</article>

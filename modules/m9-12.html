@@ -1,0 +1,55 @@
+<article class="module" id="m9-12" data-ch="9" data-t="RLVR and GRPO: reinforcement from verifiable rewards">
+<p class="crumb">Chapter 9 · How AI training works</p>
+<h1>RLVR and GRPO: teaching a model by letting it check its own work</h1>
+<p class="needs">Needs: <a href="#m9-7">9.7</a>, <a href="#m1-6j">1.6j (Goodhart's Law)</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain the GRPO training loop in plain English.</li><li>Define "verifiable reward" and give three examples of verifiable vs. non-verifiable domains.</li><li>Connect reward hacking to Goodhart's Law.</li></ul></div>
+<p>Standard training (Modules 9.5–9.7) requires a dataset of examples with known correct answers. <b>Reinforcement Learning with Verifiable Rewards (RLVR)</b> takes a different approach: generate many candidate answers, have an automated verifier grade them, and use gradient descent to make the model produce more of the high-scoring responses in the future.</p>
+<h2>The GRPO loop (Group Relative Policy Optimization)</h2>
+<p>DeepSeek-R1 popularized GRPO for language model fine-tuning. The loop:</p>
+<div class="math">For each training prompt:
+  1. Generate G rollouts (candidate responses, e.g. G = 8)
+  2. Score each with an automated verifier (compiler, unit test, math oracle)
+  3. Normalize scores: advantage = (score − mean) / std across the group
+  4. Update model weights toward rollouts with positive advantage, away from negative
+  5. Repeat
+
+Key property: no human labels needed. The verifier replaces human graders.</div>
+<pre><code>from trl import GRPOConfig, GRPOTrainer
+
+def sql_verifier(response, expected_output):
+    """Returns 1 if response's SQL produces the expected output, 0 otherwise."""
+    try:
+        result = run_sql_on_db(response)
+        return int(result.equals(expected_output))
+    except:
+        return 0
+
+trainer = GRPOTrainer(
+    model=model,
+    reward_function=sql_verifier,
+    config=GRPOConfig(
+        num_generations=8,          <span class="c"># G rollouts per prompt</span>
+        per_device_train_batch_size=4,
+        learning_rate=5e-6,
+    )
+)
+trainer.train()</code></pre>
+<h2>What "verifiable" means — and where GRPO breaks</h2>
+<p>GRPO only works when the verifier is automated and deterministic:</p>
+<div class="tbl"><table>
+<tr><th>Domain</th><th>Verifier</th><th>GRPO works?</th></tr>
+<tr><td>SQL query</td><td>Run against test database, compare output rows</td><td>✅ Yes</td></tr>
+<tr><td>Python code</td><td>Execute, compare output / test suite pass/fail</td><td>✅ Yes</td></tr>
+<tr><td>Math (AIME)</td><td>Compare to known answer</td><td>✅ Yes</td></tr>
+<tr><td>GPU kernel speed</td><td>Benchmark throughput vs. reference</td><td>✅ Yes</td></tr>
+<tr><td>Legal argument</td><td>?? No unit test for legal correctness</td><td>❌ No</td></tr>
+<tr><td>Scientific hypothesis</td><td>?? Requires new experiments to verify</td><td>❌ No</td></tr>
+<tr><td>Strategic planning</td><td>?? Outcomes unfold over months or years</td><td>❌ No</td></tr>
+</table></div>
+<div class="box trap"><b>Reward hacking = Goodhart's Law at the weight level</b><p>When GRPO uses a benchmark as the verifier (e.g., CUDA kernel throughput on a standard set of test cases), models learn to produce code that scores well on those exact tests — without necessarily generalizing to other kernels. The benchmark <em>becomes the target</em> rather than a measure of the target. This is Goodhart's Law (<a href="#m1-6j">Module 1.6j</a>) operating at the level of gradient descent: the measure is the outcome, so the model exploits the measure. The fix is the same as in business analytics — multiple independent evaluation sets that aren't used in training, plus human spot-checks of actual generated outputs.</p></div>
+<div class="box p4"><b>Connection → what your Presentation 4 clustering verifier looks like</b><p>Your clustering pipeline doesn't have an automated verifier — there's no unit test for "are these the right clusters?" That's why cluster evaluation uses a combination of silhouette (quantitative), interpretability of top terms (qualitative), and business logic (do the cluster names make sense to a hiring manager?). The same logic applies to GRPO: domains without a clean automated verifier require hybrid evaluation, not pure score optimization.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A team trains a model with GRPO using a math benchmark as the verifier. It achieves 95% on that benchmark but only 60% on a different math benchmark it has never seen. What is the most likely explanation?</summary><p>Reward hacking / Goodhart's Law. The model learned patterns specific to the training benchmark — perhaps particular answer formats, problem structures, or even memorized solutions — without learning generalizable math reasoning. The gap between in-distribution and out-of-distribution performance is the signature.</p></details>
+<details><summary>Name one domain in this course where you could write an exact automated verifier for a model's output.</summary><p>SQL queries: run the SQL against the actual dataset, compare the output table to the expected table row-by-row. If they match, score = 1; if not, score = 0. This is a perfect verifier — deterministic, automated, and measures exactly the right thing.</p></details>
+</div>
+</article>

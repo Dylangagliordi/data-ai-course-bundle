@@ -1,0 +1,153 @@
+<article class="module" id="m1-6a" data-ch="1" data-t="Time series from zero: stationarity, ACF, and ARIMA">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Time series from zero: stationarity, ACF, and ARIMA</h1>
+<p class="needs">Needs: <a href="#m1-5a">1.5a</a>, <a href="#m1-0b">1.0b</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain what makes time series data different from regular tabular data, and why that breaks standard methods.</li>
+<li>Define stationarity and test for it using the ADF test.</li>
+<li>Read an ACF and PACF plot to identify ARIMA orders.</li>
+<li>Build, fit, and forecast with ARIMA and SARIMA in Python.</li>
+</ul></div>
+<p>Imagine you have 365 rows in a dataset, one per day, recording the closing price of a stock. At first glance it looks like any other spreadsheet: rows and columns. But this data has a hidden structure that breaks every method you've learned so far: <b>the rows are not independent of each other</b>. Yesterday's price directly influences today's price. The assumption of independence — the foundation of t-tests, regression, and chi-square — is violated by design.</p>
+<p>Time series analysis is the branch of statistics built specifically for data where order matters and the past predicts the future.</p>
+<h2>What makes time series different</h2>
+<div class="math">Regular tabular data:  Row 503 tells you nothing about row 504. The rows are exchangeable.
+                       Shuffling the rows doesn't change what the data means.
+
+Time series data:      Row 503 is yesterday. Row 504 is today. Yesterday's value
+                       directly predicts today's value. Shuffling destroys the meaning.
+
+Consequences:
+  - Standard regression assumes independent errors; time series errors are autocorrelated
+    (each error is correlated with the previous error)
+  - Standard t-tests on time-series means give false significance
+  - You can't do a random train/test split; you must split on time (train on past, test on future)</div>
+<h2>Stationarity: the core concept</h2>
+<p>Almost every time series model assumes the data is <b>stationary</b>. This is the single most important concept to understand before anything else.</p>
+<div class="math">A time series is stationary if its statistical properties don't change over time:
+
+  1. Constant mean (no upward or downward trend)
+  2. Constant variance (not getting more or less volatile over time)
+  3. No seasonality (no repeating patterns at fixed intervals)
+
+Stationary:     Random noise around a flat line. Mean = 0, variance = 1, always.
+Non-stationary: Stock prices (they drift up over time — mean changes).
+                Ice cream sales (spikes every summer — seasonal pattern).
+                Crypto prices 2020–2021 (variance exploded — non-constant variance).</div>
+<div class="box analogy"><b>Analogy: Why stationarity matters</b><p>Imagine trying to predict tomorrow's weather if the climate itself was randomly changing every day — not just day-to-day variation, but the underlying rules of weather changing. You couldn't build a model, because the patterns you learned from last year no longer apply. Stationarity is the assumption that the "rules" of the series are stable. Models trained on stationary data can be applied to future time points.</p></div>
+<h2>Testing for stationarity: the ADF test</h2>
+<div class="math">Augmented Dickey-Fuller (ADF) test:
+  H₀: the series has a unit root (is non-stationary — has a trend or random walk)
+  H₁: the series is stationary
+
+  p &lt; 0.05 → reject H₀ → series IS stationary (counterintuitive direction — remember it!)
+  p &gt; 0.05 → fail to reject H₀ → series is NON-stationary → you need to transform it
+
+Python:
+  from statsmodels.tsa.stattools import adfuller
+  result = adfuller(df['price'])
+  print(f'ADF statistic: {result[0]:.3f}')
+  print(f'p-value: {result[1]:.4f}')</div>
+<h2>Making non-stationary data stationary: differencing</h2>
+<div class="math">Differencing: instead of modeling the raw value, model the CHANGE between periods
+
+  First difference:  Δy_t = y_t - y_{t-1}  (today minus yesterday)
+  Example: stock prices are non-stationary, but daily RETURNS (Δprice/price) usually are.
+
+  If first difference is still non-stationary: take the second difference
+  Δ²y_t = Δy_t - Δy_{t-1}
+
+Log transformation before differencing: if variance grows over time (heteroscedastic),
+  take log(y) first, then difference. This stabilizes variance AND removes trend.
+  ln(y_t) - ln(y_{t-1}) = ln(y_t / y_{t-1}) ≈ percentage change
+
+Python:
+  df['price_diff'] = df['price'].diff()          # first difference
+  df['log_return'] = np.log(df['price']).diff()  # log-differenced</div>
+<h2>Autocorrelation: how the past predicts the future</h2>
+<div class="math">Autocorrelation at lag k = correlation of the series with itself, shifted k periods
+
+  Lag 1: correlation between y_t and y_{t-1} (today vs. yesterday)
+  Lag 7: correlation between y_t and y_{t-7} (today vs. same day last week)
+  Lag 52: correlation between y_t and y_{t-52} (this week vs. this week last year)
+
+ACF plot (Autocorrelation Function): shows autocorrelation at every lag
+  - Bars inside the shaded band: not statistically significant (just noise)
+  - Bars outside the band: real autocorrelation at that lag
+
+PACF plot (Partial Autocorrelation Function): shows the DIRECT correlation at each lag,
+  removing the influence of intervening lags
+  - Lag 2 PACF = correlation of y_t and y_{t-2}, after removing the effect of lag 1
+
+Python:
+  from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+  fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+  plot_acf(df['price_diff'].dropna(), ax=axes[0], lags=30)
+  plot_pacf(df['price_diff'].dropna(), ax=axes[1], lags=30)
+  plt.tight_layout()</div>
+<h2>ARIMA: the core forecasting model</h2>
+<p>ARIMA stands for AutoRegressive Integrated Moving Average. Each word is a component:</p>
+<div class="math">AR(p) — AutoRegressive: today's value is a weighted sum of the last p values
+  y_t = φ₁ y_{t-1} + φ₂ y_{t-2} + ... + φ_p y_{t-p} + ε_t
+  How to find p: look at the PACF plot — p = number of significant spikes
+
+I(d) — Integrated: number of times we differenced to achieve stationarity
+  d = 0: data was already stationary
+  d = 1: one round of differencing (most common)
+  d = 2: two rounds (rare)
+
+MA(q) — Moving Average: today's value depends on the last q FORECAST ERRORS (not the values)
+  y_t = ε_t + θ₁ ε_{t-1} + θ₂ ε_{t-2} + ... + θ_q ε_{t-q}
+  How to find q: look at the ACF plot — q = number of significant spikes
+
+Putting it together: ARIMA(p, d, q)
+  ARIMA(1, 1, 1): one AR term, once differenced, one MA term
+  ARIMA(0, 1, 0): random walk (yesterday's value is the best prediction for today)
+
+Python:
+  from statsmodels.tsa.arima.model import ARIMA
+  model = ARIMA(df['price'], order=(1, 1, 1))
+  result = model.fit()
+  print(result.summary())
+  forecast = result.forecast(steps=30)  # predict 30 periods ahead</div>
+<h2>Choosing p, d, q automatically</h2>
+<div class="math">Manual approach: plot ACF (find q) + PACF (find p) on the differenced series
+
+Automatic approach: use AIC/BIC to compare models
+  AIC = -2 × log-likelihood + 2k   (k = number of parameters)
+  BIC = -2 × log-likelihood + k×ln(n)
+  Lower AIC/BIC = better model (balances fit vs. complexity)
+
+  from pmdarima import auto_arima
+  model = auto_arima(df['price'], seasonal=False, stepwise=True, information_criterion='aic')
+  print(model.summary())</div>
+<h2>SARIMA: adding seasonality</h2>
+<div class="math">SARIMA(p, d, q)(P, D, Q)[m]:
+  The first (p, d, q) handles short-term autocorrelation (same as ARIMA)
+  The second (P, D, Q) handles the SEASONAL pattern
+  m = seasonal period (m=12 for monthly data with yearly seasonality; m=7 for daily with weekly)
+
+Example: monthly ice cream sales
+  SARIMA(1, 1, 1)(1, 1, 1)[12]
+  Regular: account for month-to-month correlation
+  Seasonal: account for the yearly summer spike (lag 12 autocorrelation)
+
+  model = auto_arima(df['sales'], seasonal=True, m=12)</div>
+<h2>Evaluating forecast accuracy</h2>
+<div class="math">Time-series train/test split: ALWAYS split on time, not randomly
+  train = df[df['date'] &lt; '2024-01-01']
+  test  = df[df['date'] &gt;= '2024-01-01']
+
+Metrics:
+  MAE  = mean(|actual - predicted|)      — average absolute error (interpretable units)
+  RMSE = sqrt(mean((actual-predicted)²)) — penalizes large errors more
+  MAPE = mean(|actual-predicted|/actual) — percentage error (scale-independent)
+
+Baseline to beat: naïve forecast (predict tomorrow = today's value)
+  If your ARIMA barely beats the naïve forecast, the data may not be predictable.</div>
+<div class="box p4"><b>Connection → your Presentation 3 (stock forecasting)</b><p>Your Presentation 3 was a time series forecasting project on a stock. The workflow is: (1) plot the price series — is it stationary? (2) run ADF test — almost certainly non-stationary for a stock. (3) first-difference or log-difference. (4) plot ACF/PACF to find p and q. (5) fit ARIMA, compare models by AIC, (6) forecast, evaluate on a held-out period using RMSE. The connection to regression: OLS on time-series data without differencing is a spurious regression — it shows high R² just because both series are trending, not because X actually predicts Y.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your ADF test on a stock price series returns p = 0.73. What do you do next?</summary><p>Fail to reject H₀ — the series is non-stationary. Take the first difference (today's price minus yesterday's price, or log return). Then re-run the ADF test on the differenced series. If p &lt; 0.05 on the differenced series, your ARIMA will use d=1.</p></details>
+<details><summary>Your ACF plot of the differenced series shows significant spikes at lags 1 and 2, then cuts off. Your PACF shows a gradual decay. What ARIMA order does this suggest?</summary><p>ACF cuts off at lag 2 → MA(2), so q=2. PACF decays gradually → AR component. The cut-off in ACF is the signature of a pure MA process. Try ARIMA(0, 1, 2) first, then compare AIC with ARIMA(1, 1, 2) and ARIMA(1, 1, 1) using auto_arima.</p></details>
+</div>
+</article>

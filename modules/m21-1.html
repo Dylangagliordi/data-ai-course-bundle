@@ -1,0 +1,81 @@
+<article class="module" id="m21-1" data-ch="21" data-t="The 7-phase analytics process">
+<p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>The 7-phase analytics process</h1>
+<p class="needs">Needs: <a href="#m8-1">The full pipeline</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>List the seven phases of an analytics project</li><li>Locate any task within them</li></ul></div>
+<p>Every analytics project, regardless of tools or domain, follows the same fundamental structure. Internalizing this framework means you'll never be "lost" on a project — you'll always know exactly what phase you're in and what comes next.</p>
+
+<h3>Business Question → Analytical Question</h3>
+<p>The vaguest and most important phase. The business question ("why are maintenance costs rising?") must be translated into a precise analytical question ("does the age of compressor units predict unplanned maintenance spend in the following quarter?").</p>
+<ul>
+<li><strong>Output:</strong> A written problem statement with specific, testable hypotheses</li>
+<li><strong>Success criterion defined BEFORE you look at the data</strong> — otherwise you'll always find "significance"</li>
+<li><strong>Stakeholder alignment:</strong> Confirm that answering your analytical question actually answers their business question</li>
+</ul>
+<div class="box trap"><b>Common Mistake</b><p>Starting with the data: "Let me see what's in here and find something interesting." This is exploratory and fine for discovery, but doesn't produce actionable business answers.</p></div>
+
+<h3>Get the Data</h3>
+<p>Identify, access, and document all data sources. SQL queries, API pulls, file exports, manual entry. This phase is usually 30–50% of total project time in real analytics work.</p>
+<ul>
+<li>Document source, date range, granularity, known issues for EVERY dataset you touch</li>
+<li>Never overwrite raw data — save it as-is and work from copies</li>
+<li>Get a data dictionary if one exists; create one if it doesn't</li>
+</ul>
+
+<h3>Know Your Data Before Modeling</h3>
+<p>Shape, dtypes, missingness, distributions, outliers, correlations. No model should run until you can describe the data in plain English. EDA findings often redirect the entire project.</p>
+<pre><code># EDA minimum checklist:
+df.shape, df.dtypes, df.info()          # shape and types
+df.describe()                            # numeric summaries
+df.isnull().sum() / len(df) * 100       # missingness %
+df.duplicated().sum()                    # duplicate rows
+df[col].value_counts(normalize=True)    # categorical distributions
+df.hist(bins=30, figsize=(12,8))        # all numeric distributions
+sns.heatmap(df.corr(), annot=True)      # correlation matrix</code></pre>
+
+<h3>Clean, Engineer, Transform</h3>
+<p>Handle missing values, fix dtypes, remove or cap outliers, engineer features, encode categoricals, scale numerics. Document every decision — especially imputation choices, as they affect results.</p>
+<ul>
+<li>Missing values: drop if &lt;5% of rows; impute with mean/median/mode if MAR; flag and model MNAR as a feature</li>
+<li>Outliers: cap at 1.5×IQR OR 3σ; don't delete unless confirmed data error</li>
+<li>Feature engineering: age = today − install_date; utilization = actual_flow / capacity</li>
+</ul>
+
+<h3>Fit, Tune, Evaluate</h3>
+<p>Choose model(s) appropriate for the question type. Always establish a baseline (mean prediction, majority class). Split train/test first, then tune on cross-validated train set, evaluate once on held-out test.</p>
+
+<p>
+<strong>Question type → model family:</strong><br/>
+      Predict a number → Regression<br/>
+      Predict a category → Classification<br/>
+      Find groups in unlabeled data → Clustering<br/>
+      Predict next value in sequence → Time Series<br/>
+      Find patterns in text → NLP<br/>
+      Understand relationships → EDA + Stats
+    </p>
+<p>
+<strong>Baseline models (always build first):</strong><br/>
+      Regression baseline: predict mean of train set for all<br/>
+      Classification baseline: predict majority class always<br/>
+      Time series baseline: naive (predict last value)<br/>
+      NLP baseline: TF-IDF + LogReg<br/>
+      If your model can't beat the baseline → check your data
+    </p>
+
+<h3>Results → Decisions</h3>
+<p>The analysis only has value if the decision-maker can act on it. Translate statistical outputs into plain business language. Every chart needs a title that is a conclusion, not a description.</p>
+<ul>
+<li>❌ Bad chart title: "Maintenance Costs by Station, 2022–2024"</li>
+<li>✅ Good chart title: "Station 7 and 14 account for 61% of unplanned maintenance spend"</li>
+<li>Lead with the answer; support with the evidence; end with the recommendation</li>
+</ul>
+
+<h3>Models Degrade Over Time</h3>
+<p>Data distributions shift. Business contexts change. Models trained 2 years ago are trained on 2-year-old patterns. For anything deployed in production, build monitoring from day one.</p>
+<ul>
+<li>Track prediction error over time — rising error = distribution shift</li>
+<li>Set a retraining cadence (monthly for most operational models)</li>
+<li>Keep a held-out test set you never train on, to test for new patterns</li>
+</ul>
+<div class="box p4"><b>Connection → <a href="#m8-1">The full pipeline</a></b><p>The pipeline is the modelling part of these phases.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Name the phases.</summary><p>Define the question, collect data, clean, explore, model, communicate, and monitor or act.</p></details><details><summary>Which phase is most often skipped and costs the most?</summary><p>Defining the question; a wrong question makes every later step wasted.</p></details></div>
+</article>

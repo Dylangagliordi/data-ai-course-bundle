@@ -1,0 +1,45 @@
+<article class="module" id="m14-2" data-ch="14" data-t="Real-World Examples by Data Pattern">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Real-World Examples by Data Pattern</h1>
+<p class="needs">Needs: <a href="#m14-1">Linear vs Non-Linear Data Shape</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Match common real-world data patterns to a model</li><li>Explain why the match works</li></ul></div>
+<p>Matching data patterns to the right model in practice</p>
+
+<h3>Pattern 1: Strictly Proportional → Linear Regression</h3>
+<p>When the relationship is governed by a fixed, proportional rule — double the input, double the output — your data is fundamentally linear.</p>
+<div class="box analogy">
+<b>Factory/Logistics:</b> Total shipping weight = number of items × 0.5 lbs per item. Each additional item always adds exactly 0.5 lbs. The relationship is a perfect straight line. A complex model here would be overkill — a simple linear equation captures the exact truth.<br/><br/>
+<strong>Construction Base Pricing:</strong> Warehouse cost = square footage × $150 per sq ft. The math is y = 150x. No bends, no thresholds, no interaction effects.
+  </div>
+<p>Why linear regression: You don't want an algorithm guessing or creating choppy threshold effects in a relationship that is genuinely smooth and proportional. The simple equation captures it perfectly.</p>
+
+<h3>Pattern 2: Thresholds and Conditional Logic → Random Forest</h3>
+<p>When behavior changes abruptly at certain values, or when multiple variables interact to produce the outcome, Random Forest excels.</p>
+<div class="box analogy">
+<b>Credit Risk:</b> Predicting loan default. Income matters — but only if credit score is above 600. Below 600, the applicant is high risk regardless of income. A linear model can't represent this threshold — it would just draw a straight line from high-income → low-risk. A Random Forest naturally splits the data at "credit score = 600" and treats the two regions completely independently.<br/><br/>
+<strong>Customer Churn:</strong> Predicting if a user cancels their subscription. A 50-year-old who cancels in the first 3 days behaves very differently from a 20-year-old doing the same thing. The age × days combination creates the signal — not either variable alone. Random Forest handles interaction effects like this automatically.
+  </div>
+
+<h3>Pattern 3: Smooth Curves and Diminishing Returns → Polynomial / Log Regression</h3>
+<p>Some data doesn't have sharp jumps like a Random Forest handles, but it also isn't a straight line. It bends smoothly — like exponential growth, or an inverted-U peak.</p>
+<div class="box trap">
+<b>Disease Spread:</b> In the early days of an outbreak, case counts don't increase by 50 people per day (linear) — they double every day (exponential). The curve bends upward at an accelerating rate. A straight line would completely miss this.<br/><br/>
+<strong>Crop Yield vs. Water:</strong> Too little water → plant dies (low yield). The right amount → plant thrives (peak yield). Too much water → drowns the plant (yield drops). This forms an upside-down U-shape — a quadratic curve (y = -ax² + bx + c). A linear model would miss the peak. A Random Forest would model the smooth curve as jagged stairs.
+  </div>
+<p><strong>Why not Random Forest here:</strong> A Random Forest represents smooth curves as a series of choppy rectangular steps. When the curve is genuinely smooth (no sharp jumps), a polynomial or log model gives a cleaner, more accurate fit.</p>
+
+<h3>Pattern 4: Messy, Mixed, Real-World Data → Random Forest Default</h3>
+<p>When your data has missing values, unscaled features, mixed numeric and categorical columns, correlated predictors, or outliers — and you don't have a strong prior about its shape — Random Forest is a reliable starting point.</p>
+<div class="box analogy"><b>E-commerce Sales Forecasting:</b> You have columns for product category (categorical), price ($12 to $5,000, unscaled), customer age, region, number of prior purchases, and whether the item was on sale. The features have wildly different scales, the categories are nominal, and there are missing ages. Random Forest handles all of this without manual preprocessing. Linear Regression would require you to manually encode categories, impute missing values, and standardize scales first.</div>
+
+<h3>Summary: Data Pattern → Model Matching</h3>
+<div class="tbl"><table>
+<tr><th>Data Pattern</th><th>Visual Shape</th><th>Best Model</th><th>Reason</th></tr>
+<tr><td>Strictly proportional</td><td>Straight line</td><td>Linear Regression</td><td>The world is genuinely flat — no need for complexity</td></tr>
+<tr><td>Conditional thresholds</td><td>Steps / if-then jumps</td><td>Random Forest</td><td>Trees naturally split data at thresholds</td></tr>
+<tr><td>Smooth curves</td><td>Bending arc, U-shape</td><td>Polynomial / Log</td><td>Smooth curve needs smooth math, not rectangular steps</td></tr>
+<tr><td>Messy, mixed real-world</td><td>Scattered, mixed types</td><td>Random Forest</td><td>Handles outliers, missing data, unscaled features out of the box</td></tr>
+<tr><td>Interaction effects</td><td>Depends on combinations</td><td>Random Forest</td><td>Trees capture "If A and B, then C" automatically</td></tr>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m14-1">Linear vs Non-Linear Data Shape</a></b><p>Extends the shape idea to named real-world patterns.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Pricing is strictly proportional to quantity. Which model?</summary><p>Linear regression: the rule is a straight line through the origin.</p></details><details><summary>Outcome jumps at thresholds (for example tax brackets). Which model?</summary><p>A tree model: it splits on thresholds naturally.</p></details></div>
+</article>

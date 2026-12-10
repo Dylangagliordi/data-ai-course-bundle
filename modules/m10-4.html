@@ -1,0 +1,45 @@
+<article class="module" id="m10-4" data-ch="10" data-t="n8n: The Automation Engine That Gives You Superpowers">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>n8n: The Automation Engine That Gives You Superpowers</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain what n8n is and how it differs from Zapier</li>
+<li>Trace n8n's history from 2018 open-source to 2025 $2.5B valuation</li>
+<li>Identify the four key advantages that make n8n the agency standard</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-3">Module 10.3</a></p>
+<h2>What n8n is</h2>
+<p><b>n8n</b> (pronounced "n-eight-n", short for "nodemation") is a workflow automation platform you can self-host. It is the execution engine for the AI Logic and Action layers of your agency stack. You build workflows by connecting nodes on a visual canvas — each node is an integration with an external service or an operation on data. n8n has 400+ native integrations, plus an HTTP Request node that connects to anything with an API.</p>
+<h2>How it got here: a brief history</h2>
+<div class="math">
+<p><b>2018</b> — Jan Oberhauser, a German developer, open-sources n8n because he is frustrated by Zapier's per-task pricing and lack of self-hosting. Builds it in a weekend as a weekend project.</p>
+<p><b>2020</b> — n8n adopts the <b>fair-code license</b>: open source with one restriction — you cannot build a competing hosted SaaS product without a commercial license. Free forever for self-hosted use. This is the license structure that makes the agency model work: free for you, can't be turned against you.</p>
+<p><b>2022</b> — $12M Series A. The "no-code automation" wave is building.</p>
+<p><b>2024</b> — AI Agent nodes ship. n8n becomes a full agentic workflow platform, not just a data-pipe connector. This is the moment it becomes the agency standard.</p>
+<p><b>October 2025</b> — $60M Series C at a <b>$2.5 billion valuation</b>. 60,000+ active instances running globally. The platform is now enterprise-grade infrastructure.</p>
+</div>
+<h2>n8n vs. Zapier: the four differences that matter for agencies</h2>
+<div class="tbl"><table>
+<tr><th>Feature</th><th>n8n (self-hosted)</th><th>Zapier</th></tr>
+<tr><td>Self-host</td><td>✅ Yes — runs on your VPS</td><td>❌ No — always their cloud</td></tr>
+<tr><td>Native AI agents</td><td>✅ AI Agent node (2024)</td><td>❌ Requires workarounds</td></tr>
+<tr><td>White-label</td><td>✅ Your domain, your brand</td><td>❌ Zapier's brand is visible</td></tr>
+<tr><td>HIPAA path</td><td>✅ Via self-hosting (you own the data)</td><td>❌ No BAA available on standard plans</td></tr>
+<tr><td>Per-task cost</td><td>$0 (you pay VPS ~$30/mo)</td><td>$0.01–$0.10+ per task</td></tr>
+<tr><td>Execution limit</td><td>Unlimited (CPU-bound only)</td><td>Tiered by plan</td></tr>
+</table></div>
+<h2>What the numbers look like in practice</h2>
+<div class="math">
+<p>A med spa client runs 500 lead qualification workflows per month. Each workflow calls an AI Agent node (1 AI call) and sends an SMS (1 Twilio API call).</p>
+<p><b>On Zapier:</b> 500 tasks × $0.05/task = $25/month in platform fees <i>per client</i>. At 10 clients: $250/mo you pay to Zapier out of your retainer.</p>
+<p><b>On n8n self-hosted:</b> $0/month in platform fees. You pay for the VPS ($30/mo for all clients) and Twilio SMS (~$0.0079/SMS). At 10 clients with 500 leads each: 5,000 × $0.0079 = $39.50/mo in Twilio costs.</p>
+<p><b>Savings:</b> $250 (Zapier) vs $70 (n8n + Twilio) = $180/mo saved at 10 clients. At 50 clients: $900/mo in savings, every month, forever.</p>
+</div>
+<div class="box trap"><b>Trap: n8n Cloud is not the agency solution</b>
+<p>n8n offers a hosted cloud product at n8n.cloud. For agencies, this is the wrong choice: it has per-execution pricing, it cannot hold a Business Associate Agreement for HIPAA at the standard tier, and it destroys your margin advantage. The agency model requires self-hosted n8n on a VPS you control. See <a href="#m10-5">Module 10.5</a> for how Docker makes this trivially easy to deploy.</p></div>
+<div class="box p4"><b>Connection → Module 10.1 (Agency Model)</b>
+<p>n8n is the execution engine for all three layers of the agency model simultaneously: it receives Triggers (webhooks hit your n8n URL), it hosts the AI Logic layer (AI Agent nodes), and it fires Actions (HTTP requests, Twilio, GHL, Google Sheets, etc.). When clients ask what software you use, the honest answer is: "A self-hosted automation engine with AI built in." That is n8n.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why does the fair-code license matter for agencies specifically? What would happen if n8n used a fully open-source MIT license?</summary><p>The fair-code license prevents a competitor (or n8n's own company) from taking the open-source code and building a competing hosted SaaS that undercuts your agency pricing. With MIT, anyone could clone n8n and offer "n8n for free" as a hosted product, destroying the market. Fair-code gives you free self-hosting rights while protecting the ecosystem from this dynamic. It is the reason the platform is simultaneously free for agencies and viable as a $2.5B company.</p></details>
+<details><summary>A potential client says: "We already use Zapier for our automations. Why would we switch to your n8n-based system?" Give two concrete, numbers-based answers.</summary><p>(1) Cost: At 500 workflow runs/month on Zapier, you are paying ~$25/month in platform fees — forever. On our self-hosted system, the per-execution cost is $0. That savings compounds monthly. (2) AI Agent capability: Zapier cannot natively run AI Agent nodes that read context, make decisions, and generate personalized outputs. Our system uses n8n's AI Agent nodes, which handle variation and generate personalized responses — not just rule-based routing.</p></details>
+</div>
+</article>

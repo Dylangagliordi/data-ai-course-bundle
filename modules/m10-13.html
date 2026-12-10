@@ -1,0 +1,88 @@
+<article class="module" id="m10-13" data-ch="10" data-t="Plugging an AI agent into a client's existing systems">
+<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<h1>Plugging an AI agent into a client's existing systems: webhooks, OAuth and API keys</h1>
+<p class="needs">Needs: <a href="#m1-0e">1.0e (ETL and data roles)</a>, <a href="#m10-12b">10.12b (the medspa booking specialist)</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Name the three pipes every receptionist or speed-to-lead system is made of, and say what flows through each.</li>
+<li>Explain a webhook, OAuth, and an API key in plain terms, and choose among the three integration tiers for a given client tool.</li>
+<li>Decide what runs on the builder's infrastructure and what lives in the client's own sub-account, and why.</li>
+<li>Apply the "least intrusive" rule to pick the smallest possible foothold in a client's business.</li>
+</ul></div>
+<p>Module <a href="#m10-12b">10.12b</a> ended with a medspa booking specialist: a model that handles reschedules and upsell conversations. A model alone books nothing. Someone has to connect it to the place leads arrive, the phone line, and the calendar the front desk already checks. This module is that connection work, which most tutorials skip because it is client onboarding and API wiring, not prompt writing.</p>
+
+<h2>Three pipes</h2>
+<div class="math">PIPE 1  lead trigger        where a request arrives        phone call, web form, Meta lead ad
+PIPE 2  orchestration      the logic in the middle        n8n / Make + an LLM + tools
+PIPE 3  calendar / CRM     where the result must land     Google Calendar, Housecall Pro, Jane App, GoHighLevel
+
+Data direction:   Pipe 1 --(lead data OUT of their system)--&gt; Pipe 2 --(booking INTO their system)--&gt; Pipe 3</div>
+<p>You have seen this shape before. It is the Extract, Transform, Load pattern from Module <a href="#m1-0e">1.0e</a>, running on a single lead instead of a nightly table: Pipe 1 extracts, the orchestrator transforms (reads the message, decides, writes a reply), and Pipe 3 loads. The difference is latency: a nightly job can take an hour, a lead should be answered in seconds.</p>
+
+<h2>The onboarding call: four things to collect</h2>
+<p>Right after a client signs, a 30 to 45 minute screen-share call collects access live, rather than a week of emailed passwords. Four items:</p>
+<div class="tbl"><table>
+<tr><th>Item</th><th>What you need</th><th>Why</th></tr>
+<tr><td>Lead source</td><td>Meta Ads Manager, Google Local Services Ads, or website form access (WordPress, Webflow, Wix)</td><td>Pipe 1: you must know the exact second a lead arrives</td></tr>
+<tr><td>Phone system</td><td>Their existing number (RingCentral, OpenPhone, a carrier line) or permission to buy a new local number</td><td>Call routing and the SMS sender identity</td></tr>
+<tr><td>Calendar / CRM</td><td>Admin access to the booking tool</td><td>Pipe 3: read open slots, write bookings</td></tr>
+<tr><td>Knowledge base</td><td>Pricing sheet, service-area zip codes, hours, FAQs, intake rules ("no mobile homes", "$50 deposit for consults")</td><td>The only facts the agent is allowed to state</td></tr>
+</table></div>
+<p>The fourth item is the one people underrate. It is the agent's whole world: anything not in it is a guess, and Module <a href="#m10-14">10.14</a> shows how to test for that.</p>
+
+<h2>Three words you need: webhook, OAuth, API key</h2>
+<div class="box analogy"><b>Analogy: doorbell, valet key, house key</b>
+<p>A <b>webhook</b> is a doorbell: the client's system rings your URL the instant something happens, so you never have to keep asking. <b>OAuth</b> is a valet key: the client clicks "Allow" on a standard sign-in pop-up and gives your workflow limited permission to act, without ever handing you a password, and they can revoke it later. An <b>API key</b> is a house key copied for you: the client generates a long secret string in their settings and you paste it in; whoever holds the string can use the door, so it must be stored like a password.</p></div>
+<p>In data terms: a webhook is a push (the source sends a small JSON packet with name, phone and request the moment a form is submitted), whereas the pull alternative, asking "any new leads?" every minute, is polling (Module <a href="#m10-15">10.15</a>). Push is faster and cheaper, which is why you set it up wherever the tool allows.</p>
+
+<h2>Pipe 1: getting leads out</h2>
+<div class="tbl"><table>
+<tr><th>Lead source</th><th>How you hook in</th></tr>
+<tr><td>Website form (WordPress, Wix, Webflow, GoHighLevel)</td><td>Form settings have a Webhooks tab. Create a URL in your orchestrator, paste it there, save. Every Submit now sends a JSON packet to you. No website rebuild.</td></tr>
+<tr><td>Facebook / Instagram lead ads</td><td>The client adds you as a partner in Meta Business Suite. In the orchestrator you add a lead-ads trigger, sign in through the standard OAuth pop-up, and pick their page and form from a dropdown.</td></tr>
+<tr><td>Incoming calls on their existing number</td><td>Do not port the number. Buy a separate number for the agent, and have the client turn on conditional call forwarding (the paste cites a dial code of <code>*71</code> plus the new number; codes vary by carrier and VoIP dashboard, so check theirs). If the desk does not answer in about 3 rings, the call forwards to the agent.</td></tr>
+</table></div>
+
+<h2>Pipe 3: putting bookings in, in three tiers</h2>
+<div class="tbl"><table>
+<tr><th>Tier</th><th>When</th><th>What you do</th></tr>
+<tr><td><b>A. Native OAuth</b></td><td>Google Calendar, Calendly, HubSpot, GoHighLevel</td><td>Send an auth link, client clicks Allow, the built-in node can now read and write appointments. Two clicks.</td></tr>
+<tr><td><b>B. API key / bearer token</b></td><td>Housecall Pro, Jobber, Jane App</td><td>Client generates a key under Settings &rarr; Integrations &rarr; API. You paste it into an HTTP request node, then read the vendor's docs for two endpoints: one that lists open slots (the paste calls it <code>GET /availability</code>) and one that creates a booking (<code>POST /appointments</code>). Real endpoint names differ by vendor.</td></tr>
+<tr><td><b>C. Closed garden</b></td><td>Heavy enterprise or medical software that locks its API behind partner approval</td><td>Workaround 1, <b>calendar overlay</b>: the client's staff sync their locked system to Google or Outlook Calendar; the agent reads and books on that calendar, and it flows to the dispatch board. Workaround 2, <b>email parsing</b>: auto-forward the software's new-lead alert emails to a parser trigger.</td></tr>
+</table></div>
+<div class="math">Worked pick:  Plumber on Housecall Pro  -&gt;  Tier B (API key, 2 endpoints)
+              Med spa on Jane App       -&gt;  Tier B
+              Dentist on locked EHR     -&gt;  Tier C (calendar overlay)
+              Solo coach on Calendly    -&gt;  Tier A (2 clicks)</div>
+<div class="box trap"><b>Trap: Tier C is a delayed mirror, not a live system</b>
+<p>A calendar overlay depends on a sync job between two products. If the sync runs every 15 minutes, the agent can offer a slot that was taken 10 minutes ago. This is the same stale-data problem as scoring today's rows with last week's table. Ask how often the sync runs, and re-check the slot at booking time (Module <a href="#m10-14">10.14</a>).</p></div>
+
+<h2>Who owns what</h2>
+<div class="tbl"><table>
+<tr><th>Lives on the builder's side (centralized)</th><th>Lives in the client's sub-account (isolated)</th></tr>
+<tr><td>The orchestrator (n8n), voice platform account, and model API keys. A master workflow template that you duplicate per client, swapping in their prompt and keys.</td><td>The phone numbers, SMS brand registration and call recordings, set up as a sub-account under your main telephony account so that the legal registration and recordings belong to the client's business.</td></tr>
+</table></div>
+<p>The split mirrors a rule you already know from modeling: keep the reusable part (the template, like a fitted pipeline in Module <a href="#m1-5h">1.5h</a>) separate from the per-client part (the fitted numbers). Duplicating the template and swapping the knowledge base is the agency version of re-fitting the same pipeline on a new dataset.</p>
+
+<h2>The least-intrusive rule</h2>
+<p>The goal is the smallest footprint on the client's day. Five habits keep it that way:</p>
+<div class="tbl"><table>
+<tr><th>Habit</th><th>Instead of</th></tr>
+<tr><td>Zero software migration: read and write the tool they already use</td><td>Moving them to your CRM</td></tr>
+<tr><td>Overflow and after-hours first: the agent answers only missed calls or evenings</td><td>Taking over the main line on day one</td></tr>
+<tr><td>Parallel capture: attach a webhook to the existing form</td><td>Rebuilding their website forms</td></tr>
+<tr><td>Human escalation: an angry caller, an emergency, or a custom quote goes to a person</td><td>Letting the agent improvise</td></tr>
+<tr><td>Daily digest: a 6 PM text or email summary and bookings placed in their existing calendar</td><td>A new dashboard to log into</td></tr>
+</table></div>
+<p>This is a technical decision as much as a sales one. Every extra system you ask them to adopt is one more integration to break and one more place their staff will not look. The smaller the surface you touch, the fewer pipes can fail. It is also the pitch: "we do not change your number, software or routine; we catch missed leads and drop booked jobs on your calendar."</p>
+<div class="box trap"><b>Trap: speed is not permission</b>
+<p>Texting a lead within seconds works because they just asked for a quote. Messaging people who never gave their number for that purpose is a different matter. US carrier and telemarketing rules expect clear consent and a working STOP reply, and voice agents may need to disclose that they are automated in some places. Confirm the client's consent wording and local rules before launch; this module is not legal advice.</p></div>
+
+<div class="box p4"><b>Connection &rarr; the booking specialist from 10.12b, and Presentation 4</b>
+<p>The medspa specialist you tuned in 10.12b needs exactly these pipes to matter: leads in through a webhook, bookings out through Tier A or B. And the same logic you used in Presentation 4 applies: before any model can score a job posting, the data has to be extracted from somewhere (Module <a href="#m1-0e">1.0e</a>); here the "dataset" is a stream of one lead at a time, and the cost of a broken pipe is a missed customer, not a failed notebook cell.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>In one sentence each, what are a webhook, OAuth and an API key, and which one needs you to store a secret safely?</summary><p>A webhook is a URL the client's system calls the moment an event happens. OAuth is a sign-in pop-up where the client grants limited, revocable access without sharing a password. An API key is a secret string the client generates and you paste in; it is the one you must store like a password, since anyone holding it can use it.</p></details>
+<details><summary>A dental office uses a locked-down patient system with no public API, and the owner will not switch software. How do you still get appointments onto their schedule, and what new risk does your solution add?</summary><p>Use a Tier C calendar overlay: the office syncs its system to Google or Outlook Calendar, the agent reads and books there, and the sync carries it to the main board. The new risk is staleness: if the sync lags, the agent may offer a slot that is already gone, so the booking step must re-check availability and handle a conflict.</p></details>
+<details><summary>A client wants the agent to answer every call starting tomorrow. Using the least-intrusive rule, what do you propose, and why is it also the better engineering choice?</summary><p>Start with missed calls and after-hours forwarding, plus human transfer for emergencies. Staff are not disrupted, the leads it catches were previously lost so the gain is clean to measure, and any bug only affects calls that would have gone unanswered anyway.</p></details>
+</div>
+</article>

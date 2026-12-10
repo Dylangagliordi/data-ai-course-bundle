@@ -1,0 +1,122 @@
+<article class="module" id="m1-5c" data-ch="1" data-t="Comparison tests: when and why">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Comparison tests: choosing and using every major test</h1>
+<p class="needs">Needs: <a href="#m1-5a">1.5a</a>, <a href="#m1-5b">1.5b</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Select the correct comparison test from: t-tests, ANOVA, Mann-Whitney, Kruskal-Wallis, chi-square, Fisher's exact, McNemar.</li>
+<li>State the specific assumptions of each and what to do when they're violated.</li>
+<li>Run each test in Python and interpret the output.</li>
+</ul></div>
+<p>The comparison tests cover one situation: <em>does this group differ from that group?</em> The right test depends on the data type, the number of groups, and whether observations are independent.</p>
+<h2>Group 1: Comparing numerical means — parametric (assume normality)</h2>
+<h3>One-sample t-test</h3>
+<div class="math">Question: Is my sample mean equal to some known benchmark?
+Example: Is the average salary in our dataset equal to the BLS published average of $82K?
+
+Assumptions:
+  - Data is roughly normally distributed (or n ≥ 30 for CLT)
+  - Observations are independent
+
+Formula: t = (x̄ - μ₀) / (s / √n)
+  x̄ = sample mean, μ₀ = benchmark, s = sample SD, n = sample size
+
+Python: from scipy import stats
+        stats.ttest_1samp(df['salary_max'], popmean=82000)</div>
+<h3>Independent samples t-test (Welch's)</h3>
+<div class="math">Question: Do two independent groups have different means?
+Example: Do remote postings pay more than in-person postings?
+
+Assumptions:
+  - Two independent groups (no overlap between samples)
+  - Roughly normal residuals, or n ≥ 30 per group
+  - Welch's version (default in scipy) does NOT require equal variance — always use Welch's
+
+Python: stats.ttest_ind(remote_salaries, inperson_salaries, equal_var=False)</div>
+<h3>Paired t-test</h3>
+<div class="math">Question: Do the same subjects differ across two conditions or time points?
+Example: Did a training program raise each employee's performance score?
+
+Assumptions:
+  - Each before-score is matched to its own after-score (not independent groups)
+  - Differences are roughly normal
+
+Python: stats.ttest_rel(before_scores, after_scores)
+Note: This is equivalent to a one-sample t-test on the DIFFERENCES (after - before).</div>
+<h3>One-way ANOVA</h3>
+<div class="math">Question: Do 3 or more independent groups have different means?
+Example: Do entry-level, mid-level, and senior postings differ in salary?
+
+Why not just run t-tests pairwise? Each test has a 5% false positive rate. With 3 groups:
+  3 pairwise tests → P(at least one false positive) ≈ 1 - 0.95³ ≈ 14%  [not 5%!]
+ANOVA controls this family-wise error rate.
+
+Assumptions:
+  - 3+ independent groups
+  - Roughly normal within each group, or large n
+  - Equal variance across groups (Levene's test: stats.levene(g1, g2, g3))
+
+Python: stats.f_oneway(entry_sal, mid_sal, senior_sal)
+Post-hoc (which pairs differ?): from statsmodels.stats.multicomp import pairwise_tukeyhsd</div>
+<h3>Two-way ANOVA and beyond</h3>
+<div class="math">Two-way ANOVA: tests two factors simultaneously + their INTERACTION
+Example: Does salary differ by seniority AND remote status, and does the seniority effect
+         differ between remote and in-person? (interaction term)
+
+Python: import statsmodels.formula.api as smf
+        model = smf.ols('salary ~ C(seniority) * C(remote)', data=df).fit()
+        import statsmodels.api as sm
+        sm.stats.anova_lm(model, typ=2)
+
+Repeated measures ANOVA: when the same subjects appear in multiple groups (pre/post/follow-up)
+  → Use mixed models (statsmodels MixedLM) instead; standard ANOVA assumes independence.</div>
+<h2>Group 2: Comparing groups — non-parametric (no normality assumption)</h2>
+<h3>Mann-Whitney U (Wilcoxon rank-sum)</h3>
+<div class="math">Question: Do two independent groups have different distributions? (rank-based)
+Use when: data is skewed, ordinal, or n is small and normality can't be assumed.
+
+What it tests: not means, but whether values in group 1 tend to be higher/lower than group 2.
+
+Python: stats.mannwhitneyu(group1, group2, alternative='two-sided')
+
+Effect size: rank-biserial correlation r = 1 - (2U)/(n1*n2), range -1 to 1</div>
+<h3>Wilcoxon signed-rank test</h3>
+<div class="math">Question: Do paired/matched observations differ? (non-parametric paired t-test)
+Use when: same subjects, two conditions, differences are not normally distributed.
+
+Python: stats.wilcoxon(before_scores, after_scores)</div>
+<h3>Kruskal-Wallis</h3>
+<div class="math">Question: Do 3+ independent groups differ? (non-parametric ANOVA)
+Use when: normality or equal-variance fails; ordinal outcome.
+
+Python: stats.kruskal(group1, group2, group3)
+Post-hoc: Dunn's test (from scikit_posthocs import posthoc_dunn)</div>
+<h2>Group 3: Comparing categorical proportions</h2>
+<h3>Chi-square test of independence</h3>
+<div class="math">Question: Are two categorical variables associated?
+Example: Is job type (remote/hybrid/in-person) independent of industry sector?
+
+Assumptions:
+  - Expected count in each cell ≥ 5 (if not, use Fisher's exact)
+  - Observations are independent
+
+Python: from scipy.stats import chi2_contingency
+        table = pd.crosstab(df['remote'], df['industry'])
+        chi2, p, dof, expected = chi2_contingency(table)
+
+Effect size: Cramér's V = sqrt(chi2 / (n * (min(rows,cols) - 1)))
+             V = 0.1 small, 0.3 medium, 0.5 large</div>
+<h3>Fisher's exact test</h3>
+<div class="math">Use when: 2x2 table, any expected cell count < 5, or small n.
+Python: stats.fisher_exact([[a, b], [c, d]])
+        Returns: odds ratio + p-value</div>
+<h3>McNemar's test</h3>
+<div class="math">Use when: paired categorical data (same subjects, two time points)
+Example: Did the same group of employers change their remote policy before vs. after a policy event?
+Python: from statsmodels.stats.contingency_tables import mcnemar
+        mcnemar(table, exact=True)</div>
+<div class="box p4"><b>Connection → your Presentation 4 analysis</b><p>The most natural comparison tests for your job-postings dataset: Mann-Whitney U (is remote salary different from in-person? — salary is right-skewed), Kruskal-Wallis (do salary distributions differ across industries?), and chi-square (is remote status associated with industry sector?). With n = 2,905, the CLT means parametric tests would work too — but non-parametric is the technically correct choice for right-skewed salary data.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>You want to test whether salaries differ across 5 industries. Why not run 10 pairwise t-tests?</summary><p>Family-wise error rate. With 10 tests at α = 0.05, you expect 10 × 0.05 = 0.5 false positives on average — and P(at least one false positive) ≈ 40%. Use Kruskal-Wallis (since salary is skewed), and if significant, follow up with Dunn's post-hoc test with Bonferroni correction to find which specific pairs differ.</p></details>
+<details><summary>A 2x2 contingency table has expected cell counts of 2, 3, 15, and 20. Which test: chi-square or Fisher's exact?</summary><p>Fisher's exact — two of the expected cell counts are below 5. Chi-square's approximation breaks down with small expected counts, producing unreliable p-values. Fisher's exact computes the exact probability and has no minimum cell-count requirement.</p></details>
+</div>
+</article>

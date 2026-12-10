@@ -1,0 +1,29 @@
+<article class="module" id="m1-6" data-ch="1" data-t="Lines and squared error">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Lines, slopes and squared error</h1>
+<p class="needs">Needs: <a href="#m1-2">1.2</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Read <code>y = b₀ + b₁x</code> and explain each part.</li><li>Compute a residual and a sum of squared errors.</li></ul></div>
+<h2>The equation of a line</h2>
+<div class="math">y = b₀ + b₁·x</div>
+<ul>
+<li><b>b₀, the intercept:</b> the value of y when x is 0. Where the line crosses the y-axis.</li>
+<li><b>b₁, the slope:</b> how much y changes when x goes up by 1. "Rise over run."</li>
+</ul>
+<p>Example: <code>salary = 60 + 6 · years</code> (in $K). An entry-level posting with 0 years is predicted at $60K. Each extra year of required experience adds $6K. A 5-year posting: 60 + 6 × 5 = $90K.</p>
+<h2>Residuals: how wrong a line is at one point</h2>
+<p>A <b>residual</b> is actual minus predicted. If a 5-year posting actually pays $100K, the residual is 100 − 90 = +10: the line under-predicted by $10K.</p>
+<div class="math">residual eᵢ = yᵢ − ŷᵢ         (ŷ, "y-hat", means "predicted y")</div>
+<h2>Sum of squared errors</h2>
+<p>To score a whole line, square every residual and add them up. That's the <b>SSE</b> (also: RSS, residual sum of squares). Lower is better.</p>
+<div class="tbl"><table>
+<tr><th class="n">years</th><th class="n">actual</th><th class="n">predicted (60 + 6x)</th><th class="n">residual</th><th class="n">squared</th></tr>
+<tr><td class="n">1</td><td class="n">64</td><td class="n">66</td><td class="n">−2</td><td class="n">4</td></tr>
+<tr><td class="n">3</td><td class="n">82</td><td class="n">78</td><td class="n">4</td><td class="n">16</td></tr>
+<tr><td class="n">5</td><td class="n">87</td><td class="n">90</td><td class="n">−3</td><td class="n">9</td></tr>
+<tr><th colspan="4">SSE</th><th class="n">29</th></tr>
+</table></div>
+<p>Why square instead of just adding? Positive and negative misses would cancel out, and squaring makes one big miss count more than several small ones. Regression's whole job, next chapter, is to find the b₀ and b₁ that make SSE as small as possible.</p>
+<div class="check"><b>Check yourself</b>
+<details><summary>For <code>y = 10 + 2x</code>, predict y at x = 7. If the actual is 20, what's the residual?</summary><p>Predicted 24. Residual 20 − 24 = −4 (the line over-predicted).</p></details>
+</div>
+</article>

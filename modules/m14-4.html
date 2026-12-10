@@ -1,0 +1,44 @@
+<article class="module" id="m14-4" data-ch="14" data-t="Random Forest Step 1: Bootstrapping">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Random Forest Step 1: Bootstrapping</h1>
+<p class="needs">Needs: <a href="#m1-6c">Bootstrap and resampling: inference without assumptions</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Describe bootstrap sampling and why trees get different data</li><li>Compute the share of unique rows in a bootstrap sample</li></ul></div>
+<p>The "random" in Random Forest starts here</p>
+
+<h3>The Problem Bootstrapping Solves</h3>
+<p>If every tree in the forest saw the exact same training data and used the same splitting logic, they'd all produce identical trees. That's not an ensemble — it's just one tree replicated hundreds of times. The whole point of a Random Forest is that many <em>diverse</em> trees, each with a slightly different view of the data, collectively produce better predictions than any single tree alone.</p>
+<p>Bootstrapping is how that diversity is created.</p>
+
+<h3>How Bootstrapping Works</h3>
+<p>For each tree, the algorithm creates a new training pool by randomly sampling rows from your dataset — <strong>with replacement</strong>. "With replacement" means the same row can be picked more than once.</p>
+<div class="box analogy"><b>Plain-English: "With Replacement" vs "Without Replacement"</b>
+
+<p><strong>Without replacement</strong> (like a normal train/test split): You shuffle a deck of 100 cards and deal 80 to train, 20 to test. Each card lands in exactly one pile. No card appears twice.</p>
+<p><strong>With replacement</strong> (bootstrapping): You have 100 cards face-down. You pick one, write down what it is, then <em>put it back and reshuffled</em>. Pick again. Some cards will be drawn 2–3 times; others never. After 100 draws, you have a 100-card "hand" with duplicates — this is one tree's training dataset.</p>
+<p>Why does this matter? Each tree sees a subtly different "version" of reality. Tree #1 might see Customer 42's data three times (reinforcing whatever it learned from them) while never seeing Customer 77. This row-level diversity is the first ingredient that makes the forest more than the sum of its trees.</p>
+</div>
+<div class="box analogy"><b>Concrete Example:</b> Your training dataset has 100 rows. For Tree #1:<br/>
+  — The algorithm randomly picks 100 rows (same size as your dataset)<br/>
+  — With replacement, so: Row 5 might appear 3 times; Row 12 appears twice; Row 22 never appears at all<br/>
+  — Tree #1's dataset: 63 unique rows on average (the rest are duplicates)</div>
+<div class="math">P(a specific row is NOT selected for a tree) ≈ (1 - 1/N)^N → e⁻¹ ≈ 36.8%</div>
+<div class="box analogy"><b>Plain-English: Where Does 36.8% Come From?</b>
+
+<p>Imagine a bowl with 100 numbered balls (your 100 training rows). To build one tree's dataset, you draw a ball, write down its number, then <em>put it back</em>. You do this 100 times. What's the chance Ball #7 is never drawn?</p>
+<p>Each draw has a 99/100 = 0.99 chance of <em>not</em> being Ball #7. After 100 independent draws:<br/>
+    P(Ball #7 never drawn) = 0.99 × 0.99 × … (100 times) = 0.99¹⁰⁰ ≈ <strong>0.366 = 36.6%</strong></p>
+<p>As N → ∞, this approaches exactly (1 − 1/e) ≈ <strong>36.8%</strong> — which is where the formula comes from. It's just the probability of never being sampled over N draws with replacement.</p>
+</div>
+<p>This means roughly <strong>36.8% of your rows</strong> are left out of any given tree. These leftover rows are called <strong>Out-of-Bag (OOB) data</strong> — and they serve a critical purpose (covered in Module 12.3).</p>
+
+<h3>Why This Creates Diversity</h3>
+<p>Because each tree is trained on a different bootstrapped sample:</p>
+<ul>
+<li>Tree #1 might have Row 5 appear 3 times → it over-represents houses in the $200k range</li>
+<li>Tree #2 might miss Row 5 entirely → it learned to predict well without that region</li>
+<li>Tree #3 has a third unique combination</li>
+</ul>
+<p>Each tree becomes a different "expert" with slightly different blind spots and strengths. When they vote together, their individual errors cancel out — this is what makes the forest more accurate than any individual tree.</p>
+<div class="box trap">Bootstrapping is ONLY happening within the training data. You still hold back a separate Test dataset to evaluate final model performance. These are two completely separate splits — covered in depth in Module 12.3.</div>
+<div class="box p4"><b>Connection → <a href="#m1-6c">Bootstrap and resampling: inference without assumptions</a></b><p>Same resampling idea, now used to build a model ensemble.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is a bootstrap sample?</summary><p>n rows drawn with replacement from n rows, so some rows repeat and others are left out.</p></details><details><summary>About what share of rows appears in a given bootstrap sample?</summary><p>About 63.2%; the remaining ~36.8% are out-of-bag.</p></details></div>
+</article>

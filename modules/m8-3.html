@@ -1,0 +1,14 @@
+<article class="module" id="m8-3" data-ch="8" data-t="Practice problems">
+<p class="crumb">Chapter 8 · Capstone</p>
+<h1>Practice problems</h1>
+<p class="needs">Do these in Colab. Each lists the modules it tests.</p>
+<ol>
+<li><b>Hand math (1.2, 1.4, 1.5).</b> For postings (salary 70K, 1 yr), (95K, 5 yr), (100K, 6 yr), compute all pairwise Euclidean distances raw, then after z-scoring each column. Which pair changes the most?</li>
+<li><b>Regression (3.2 to 3.8).</b> Regress <code>log(salary_max)</code> on <code>years_exp</code> and <code>is_remote</code> in your subset. Interpret both coefficients in percent, give the test-set MAE in dollars, and make a residual plot. Is there a funnel?</li>
+<li><b>K-means numeric (4.7).</b> Cluster postings on scaled salary midpoint, years_exp and number of skills. Pick k with elbow and silhouette, name each cluster, and run a stability check.</li>
+<li><b>Hierarchical (5.5).</b> Take 100 postings, build a Ward dendrogram on the same features, and see whether a cut at your k-means k falls in a big gap.</li>
+<li><b>Text (7.1 to 7.4).</b> Build TF-IDF with and without your custom stopwords. Do the top terms per cluster get more interpretable? Does the silhouette change?</li>
+<li><b>Similarity (7.3).</b> Write a two-sentence "dream job" description, vectorize it with <code>tfidf.transform</code>, and list the 10 most similar postings. Which cluster are they in?</li>
+<li><b>Map (6.1).</b> Run DBSCAN with 50 km and 150 km radii. How do the hubs change? Which radius tells a clearer story?</li>
+</ol>
+</article>

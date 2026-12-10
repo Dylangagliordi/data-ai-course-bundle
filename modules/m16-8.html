@@ -1,0 +1,19 @@
+<article class="module" id="m16-8" data-ch="16" data-t="Speed math: why bandwidth, not &quot;power&quot;, sets tokens per second">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Speed math: why bandwidth, not "power", sets tokens per second</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain the bandwidth ceiling on decode speed</li><li>Estimate tokens per second</li></ul></div>
+<p>To produce one token, the GPU must read essentially <em>every weight</em> once. So the ceiling is memory bandwidth ÷ bytes of weights.</p>
+<div class="math">Decode-speed ceilingtokens/s ≤ memory bandwidth (GB/s) ÷ model size (GB)</div>
+<p><strong>By hand:</strong> GTX 1060 6 GB has 192 GB/s. Model = 4.87 GB. Ceiling = 192 ÷ 4.87 = <strong>39 tokens/s</strong>. Real systems reach a fraction of that (overheads, KV reads), so 20–30 is a sensible expectation to test. If 1.5 GB of layers spill to system RAM (roughly 40–60 GB/s dual-channel), the slowest part of each token dominates and speed can fall to a few tokens per second.</p>
+<h3>Why a 1060 needs different kernels</h3>
+<ul><li><strong>No Tensor Cores.</strong> The 1060 is Pascal (compute capability 6.1). FlashAttention-2 and Marlin kernels target newer chips. Unsloth's own docs list 7.0 as the minimum, with older 10-series cards described as working but slow.</li>
+<li><strong>Slow 16-bit math.</strong> On consumer Pascal, FP16 arithmetic runs at a tiny fraction of FP32 speed. llama.cpp's integer "MMQ" kernels work on quantized weights with integer instructions that Pascal does support, which is why llama.cpp-style runners are the right tool for this card and PyTorch FP16 is not.</li></ul>
+<h3>Speculative decoding (worked)</h3>
+<p>A small draft model guesses k tokens; the big model checks all k in one pass. If each guess is accepted with probability α, the expected tokens gained per big-model pass is (1 − α<sup>k+1</sup>) ÷ (1 − α). <strong>By hand:</strong> k = 4, α = 0.6 → (1 − 0.0778) ÷ 0.4 = 2.31 tokens. If drafting costs 10% of a big pass per token, one cycle costs 1 + 4·0.1 = 1.4 passes, so speedup = 2.31 ÷ 1.4 = <strong>1.65×</strong>. With α = 0.7 it is 1.98×. Output text is identical to what the big model would have produced. The cost is extra VRAM for the draft model, which is scarce on 6 GiB.</p>
+<pre><code>def spec_speedup(alpha, k, draft_cost):
+    e = (1 - alpha**(k+1)) / (1 - alpha)      # expected tokens per cycle
+    return e / (1 + k*draft_cost)
+print(spec_speedup(0.6, 4, 0.1))   # ~1.65
+print(192 / 4.87)                  # ~39 tok/s ceiling</code></pre>
+<div class="box p4"><b>Connection → <a href="#m15-5">10b.5</a> (attention)</b>The KV cache in <a href="#m16-7">10c.7</a> is exactly the stored keys and values from <a href="#m15-5">10b.5</a>. FlashAttention is a way of computing the same attention using less memory traffic; it changes speed and memory, not results.</div>
+<div class="check"><b>Check yourself</b><details><summary>A card has 360 GB/s bandwidth and you run a 4.9 GB model. What is the decode ceiling?</summary><p>360 ÷ 4.9 ≈ 73 tokens/s.</p></details><details><summary>Why can a faster-compute card with the same bandwidth give almost the same tokens/s during generation?</summary><p>Single-token decoding is memory-bound: it waits on reading weights, not on arithmetic. (Reading a long prompt is more compute-bound, so prompt processing can differ more.)</p></details></div>
+</article>

@@ -1,0 +1,19 @@
+<article class="module" id="m3-1" data-ch="3" data-t="What regression is">
+<p class="crumb">Chapter 3 · Regression</p>
+<h1>What regression is</h1>
+<p class="needs">Needs: <a href="#m0-2">0.2</a>, <a href="#m1-6">1.6</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Say what regression does in one sentence.</li><li>Name the two jobs regression does: predict and explain.</li></ul></div>
+<p><b>Regression</b> models a numeric target as a function of one or more features, learned from examples. "Linear" regression means that function is a straight line (or a flat plane, with more features).</p>
+<h2>Two jobs</h2>
+<ul>
+<li><b>Prediction:</b> "A remote BI analyst posting in Ohio requiring 3 years: what salary should we expect?"</li>
+<li><b>Explanation:</b> "Holding experience and state fixed, how much more do remote postings pay?" Here you care about the <em>coefficients</em>, not the predictions.</li>
+</ul>
+<h2>The model, in words and symbols</h2>
+<div class="math">y = b₀ + b₁·x + error
+
+salary = (base pay) + (pay per year of experience) × years + (everything else)</div>
+<p>The <b>error</b> term admits the truth: experience doesn't fully determine salary. Company, city, negotiation and luck all matter. Regression finds the best straight-line summary and tells you how much is left unexplained.</p>
+<div class="box analogy"><b>Analogy</b><p>A regression line is a rule of thumb, like "a pizza delivery takes 10 minutes plus 3 minutes per mile." It won't be exact for any single trip, but it's the best simple rule, and it tells you how much each extra mile costs you.</p></div>
+<div class="box src"><b>You've already met a regression</b><p>Your Presentation 3 SARIMA model is a regression in disguise: "AR" stands for <b>autoregressive</b>, meaning it regresses today's price on past prices. Module 3.7 shows the connection.</p></div>
+</article>

@@ -1,0 +1,26 @@
+<article class="module" id="m19-9" data-ch="19" data-t="Sample Size Calculation">
+<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Sample Size Calculation</h1>
+<p class="needs">Needs: <a href="#m19-8">Formula-Based CI for Proportions (Z-Interval)</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Calculate the sample size for a desired margin of error</li><li>Use p = 0.5 as the worst case</li></ul></div>
+<p>How large does your sample need to be to achieve a desired margin of error?</p>
+<div class="math">Sample Size for Desired Margin of Error (Proportions)
+ME = z* × √[ p̂(1−p̂) / n ]
+
+Solving for n:
+
+n = (z*/ME)² × p̂(1−p̂)
+
+If p̂ unknown, use p̂ = 0.5 (gives largest/most conservative n)</div>
+<div class="box analogy"><b>From STA 296 Final Review Q8</b>
+
+<p><strong>Problem:</strong> Estimate proportion of left-pawed cats with 95% CI, margin of error = 6% (0.06).</p>
+<p>Use previous study's p̂ = 0.476 (or use 0.5 if no prior info).</p>
+<p>n = (1.96/0.06)² × 0.476 × 0.524 = (32.67)² × 0.2494 = 1067.3 × 0.2494 ≈ <strong>267 cats</strong></p>
+<p>Always round <em>up</em> to ensure margin of error is no larger than desired.</p>
+</div>
+<div class="box analogy">
+<b>Key insight:</b> To cut the margin of error in half, you need to <em>quadruple</em> the sample size (because n is under a square root). Making inference twice as precise requires 4× the data.
+</div>
+<div class="box p4"><b>Connection → <a href="#m19-8">Formula-Based CI for Proportions (Z-Interval)</a></b><p>Solving the interval formula for n.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Margin of error ±3% at 95% with p = 0.5: n?</summary><p>n = (1.96²×0.25)/0.03² ≈ 1,068.</p></details><details><summary>Why does halving the margin of error quadruple n?</summary><p>n scales with 1/ME².</p></details></div>
+</article>

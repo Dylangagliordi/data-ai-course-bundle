@@ -1,0 +1,55 @@
+<article class="module" id="m14-13" data-ch="14" data-t="Quick-Decision Cheatsheet">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Quick-Decision Cheatsheet</h1>
+<p class="needs">Needs: <a href="#m6-3">Choosing a method</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Use a decision table to pick a model</li><li>Justify the pick in one sentence</li></ul></div>
+<p>Everything from this part in one fast-reference page</p>
+
+<h3>Model Selection Decision Table</h3>
+<div class="tbl"><table>
+<tr><th>Situation</th><th>Model to Reach For</th></tr>
+<tr><td>Relationship is strictly proportional (double X → double Y)</td><td>Linear Regression</td></tr>
+<tr><td>Need to predict values outside your training data range</td><td>Linear Regression (only one that extrapolates)</td></tr>
+<tr><td>Data has threshold effects ("above X, behavior changes")</td><td>Random Forest</td></tr>
+<tr><td>Variables interact ("feature A only matters when feature B is high")</td><td>Random Forest</td></tr>
+<tr><td>Data is messy: missing values, mixed types, unscaled features</td><td>Random Forest</td></tr>
+<tr><td>Relationship curves smoothly (exponential growth, inverted-U)</td><td>Polynomial / Log Regression</td></tr>
+<tr><td>Want to know exact coefficient for each variable</td><td>Linear Regression (high interpretability)</td></tr>
+<tr><td>Outliers are present and you don't want them dominating</td><td>Random Forest (more robust)</td></tr>
+</table></div>
+
+<h3>Random Forest: 5 Steps Summary</h3>
+<div class="tbl"><table>
+<tr><th>#</th><th>Step</th><th>Key Concept</th></tr>
+<tr><td>1</td><td>Bootstrapping</td><td>Sample rows with replacement per tree → ~36.8% are OOB. Creates row-level diversity.</td></tr>
+<tr><td>2</td><td>Feature Subsets</td><td>At each split, consider only √M (classification) or M/3 (regression) features. Creates column-level diversity.</td></tr>
+<tr><td>3</td><td>Splitting Math</td><td>Classification → minimize Gini Impurity. Regression → minimize MSE. Test every threshold on every available feature.</td></tr>
+<tr><td>4</td><td>Tree Termination</td><td>Stop when max_depth or min_samples_leaf limits are hit. Leaves store mean (regression) or majority class (classification).</td></tr>
+<tr><td>5</td><td>Ensemble Output</td><td>Classification: majority vote. Regression: mean average across all trees.</td></tr>
+</table></div>
+
+<h3>The Two Splits — Never Confuse These</h3>
+<div class="tbl"><table>
+<tr><th></th><th>Train/Test Split</th><th>Bootstrapping</th></tr>
+<tr><td>Who does it</td><td>You, before training</td><td>The algorithm, during training</td></tr>
+<tr><td>Replacement?</td><td>No — clean partition</td><td>Yes — same row can appear multiple times</td></tr>
+<tr><td>Produces</td><td>Final R² / accuracy score</td><td>Diverse trees + OOB data</td></tr>
+<tr><td>Operates on</td><td>Entire dataset</td><td>Only the training portion</td></tr>
+</table></div>
+
+<h3>Key Formulas</h3>
+<div class="math">Gini Impurity = 1 − Σ(pᵢ)²    [for classification splits; 0 = pure, 0.5 = maximally mixed]
+
+MSE = (1/n) × Σ(yᵢ − ȳ)²     [for regression splits; lower = better]
+
+P(row not in bootstrap sample) ≈ 36.8%   [so ~36.8% of rows are OOB per tree]
+
+Feature subset per split (classification) = √M
+Feature subset per split (regression)     = M/3</div>
+
+<h3>The One Critical Tradeoff to Remember</h3>
+
+<p><strong>✓ Linear Regression CAN extrapolate</strong>Predict beyond training data range. If the true relationship keeps going at the same rate, the model follows.</p>
+<p><strong>✗ Random Forest CANNOT extrapolate</strong>Hard ceiling at training max, hard floor at training min. Never predicts a value it hasn't seen before.</p>
+<div class="box p4"><b>Connection → <a href="#m6-3">Choosing a method</a></b><p>Same selection thinking, here for supervised models.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Need interpretable coefficients. Which model?</summary><p>Linear or logistic regression.</p></details><details><summary>Many interacting features, no need to extrapolate, accuracy matters most. Which?</summary><p>Random forest or a boosted tree model.</p></details></div>
+</article>

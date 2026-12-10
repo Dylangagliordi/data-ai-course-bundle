@@ -1,0 +1,36 @@
+<article class="module" id="m10-8" data-ch="10" data-t="The Complete Agency Stack: Four Layers, One Machine">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>The Complete Agency Stack: Four Layers, One Machine</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Name the four layers of the complete agency stack and what belongs in each</li>
+<li>Explain how data flows from a client touchpoint to a completed action</li>
+<li>Identify which layer is responsible for HIPAA isolation</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-4">Module 10.4</a>, <a href="#m10-5">Module 10.5</a>, <a href="#m10-7">Module 10.7</a></p>
+<h2>The four layers</h2>
+<p>Every AI agency workflow — regardless of vertical, client size, or complexity — passes through the same four-layer architecture. Understanding this architecture means you can diagnose any failure, explain any workflow to any client, and design any new service offering by mapping it to the stack.</p>
+<div class="math">
+<p><b>Layer 1 — Client Layer:</b> Where signals originate. This is everything the client's customers interact with: web forms (Typeform, GHL), SMS/MMS conversations, Instagram DMs, email inboxes, phone calls, booking systems (Calendly, GHL calendar), and payment processors. The client layer generates events — a form submission, a message received, an appointment booked or cancelled.</p>
+<p><b>Layer 2 — Claude Duet (Decision Layer):</b> Monitors the Client Layer, applies decision logic, and routes events to the right n8n workflow. Duet is the brain: it reads the event, determines intent, and fires the appropriate webhook. It runs on your Mac, always on, always watching.</p>
+<p><b>Layer 3 — n8n (Execution Layer):</b> Receives the webhook from Duet, executes the workflow. AI Agent nodes generate personalized content. Condition nodes route the execution path. Action nodes fire the downstream services: Twilio SMS, GHL CRM updates, Google Sheets logging, email sends, appointment confirmations. n8n is the hands: it does what Duet decided.</p>
+<p><b>Layer 4 — Docker on VPS (Infrastructure Layer):</b> Hosts n8n (and Postgres) in isolated containers on a Linux server running 24/7. Provides uptime, networking, SSL/HTTPS, and the isolation boundary required for HIPAA compliance. This layer is invisible to the client but is what makes the agency model work at scale: one VPS can host workflows for multiple clients, with Docker ensuring each client's data stays isolated in its own container stack.</p>
+</div>
+<div class="box analogy"><b>Analogy: a fully staffed medical office</b>
+<p>Layer 1 is the waiting room — where patients arrive and interactions begin. Layer 2 is the triage nurse — observes each patient, assesses the situation, and routes them to the right care path. Layer 3 is the clinical team — doctors, nurses, and coordinators who execute the care plan. Layer 4 is the hospital building itself — the infrastructure that makes it possible to run all those people simultaneously, with the walls (containers) that keep one patient's information from leaking to another's room (HIPAA isolation). The building doesn't do medicine — but without it, nothing else can operate at scale.</p></div>
+<h2>A complete data flow: med spa lead inquiry</h2>
+<div class="math">
+<p><b>T+0s:</b> A potential patient submits a Facebook lead form — name, phone, interested service: "Botox consultation". <i>(Layer 1: Client Layer)</i></p>
+<p><b>T+2s:</b> Duet detects the new CRM lead entry via GHL webhook monitor. Reads: new lead, high-intent service (Botox = $600+ visit), no prior contact. Routes to the "New High-Intent Lead" workflow in n8n. <i>(Layer 2: Duet)</i></p>
+<p><b>T+4s:</b> n8n webhook fires. AI Agent node generates a personalized SMS: "Hi [name], thanks for your interest in Botox at [Spa Name]. We have consultations available this week — would Thursday at 2pm or Friday at 10am work for you?" Twilio sends it. GHL contact updated: status = "Initial outreach sent". <i>(Layer 3: n8n)</i></p>
+<p><b>Running throughout:</b> n8n and Postgres run in Docker containers on a Hetzner VPS. The patient's name and service interest (PHI) never leave the VPS. The AI Agent node uses an Azure OpenAI endpoint with PHI-opt-out configured. <i>(Layer 4: Docker on VPS)</i></p>
+<p><b>Elapsed time:</b> 4 seconds. <b>Human involvement:</b> Zero. <b>Client cost:</b> ~$0.003 (Twilio SMS + AI call).</p>
+</div>
+<div class="box trap"><b>Trap: thinking "Layer 2" means you need a separate computer</b>
+<p>Duet runs on <i>your</i> Mac. But in a fully productionized agency, you would want the monitoring and decision logic to run on infrastructure that is always online — not dependent on your laptop being awake and connected. Advanced agency operators eventually move the monitoring layer to a cloud-hosted agent (a cron-triggered n8n workflow polling APIs, or a hosted Duet-equivalent). For most beginners, Duet on a reliable Mac works. The architecture principle is the same regardless: separate monitoring (Layer 2) from execution (Layer 3) from infrastructure (Layer 4).</p></div>
+<div class="box p4"><b>Connection → AN 306 (Module 10.9)</b>
+<p>The four-layer stack is the production system. AN 306 provides the analytical intelligence that makes Layer 2 (Decision) and Layer 3 (Execution) smarter. Without analytics, Duet routes all leads identically. With clustering and regression outputs from your models, Duet routes high-probability leads to the premium workflow and low-probability leads to the nurture workflow — increasing conversion efficiency without increasing cost. See <a href="#m10-9">Module 10.9</a> for the full technical bridge.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Which layer is responsible for HIPAA isolation, and what does that isolation actually mean technically?</summary><p>Layer 4 (Docker on VPS) is responsible. Technically, isolation means: each client's n8n instance and Postgres database run in separate Docker containers on the same VPS, connected only through a Docker internal network. A bug or misconfiguration in Client A's container cannot read Client B's database because the containers share no file system, no network namespace, and no process space. PHI stays on the VPS because: (1) the AI Agent node sends prompts to Azure OpenAI (which has a BAA and PHI training opt-out), not to consumer AI products; and (2) the Postgres database, which stores workflow history including PHI, is in a Docker volume on the VPS — never sent to a third-party SaaS platform.</p></details>
+<details><summary>Map the four layers to the three-layer agency model from Module 10.1 (Trigger → AI Logic → Action). Do they correspond one-to-one?</summary><p>No — they are different cuts through the same system. The four-layer stack adds infrastructure as a distinct concern. Mapping: Client Layer (Layer 1) = Trigger. Duet (Layer 2) = most of AI Logic — the monitoring, detection, and routing decisions. n8n (Layer 3) = the execution portion of AI Logic (AI Agent nodes making content decisions) plus Action (sending SMS, updating CRM). Docker on VPS (Layer 4) = infrastructure that enables all three agency model layers to run reliably. The three-layer model explains what happens to data. The four-layer stack explains what software handles each step.</p></details>
+</div>
+</article>

@@ -1,0 +1,24 @@
+<article class="module" id="m3-3" data-ch="3" data-t="How good is the fit?">
+<p class="crumb">Chapter 3 · Regression</p>
+<h1>How good is the fit? R², RMSE, MAE</h1>
+<p class="needs">Needs: <a href="#m3-2">3.2</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute and interpret R².</li><li>Pick between RMSE and MAE.</li></ul></div>
+<h2>R², "share of variation explained"</h2>
+<p>Start with the dumbest possible model: predict ȳ for everyone. Its squared error is the <b>total sum of squares</b>, SST = Σ(yᵢ − ȳ)². Your line's error is SSE. R² is the fraction of that baseline error your line removed:</p>
+<div class="math">R² = 1 − SSE / SST</div>
+<p>In the worked example, SST = 6.25 + 0.25 + 0.25 + 6.25 = 13 and SSE = 0.2, so R² = 1 − 0.2 / 13 ≈ <b>0.985</b>. Experience "explains" 98.5% of the variation in these four salaries.</p>
+<ul>
+<li>R² = 0: no better than guessing the average.</li>
+<li>R² = 1: perfect predictions.</li>
+<li>Real job-posting data: an R² of 0.2 to 0.5 for salary is normal. People are messy.</li>
+</ul>
+<div class="box trap"><b>Trap</b><p>R² always goes up when you add features, even useless ones. With several features, report <b>adjusted R²</b>, which penalizes extra features, and always check performance on a test set (Module 3.6).</p></div>
+<h2>Error in the target's own units</h2>
+<div class="math">MAE  = (1/n) Σ |yᵢ − ŷᵢ|        average size of a miss
+RMSE = √[ (1/n) Σ (yᵢ − ŷᵢ)² ]  like MAE but punishes big misses more</div>
+<p>Worked example: MAE = (0.1 + 0.3 + 0.3 + 0.1) / 4 = 0.2, so $2K. RMSE = √(0.2 / 4) ≈ 0.22, so about $2.2K. Read: "our predictions are typically off by about $2K."</p>
+<p>RMSE ≥ MAE always. A big gap between them means a few large misses. You met <b>MAPE</b> (mean absolute <em>percentage</em> error) in Presentation 3; it's MAE expressed as a percent of the actual value, handy for comparing across scales but undefined when an actual is 0.</p>
+<div class="check"><b>Check yourself</b>
+<details><summary>Model A: RMSE $9K, MAE $8K. Model B: RMSE $14K, MAE $7K. What's different about B's mistakes?</summary><p>B is usually closer (lower MAE) but occasionally misses badly (much higher RMSE). Which is better depends on whether big misses are costly.</p></details>
+</div>
+</article>

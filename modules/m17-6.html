@@ -1,0 +1,44 @@
+<article class="module" id="m17-6" data-ch="17" data-t="Lookups — XLOOKUP and INDEX+MATCH">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Lookups — XLOOKUP and INDEX+MATCH</h1>
+<p class="needs">Needs: <a href="#m17-3">JOINs — Combining Tables</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Look up values with XLOOKUP and INDEX/MATCH</li><li>Handle a missing match</li></ul></div>
+<h3>XLOOKUP (Modern — Use This)</h3>
+<p>XLOOKUP replaces VLOOKUP. It searches a range for a value and returns a corresponding result from another range. It searches in any direction (not just left-to-right), handles errors gracefully, and returns a range (not just one cell).</p>
+<pre><code>Syntax:
+=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])
+
+Required:
+  lookup_value   — the value you're looking up
+  lookup_array   — the column to search in
+  return_array   — the column to return from
+
+Optional:
+  if_not_found   — what to show if no match found (instead of #N/A)
+  match_mode     — 0=exact match (default), -1=next smaller, 1=next larger
+  search_mode    — 1=first to last (default), -1=last to first</code></pre>
+<pre><code>Example — look up a segment's region from a reference table:
+  Segment IDs are in column A of Sheet2 (A2:A100)
+  Regions are in column B of Sheet2 (B2:B100)
+  You want the region for segment_id in cell B2 of Sheet1:
+
+=XLOOKUP(B2, Sheet2!A2:A100, Sheet2!B2:B100, "Not Found")
+
+Returns the region if segment_id is found; "Not Found" if not.
+No need to know which column number — you reference the column directly.</code></pre>
+<h3>XLOOKUP for Multiple Columns at Once</h3>
+<pre><code>=XLOOKUP(B2, Sheet2!A2:A100, Sheet2!B2:D100)
+-- Returns THREE columns (B, C, D) for the matching row — one formula, three results.</code></pre>
+<h3>INDEX + MATCH (Classic — Know It, Use XLOOKUP in Practice)</h3>
+<p>INDEX returns a value from a range at a given row/column position. MATCH finds the position of a value in a range. Combined, they replicate XLOOKUP and work in older Excel versions.</p>
+<pre><code>INDEX(return_range, MATCH(lookup_value, lookup_array, 0))
+  -- The 0 in MATCH means exact match
+
+Example:
+=INDEX(Sheet2!B2:B100, MATCH(B2, Sheet2!A2:A100, 0))
+-- Same result as the XLOOKUP example above</code></pre>
+<div class="box analogy">
+<b>Interview answer:</b> "I use XLOOKUP by default because it's more readable, handles left-side lookups without workarounds, and returns an array of columns in one formula. I know INDEX+MATCH and use it when working in an environment where XLOOKUP isn't available (Excel 2016 or older) or when I need a 2D lookup (INDEX with two MATCH functions — one for row, one for column)."
+</div>
+<div class="box p4"><b>Connection → <a href="#m17-3">JOINs — Combining Tables</a></b><p>A lookup is a one-column join.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does XLOOKUP do that VLOOKUP cannot?</summary><p>It searches in any direction, defaults to exact match and has a built-in not-found argument.</p></details><details><summary>How do you avoid #N/A?</summary><p>Supply the if_not_found argument (or wrap in IFERROR).</p></details></div>
+</article>

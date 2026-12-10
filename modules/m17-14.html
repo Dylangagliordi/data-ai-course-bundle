@@ -1,0 +1,94 @@
+<article class="module" id="m17-14" data-ch="17" data-t="Tableau fundamentals">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Tableau fundamentals</h1>
+<p class="needs">Needs: <a href="#m17-12">Visuals and Slicers</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Describe Tableau's dimensions, measures and marks</li><li>Build a simple view</li></ul></div>
+<p>Tableau is a visual analytics tool known for its drag-and-drop exploration interface. Southern Star's responsibilities section lists it alongside SQL, Python, and Excel. The core concepts are fast to learn if you understand data already.</p>
+<h3>Connecting to a Data Source</h3>
+<pre><code>Open Tableau Desktop (or Tableau Public — free version)
+Left panel → Connect →
+  To a File:    Excel, Text (CSV), JSON, Spatial File
+  To a Server:  SQL Server, PostgreSQL, Snowflake, etc.
+
+After connecting:
+  The Data Source page shows your table(s)
+  Drag tables into the canvas to join them
+  Tableau auto-detects join keys — verify them before proceeding
+  Click the join icon to change join type (inner, left, right, full)
+  Click "Sheet 1" at the bottom to go to the workspace</code></pre>
+<h3>Dimensions vs. Measures — The Most Important Tableau Concept</h3>
+<p>Every field in Tableau is classified as either a Dimension or a Measure. This is fundamental — mixing them up leads to wrong chart types and broken aggregations.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Dimension</th><th>Measure</th></tr></thead>
+<tbody>
+<tr><td><strong>What it is</strong></td><td>Categorical or qualitative field — describes what something is</td><td>Numeric field — something you calculate or aggregate</td></tr>
+<tr><td><strong>Examples</strong></td><td>region, segment_name, order_type, status, technician</td><td>flow_mcf, cost_usd, length_miles, pressure_psi</td></tr>
+<tr><td><strong>What Tableau does with it</strong></td><td>Groups data, creates headers, colors categories</td><td>Aggregates (SUM, AVG, COUNT) and plots on axes</td></tr>
+<tr><td><strong>Default pill color</strong></td><td>Blue (discrete)</td><td>Green (continuous)</td></tr>
+<tr><td><strong>Default placement</strong></td><td>Rows / Columns for grouping</td><td>Rows / Columns for size/length of bars/lines</td></tr>
+</tbody>
+</table></div>
+<div class="box trap"><b>Exam trap</b><p>Tableau interview question: "What's the difference between a dimension and a measure?" A dimension is categorical — it defines the groups (region, order type). A measure is quantitative — it's the value you aggregate across those groups (total cost, average flow). Putting a measure on the Color shelf gives a continuous color scale; putting a dimension gives discrete colors. Getting this wrong creates charts that don't make sense.</p></div>
+<h3>Building a Basic Bar Chart</h3>
+<pre><code>Goal: Total maintenance cost by region (bar chart)
+
+1. In Sheets view, left panel shows fields:
+   Dimensions section: region, segment_name, order_type, ...
+   Measures section: cost_usd, flow_mcf, ...
+
+2. Drag "region" to the Rows shelf (creates row headers)
+3. Drag "cost_usd" to the Columns shelf
+   Tableau auto-aggregates → shows SUM(cost_usd) on the x-axis
+4. You now have a horizontal bar chart
+5. For vertical bars: drag region to Columns, cost_usd to Rows
+
+6. Sort: click the sort icon in the toolbar (ascending/descending by measure)
+7. Add data labels: Marks card → Label → check Show mark labels
+8. Change color: Marks card → Color → Edit Colors → pick a palette</code></pre>
+<h3>Building a Line Chart (Time Series)</h3>
+<pre><code>Goal: Monthly total flow_mcf over time
+
+1. Drag "reading_date" (a date field) to Columns
+   Tableau auto-groups to YEAR by default — click the "+" to drill to Month
+   Or right-click the date pill → choose Month / Quarter / Week / Day
+2. Drag "flow_mcf" to Rows — Tableau shows SUM(flow_mcf) as the y-axis
+3. Marks card shows Line by default for date x-axis
+4. To color by region: drag "region" to the Color mark</code></pre>
+<h3>Adding Filters</h3>
+<pre><code>Method 1 — Quick filter shown to the user:
+  Drag a field to the Filters shelf → configure (all, specific values, range, etc.)
+  Right-click the filter pill → Show Filter → shows the filter as a UI control on the viz
+
+Method 2 — Global filter affecting all sheets:
+  Right-click the filter pill → Apply to Worksheets → All Using This Data Source</code></pre>
+<h3>Building a Dashboard</h3>
+<pre><code>1. Bottom of Tableau → click "New Dashboard" icon (or Dashboard menu → New Dashboard)
+2. Left panel shows all your sheets (visualizations you built)
+3. Drag sheets from the panel onto the dashboard canvas
+4. Drag a Blank tile to create spacing between visuals
+5. Resize sheets by dragging their borders
+
+Adding interactivity:
+  Click a sheet → click the funnel icon (Use as Filter) → clicking a bar in that
+  chart now filters all other charts on the dashboard to that value
+
+Dashboard sizing:
+  Dashboard menu → Size → choose Fixed size (for consistent exports)
+  or Automatic (adjusts to browser/screen)</code></pre>
+<h3>Tableau vs. Power BI</h3>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Tableau</th><th>Power BI</th></tr></thead>
+<tbody>
+<tr><td>Strength</td><td>Visual exploration, complex chart types, speed for ad-hoc analysis</td><td>Microsoft ecosystem integration, DAX power, affordable enterprise licensing</td></tr>
+<tr><td>Formula language</td><td>Tableau Calculated Fields (simpler syntax)</td><td>DAX (more powerful but steeper learning curve)</td></tr>
+<tr><td>Sharing</td><td>Tableau Server / Tableau Online / Tableau Public</td><td>Power BI Service (browser-based)</td></tr>
+<tr><td>Cost</td><td>More expensive per seat</td><td>Included in Microsoft 365 E3 and above</td></tr>
+<tr><td>Southern Star likely uses</td><td>Mentioned in responsibilities section</td><td>Explicitly in job overview + design section</td></tr>
+</tbody>
+</table></div>
+<div class="box analogy">
+<b>Interview answer:</b> "I've worked with both. Power BI integrates tightly with the Microsoft stack and DAX gives you a lot of analytical power, which I'd expect to use more heavily here given the Power BI focus in the job description. Tableau excels at fast visual exploration — I'd use it to quickly prototype a view before building it out in Power BI for production distribution."
+</div>
+<hr/>
+<div class="box p4"><b>Connection → <a href="#m17-12">Visuals and Slicers</a></b><p>Same questions answered in a different tool.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is the difference between a dimension and a measure?</summary><p>Dimensions categorise (region); measures are numeric and aggregated (cost).</p></details><details><summary>Why do green and blue pills differ?</summary><p>Blue is discrete (headers), green is continuous (axes).</p></details></div>
+</article>

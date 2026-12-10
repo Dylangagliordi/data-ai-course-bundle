@@ -1,0 +1,29 @@
+<article class="module" id="m14-7" data-ch="14" data-t="Random Forest Step 4: Tree Termination">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Random Forest Step 4: Tree Termination</h1>
+<p class="needs">Needs: <a href="#m3-6">Testing and diagnostics</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>List stopping rules for a tree</li><li>Explain how depth limits trade bias for variance</li></ul></div>
+<p>When does a tree stop splitting?</p>
+
+<h3>The Problem</h3>
+<p>If a tree keeps splitting forever, it will eventually create a separate leaf box for every single training point — perfectly memorizing the training data with zero predictive ability on new data. This is called <strong>overfitting</strong>.</p>
+<p>Stopping rules prevent this. They tell the tree when to stop growing and return a prediction.</p>
+
+<h3>Common Stopping Conditions</h3>
+<div class="tbl"><table>
+<tr><th>Parameter</th><th>What It Controls</th><th>Effect</th></tr>
+<tr><td><code>max_depth</code></td><td>Maximum number of split levels (e.g., stop after 10 layers deep)</td><td>Prevents trees from getting too specific — higher depth = more complex, more overfitting risk</td></tr>
+<tr><td><code>min_samples_leaf</code></td><td>Minimum number of data points that must remain in a leaf box</td><td>If a split would produce a box with fewer than 5 points, don't make the split — prevents hyper-specific rules</td></tr>
+<tr><td><code>min_samples_split</code></td><td>Minimum points required in a node before it can be split further</td><td>Stops splitting when a region has too few samples to be statistically meaningful</td></tr>
+<tr><td><code>max_features</code></td><td>Number of features considered at each split (Step 2)</td><td>Also serves as regularization — fewer features per split = simpler, more generalizable trees</td></tr>
+</table></div>
+
+<h3>What a Leaf Node Contains</h3>
+<p>When a node hits a stopping condition, it becomes a leaf. Every data point that lands in that leaf at prediction time gets the same output:</p>
+
+<div class="box analogy"><b>Classification leaf</b>The majority class of all training points in that box.<br/>E.g., "8 out of 10 training points here were 'Default' → predict Default"</div>
+<div class="box analogy"><b>Regression leaf</b>The mean (average) of all training values in that box.<br/>E.g., "Training prices in this box: $410k, $430k, $420k → predict $420k"</div>
+
+<div class="box trap"><b>Exam trap</b><p>This is WHY Random Forest can't extrapolate. The prediction is always the average of training values that landed in the same leaf box. If no training point ever had a price above $500k, no leaf box contains prices above $500k, so the model can never output a prediction above $500k.</p></div>
+<div class="box p4"><b>Connection → <a href="#m3-6">Testing and diagnostics</a></b><p>Overfitting here is the same train/test gap from regression diagnostics.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Name two ways to stop a tree growing.</summary><p>Maximum depth, minimum samples per leaf or split, or a minimum impurity decrease.</p></details><details><summary>What happens with no stopping rule?</summary><p>Each leaf holds one point, so the tree memorises the training data and overfits.</p></details></div>
+</article>

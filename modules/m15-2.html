@@ -1,0 +1,17 @@
+<article class="module" id="m15-2" data-ch="15" data-t="Tokens: How Text Becomes Numbers">
+<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Tokens: How Text Becomes Numbers</h1>
+<p class="needs">Needs: <a href="#m7-7">Tokenization — Splitting Text into Meaningful Units</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Describe how text is split into tokens and mapped to IDs</li><li>Explain why token count, not word count, sets cost</li></ul></div>
+<p>Before any math can happen, text must become numbers. The first step is <strong>tokenization</strong> — splitting text into small pieces called tokens, then mapping each token to an integer ID.</p>
+<p>Tokens aren't simply words. They're sub-word units that balance vocabulary size with coverage. Common words get their own token ("the" → 262). Rare words get split ("unbelievable" → ["un", "believ", "able"] → [946, 7540, 540]). This lets a fixed vocabulary of ~50,000 tokens cover any text in English.</p>
+<div class="box analogy">
+<b>Tokenization in practice:</b><br/>
+  Sentence: <code>"Hello, I'm learning about LLMs."</code><br/>
+  Tokens: <code>["Hello", ",", " I", "'m", " learning", " about", " LL", "Ms", "."]</code><br/>
+  Token IDs: <code>[15339, 11, 314, 1101, 4673, 546, 27140, 44, 13]</code><br/><br/>
+  Notice: "LLMs" gets split because it's uncommon. Spaces are part of the token (the " " before "learning"). Punctuation gets its own token. This granularity lets the model handle any text — including made-up words and code.
+</div>
+<p>The model only ever sees these integer IDs. Everything that follows — embeddings, attention, predictions — operates on these numbers.</p>
+<div class="box p4"><b>Connection → <a href="#m7-7">Tokenization — Splitting Text into Meaningful Units</a></b><p>Same decision, learned sub-word units instead of rules.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Is a token always a word?</summary><p>No. Tokens are often word pieces; a long or rare word may be several tokens.</p></details><details><summary>Why does token count matter for cost and limits?</summary><p>APIs bill and context windows are measured in tokens, so verbose or non-English text can cost more.</p></details></div>
+</article>

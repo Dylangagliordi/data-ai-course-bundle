@@ -1,0 +1,20 @@
+<article class="module" id="m19-5" data-ch="19" data-t="Parameter vs Statistic Notation">
+<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Parameter vs Statistic Notation</h1>
+<p class="needs">Needs: <a href="#m19-3">Sampling Distributions</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Use the standard symbols for parameters and statistics</li><li>Never mix them up in a statement</li></ul></div>
+<p>Statistics uses different symbols for <strong>population parameters</strong> (what we want to know) vs <strong>sample statistics</strong> (what we can compute):</p>
+<div class="tbl"><table>
+<tr><th>Concept</th><th>Population Parameter</th><th>Sample Statistic</th></tr>
+<tr><td>Proportion</td><td><strong>p</strong></td><td><strong>p̂</strong> (p-hat)</td></tr>
+<tr><td>Mean</td><td><strong>μ</strong> (mu)</td><td><strong>x̄</strong> (x-bar)</td></tr>
+<tr><td>Standard deviation</td><td><strong>σ</strong> (sigma)</td><td><strong>s</strong></td></tr>
+<tr><td>Sample size</td><td><strong>N</strong> (population)</td><td><strong>n</strong></td></tr>
+<tr><td>Difference in proportions</td><td><strong>p₁ − p₂</strong></td><td><strong>p̂₁ − p̂₂</strong></td></tr>
+<tr><td>Difference in means</td><td><strong>μ₁ − μ₂</strong></td><td><strong>x̄₁ − x̄₂</strong></td></tr>
+</table></div>
+<div class="box analogy">
+<b>The key rule:</b> Hypotheses (H₀ and Hₐ) are always written in terms of <strong>population parameters</strong> (p, μ), never sample statistics (p̂, x̄). The whole point of a hypothesis test is making an inference about the population.
+</div>
+<div class="box p4"><b>Connection → <a href="#m19-3">Sampling Distributions</a></b><p>The statistic varies from sample to sample; the parameter does not.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Which symbol is the sample proportion and which the population proportion?</summary><p>p̂ is the sample proportion; p is the population proportion.</p></details><details><summary>Why does the distinction matter?</summary><p>Inference estimates a parameter from a statistic; confusing them confuses what the interval is about.</p></details></div>
+</article>

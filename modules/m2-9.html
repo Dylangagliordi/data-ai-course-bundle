@@ -1,0 +1,70 @@
+<article class="module" id="m2-9" data-ch="2" data-t="Chart Selection Framework">
+<p class="crumb">Chapter 2 · Python toolkit</p><h1>Chart Selection Framework</h1>
+<p class="needs">Needs: <a href="#m2-4">Plotting what you model</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Match a chart type to the question being asked</li><li>Spot when a chart choice hides the comparison</li></ul></div>
+<p>The most common charting mistake is picking a visualization before knowing what question you are answering. This module gives you a decision framework so you always start with the question.</p>
+<h3>The Core Question</h3>
+<p>Before drawing any chart, ask: <em>"What comparison am I making?"</em> There are five types of data comparisons:</p>
+<div class="tbl"><table>
+<thead><tr><th>Comparison Type</th><th>What You're Showing</th><th>Best Chart(s)</th></tr></thead>
+<tbody>
+<tr><td><strong>Composition</strong></td><td>Parts of a whole at one point in time</td><td>Pie chart (≤5 slices), stacked bar, treemap</td></tr>
+<tr><td><strong>Distribution</strong></td><td>Spread of one variable's values</td><td>Histogram, box plot, violin plot, KDE</td></tr>
+<tr><td><strong>Relationship</strong></td><td>Association between 2–3 variables</td><td>Scatter plot, bubble chart, heatmap</td></tr>
+<tr><td><strong>Comparison</strong></td><td>Magnitudes across categories</td><td>Bar chart (vertical), horizontal bar, dot plot</td></tr>
+<tr><td><strong>Change over time</strong></td><td>Values changing across time periods</td><td>Line chart, area chart, bar chart (few periods)</td></tr>
+</tbody>
+</table></div>
+<h3>Quick Decision Guide</h3>
+<ul>
+<li><strong>One numeric variable, understanding its shape</strong> → Histogram</li>
+<li><strong>One numeric variable across categories</strong> → Box plot or violin plot</li>
+<li><strong>Two numeric variables</strong> → Scatter plot</li>
+<li><strong>One categorical variable, counts</strong> → Bar chart</li>
+<li><strong>Proportions (parts of whole)</strong> → Pie chart (if ≤ 5 categories) or horizontal stacked bar</li>
+<li><strong>Time series</strong> → Line chart</li>
+<li><strong>Correlation matrix</strong> → Heatmap</li>
+<li><strong>Cluster membership in 2D</strong> → Scatter plot with color by cluster</li>
+<li><strong>Dendrogram (hierarchy)</strong> → Scipy dendrogram plot</li>
+<li><strong>Elbow / silhouette by k</strong> → Line plot with marked optimal k</li>
+</ul>
+<h3>Pie Chart Rules</h3>
+<div class="box trap"><b>Pie Chart Limits</b>
+
+  Pie charts are only appropriate when: (1) the values sum to a meaningful 100%, and (2) there are 5 or fewer slices. If you have 8 categories and use a pie chart, it becomes unreadable. Use a horizontal bar chart instead.
+</div>
+<h3>Heatmap for Correlation</h3>
+<pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Correlation matrix of numeric features
+numeric_cols = ['salary_min', 'years_exp', 'is_remote', 'company_size']
+corr = sub[numeric_cols].corr()
+
+fig, ax = plt.subplots(figsize=(7, 6))
+sns.heatmap(corr,
+            annot=True,       # show correlation values
+            fmt='.2f',        # 2 decimal places
+            cmap='RdYlBu',    # diverging colormap: red=negative, blue=positive
+            center=0,         # 0 is neutral (white)
+            vmin=-1, vmax=1,
+            square=True,
+            linewidths=0.5,
+            ax=ax)
+ax.set_title('Feature Correlation Matrix', fontsize=14, fontweight='bold')
+plt.tight_layout()
+plt.show()</code"></pre>
+<div class="box analogy"><b>Plain-English Example: Reading Correlation Values</b>
+
+<p>Correlation ranges from −1 to +1. Use this anchor table to interpret heatmap cells:</p>
+<pre><code>+0.9  → very strong positive: as experience ↑, salary ↑ almost in lockstep
++0.5  → moderate positive: more experience tends to mean higher salary, with exceptions
++0.1  → weak positive: barely any relationship
+ 0.0  → no linear relationship whatsoever
+−0.3  → weak negative: as one variable ↑, the other tends to ↓ slightly
+−0.8  → strong negative: strong inverse — when one goes up, the other reliably goes down</code></pre>
+<p>Two things to watch for in the heatmap: (1) the diagonal is always <code>1.00</code> — every variable is perfectly correlated with itself; (2) the matrix is symmetric — the cell at row A, column B equals the cell at row B, column A. So you only need to read the triangle above (or below) the diagonal. A cell like <code>0.72</code> at <em>years_exp × salary_min</em> means: in this dataset, more experienced job postings tend strongly to pay more — but it's not a guarantee for any single row.</p>
+</div>
+<div class="box p4"><b>Connection → <a href="#m2-4">Plotting what you model</a></b><p>Chapter 2 plotting shows how to draw; this module decides what to draw.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Which chart for the distribution of one numeric variable, and which for the relationship between two numeric variables?</summary><p>A histogram or box plot for one distribution; a scatter plot for two numeric variables.</p></details><details><summary>A pie chart has 14 slices. What is wrong and what replaces it?</summary><p>People cannot compare many angles. Use a sorted horizontal bar chart, or group the small slices into "other".</p></details></div>
+</article>

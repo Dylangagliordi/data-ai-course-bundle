@@ -1,0 +1,34 @@
+<article class="module" id="m10-3" data-ch="10" data-t="Agency Vocabulary: 10 Terms Before Building Anything">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>Agency Vocabulary: 10 Terms Before Building Anything</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Define the 10 core terms used in every agency workflow</li>
+<li>Distinguish an API from a Webhook, and an Agent from an Automation</li>
+<li>Identify where each term sits in the Trigger → AI Logic → Action model</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-1">Module 10.1</a></p>
+<h2>Why vocabulary comes before tools</h2>
+<p>Agency builders and clients use these 10 terms constantly. If you misunderstand API vs. Webhook, or Agent vs. Automation, you will mis-scope projects, build the wrong thing, and fail to explain your work. Learn these before touching n8n.</p>
+<div class="math">
+<p><b>1. API</b> — You call it; it responds. You ask the OpenAI API for a completion; it returns one. <i>You initiate.</i></p>
+<p><b>2. API Key</b> — A secret string proving you're authorized. Never commit to GitHub. Store in environment variables. It is a password.</p>
+<p><b>3. Webhook</b> — The other app calls you. Facebook fires a POST to your n8n URL the moment a lead form is submitted. <i>They initiate.</i> No polling. Instant.</p>
+<p><b>4. Trigger</b> — The event that starts a workflow: webhook, schedule (cron), form submit, or manual button.</p>
+<p><b>5. Condition</b> — An if/then branch: "If intent score = HIGH, go to branch A; otherwise, branch B." n8n calls these IF nodes and Switch nodes.</p>
+<p><b>6. Action</b> — What the workflow does in the world: send SMS, create CRM record, post to Slack, add calendar event.</p>
+<p><b>7. Workflow</b> — The full pipeline from Trigger to final Action. In n8n, a visual canvas of connected nodes.</p>
+<p><b>8. Automation</b> — A workflow with <i>no</i> AI Logic layer. Pure if-then rules. Fast to build, brittle at scale. Most Zapier zaps are automations.</p>
+<p><b>9. Agent</b> — A workflow with an AI Logic layer. The model decides the branch, not a hardcoded rule. Handles variation; automations cannot.</p>
+<p><b>10. CRM / GHL</b> — Customer Relationship Management. Stores lead records, pipeline stage, conversation history. GoHighLevel (GHL) is dominant in the agency space: white-label option, native SMS/email, connects to n8n on nearly every client build.</p>
+</div>
+<div class="box analogy"><b>Analogy: restaurant kitchen</b>
+<p>Trigger = ticket prints. Condition = expediter routes to grill vs. salad vs. fry. Automation = rule: "burger orders always go to grill." Agent = chef who reads the ticket and uses judgment: "nut allergy — flag for manager, use allergen-free station." API = you calling the supplier. Webhook = supplier texting you unprompted: "shipment arrived." CRM = reservation book.</p></div>
+<div class="box trap"><b>Trap: calling everything an "automation"</b>
+<p>When pitching clients, say "AI agents" or "AI workflows" — not "automations." Clients have been told automations are fragile and break when forms change. Agents are positioned as intelligent. The technical distinction is real. The marketing distinction matters even more.</p></div>
+<div class="box p4"><b>Connection → Module 10.1</b>
+<p>Map all 10 terms onto the three-layer model: Trigger (4) → AI Logic — the distinction between Automation (8) and Agent (9) — → Action (6), with API (1), API Key (2), Webhook (3), Condition (5), Workflow (7), and CRM/GHL (10) as connective tissue between layers.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A client has a Zapier zap that sends a welcome email when someone fills out their form. Is this an automation or an agent? What would you add?</summary><p>An automation — no AI Logic layer. To make it an agent: add an AI Agent node between the form trigger and the email action. The model reads form responses, classifies intent and service interest, and generates a personalized welcome email. Now the system decides instead of applying a rule.</p></details>
+<details><summary>What is the difference between an API call and a Webhook? Which fires when a Facebook lead form is submitted?</summary><p>API call: you initiate, the other service responds. Webhook: the other service initiates, you receive. Facebook lead form submission uses a Webhook — Facebook fires a POST to your n8n URL instantly. No polling needed. This is why webhook-triggered workflows respond within seconds while polling-based automations can lag 5–15 minutes.</p></details>
+</div>
+</article>

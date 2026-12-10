@@ -1,0 +1,219 @@
+<article class="module" id="m21-3" data-ch="21" data-t="Project 2 — Maintenance Cost Regression + SQL Analysis">
+<p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>Project 2 — Maintenance Cost Regression + SQL Analysis</h1>
+<p class="needs">Needs: <a href="#m3-12">Salary Regression Model</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Frame a cost regression with SQL feature extraction</li><li>Explain results to a non-technical audience</li></ul></div>
+<div class="box src"><b>Southern Star angle</b>
+<strong>Business Question:</strong> "What factors predict which pipeline segments will have high unplanned maintenance costs? We want to prioritize preventive maintenance on the segments most likely to fail expensively." <br/>
+<strong>Skills used:</strong> SQL, regression (linear + multiple), feature selection, interpretation, visualization, Excel/Power BI reporting
+</div>
+<h3>Step 1 — SQL: Pull and Aggregate the Data</h3>
+<pre><code>-- Pull maintenance costs aggregated by segment, joined with segment attributes
+-- This query produces the dataset you'll use for regression
+
+SELECT
+    s.segment_id,
+    s.segment_length_miles,
+    s.installation_year,
+    s.pipe_material,         -- Steel, Coated Steel, HDPE
+    s.operating_pressure_psi,
+    s.last_inspection_date,
+    s.cathodic_protection_rating,  -- 1-10 scale
+
+    -- Computed features
+    CURRENT_YEAR - s.installation_year AS segment_age_years,
+    DATEDIFF(CURRENT_DATE, s.last_inspection_date) AS days_since_inspection,
+
+    -- Maintenance cost aggregations
+    COUNT(mo.order_id) AS total_work_orders,
+    SUM(CASE WHEN mo.order_type = 'UNPLANNED' THEN mo.actual_cost ELSE 0 END) AS unplanned_cost_ytd,
+    SUM(CASE WHEN mo.order_type = 'PLANNED' THEN mo.actual_cost ELSE 0 END) AS planned_cost_ytd,
+
+    -- Anomaly data
+    COUNT(a.anomaly_id) AS anomaly_count_ytd,
+    AVG(a.severity_score) AS avg_anomaly_severity,
+    MAX(a.severity_score) AS max_anomaly_severity,
+
+    -- Failure history (rolling 3 years)
+    SUM(CASE WHEN mo.order_type = 'EMERGENCY' AND mo.order_date &gt;= DATE_SUB(CURRENT_DATE, INTERVAL 3 YEAR)
+             THEN 1 ELSE 0 END) AS emergency_repairs_3yr
+
+FROM pipeline_segments s
+LEFT JOIN maintenance_orders mo
+    ON s.segment_id = mo.segment_id
+    AND mo.order_date BETWEEN '2024-01-01' AND '2024-12-31'
+LEFT JOIN anomaly_events a
+    ON s.segment_id = a.segment_id
+    AND a.detected_date BETWEEN '2024-01-01' AND '2024-12-31'
+
+GROUP BY s.segment_id, s.segment_length_miles, s.installation_year,
+         s.pipe_material, s.operating_pressure_psi, s.last_inspection_date,
+         s.cathodic_protection_rating
+
+HAVING unplanned_cost_ytd IS NOT NULL  -- only include segments with data
+ORDER BY unplanned_cost_ytd DESC;</code></pre>
+<h3>Step 2 — Regression: Which Factors Drive Unplanned Costs?</h3>
+<pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.metrics import r2_score, mean_absolute_error
+import statsmodels.api as sm
+np.random.seed(42)
+
+# Simulate the SQL output
+n = 300
+df = pd.DataFrame({
+    'segment_age_years': np.random.uniform(5, 50, n),
+    'segment_length_miles': np.random.uniform(1, 25, n),
+    'operating_pressure_psi': np.random.uniform(300, 900, n),
+    'cathodic_protection_rating': np.random.uniform(2, 10, n),
+    'days_since_inspection': np.random.uniform(90, 1800, n),
+    'anomaly_count_ytd': np.random.poisson(3, n),
+    'emergency_repairs_3yr': np.random.poisson(1.2, n),
+})
+
+# True relationship (with noise) — age, low cathodic protection, anomalies drive cost
+df['unplanned_cost_ytd'] = (
+    5000
+    + 400 * df['segment_age_years']
+    + 1200 * df['segment_length_miles']
+    + 200 * df['operating_pressure_psi'] / 100
+    - 1500 * df['cathodic_protection_rating']
+    + 80 * df['days_since_inspection']
+    + 8000 * df['anomaly_count_ytd']
+    + 15000 * df['emergency_repairs_3yr']
+    + np.random.normal(0, 12000, n)
+).clip(0)
+
+# --- Check for linearity ---
+fig, axes = plt.subplots(2, 4, figsize=(16, 8))
+features = ['segment_age_years', 'segment_length_miles', 'operating_pressure_psi',
+            'cathodic_protection_rating', 'days_since_inspection',
+            'anomaly_count_ytd', 'emergency_repairs_3yr']
+for i, feat in enumerate(features):
+    ax = axes[i // 4][i % 4]
+    ax.scatter(df[feat], df['unplanned_cost_ytd'], alpha=0.3, s=20, color='#7c8ff5')
+    ax.set_xlabel(feat, fontsize=9)
+    ax.set_ylabel('Unplanned Cost', fontsize=9)
+    ax.set_title(f'vs {feat[:20]}', fontsize=9)
+plt.suptitle('Scatterplots: Unplanned Cost vs. Predictors', y=1.01)
+plt.tight_layout()
+plt.savefig('cost_eda.png', dpi=150, bbox_inches='tight')
+
+# --- Multiple linear regression ---
+X = df[features]
+y = df['unplanned_cost_ytd']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Baseline: predict mean for everyone
+baseline_mae = mean_absolute_error(y_test, np.full_like(y_test, y_train.mean()))
+
+# Model
+reg = LinearRegression()
+reg.fit(X_train, y_train)
+y_pred = reg.predict(X_test)
+
+# --- Statsmodels for p-values and CIs ---
+X_sm = sm.add_constant(X_train)
+ols = sm.OLS(y_train, X_sm).fit()
+print(ols.summary())
+# Look for: p-values &lt; 0.05 (significant predictors)
+# Coefficients: interpret in units (e.g., "$400 more per year of segment age")
+
+print(f"\n=== REGRESSION RESULTS ===")
+print(f"Baseline MAE (predict mean): ${baseline_mae:,.0f}")
+print(f"Model MAE:                   ${mean_absolute_error(y_test, y_pred):,.0f}")
+print(f"R² (test set):               {r2_score(y_test, y_pred):.3f}")
+
+print(f"\n=== COEFFICIENT INTERPRETATION ===")
+for feat, coef in sorted(zip(features, reg.coef_), key=lambda x: abs(x[1]), reverse=True):
+    print(f"  {feat:&lt;35} ${coef:&gt;10,.0f} per unit")</code></pre>
+<h3>Step 3 — Model Diagnostics</h3>
+<pre><code>residuals = y_test.values - y_pred
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+
+# Residuals vs fitted
+axes[0].scatter(y_pred, residuals, alpha=0.4, s=20, color='#7c8ff5')
+axes[0].axhline(0, color='#e879a0', lw=2)
+axes[0].set_xlabel('Fitted Values')
+axes[0].set_ylabel('Residuals')
+axes[0].set_title('Residuals vs. Fitted\n(Homoscedasticity Check)')
+
+# Q-Q plot
+from scipy import stats
+stats.probplot(residuals, plot=axes[1])
+axes[1].set_title('Q-Q Plot\n(Normality of Residuals)')
+axes[1].get_lines()[0].set(color='#7c8ff5', markersize=3, alpha=0.6)
+axes[1].get_lines()[1].set(color='#e879a0')
+
+# Actual vs predicted
+axes[2].scatter(y_test, y_pred, alpha=0.4, s=20, color='#56d9b0')
+min_val, max_val = min(y_test.min(), y_pred.min()), max(y_test.max(), y_pred.max())
+axes[2].plot([min_val, max_val], [min_val, max_val], 'r--', lw=2)
+axes[2].set_xlabel('Actual Cost')
+axes[2].set_ylabel('Predicted Cost')
+axes[2].set_title(f'Actual vs. Predicted\nR² = {r2_score(y_test, y_pred):.3f}')
+
+plt.tight_layout()
+plt.savefig('regression_diagnostics.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+<div class="box analogy"><b>Reading the 3 Regression Diagnostic Plots — What "Good" Looks Like</b>
+
+<p>These three plots check whether your regression's assumptions hold. Here's exactly what to look for:</p>
+<div class="tbl"><table>
+<tr><th>Plot</th><th>What to look for (GOOD)</th><th>Warning sign (BAD)</th></tr>
+<tr>
+<td><strong>Residuals vs Fitted</strong></td>
+<td>Random scatter around the zero line. No pattern.</td>
+<td>Fan shape (residuals spread out as fitted values grow) = heteroscedasticity. Curved pattern = you're missing a nonlinear term. Try log-transforming the target.</td>
+</tr>
+<tr>
+<td><strong>Q-Q Plot</strong></td>
+<td>Points fall close to the 45° diagonal line.</td>
+<td>Points curve away at the tails = skewed residuals. This often happens with cost data — a log transform of the target usually fixes it.</td>
+</tr>
+<tr>
+<td><strong>Actual vs Predicted</strong></td>
+<td>Points cluster tightly along the red diagonal (perfect prediction) line. R² near 1.0.</td>
+<td>Tight cluster at the low end, wide scatter at the high end = model systematically underestimates high-cost segments — often the most important ones to get right.</td>
+</tr>
+</table></div>
+<p>Practical rule: in this maintenance cost dataset, if the residuals vs fitted plot fans out, run the model on <code>log(unplanned_cost_ytd + 1)</code> instead and back-transform predictions with <code>np.exp(pred) - 1</code>. That single change typically improves R² by 0.05–0.15 on cost data.</p>
+</div>
+<h3>Step 4 — Business Output: Maintenance Prioritization</h3>
+<pre><code># Predict next-year costs for all segments to prioritize maintenance
+df['predicted_unplanned_cost'] = reg.predict(df[features])
+
+# Top 20% highest-risk segments
+high_risk_threshold = df['predicted_unplanned_cost'].quantile(0.80)
+df['risk_tier'] = pd.cut(df['predicted_unplanned_cost'],
+                          bins=[0, df['predicted_unplanned_cost'].quantile(0.50),
+                                df['predicted_unplanned_cost'].quantile(0.80),
+                                float('inf')],
+                          labels=['LOW', 'MEDIUM', 'HIGH'])
+
+high_risk = df[df['risk_tier']=='HIGH'].copy()
+print(f"HIGH risk segments: {len(high_risk)} ({len(high_risk)/len(df)*100:.0f}% of total)")
+print(f"These segments account for predicted ${high_risk['predicted_unplanned_cost'].sum():,.0f} in unplanned costs")
+print(f"vs. ${df['predicted_unplanned_cost'].sum():,.0f} total\n")
+print(f"Top 10 highest-risk segments:")
+print(high_risk[['segment_age_years', 'cathodic_protection_rating',
+                  'anomaly_count_ytd', 'predicted_unplanned_cost']]
+      .sort_values('predicted_unplanned_cost', ascending=False)
+      .head(10).to_string())</code></pre>
+<div class="box analogy">
+<b>Project 2 Key Takeaways:</b>
+<ul>
+<li>SQL is how you get the data — the join, aggregation, and feature engineering happen in SQL, not Python</li>
+<li>Statsmodels gives you the statistical rigor (p-values, confidence intervals) sklearn gives you predictive metrics (R², MAE). Use both</li>
+<li>Coefficient interpretation is the deliverable: "Every additional year of segment age adds $400 to expected unplanned maintenance costs, holding other factors constant (p &lt; 0.001)"</li>
+<li>The ultimate output is actionable: a ranked list of segments to prioritize for preventive maintenance, with a dollar estimate of the unplanned costs avoided</li>
+</ul>
+</div>
+<div class="box p4"><b>Connection → <a href="#m3-12">Salary Regression Model</a></b><p>Same workflow on a new dataset.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a coefficient on pipe age mean in this model?</summary><p>The expected change in cost per extra year, holding other variables fixed.</p></details><details><summary>Why check residuals before presenting?</summary><p>To confirm assumptions and avoid presenting a poorly fitting model.</p></details></div>
+</article>

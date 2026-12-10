@@ -1,0 +1,35 @@
+<article class="module" id="m14-8" data-ch="14" data-t="Random Forest Step 5: Voting &amp; Averaging">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Random Forest Step 5: Voting &amp; Averaging</h1>
+<p class="needs">Needs: <a href="#m1-2">Center and spread</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Describe how a forest votes or averages</li><li>Explain why averaging reduces variance</li></ul></div>
+<p>How the forest combines hundreds of trees into one prediction</p>
+
+<h3>The Ensemble Output</h3>
+<p>After all trees are built, a new data point enters the forest. It runs down every tree simultaneously, following each tree's threshold rules until it lands in a leaf. Each tree outputs one prediction. The forest then aggregates those predictions.</p>
+
+<h3>Classification: Majority Vote</h3>
+<p>Each tree casts one vote for the class it predicts. The class with the most votes wins.</p>
+<div class="box analogy"><b>Example:</b> 100 trees are classifying whether a customer will churn.<br/>
+  — 72 trees vote "Churn"<br/>
+  — 28 trees vote "Stay"<br/>
+  — Forest output: "Churn" (72% majority)<br/><br/>
+  Some implementations also output the vote proportions (72% Churn, 28% Stay) as a confidence/probability score.</div>
+
+<h3>Regression: Mean Average</h3>
+<p>Each tree outputs the average price (or value) of the training points in its matching leaf box. The forest averages all those individual tree outputs.</p>
+<div class="math">Forest Prediction = (Tree₁ output + Tree₂ output + … + Treeₙ output) / n</div>
+<div class="box analogy"><b>Example:</b> 3 trees predicting house price for a new 2,500 sq ft house.<br/>
+  — Tree #1 output: $450k (landed in a "big houses" leaf)<br/>
+  — Tree #2 output: $400k (this tree saw fewer big houses, more moderate ones)<br/>
+  — Tree #3 output: $420k<br/>
+  — Forest prediction: ($450k + $400k + $420k) / 3 = $423.3k</div>
+
+<h3>Why Averaging Works — The Wisdom of Crowds Math</h3>
+<p>Each individual tree makes its own unique errors (overfit to its bootstrapped sample, missed certain features). But the errors are <em>uncorrelated</em> — different trees make different mistakes. When you average uncorrelated errors together, they cancel out. The signal (the true underlying pattern) reinforces across trees, while the noise averages away.</p>
+<div class="math">Variance of average of n independent estimates = σ²/n
+
+As n (number of trees) increases, prediction variance shrinks.</div>
+<p>This is the mathematical reason why more trees generally means better performance — up to a point where the law of diminishing returns kicks in (usually around 100–500 trees for most problems).</p>
+<div class="box p4"><b>Connection → <a href="#m1-2">Center and spread</a></b><p>Averaging many noisy estimates shrinks their spread, the same standard-error logic as sample means.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>How does a classification forest decide?</summary><p>Each tree votes; the majority class wins (or the average predicted probability).</p></details><details><summary>How does a regression forest predict?</summary><p>The mean of the trees' predictions.</p></details></div>
+</article>

@@ -1,0 +1,31 @@
+<article class="module" id="m2-3" data-ch="2" data-t="The scikit-learn pattern">
+<p class="crumb">Chapter 2 · Python toolkit</p>
+<h1>The scikit-learn pattern: fit, transform, predict</h1>
+<p class="needs">Needs: <a href="#m2-2">2.2</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Recognize the three verbs that every sklearn tool uses.</li><li>Chain steps safely with a Pipeline.</li></ul></div>
+<p>Every scikit-learn object works the same way, which is why it's easy to swap one model for another:</p>
+<ol>
+<li><b>Create</b> the object with settings: <code>model = KMeans(n_clusters=5)</code>.</li>
+<li><b>fit</b> it to data. It learns something and stores it (means and SDs for a scaler, centroids for k-means, coefficients for regression).</li>
+<li>Use what it learned: <b>transform</b> (scalers, vectorizers turn data into new data) or <b>predict</b> (models output answers).</li>
+</ol>
+<pre><code>from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)   <span class="c"># learn mean/SD, then apply. Shortcut for fit() then transform()</span>
+scaler.mean_, scaler.scale_          <span class="c"># what it learned. Trailing underscore = "learned during fit"</span>
+
+from sklearn.cluster import KMeans
+km = KMeans(n_clusters=4, n_init=10, random_state=42)
+labels = km.fit_predict(X_scaled)    <span class="c"># one cluster number per row</span>
+km.cluster_centers_                  <span class="c"># learned centroids</span></code></pre>
+<h2>Pipelines</h2>
+<p>A <code>Pipeline</code> glues steps together so they always run in the right order on the same data:</p>
+<pre><code>from sklearn.pipeline import make_pipeline
+pipe = make_pipeline(StandardScaler(), KMeans(n_clusters=4, n_init=10, random_state=42))
+labels = pipe.fit_predict(X)</code></pre>
+<h2><code>random_state</code></h2>
+<p>K-means, train/test splits and several other tools use randomness. Setting <code>random_state=42</code> (any fixed number) makes results repeatable, so your slides match your notebook every time you rerun it.</p>
+<div class="check"><b>Check yourself</b>
+<details><summary>What's the difference between <code>fit_transform</code> and <code>fit_predict</code>?</summary><p><code>fit_transform</code> returns transformed data (a scaler or vectorizer). <code>fit_predict</code> returns an answer for each row (a cluster label).</p></details>
+</div>
+</article>

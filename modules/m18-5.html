@@ -1,0 +1,72 @@
+<article class="module" id="m18-5" data-ch="18" data-t="Parse Trees — Syntactic Structure of Sentences">
+<p class="crumb">Chapter 18 · NLP deep dive</p><h1>Parse Trees — Syntactic Structure of Sentences</h1>
+<p class="needs">Needs: <a href="#m18-2">Part-of-Speech Tagging — Grammatical Role Analysis</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Distinguish constituency from dependency parses</li><li>Read a head-dependent arc</li></ul></div>
+<div class="box analogy"></div>
+<p>Parsing reveals the grammatical structure of a sentence — how words group into phrases and how phrases relate to each other. There are two main approaches, each representing a different theory of grammar.</p>
+
+<h3>Constituency Parsing</h3>
+<p>Breaks a sentence into hierarchically nested <em>phrases</em> (constituents). A sentence is a tree where leaves are words and internal nodes are phrase types (NP = noun phrase, VP = verb phrase, PP = prepositional phrase).</p>
+<p>
+      S<br/>
+      ├── NP: "The valve"<br/>
+      │   ├── DET: "The"<br/>
+      │   └── NN: "valve"<br/>
+      └── VP: "failed during inspection"<br/>
+          ├── VBD: "failed"<br/>
+          └── PP: "during inspection"<br/>
+              ├── IN: "during"<br/>
+              └── NP: "inspection"
+    </p>
+<p>Used by: NLTK's CFG parsers; common in classical NLP</p>
+
+<h3>Dependency Parsing</h3>
+<p>Represents grammatical relationships between individual words as directed arcs. One word is the <em>head</em>; others are <em>dependents</em>. No phrase nodes — just pairwise relationships.</p>
+<p>
+      "failed" ← ROOT<br/>
+      "valve"  ← nsubj of "failed"<br/>
+      "The"    ← det of "valve"<br/>
+      "during" ← prep of "failed"<br/>
+      "inspection" ← pobj of "during"
+    </p>
+<p>Used by: spaCy (default parser); better for information extraction</p>
+
+<pre><code>import spacy
+nlp = spacy.load("en_core_web_sm")
+
+doc = nlp("The high-pressure valve at Station 14 failed during routine inspection")
+
+print("Dependency parse:")
+for token in doc:
+    print(f"  {token.text:&lt;20} → dep: {token.dep_:&lt;12} → head: '{token.head.text}'")
+
+# Output:
+# The                  → dep: det         → head: 'valve'
+# high-pressure        → dep: amod        → head: 'valve'
+# valve                → dep: nsubj       → head: 'failed'
+# at                   → dep: prep        → head: 'valve'
+# Station              → dep: pobj        → head: 'at'
+# 14                   → dep: nummod      → head: 'Station'
+# failed               → dep: ROOT        → head: 'failed'
+# during               → dep: prep        → head: 'failed'
+# routine              → dep: amod        → head: 'inspection'
+# inspection           → dep: pobj        → head: 'during'
+
+# Visualize the dependency parse
+from spacy import displacy
+displacy.render(doc, style="dep", jupyter=True)
+
+# Extract subject-verb-object triples
+for token in doc:
+    if token.dep_ == "nsubj":
+        subj = token.text
+        verb = token.head.text
+        # Find direct object of verb
+        obj = [t.text for t in token.head.children if t.dep_ == "dobj"]
+        print(f"\nSVO: {subj} → {verb} → {obj}")</code></pre>
+<div class="box analogy">
+<b>Practical use: Relationship extraction.</b> From "The compressor at Elkhart failed due to bearing wear," dependency parsing lets you extract: <em>subject</em>="compressor", <em>verb</em>="failed", <em>cause</em>="bearing wear", <em>location</em>="Elkhart." This is how NLP converts incident reports into structured failure-mode databases.
+</div>
+<div class="box p4"><b>Connection → <a href="#m18-2">Part-of-Speech Tagging — Grammatical Role Analysis</a></b><p>Parsing uses POS tags as input.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a dependency parse show?</summary><p>Which word modifies or depends on which head word, with labelled relations such as subject and object.</p></details><details><summary>When would you use a parse in analytics?</summary><p>To extract who did what to whom, for example the subject and object of a complaint.</p></details></div>
+</article>

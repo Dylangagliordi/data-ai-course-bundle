@@ -1,0 +1,73 @@
+<article class="module" id="m9-15" data-ch="9" data-t="LoRA and catastrophic forgetting">
+<p class="crumb">Chapter 9 · How AI training works</p>
+<h1>LoRA and catastrophic forgetting: how to specialize a model without breaking it</h1>
+<p class="needs">Needs: <a href="#m9-5">9.5</a>, <a href="#m9-6">9.6</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what catastrophic forgetting is and why full fine-tuning causes it.</li><li>Describe how LoRA avoids this by training only add-on matrices.</li><li>Explain how multiple LoRA adapters can be hot-swapped on a single base model.</li></ul></div>
+<h2>Catastrophic forgetting: why fine-tuning breaks things</h2>
+<p>Neural networks encode capabilities in overlapping, shared weight values. The neuron that contributes to "understanding medical terminology" also contributes to "understanding legal terminology" — they're not siloed in separate neurons. When you fine-tune a model on a narrow domain (say, SQL generation), gradient descent nudges the weights toward SQL reward:</p>
+<div class="math">Full fine-tuning:
+  Weights before: encode SQL + legal reasoning + medical knowledge + ...
+  Training signal: maximize SQL generation quality
+  Gradient descent: shift weights toward SQL direction
+  Weights after: encode SQL well, but have scrambled everything else
+
+Result: a good SQL model that can no longer write coherent legal prose,
+  explain medical dosing, or perform many tasks it could before.</div>
+<p>This is <b>catastrophic forgetting</b>: the model's general capabilities are overwritten by the specialized ones, because they share the same weight values.</p>
+<div class="box analogy"><b>Analogy</b><p>Imagine a skilled chef who also speaks Spanish. You send them to an intensive Japanese cooking school where every day they practice Japanese, all their feedback is in Japanese, and all their recipes are Japanese. Six months later, they return as an excellent Japanese chef — but their Spanish is gone, and their knowledge of French sauces has degraded. The immersion didn't delete a "Spanish" section of their brain; it simply overwrote the shared cognitive pathways with Japanese patterns. LoRA is like practicing Japanese in a separate notebook that clips onto the chef, leaving the original cookbook untouched.</p></div>
+<h2>LoRA: Low-Rank Adaptation</h2>
+<p>LoRA freezes the base model's weights entirely and adds two small trainable matrices (<b>A</b> and <b>B</b>) alongside each weight matrix <b>W</b>:</p>
+<div class="math">Standard fine-tuning:
+  W_trained = W_original + ΔW
+  ΔW has the same size as W (billions of parameters)
+
+LoRA:
+  W_effective = W_original + B × A
+  Where:
+    W_original is frozen (not updated)
+    A has shape [r × d_in]   where r &lt;&lt; d (the rank)
+    B has shape [d_out × r]
+    r is typically 8–64; d_in/d_out are thousands
+
+Parameter count comparison (one matrix):
+  W: 4096 × 4096 = 16.7 million parameters (frozen)
+  A: 16 × 4096 = 65,536 parameters (trained)
+  B: 4096 × 16 = 65,536 parameters (trained)
+  LoRA update: 131,072 parameters vs 16.7M → ~0.8% of the full matrix</div>
+<p>Because the original weights are frozen, the base model's general capabilities are preserved exactly. The LoRA adapter trains only the ΔW = B × A correction, which is small enough to store separately (100–300 MB per adapter for a 7B model) and fast enough to swap at runtime.</p>
+<pre><code>from peft import LoraConfig, get_peft_model
+
+lora_config = LoraConfig(
+    r=16,                        <span class="c"># rank of the low-rank matrices</span>
+    lora_alpha=32,               <span class="c"># scaling factor</span>
+    target_modules=["q_proj", "v_proj"],  <span class="c"># which weight matrices to adapt</span>
+    lora_dropout=0.05,
+    bias="none",
+    task_type="CAUSAL_LM"
+)
+
+model = get_peft_model(base_model, lora_config)
+model.print_trainable_parameters()
+<span class="c"># trainable params: 4,194,304 || all params: 6,742,609,920 || trainable%: 0.06%</span></code></pre>
+<h2>Hot-swapping: one base, many specialists</h2>
+<p>In llama.cpp server mode, a single base model can be loaded once into VRAM, and multiple LoRA adapters can be loaded and switched in milliseconds:</p>
+<div class="math">Base model (e.g. Qwen3-8B-Q4_K_M.gguf):
+  Loaded once: ~6 GB VRAM, stays in memory
+
+Adapter files (each 100–300 MB):
+  sql-specialist.gguf.lora    — fine-tuned on 50K SQL trace examples
+  invoice-parser.gguf.lora    — fine-tuned on structured extraction
+  legal-summarizer.gguf.lora  — fine-tuned on case brief summarization
+
+Runtime:
+  Client A sends SQL request  → load sql-specialist.lora  → respond  → unload
+  Client B sends invoice      → load invoice-parser.lora  → respond  → unload
+  Swap time: &lt;10ms
+  Additional VRAM per adapter: ~300 MB</div>
+<div class="box trap"><b>Trap: LoRA rank is not a quality dial you turn up</b><p>Higher rank r means more trainable parameters, which means the adapter can capture more complex updates — but also that training takes longer, the adapter file is larger, and there's more risk of overfitting a small dataset. r=8 to r=16 is typical for behavioral adaptation (style, format, domain vocabulary). r=64 is used for significant capability shifts. r=128 is rarely needed. Setting r=256 on a small dataset is almost always overfitting, not improvement.</p></div>
+<div class="box p4"><b>Connection → field selection in SQL (<a href="#m0-4">0.4</a>) and training data curation</b><p>The field selection discipline from Module 0.4 — classify before including, never include by default — applies directly to LoRA training data. A LoRA adapter trained on poorly curated data overfits the quirks of that data rather than learning the target skill. The same failure mode as including correlated proxy variables in a regression: the model is very confident, very wrong, and you don't know it until you test out-of-distribution. Curate training data for a LoRA adapter the same way you curate features for a model: define the skill first, then classify each example as skill-signal or noise before including it.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why does full fine-tuning cause catastrophic forgetting but LoRA does not?</summary><p>Full fine-tuning updates all weight values, so gradient descent overwrites shared pathways encoding multiple capabilities. LoRA freezes all original weights and trains only small add-on matrices (B × A). The original weights are mathematically identical after training, so all capabilities encoded there are preserved. Only the LoRA delta was trained.</p></details>
+<details><summary>You have a 7B base model and want to specialize it for three different client workflows. What does the deployment look like with LoRA?</summary><p>Load the 7B base model once into VRAM (~6 GB). Train three separate LoRA adapters (~150-300 MB each). At inference time, load the appropriate adapter for each request and swap adapters between requests in milliseconds. Total VRAM: base model + one active adapter (≈6.3 GB). You never need to load three separate 7B models.</p></details>
+</div>
+</article>

@@ -1,0 +1,123 @@
+<article class="module" id="m11-7" data-ch="11" data-t="Feature Engineering — Techniques">
+<p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Feature Engineering — Techniques</h1>
+<p class="needs">Needs: <a href="#m3-5">Multiple regression</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Apply common feature techniques: bins, ratios, logs, date parts, aggregates</li><li>Compute group features without leaking the target</li></ul></div>
+<p>This module implements the most common feature-engineering techniques used in AN306 projects, drawing from the Databricks and Built In resources linked in the course announcements.</p>
+<h3>Technique 1 — Text Extraction with Regex</h3>
+<p>(Already covered in module 2.4 — repeated here for the feature engineering context.)</p>
+<pre><code># Extract seniority level from job title
+def extract_seniority(title):
+    title_lower = str(title).lower()
+    if any(word in title_lower for word in ['senior', 'sr.', 'sr ', 'lead', 'principal']):
+        return 'Senior'
+    elif any(word in title_lower for word in ['junior', 'jr.', 'jr ', 'entry', 'associate']):
+        return 'Junior'
+    elif any(word in title_lower for word in ['manager', 'director', 'head', 'chief', 'vp']):
+        return 'Manager'
+    else:
+        return 'Mid'
+
+sub['seniority'] = sub['title'].apply(extract_seniority)
+print(sub['seniority'].value_counts())</code></pre>
+<h3>Technique 2 — Skill Indicators (Binary Features)</h3>
+<pre><code>skills_to_check = {
+    'python':   r'\bpython\b',
+    'sql':      r'\bsql\b',
+    'tableau':  r'\btableau\b',
+    'power_bi': r'\bpower\s*bi\b',
+    'excel':    r'\bexcel\b',
+    'r_lang':   r'\b(?:r|r-language)\b',   # \b prevents matching 'or'
+    'spark':    r'\bspark\b',
+    'aws':      r'\baws\b',
+}
+
+desc = sub['description_text'].str.lower().fillna('')
+
+for skill, pattern in skills_to_check.items():
+    sub[f'has_{skill}'] = desc.str.contains(pattern, regex=True).astype(int)
+
+# How common is each skill?
+skill_cols = [f'has_{s}' for s in skills_to_check]
+print(sub[skill_cols].mean().mul(100).round(1).sort_values(ascending=False))</code></pre>
+<h3>Technique 3 — Aggregation Features</h3>
+<p>Add group statistics back to each row. Example: add the median salary for each region as a feature for each job posting in that region.</p>
+<pre><code># Regional salary statistics
+region_stats = sub.groupby('region')['salary_min'].agg(
+    region_med_salary = 'median',
+    region_std_salary = 'std',
+    region_job_count  = 'size'
+).reset_index()
+
+# Merge back onto the main DataFrame
+sub = sub.merge(region_stats, on='region', how='left')
+
+# Now each row has its region's median salary as a feature
+sub[['title', 'region', 'salary_min', 'region_med_salary']].head()</code"></pre>
+<h3>Technique 4 — Interaction Features</h3>
+<pre><code># Salary efficiency: how much salary per year of required experience
+sub['salary_per_exp_year'] = sub['salary_min'] / (sub['years_exp'] + 1)  # +1 avoids division by 0
+
+# Salary relative to regional median (normalized within region)
+sub['salary_vs_region'] = (sub['salary_min'] - sub['region_med_salary']) / sub['region_med_salary']
+
+print(sub[['salary_min', 'years_exp', 'salary_per_exp_year', 'salary_vs_region']].describe().round(2))</code"></pre>
+<h3>Technique 5 — Skill Count (Demand Score)</h3>
+<pre><code># Count how many of our tracked skills a job mentions
+sub['n_skills'] = sub[skill_cols].sum(axis=1)
+
+# This is a simple demand-intensity proxy:
+# jobs requiring more skills tend to pay more (or require more experience)
+print(sub.groupby('n_skills')['salary_min'].median().round(0))</code></pre>
+<div class="box analogy"><b>What axis=1 Means — With a Grid</b>
+
+<p><code>axis=0</code> operates <strong>down columns</strong> (the default for most pandas operations). <code>axis=1</code> operates <strong>across rows</strong>. Here's the difference on a 3-row skill indicator table:</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>has_python</th><th>has_sql</th><th>has_tableau</th><th>axis=1 → sum across row</th></tr></thead>
+<tbody>
+<tr><td>Row 0</td><td>1</td><td>1</td><td>0</td><td><strong>2</strong></td></tr>
+<tr><td>Row 1</td><td>0</td><td>1</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Row 2</td><td>1</td><td>0</td><td>0</td><td><strong>1</strong></td></tr>
+<tr><td>axis=0 → sum down column</td><td><strong>2</strong></td><td><strong>2</strong></td><td><strong>1</strong></td><td></td></tr>
+</tbody>
+</table></div>
+<p><code>.sum(axis=1)</code> → one number per row (how many skills this job mentions). <code>.sum(axis=0)</code> → one number per column (how many jobs mention this skill). The memory trick: <code>axis=1</code> → <em>think of the row being folded horizontally</em>, collapsing all columns into one number.</p>
+</div>
+<h3>Feature Engineering Pipeline — Full Example</h3>
+<pre><code>def engineer_features(df):
+    """Full feature engineering pipeline for AN306 AI Jobs dataset."""
+    out = df.copy()
+
+    # 1. Seniority from title
+    out['seniority'] = out['title'].apply(extract_seniority)
+
+    # 2. Remote binary
+    out['is_remote'] = (out['work_setting'] == 'Remote').astype(int)
+
+    # 3. Log salary
+    out['log_salary'] = np.log1p(out['salary_min'])
+
+    # 4. Skill indicators
+    desc = out['description_text'].str.lower().fillna('')
+    for skill, pattern in skills_to_check.items():
+        out[f'has_{skill}'] = desc.str.contains(pattern, regex=True).astype(int)
+    out['n_skills'] = out[[f'has_{s}' for s in skills_to_check]].sum(axis=1)
+
+    # 5. Years of experience (already extracted, fill median if missing)
+    if 'years_exp' in out.columns:
+        out['years_exp'] = out['years_exp'].fillna(out['years_exp'].median())
+    else:
+        out['years_exp'] = 0
+
+    # 6. Description length
+    out['desc_length'] = out['description_text'].fillna('').str.len()
+
+    return out
+
+sub_engineered = engineer_features(sub)
+print(f"Original features: {sub.shape[1]}")
+print(f"After engineering: {sub_engineered.shape[1]}")
+print(f"New features: {sub_engineered.shape[1] - sub.shape[1]}")
+print(sub_engineered.dtypes.tail(15))</code></pre>
+<div class="box p4"><b>Connection → <a href="#m3-5">Multiple regression</a></b><p>Engineered features are how a linear model captures curves and interactions.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Name three feature-engineering techniques.</summary><p>Binning, ratio or interaction features, log transforms, date parts, polynomial terms and group aggregates are all valid answers.</p></details><details><summary>Why compute a customer-level average from the training rows only?</summary><p>Using test rows (or the target) leaks information you will not have at prediction time.</p></details></div>
+</article>

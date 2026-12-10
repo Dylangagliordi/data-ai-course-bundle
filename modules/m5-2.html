@@ -1,0 +1,20 @@
+<article class="module" id="m5-2" data-ch="5" data-t="Linkage methods">
+<p class="crumb">Chapter 5 · Hierarchical clustering</p>
+<h1>Linkage: how far apart are two groups?</h1>
+<p class="needs">Needs: <a href="#m5-1">5.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compare single, complete, average and Ward linkage.</li><li>Pick a sensible default.</li></ul></div>
+<p>Distance between two <em>points</em> is clear. Distance between two <em>groups</em> needs a rule. That rule is the <b>linkage</b>, and it changes the result a lot.</p>
+<div class="tbl"><table>
+<tr><th>Linkage</th><th>Group distance =</th><th>Tends to produce</th><th>Merge {1,2} with {6,7}</th></tr>
+<tr><td>Single</td><td>closest pair of members</td><td>Long chains; follows curved shapes; sensitive to noise bridging groups</td><td class="n">4</td></tr>
+<tr><td>Complete</td><td>farthest pair of members</td><td>Compact clusters of similar diameter</td><td class="n">6</td></tr>
+<tr><td>Average</td><td>average of all member pairs</td><td>A compromise; works with cosine distance</td><td class="n">5</td></tr>
+<tr><td>Ward</td><td>increase in total within-cluster squared error caused by the merge</td><td>Round, balanced clusters, similar to k-means</td><td class="n">≈ 7.07</td></tr>
+</table></div>
+<p>Same five points, four different merge heights for the same merge. For the final merge with {15}: single 8, average 11, complete 14, Ward ≈ 13.9.</p>
+<p><b>Ward</b> is the usual default for numeric data. It's the hierarchical cousin of k-means: both minimize within-cluster squared error. Ward requires Euclidean distance. For text with cosine distance, use <b>average</b> linkage.</p>
+<div class="check"><b>Check yourself</b>
+<details><summary>With complete linkage, what's the distance between {1, 2} and {15}?</summary><p>The farthest pair is 1 and 15: 14.</p></details>
+<details><summary>Your data has two long, curved streams of points. Which linkage is most likely to find them?</summary><p>Single linkage, because it chains nearest neighbors along the curve. (DBSCAN is the other good option.)</p></details>
+</div>
+</article>

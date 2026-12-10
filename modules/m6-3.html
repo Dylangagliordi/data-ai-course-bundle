@@ -1,0 +1,14 @@
+<article class="module" id="m6-3" data-ch="6" data-t="Choosing a method">
+<p class="crumb">Chapter 6 · More clustering tools</p>
+<h1>Choosing a clustering method</h1>
+<p class="needs">Needs: Chapters 4 to 6</p>
+<div class="tbl"><table>
+<tr><th>If your data / goal is…</th><th>Start with</th><th>Why</th></tr>
+<tr><td>Numeric, scaled, you expect a few round groups</td><td>K-means</td><td>Fast, simple, centroids are easy to describe</td></tr>
+<tr><td>Small sample, want to see how groups nest</td><td>Hierarchical (Ward)</td><td>The dendrogram shows structure at every level</td></tr>
+<tr><td>Map coordinates, hubs plus scattered outliers</td><td>DBSCAN (haversine)</td><td>Finds any shape, labels isolated points as noise</td></tr>
+<tr><td>Text documents (TF-IDF)</td><td>K-means on normalized TF-IDF (or SVD-reduced)</td><td>Scales well; cosine-like behavior after normalization</td></tr>
+<tr><td>Want "this doc is 60% topic A, 40% topic B"</td><td>LDA topic model</td><td>Soft mixtures instead of one hard label</td></tr>
+<tr><td>Overlapping, oval-shaped numeric groups</td><td>Gaussian mixture model (beyond this course)</td><td>Soft membership probabilities, flexible shapes</td></tr>
+</table></div>
+</article>

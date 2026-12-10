@@ -1,0 +1,38 @@
+<article class="module" id="m17-11" data-ch="17" data-t="Import Data and Build a Model">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Import Data and Build a Model</h1>
+<p class="needs">Needs: <a href="#m17-3">JOINs — Combining Tables</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Import data into Power BI and model relationships</li><li>Explain why a model, not one flat table</li></ul></div>
+<pre><code>Importing data into Power BI Desktop:
+  Home → Get Data → choose source:
+    Excel Workbook (.xlsx)
+    Text/CSV (.csv)
+    SQL Server (enter server name + database)
+    SharePoint folder
+    Web (URL to a table or API)
+
+After connecting → Navigator window shows all sheets/tables/queries
+Check "Transform Data" to open Power Query Editor for cleaning before loading.
+
+Power Query Editor (data cleaning UI):
+  Remove columns: right-click column header → Remove
+  Rename columns: double-click column header
+  Filter rows: click dropdown arrow on column header
+  Change data type: click the type icon left of column name
+  Split column: Transform → Split Column → By Delimiter
+  Replace values: Transform → Replace Values
+  When done: Home → Close &amp; Apply → loads data into Power BI</code></pre>
+<pre><code>Building relationships (Model view):
+  Click the Model icon (3-table diagram) in the left sidebar
+  Power BI auto-detects relationships based on matching column names
+  To create manually: drag a column from one table to the matching column in another
+
+  Relationship properties:
+    Cardinality: One-to-Many (most common), Many-to-Many, One-to-One
+    Cross-filter direction: Single (default) or Both
+
+  Example:
+    pipeline_segments[segment_id] → meter_readings[segment_id]   (1:Many)
+    pipeline_segments[segment_id] → maintenance_orders[segment_id] (1:Many)</code></pre>
+<div class="box p4"><b>Connection → <a href="#m17-3">JOINs — Combining Tables</a></b><p>Relationships replace joins at query time.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a relationship between two tables let you do?</summary><p>Filter one table from another so a slicer on the dimension table filters the facts.</p></details><details><summary>Why avoid one giant flat table?</summary><p>Duplicated text columns bloat the file and make updates error-prone.</p></details></div>
+</article>

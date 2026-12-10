@@ -1,0 +1,58 @@
+<article class="module" id="m21-6" data-ch="21" data-t="Interview Case Framework — Analytics &amp; BI Roles">
+<p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>Interview Case Framework — Analytics &amp; BI Roles</h1>
+<p class="needs">Needs: <a href="#m21-1">The 7-phase analytics process</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Walk through a case framework in an interview</li><li>Ask clarifying questions first</li></ul></div>
+<p>Analytics internship interviews typically include one or more "case" questions where you're given a vague business problem and asked to walk through how you'd analyze it. The framework below maps directly onto the 7-phase process from Module 10.1.</p>
+<h3>The SCOPED Framework</h3>
+
+<h3>S — Situation Clarify</h3>
+<p>Before answering, ask 2–3 clarifying questions. What's the actual decision this analysis will inform? Who is the audience? What data might exist?</p>
+<p><em>"Before I dive in, can I ask a couple of questions? What decision will this analysis support? And do we have historical data on X?"</em></p>
+
+<h3>C — Core Metric</h3>
+<p>Define the specific metric you'll optimize or explain. "I'd define success as predicting unplanned cost within ±$10K, since that's the threshold where maintenance teams can act on the prediction."</p>
+
+<h3>O — Other Metrics / Segments</h3>
+<p>What else matters? Are there segments where the core metric behaves differently? Break down by relevant dimensions (geography, equipment age, segment type).</p>
+
+<h3>P — Potential Drivers</h3>
+<p>Hypothesize 3–5 candidate explanatory variables BEFORE looking at data. This shows business intuition and prevents p-hacking.</p>
+
+<h3>E — Explore &amp; Test</h3>
+<p>Describe how you'd EDA and test your hypotheses: what plots, what stats, what models.</p>
+
+<h3>D — Decision &amp; Next Steps</h3>
+<p>What's the actionable recommendation? What would you need to validate before deploying a production model?</p>
+
+<h3>Sample Case: Walk-Through</h3>
+<div class="box analogy">
+<b>Interview Question:</b> "Our natural gas throughput has been declining 8% year-over-year for two years. How would you investigate this?"
+</div>
+
+<p><strong>S — Clarify:</strong> "Before I jump to analysis, a few questions: Is this a single pipeline system or multiple? Do we have customer-level data? Is this measuring volume transported or billable volume? Has anything changed in our customer base, pricing, or competitive landscape?"</p>
+<p><strong>C — Core Metric:</strong> "I'd define the core metric as MCFD (million cubic feet per day) transported on our mainline system, normalized for contract capacity — so we're measuring utilization, not just volume, since capacity changes could confound a raw volume comparison."</p>
+<p><strong>O — Segmentation:</strong> "I'd immediately segment by: (1) customer type (industrial vs. LDC), (2) pipeline segment, (3) season/quarter, (4) interconnect points. The decline probably isn't uniform across all of these."</p>
+<p><strong>P — Hypotheses (before looking at data):</strong>
+<ol>
+<li>Customer churn: a large industrial customer reduced or stopped service</li>
+<li>Competitive displacement: a new pipeline in the region is taking share</li>
+<li>Demand-side: manufacturing customers have reduced production</li>
+<li>Operational constraint: equipment limitations are preventing throughput we could otherwise book</li>
+<li>Measurement artifact: a meter calibration change created an apparent decline</li>
+</ol></p>
+<p><strong>E — Analysis Plan:</strong> "For each hypothesis, I'd pull the relevant data. For churn: customer-by-customer volume trends — if one customer accounts for the entire decline, that's the answer immediately. For competitive displacement: I'd look at FERC tariff filings for new pipelines and correlate timing. For demand-side: correlate with industrial production indices in our service territory. For operational constraints: compare booked capacity vs. actual deliveries — if we're constantly at max capacity, it's demand that's not reaching us. For measurement artifact: check if all meters were recalibrated at the same time."</p>
+<p><strong>D — Decision:</strong> "The analysis will produce a prioritized list of root causes by magnitude. If 80% of the decline is one customer who left for a competitor, the solution is commercial (renegotiate rates). If it's demand-side, the solution is waiting for the industrial cycle to turn. If it's operational, it's a capital investment decision."</p>
+
+<div class="box analogy">
+<b>What makes this answer strong:</b>
+<ul>
+<li>Clarified before solving — shows you've seen poorly-defined problems before</li>
+<li>Defined a precise metric (MCFD normalized for capacity)</li>
+<li>Segmented immediately — good analysts know the answer is never "everywhere equally"</li>
+<li>Generated hypotheses before seeing data — shows business acumen, prevents fishing</li>
+<li>Ended with how the analysis drives a decision — shows you understand the purpose of analytics</li>
+</ul>
+</div>
+<div class="box p4"><b>Connection → <a href="#m21-1">The 7-phase analytics process</a></b><p>The case framework follows the phases.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is the first step in a case question?</summary><p>Clarify the objective, the decision it supports and the success metric.</p></details><details><summary>Why state assumptions aloud?</summary><p>It shows reasoning and lets the interviewer correct you early.</p></details></div>
+</article>

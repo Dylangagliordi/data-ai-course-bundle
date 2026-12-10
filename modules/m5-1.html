@@ -1,0 +1,24 @@
+<article class="module" id="m5-1" data-ch="5" data-t="Building a hierarchy">
+<p class="crumb">Chapter 5 · Hierarchical clustering</p>
+<h1>Building a hierarchy, bottom up</h1>
+<p class="needs">Needs: <a href="#m1-4">1.4</a>, <a href="#m4-1">4.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Run agglomerative clustering by hand.</li><li>Explain why you don't choose k up front.</li></ul></div>
+<p><b>Agglomerative</b> ("gathering together") hierarchical clustering doesn't ask for k. It builds a whole family tree of merges:</p>
+<ol>
+<li>Start with every point as its own cluster.</li>
+<li>Find the two closest clusters and merge them.</li>
+<li>Repeat until everything is one cluster.</li>
+</ol>
+<p>Record the distance at which each merge happened. That record is drawn as a <b>dendrogram</b> (Module 5.3), and you pick the number of clusters afterwards by cutting the tree.</p>
+<h3>Worked example</h3>
+<p>Points: 1, 2, 6, 7, 15. "Distance between two clusters" here means the closest pair of members (single linkage, next module).</p>
+<div class="tbl"><table>
+<tr><th>Step</th><th>Clusters before</th><th>Closest pair</th><th class="n">Merge height</th></tr>
+<tr><td>1</td><td>{1} {2} {6} {7} {15}</td><td>{1} and {2}</td><td class="n">1</td></tr>
+<tr><td>2</td><td>{1,2} {6} {7} {15}</td><td>{6} and {7}</td><td class="n">1</td></tr>
+<tr><td>3</td><td>{1,2} {6,7} {15}</td><td>{1,2} and {6,7} (2 to 6)</td><td class="n">4</td></tr>
+<tr><td>4</td><td>{1,2,6,7} {15}</td><td>everything (7 to 15)</td><td class="n">8</td></tr>
+</table></div>
+<p>Cut anywhere between heights 4 and 8 and you get two clusters, {1, 2, 6, 7} and {15}. Cut between 1 and 4 and you get three: {1, 2}, {6, 7}, {15}.</p>
+<p>There's also a <b>divisive</b> (top-down) version that starts with one cluster and splits. It's rarely used in practice; "hierarchical clustering" almost always means agglomerative.</p>
+</article>

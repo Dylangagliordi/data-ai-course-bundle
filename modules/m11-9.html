@@ -1,0 +1,110 @@
+<article class="module" id="m11-9" data-ch="11" data-t="Clean + Engineer the AI Jobs Dataset">
+<p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Clean + Engineer the AI Jobs Dataset</h1>
+<p class="needs">Needs: <a href="#m4-7">K-means in Python</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Clean and engineer a real dataset in the right order</li><li>Check the result before modelling</li></ul></div>
+<p>This lab assembles the full cleaning and feature engineering pipeline into a production-ready function that outputs a modeling-ready DataFrame.</p>
+<h3>Objective</h3>
+<p>Starting from the raw AI Jobs 2026 CSV, produce a clean, fully-featured DataFrame ready for clustering and regression. Document every decision.</p>
+<h3>Starter Notebook</h3>
+<pre><code>### LAB 3 — Data Cleaning &amp; Feature Engineering Pipeline
+### AN306-002 | Student: [Your Name]
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import warnings
+warnings.filterwarnings('ignore')
+
+# ── 1. Load ──────────────────────────────────────────────────────
+df = pd.read_csv('/content/drive/My Drive/data/AI_Jobs.csv')
+print(f"Raw: {df.shape}")
+
+# ── 2. Quality Assessment ────────────────────────────────────────
+print("Missing values:")
+print(df.isnull().sum().sort_values(ascending=False).head(15))
+print(f"\nDuplicates: {df.duplicated().sum():,}")
+
+# ── 3. Filter to Your Job Title ──────────────────────────────────
+pattern = r'\b(data analyst|bi analyst)\b'
+sub = df[df['title'].str.contains(pattern, case=False, regex=True, na=False)].copy()
+print(f"\nFiltered: {len(sub):,} rows")
+
+# ── 4. Remove Duplicates ─────────────────────────────────────────
+n_before = len(sub)
+sub = sub.drop_duplicates(subset=['title', 'company_name', 'location']).copy()
+print(f"After dedup: {len(sub):,} rows (removed {n_before-len(sub):,})")
+
+# ── 5. Handle Missing Values ─────────────────────────────────────
+# Document your decisions here (which columns, which strategy, why)
+key_cols = ['salary_min', 'work_setting']
+sub = sub.dropna(subset=key_cols).copy()
+print(f"After dropna on key cols: {len(sub):,}")
+
+# Impute years_exp with median
+if 'years_exp' in sub.columns:
+    median_exp = sub['years_exp'].median()
+    sub['years_exp'] = sub['years_exp'].fillna(median_exp)
+    print(f"Imputed years_exp with median = {median_exp:.1f}")
+
+# ── 6. Remove Implausible Values ────────────────────────────────
+sub = sub[sub['salary_min'] &gt; 10000].copy()   # remove clearly wrong entries
+sub = sub[sub['salary_min'] &lt; 1_000_000].copy()
+print(f"After range filter: {len(sub):,}")
+
+# ── 7. Feature Engineering ───────────────────────────────────────
+# (use engineer_features() function from Module 3.7)
+sub = engineer_features(sub)
+print(f"\nFinal shape: {sub.shape}")
+print(f"New feature columns: {[c for c in sub.columns if c not in df.columns]}")
+
+# ── 8. Final Quality Check ───────────────────────────────────────
+print("\nMissing values in final dataset:")
+remaining = sub.isnull().sum()
+print(remaining[remaining &gt; 0] if remaining.sum() &gt; 0 else "None ✓")
+
+# ── 9. Save for Later Modules ───────────────────────────────────
+# Save to Drive so Parts 4+ can load this clean file
+sub.to_csv('/content/drive/My Drive/data/da_clean.csv', index=False)
+print(f"\nSaved: da_clean.csv ({len(sub):,} rows × {sub.shape[1]} columns)")</code></pre>
+<h3>Deliverables</h3>
+<ol>
+<li>A Colab notebook that runs clean from top to bottom</li>
+<li>A printed quality assessment before and after each major step</li>
+<li>A markdown decision log: for each cleaning step, one sentence explaining why you chose that strategy</li>
+<li>The final <code>da_clean.csv</code> saved to your Drive (you will load this in Parts 4–9)</li>
+</ol>
+<h3>Decision Log Template</h3>
+<pre><code>"""
+CLEANING DECISION LOG
+
+1. Missing values in salary_min (8%): DROP ROWS
+   Reason: salary_min is our primary target variable; imputing a salary
+   would introduce noise into the most important column.
+
+2. Missing values in years_exp (42%): IMPUTE with median
+   Reason: We extracted years_exp from text; many descriptions don't mention
+   it. Dropping 42% of rows would severely reduce our dataset. Median is
+   appropriate because the column is right-skewed.
+
+3. salary_min &lt; $10,000: REMOVE
+   Reason: These are likely hourly rates entered as annual, or data-entry
+   errors. Minimum plausible annual salary for this role is ~$10K.
+
+4. Duplicates by (title, company, location): REMOVE
+   Reason: Multiple identical postings from the same company inflate certain
+   job titles and distort frequency analysis.
+"""</code"></pre>
+<hr/>
+<div class="box analogy"><b>Chapter 11 Complete</b>
+
+  You can now run a full data quality assessment, handle missing values with the right strategy for each column, detect and handle outliers, coerce data types, perform systematic EDA, and engineer a rich feature set from text, categories, and aggregations. The clean, featured DataFrame from Lab 3 is the foundation for every model in Parts 4–8.
+</div>
+
+<p>
+Chapter 11 of 16
+Next: Statistical Inference →
+</p>
+<div class="box p4"><b>Connection → <a href="#m4-7">K-means in Python</a></b><p>The cleaned frame from this lab is exactly what k-means expects.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What is a sensible order for the lab steps?</summary><p>Inspect, fix types, handle missing values, deal with outliers, engineer features, encode categories, then scale.</p></details><details><summary>After one-hot encoding there are 600 columns. What is the concern?</summary><p>High dimensionality and sparsity, and rare categories with too few rows. Group rare levels first.</p></details></div>
+</article>

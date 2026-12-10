@@ -1,0 +1,81 @@
+<article class="module" id="m1-5b" data-ch="1" data-t="Hypothesis testing from first principles">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Hypothesis testing from first principles</h1>
+<p class="needs">Needs: <a href="#m1-5a">1.5a</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Build the logic of null hypothesis testing from scratch: H₀, H₁, test statistic, p-value, decision.</li>
+<li>Explain Type I and Type II errors, statistical power, and effect size — and why all four matter simultaneously.</li>
+<li>Avoid the most common p-value misinterpretations that derail real analyses.</li>
+</ul></div>
+<p>Hypothesis testing is the mathematical machinery for asking: <em>could this result be a fluke?</em> It doesn't answer whether your finding is true — it answers whether your data are consistent with chance alone.</p>
+<h2>The four-step logic</h2>
+<div class="math">Step 1: State the null hypothesis H₀ (the boring world: no effect, no difference)
+         H₀: mean salary of remote jobs = mean salary of in-person jobs
+
+Step 2: State the alternative H₁ (the interesting world)
+         H₁: mean salary of remote jobs ≠ mean salary of in-person jobs  [two-tailed]
+         H₁: mean salary of remote jobs &gt;  mean salary of in-person jobs  [one-tailed]
+
+Step 3: Compute a test statistic — a number that measures how far the data are from H₀
+         t = (x̄₁ - x̄₂) / SE    where SE = pooled standard error of the difference
+
+Step 4: Find the p-value — the probability of seeing a result this extreme (or more)
+         IF H₀ were true.
+         If p ≤ α (usually 0.05), reject H₀. Otherwise, fail to reject H₀.</div>
+<div class="box trap"><b>Trap: What a p-value is NOT</b><p>p = 0.03 does NOT mean: "There is a 3% chance H₀ is true." It means: "IF H₀ were true, there is a 3% chance of seeing data this extreme by random sampling alone." The probability that H₀ is true is a Bayesian quantity — a p-value cannot tell you that. This is the single most common statistical misstatement in business and research.</p></div>
+<h2>Type I and Type II errors</h2>
+<div class="tbl"><table>
+<tr><th></th><th>H₀ is actually true</th><th>H₀ is actually false</th></tr>
+<tr><td><b>Reject H₀</b> (you say "significant")</td><td>Type I error (false positive) — probability = α</td><td>Correct ✓ — this is what you want</td></tr>
+<tr><td><b>Fail to reject H₀</b></td><td>Correct ✓</td><td>Type II error (false negative) — probability = β</td></tr>
+</table></div>
+<div class="math">α (alpha)  = significance level = how often you're OK being wrong when H₀ is true
+             Conventionally 0.05 (5% false positive rate)
+
+β (beta)   = P(Type II error) = P(missing a real effect)
+Power      = 1 - β = P(detecting a real effect when one exists)
+             You want power ≥ 0.80 (80% chance of finding a real effect)
+
+Reducing α (stricter) increases β (more misses) → trade-off, not a free lunch
+Increasing n is the only way to reduce BOTH α and β simultaneously</div>
+<h2>Effect size — the number p-values can't give you</h2>
+<p>Statistical significance tells you whether an effect exists. Effect size tells you whether it matters.</p>
+<div class="math">Cohen's d  (for t-tests):   d = (mean₁ - mean₂) / pooled SD
+             d = 0.2 → small;  d = 0.5 → medium;  d = 0.8 → large
+
+Pearson r  (correlation):   r = 0.1 → small;  r = 0.3 → medium;  r = 0.5 → large
+
+Eta-squared η² (for ANOVA): proportion of total variance explained by the group factor
+             η² = 0.01 → small;  η² = 0.06 → medium;  η² = 0.14 → large
+
+Odds ratio / relative risk (for binary outcomes): how much more likely the outcome is in one group
+
+Rule: Always report an effect size alongside a p-value. A p &lt; 0.001 with d = 0.05 means the
+      effect is real but trivially tiny. A p = 0.08 with d = 0.9 means you're probably underpowered
+      but the effect is likely large and worth investigating.</div>
+<h2>Confidence intervals: a better way to report uncertainty</h2>
+<div class="math">A 95% CI means: if you repeated this study 100 times, approximately 95 of those intervals
+would contain the true population parameter.
+
+It does NOT mean: there is a 95% chance the true value is in this specific interval.
+(That interval either contains the true value or it doesn't.)
+
+Why CIs beat p-values for communication:
+  p = 0.04 tells you "significant" (barely).
+  95% CI: [$2K, $38K salary gap] tells you the effect could be tiny or large — you don't know.
+  95% CI: [$18K, $22K salary gap] tells you the effect is real and precisely estimated.</div>
+<h2>When to use one-tailed vs. two-tailed tests</h2>
+<div class="math">Two-tailed (default): test for a difference in either direction
+  Use when you have no strong prior reason to believe the effect goes one way.
+  Harder to reach significance (you're splitting α across both tails).
+
+One-tailed: test only for a difference in one specific direction
+  Use only when theory or prior evidence strongly predicts the direction before you see the data.
+  NEVER switch to one-tailed after seeing the data — that is p-hacking.
+  Easier to reach significance: α is concentrated in one tail.</div>
+<div class="box trap"><b>Trap: p-hacking and the multiple testing problem</b><p>If you run 20 hypothesis tests and use α = 0.05, you expect 1 false positive by chance alone — even if nothing is real. Running every possible comparison until you find one that's significant, then reporting only that one, is p-hacking. The fix: pre-register your hypotheses before collecting data, or apply a correction like Bonferroni (divide α by number of tests) or Benjamini-Hochberg (controls the false discovery rate). In an AN 306 project context: if you test salary differences across 20 cities, correct for multiple comparisons.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A study reports p = 0.001, but the effect size is d = 0.08 (Cohen's d). Should you care about this finding?</summary><p>Probably not in practice. The effect is real (very unlikely to be chance), but it's so tiny (d = 0.08 is well below Cohen's "small" threshold of 0.2) that it's statistically detectable only because n is very large. Always pair statistical significance with practical significance (effect size). Report both.</p></details>
+<details><summary>Your significance level is α = 0.05 and you run 40 independent t-tests in one analysis. How many false positives do you expect by chance alone?</summary><p>40 × 0.05 = 2 expected false positives. This is why you can't run 40 tests and report only the significant ones. Apply a correction: Bonferroni would use α = 0.05/40 = 0.00125 as the threshold for each test.</p></details>
+</div>
+</article>

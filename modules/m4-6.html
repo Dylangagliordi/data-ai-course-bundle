@@ -1,0 +1,31 @@
+<article class="module" id="m4-6" data-ch="4" data-t="Interpreting clusters">
+<p class="crumb">Chapter 4 · K-means clustering</p>
+<h1>Interpreting and naming clusters</h1>
+<p class="needs">Needs: <a href="#m4-4">4.4</a>, <a href="#m2-1">2.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Profile clusters in original units.</li><li>Give clusters business names and check they're stable.</li></ul></div>
+<p>Cluster numbers (0, 1, 2…) mean nothing. Your job after fitting is to turn them into a story.</p>
+<h2>1. Size</h2>
+<pre><code>sub['cluster'] = km.labels_
+sub['cluster'].value_counts().sort_index()</code></pre>
+<p>A cluster with 6 postings out of 700 is probably outliers or duplicates, not a market segment.</p>
+<h2>2. Profile in original units</h2>
+<p>Centroids live in scaled units (z-scores), which nobody can read. Either undo the scaling or just group the original columns:</p>
+<pre><code>centers = pd.DataFrame(scaler.inverse_transform(km.cluster_centers_), columns=features)
+profile = sub.groupby('cluster').agg(
+    n=('title', 'size'),
+    med_salary=('salary_min', 'median'),
+    pct_remote=('is_remote', 'mean'),
+    top_state=('state', lambda s: s.mode().iat[0]))
+profile</code></pre>
+<h2>3. Look at examples</h2>
+<pre><code>for c in sorted(sub['cluster'].unique()):
+    print(c, sub.loc[sub.cluster == c, 'title'].sample(5, random_state=1).tolist())</code></pre>
+<h2>4. Name them</h2>
+<p>Use what makes each cluster different from the others, not what they share. "Remote senior cloud engineers, $140K median" is a name. "Data jobs" isn't. For text clusters, the top TF-IDF terms per cluster do most of the naming work (Module 7.4).</p>
+<h2>5. Check stability</h2>
+<p>Refit with a different <code>random_state</code>. If the clusters reshuffle completely, they weren't real structure. The <b>adjusted Rand index</b> compares two labelings (1 = identical, about 0 = random agreement):</p>
+<pre><code>from sklearn.metrics import adjusted_rand_score
+km2 = KMeans(n_clusters=5, n_init=10, random_state=7).fit(X)
+adjusted_rand_score(km.labels_, km2.labels_)</code></pre>
+<div class="box p4"><b>Presentation 4</b><p>"Justify your final k with both the metrics and how interpretable the clusters are for a business audience." Steps 1 to 5 are the interpretability half of that sentence.</p></div>
+</article>

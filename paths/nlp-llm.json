@@ -1,0 +1,12 @@
+{
+ "id": "nlp-llm",
+ "title": "Text, NLP and how LLMs work",
+ "tagline": "From TF-IDF to transformers.",
+ "kind": "topic",
+ "accent": "#60a5fa",
+ "chapters": [
+  7,
+  18,
+  15
+ ]
+}

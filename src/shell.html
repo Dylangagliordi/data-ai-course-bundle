@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{DESC}}">
+<meta name="description" content="{{DESC}}">
+<meta name="theme-color" content="#0b0d13">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+{{READERCSS}}
+</style>
+<style>
+{{LAUNCHCSS}}
+</style>
+</head>
+<body>
+<div id="launch" hidden></div>
+<div class="app" id="app" hidden>
+<nav class="rail" id="rail" aria-label="Course contents">
+  <p class="brand"><a href="#" style="color:inherit;text-decoration:none">{{TITLE}}</a></p>
+  <p class="brand-sub">Learning paths, chapters and labs</p>
+  <div class="progress" aria-hidden="true"><i id="pbar"></i></div>
+  <p class="progress-txt" id="ptxt">0 of 0 modules done</p>
+  <div id="navlist"></div>
+</nav>
+<div class="scrim" id="scrim" hidden></div>
+<main>
+<div class="col">
+<div class="hbar"><a class="btn" href="#">Home</a><a class="chip" id="pathChip" href="#" hidden></a><span class="sp"></span><button id="hSearch" type="button">Search</button><button id="hDl" type="button">Download</button></div>
+<div class="topbar"><button class="btn" id="menuBtn" aria-controls="rail">Contents</button><b>{{TITLE}}</b></div>
+<section class="pathpage" id="pathview" hidden></section>
+{{ARTICLES}}
+</div>
+</main>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div id="srch" hidden role="dialog" aria-label="Search"><div class="box"><input id="sq" type="search" placeholder="Search every module" autocomplete="off" aria-label="Search modules"><ul id="sres"></ul><div class="hint">Up and down to move, Enter to open, Esc to close</div></div></div>
+<script type="application/json" id="course-data">{{DATA}}</script>
+<script>
+(function(){
+{{JS}}
+})();
+</script>
+</body></html>

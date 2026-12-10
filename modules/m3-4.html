@@ -1,0 +1,18 @@
+<article class="module" id="m3-4" data-ch="3" data-t="Correlation and causation">
+<p class="crumb">Chapter 3 · Regression</p>
+<h1>Correlation, and why it isn't causation</h1>
+<p class="needs">Needs: <a href="#m3-3">3.3</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Interpret a correlation coefficient.</li><li>Name three reasons a correlation can mislead.</li></ul></div>
+<p>The <b>correlation coefficient</b> <i>r</i> measures how tightly two variables follow a straight line, from −1 (perfect downhill) through 0 (no linear pattern) to +1 (perfect uphill).</p>
+<div class="math">r = Σ (xᵢ − x̄)(yᵢ − ȳ)  /  √[ Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)² ]</div>
+<p>Worked example: r = 8 / √(5 × 13) ≈ 0.992. And r² = 0.985, exactly the R² from before. That's always true for simple (one-feature) regression.</p>
+<div class="box trap"><b>Trap in a professor's reading</b><p>The HBS visualization article says the closer points are grouped together, the stronger the correlation. That's only roughly true: stretch an axis and the same data looks tighter or looser. Correlation is about how well the points follow a <em>line</em>, measured by r, not how bunched they look.</p></div>
+<h2>Three ways correlation misleads</h2>
+<ul>
+<li><b>Confounding:</b> a third variable drives both. Postings that list "Snowflake" pay more, but they're also more often senior and in big metros. Snowflake itself may not be the cause.</li>
+<li><b>Reverse direction:</b> high-paying companies might list more tools because they have bigger stacks, not the other way round.</li>
+<li><b>Nonlinear patterns:</b> r can be near 0 for a perfect U-shape. Always plot first.</li>
+</ul>
+<p>Postings are observational data. Regression on them describes associations. "Remote postings in my subset are associated with $6K higher salary_min, holding experience fixed" is defensible. "Going remote will raise your salary $6K" is not.</p>
+<p>The correlation heatmap from Module 2.4 (<code>df.corr()</code>) computes r for every pair of numeric columns at once.</p>
+</article>

@@ -1,0 +1,20 @@
+<article class="module" id="m4-3" data-ch="4" data-t="Inertia and good starts">
+<p class="crumb">Chapter 4 · K-means clustering</p>
+<h1>What k-means optimizes: inertia, local minima, k-means++</h1>
+<p class="needs">Needs: <a href="#m4-2">4.2</a>, <a href="#m1-2">1.2</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Define inertia (WCSS) and compute it.</li><li>Explain why <code>n_init</code> and k-means++ exist.</li></ul></div>
+<h2>Inertia</h2>
+<p>K-means is trying to minimize one number: the total squared distance from each point to its own centroid. It's called <b>inertia</b> in scikit-learn, and <b>WCSS</b> (within-cluster sum of squares) in textbooks.</p>
+<div class="math">inertia = Σ over clusters  Σ over points in that cluster  (distance to centroid)²</div>
+<p>Worked example from 4.2: clusters {1, 2, 3} (centroid 2) and {10, 11, 12} (centroid 11). Squared distances: 1, 0, 1, 1, 0, 1. Inertia = <b>4</b>. This is the same "sum of squares" idea as regression's SSE: k-means is the clustering version of least squares.</p>
+<div class="box p4"><b>Connection → gradient descent</b><p>K-means inertia is a loss function: a single number measuring "how wrong" the current cluster assignment is. Each iteration of k-means — reassign points, move centroids, repeat — is doing the same thing gradient descent does in neural networks: take a step that reduces the loss. K-means just uses a smarter update rule (move each centroid to the mean of its assigned points) rather than following the derivative. Both are iterative optimization on a loss function. <a href="#m9-7">Module 9.7</a> makes this explicit.</p></div>
+<h2>Local minima</h2>
+<p>K-means only ever moves downhill from where it starts. A bad start can trap it in a <b>local minimum</b>: a solution where no single step helps, but a completely different arrangement would be much better. The "Check yourself" in 4.2 ended in one: its stuck answer has inertia 0 + 0 + (5.5² + 4.5² + 4.5² + 5.5²) = <b>101</b>, while the obvious three pairs have inertia 6 × 0.5² = <b>1.5</b>.</p>
+<h2>The two fixes scikit-learn uses</h2>
+<ul>
+<li><b>k-means++ initialization</b> (the default): pick the first centroid at random, then pick each next one with probability proportional to its squared distance from the nearest centroid already chosen. Starting centroids end up spread out, which avoids most bad starts.</li>
+<li><b><code>n_init</code></b>: run the whole algorithm several times from different starts and keep the run with the lowest inertia. <code>n_init=10</code> is a safe choice. Newer scikit-learn versions default to <code>n_init='auto'</code>, which does a single run when using k-means++; set it explicitly so your results are stable.</li>
+</ul>
+<pre><code>KMeans(n_clusters=6, init='k-means++', n_init=10, random_state=42)</code></pre>
+<div class="box trap"><b>Trap</b><p>Inertia always goes down as k goes up. With k = n (every point its own cluster) inertia is 0. So "lowest inertia" can't be how you pick k. That's the next module.</p></div>
+</article>

@@ -1,0 +1,23 @@
+<article class="module" id="m8-2" data-ch="8" data-t="Presenting it">
+<p class="crumb">Chapter 8 · Capstone</p>
+<h1>Presenting clustering to a business audience</h1>
+<p class="needs">Needs: <a href="#m8-1">8.1</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Structure the clustering slides.</li><li>Write limitations that show you understand the method.</li></ul></div>
+<h2>A three-slide clustering section</h2>
+<ol>
+<li><b>How we chose k.</b> Elbow and silhouette side by side, with your chosen k marked. One sentence on why low silhouette is expected for text (7.4), one sentence on the interpretability reason.</li>
+<li><b>What the clusters are.</b> A table: cluster name, size, top 6 terms, median salary, % remote. Names in plain business language. This is the slide people remember.</li>
+<li><b>What it means for a job seeker.</b> The SVD scatter, plus the takeaway: which cluster matches your group's target role, what skills define it, where those postings concentrate (link to your DBSCAN / map slides).</li>
+</ol>
+<h2>Saying it out loud</h2>
+<p>Avoid "the algorithm found 6 types of jobs." Prefer "grouping postings by the words they use gives six recognizable types." The first implies the groups are facts; the second is honest that they're a lens.</p>
+<h2>Limitations, done well</h2>
+<ul>
+<li><b>Clusters are model constructs</b>: different features, stopwords or k give different groups. We checked stability across random seeds (ARI = ...).</li>
+<li><b>Weak separation</b>: silhouette near 0.02 means boundaries between clusters are fuzzy; some postings fit two clusters.</li>
+<li><b>Derived description text</b>: the dataset's descriptions are derived, not always the full original posting.</li>
+<li><b>Salary</b>: only a share of postings disclose it; cluster salary medians describe disclosers only.</li>
+<li><b>Postings ≠ hires</b>: one job may be posted many times; counts measure advertising, not openings filled.</li>
+<li><b>Snapshot</b>: one summer of postings; the market moves.</li>
+</ul>
+</article>

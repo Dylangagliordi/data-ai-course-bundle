@@ -1,0 +1,61 @@
+<article class="module" id="m10-9" data-ch="10" data-t="AN 306 → Agency: Where Your Models Become Revenue">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>AN 306 → Agency: Where Your Models Become Revenue</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Map each major AN 306 technique to a specific agency application</li>
+<li>Explain how a model output becomes a workflow routing decision in n8n</li>
+<li>Describe a complete pipeline from Python model → CSV export → n8n → client action</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-1">Module 10.1</a>, <a href="#m10-4">Module 10.4</a>, <a href="#m1-6">Module 1.6 (Clustering)</a>, <a href="#m2-1">Module 2.1 (Regression)</a></p>
+<h2>The bridge problem</h2>
+<p>Most analytics courses end at the model. You build a clustering model, you evaluate its silhouette score, you present it in class. What happens after that? In an agency context, the model is not the deliverable — the model's <i>output</i> becomes a signal that routes automated workflows. This module is the technical bridge between what you've learned in AN 306 and how those skills generate revenue in production.</p>
+<h2>Clustering → Automated lead routing</h2>
+<div class="math">
+<p><b>What you learned:</b> K-means or DBSCAN groups data points by similarity. Each point is assigned a cluster label (0, 1, 2...).</p>
+<p><b>Agency application:</b> Cluster your client's past leads by behavior (time-to-book, service interest, channel source, response pattern). Each cluster has a distinct conversion rate and LTV. Label new leads by cluster membership.</p>
+<p><b>How it flows to n8n:</b></p>
+<p>1. Train your clustering model on historical lead data in Colab.</p>
+<p>2. Export a lookup table: lead_id → cluster_label as a CSV or push to a Google Sheet.</p>
+<p>3. n8n's Google Sheets node reads the cluster label for each new lead.</p>
+<p>4. A Switch node routes by cluster: Cluster 0 (high-intent, books fast) → "Premium Follow-Up" workflow branch. Cluster 2 (browsers, low-intent) → "Nurture Sequence" branch.</p>
+<p><b>Revenue impact:</b> Without clustering, every lead gets the same workflow. With clustering, high-intent leads get a personalized fast-response sequence. Conversion rate on those leads typically improves 20–40%. At a med spa with $600 average visit: 5 extra conversions/month = $3,000/month in client revenue from one model.</p>
+</div>
+<h2>Regression → Lead scoring and LTV prediction</h2>
+<div class="math">
+<p><b>What you learned:</b> Linear or logistic regression predicts a continuous or binary outcome from features.</p>
+<p><b>Agency application 1 — Conversion probability:</b> Logistic regression on historical lead data predicts P(books appointment | features). Features: time-of-day, service type, channel, prior interactions, response latency. Output: a probability score 0.0–1.0 per lead.</p>
+<p><b>Agency application 2 — LTV estimation:</b> Linear regression on past clients predicts expected lifetime spend from intake features. High-LTV leads justify a phone call from the client's staff rather than just an SMS sequence.</p>
+<p><b>Agency application 3 — No-show prediction:</b> Logistic regression on appointment history predicts P(no-show | features). Send recovery sequences before the appointment for high-risk patients. See <a href="#m10-12">Module 10.12</a> for the ROI math.</p>
+<p><b>How it flows to n8n:</b> Score new leads in a nightly Colab run → write scores to Google Sheets → n8n reads scores, routes leads above threshold (e.g., P > 0.7) to premium workflow. This is a batch pipeline — not real-time, but runs every night automatically.</p>
+</div>
+<h2>NLP → Intent classification for DM routing</h2>
+<div class="math">
+<p><b>What you learned:</b> Text classification assigns labels to text. Sentiment analysis, topic modeling, keyword extraction.</p>
+<p><b>Agency application:</b> Classify incoming Instagram DMs and SMS messages by intent.</p>
+<p>Intents and routing:</p>
+<p>• "booking" intent ("How much is Botox?" "When are you available?") → Route to booking workflow</p>
+<p>• "pricing" intent ("What does it cost?") → Route to pricing info + call-to-action workflow</p>
+<p>• "complaint" intent ("I had a reaction", "I'm unhappy") → Route immediately to human handoff</p>
+<p>• "general" intent → Route to FAQ AI Agent node</p>
+<p><b>How it flows to n8n:</b> n8n's AI Agent node handles intent classification in real-time (no batch pipeline needed — LLMs classify text in &lt;1 second). The classification output is a string that feeds a Switch node. This is the simplest integration: no separate model needed, just a well-engineered prompt in the AI Agent node.</p>
+</div>
+<h2>Time Series → Demand forecasting for campaign timing</h2>
+<div class="math">
+<p><b>What you learned:</b> ARIMA, Prophet, or exponential smoothing forecasts future values from historical time series data.</p>
+<p><b>Agency application:</b> Forecast weekly booking demand for a med spa. Identify seasonal peaks (Valentine's Day injectables demand, summer body contouring, pre-holiday facial surge) and slow periods.</p>
+<p><b>How it flows to n8n:</b></p>
+<p>1. Train Prophet model on 12+ months of booking data in Colab.</p>
+<p>2. Generate a 90-day forward forecast: predicted_bookings by week.</p>
+<p>3. Export to Google Sheets with a flag: "projected slow week" when predicted_bookings &lt; 0.75 × average.</p>
+<p>4. n8n reads the forecast sheet weekly. On flagged slow weeks, automatically launch a promotional campaign: a discounted add-on offer sent via SMS to the client's past-client list.</p>
+<p><b>What this means for your pitch:</b> "I use statistical forecasting to pre-schedule your marketing campaigns before slow periods hit, so you're never caught reacting to low bookings — you're ahead of them." That is an AN 306 skill turned into a $7,500+ setup fee deliverable.</p>
+</div>
+<div class="box trap"><b>Trap: thinking you need real-time model inference for all use cases</b>
+<p>Real-time inference (a model scores a lead the instant it arrives) requires a hosted API endpoint, which adds complexity and cost. Most agency applications don't require real-time: lead scoring can run nightly, demand forecasting runs weekly, cluster labels can be refreshed monthly. The only use case that benefits from real-time inference is intent classification of incoming messages — and that is handled by n8n's AI Agent node with an LLM prompt, not a custom model you host. Start with batch pipelines (Colab → Google Sheets → n8n). Real-time endpoints are an advanced feature you add when a client's volume justifies it.</p></div>
+<div class="box p4"><b>Connection → This is what AN 306 was building toward</b>
+<p>The techniques in this course — clustering, regression, NLP, time series — are the analytical layer of the agency stack. Alone, they are academic exercises. Plugged into the four-layer stack (Module 10.8), they become automated decision-making that generates client revenue every day without human involvement. Your Presentation 4 job market clustering model is the same technique as the lead segmentation model in this module — same algorithm, same Python libraries, different data, different business impact. You are closer to building this than you think.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A client has 18 months of appointment data. Which two AN 306 techniques would you apply first, and what specific workflow would each one enable?</summary><p>(1) Logistic regression for no-show prediction: train on historical appointments (features: service type, booking lead time, channel, day of week, prior cancellations). Output: P(no-show) per upcoming appointment. n8n reads scores and sends a 48-hour recovery sequence (extra reminder + rebooking incentive) to high-risk patients. (2) Time series forecasting (Prophet) for demand forecasting: train on weekly booking counts. Generate a 90-day forward forecast. n8n triggers promotional campaigns on predicted slow weeks. Both are batch pipelines: Colab runs nightly or weekly, writes to Google Sheets, n8n reads and acts. These two alone justify a $3,500–5,000 setup fee — they directly reduce no-shows and increase booking volume.</p></details>
+<details><summary>Why does the NLP use case (intent classification of DMs) NOT require a custom-trained model, while the clustering and regression use cases do?</summary><p>Intent classification of short messages ("How much is Botox?") is a task that modern LLMs handle accurately out-of-the-box with a good prompt. You write: "Classify this message as: booking / pricing / complaint / general. Message: [message]. Respond with one word." The AI Agent node in n8n runs this prompt in &lt;1 second, accurately. Custom models are needed for clustering and regression because those tasks require learning from your client's specific historical data — what made their leads convert, what their demand pattern looks like. A generic LLM has no access to that data. The rule: use LLMs where language understanding is the bottleneck; use custom models where domain-specific historical patterns are the bottleneck.</p></details>
+</div>
+</article>

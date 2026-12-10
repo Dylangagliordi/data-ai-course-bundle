@@ -1,0 +1,124 @@
+<article class="module" id="m1-6b" data-ch="1" data-t="Dimensionality reduction: PCA, factor analysis, and t-SNE">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Dimensionality reduction: PCA, factor analysis, and t-SNE</h1>
+<p class="needs">Needs: <a href="#m1-4">1.4</a> (vectors), <a href="#m1-5a">1.5a</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain why high-dimensional data is a problem (the curse of dimensionality).</li>
+<li>Describe how PCA finds the directions of maximum variance and reduces dimensions.</li>
+<li>Distinguish PCA (variance-driven), factor analysis (latent-structure-driven), and t-SNE (neighbor-structure visualization).</li>
+<li>Apply PCA in Python and choose the right number of components.</li>
+</ul></div>
+<p>Imagine your dataset has 500 columns (features). Plotting it is impossible. Distance calculations are distorted. Models overfit. This is the <b>curse of dimensionality</b> — as dimensions increase, the data becomes increasingly sparse, distances become meaningless, and everything breaks. Dimensionality reduction is the solution: compress 500 dimensions into 2, 3, or 20, while keeping as much of the useful structure as possible.</p>
+<h2>The curse of dimensionality — why it matters</h2>
+<div class="math">In 1 dimension: points are close together on a number line.
+In 10 dimensions: the "volume" of the space is 10^10 times larger. Your 1,000 data points are
+                  vanishingly sparse — almost nothing is "near" anything else.
+In 100 dimensions: Euclidean distance between any two random points converges to the same value.
+                   Every point is roughly equally far from every other point.
+                   k-means and k-NN break down because distance becomes uninformative.
+
+Consequence for clustering: running k-means on 500 raw TF-IDF features gives terrible clusters
+  because every document is roughly equally far from every centroid in that many dimensions.
+  You need to reduce dimensions first (PCA or SVD) so distances are meaningful again.</div>
+<h2>PCA: Principal Component Analysis</h2>
+<p>PCA finds new axes (principal components) that capture the maximum variance in the data. It's a rotation of your original features into a new coordinate system.</p>
+<div class="box analogy"><b>Analogy: shadows and projections</b><p>Imagine a 3D sculpture. If you shine a light on it from different angles, you get different 2D shadows. Some angles cast a small, uninformative shadow. One angle — let's say from the side — casts the longest, most informative shadow. PCA finds the angles (directions) that cast the most informative "shadows" (projections) of your data. The first principal component is the direction of maximum variance. The second is the direction of maximum remaining variance, perpendicular to the first. And so on.</p></div>
+<div class="math">Step-by-step PCA from scratch:
+
+1. Standardize your features (subtract mean, divide by SD for each column)
+   Why: PCA is variance-based. If salary is in $100K and age is in years, salary dominates.
+
+2. Compute the covariance matrix — shows how each pair of features moves together
+
+3. Find the eigenvectors and eigenvalues of the covariance matrix
+   Eigenvector = direction of a principal component (a linear combination of original features)
+   Eigenvalue  = amount of variance captured in that direction
+
+4. Sort components by eigenvalue (descending) — PC1 captures the most variance, PC2 next, etc.
+
+5. Project your data onto the top k components
+   New dataset has k columns instead of p original columns
+
+Python:
+  from sklearn.preprocessing import StandardScaler
+  from sklearn.decomposition import PCA
+
+  X_scaled = StandardScaler().fit_transform(X)  # always standardize first!
+  pca = PCA(n_components=2)                     # reduce to 2 dimensions
+  X_pca = pca.fit_transform(X_scaled)
+
+  # How much variance does each component explain?
+  print(pca.explained_variance_ratio_)          # e.g. [0.42, 0.18] = 60% of variance</div>
+<h2>Choosing the number of components</h2>
+<div class="math">Method 1: Scree plot (elbow method)
+  Plot explained variance per component. The elbow is where adding more components
+  gives diminishing returns.
+  pca_full = PCA().fit(X_scaled)
+  plt.plot(np.cumsum(pca_full.explained_variance_ratio_))
+  plt.xlabel('Number of components'); plt.ylabel('Cumulative variance explained')
+
+Method 2: Variance threshold
+  Choose enough components to explain 80–95% of total variance (domain-dependent)
+  n_components = np.argmax(np.cumsum(pca_full.explained_variance_ratio_) &gt;= 0.90) + 1
+
+Method 3: Downstream task performance
+  Try k-means on 10, 50, 100 components. Use silhouette score to pick.</div>
+<h2>Interpreting principal components</h2>
+<div class="math">Each PC is a linear combination of the original features:
+  PC1 = 0.42 × salary + 0.38 × years_exp - 0.21 × is_remote + ...
+
+Loadings (pca.components_): the weight each original feature has in each PC
+  High positive loading: this feature moves in the same direction as this PC
+  High negative loading: this feature moves in the opposite direction
+
+Warning: PCs are mathematical constructs, not meaningful labels.
+  You cannot say "PC1 = seniority" unless you verify by looking at the loadings.
+  In text analysis (TF-IDF), interpreting PCs is especially hard.</div>
+<h2>Factor analysis: when you believe latent structure exists</h2>
+<div class="math">PCA: a data compression technique. Finds directions of maximum variance.
+       Makes no assumptions about why the correlations exist.
+       Goal: reduce dimensions.
+
+Factor Analysis (FA): a theory-driven technique. Assumes observed variables are
+       caused by a smaller set of hidden (latent) factors.
+       Example: on a personality survey, questions about "sociable," "outgoing," and
+       "energetic" all correlate because they're driven by one latent factor: extraversion.
+       FA tries to find those latent factors.
+       Goal: explain the correlation structure through latent causes.
+
+When to use FA vs PCA:
+  Use PCA when: you want to compress features before modeling; you're agnostic about why
+                features correlate; you're doing NLP/clustering pre-processing.
+  Use FA when: you're doing survey analysis; you believe real latent constructs exist;
+               you want to test a theory about hidden structure.
+
+Python:
+  from sklearn.decomposition import FactorAnalysis
+  fa = FactorAnalysis(n_components=3)
+  X_fa = fa.fit_transform(X_scaled)</div>
+<h2>t-SNE: visualizing high-dimensional data</h2>
+<div class="math">t-Distributed Stochastic Neighbor Embedding (t-SNE):
+  Purpose: visualize high-dimensional data in 2D or 3D (exploration only, not prediction)
+  How it works:
+    1. Compute probability that each pair of points are neighbors in high-dimensional space
+    2. Create a low-dimensional layout where similar probabilities are matched
+    3. Result: points that were close in high-dimensional space end up close in 2D
+
+Strengths: reveals cluster structure beautifully; handles non-linear structure PCA misses
+Limitations:
+  - Non-deterministic: different runs give different layouts (set random_state=42)
+  - Distances between CLUSTERS are not meaningful (only within-cluster proximity is)
+  - Hyperparameter "perplexity" (5–100) dramatically changes the result; always try multiple
+  - CANNOT be used for prediction or as features in a model
+  - Slow on large datasets (use UMAP instead for n &gt; 10,000)
+
+Python:
+  from sklearn.manifold import TSNE
+  X_tsne = TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(X_scaled)
+  plt.scatter(X_tsne[:, 0], X_tsne[:, 1], c=labels, cmap='tab10')</div>
+<div class="box p4"><b>Connection → Ch 6 (DBSCAN, PCA) and Ch 7 (TF-IDF clusters)</b><p>When you cluster job postings by TF-IDF in your Presentation 4, you'll have hundreds of TF-IDF columns. Running k-means directly on 500 dimensions gives poor results because of the curse of dimensionality. Standard workflow: TF-IDF matrix → TruncatedSVD (the sparse-data version of PCA) → reduce to 50–100 components → k-means → then visualize clusters with t-SNE in 2D. The 2D t-SNE plot is the visualization you show stakeholders. The 50-component SVD space is what you actually cluster in.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your PCA on a 200-feature dataset shows PC1 explains 65% of variance. Good or bad?</summary><p>Depends on context, but 65% in a single component suggests the features are highly correlated — they're mostly measuring the same underlying thing. This is common with TF-IDF (many words co-occur). It means PCA will compress well. But check: are the remaining components adding useful information for your downstream task? If cumulative variance hits 90% at component 10, you've reduced 200 dimensions to 10 while keeping 90% of the information.</p></details>
+<details><summary>You run t-SNE on your job postings and see 4 clear clusters in the plot. Can you use t-SNE components as features in a logistic regression?</summary><p>No. t-SNE is for visualization only. Its coordinates are not stable across runs, don't preserve global distances, and are not interpretable as features. If you want to use the cluster structure, run k-means or DBSCAN on the PCA/SVD-reduced features, then use the cluster labels as a feature. t-SNE tells you there's structure; other methods quantify it.</p></details>
+</div>
+</article>

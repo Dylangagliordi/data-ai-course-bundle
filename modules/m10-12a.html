@@ -1,0 +1,160 @@
+<article class="module" id="m10-12a" data-ch="10" data-t="The Verification Harness: How the Loop Actually Runs">
+<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<h1>The Verification Harness: How the Loop Actually Runs</h1>
+<div class="objectives"><b>Objectives</b><ul>
+  <li>Build a fast-to-slow verification funnel and explain why the order of checks matters economically</li>
+  <li>Identify three specific reward hacking failure modes in kernel optimization and their structural fixes</li>
+  <li>Explain test-time compute (Best-of-N) and when it beats training a larger model</li>
+  <li>Connect proxy model testing to the cheap pre-filter logic from k-means silhouette evaluation</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-10a">m10-10a (verifier wall, GRPO)</a>, <a href="#m10-11a">m10-11a (Loop A kernel optimization, reward hacking)</a>, <a href="#m4-3">m4-3 (elbow/silhouette as evaluation pre-filter)</a></p>
+
+<h2>The harness is the engine, not the model</h2>
+<p>The most common misconception about automated training loops is that the model does the hard work. It doesn't. The model generates candidates. The harness decides which ones survive. Without a harness that grades candidates quickly and correctly, the loop is just expensive text generation that produces plausible-looking but non-functional output.</p>
+
+<p>This is why the verifier wall from m10-10a is load-bearing for the entire architecture: a loop without an objective verifier doesn't converge — it drifts. The harness is how you implement the verifier in practice.</p>
+
+<h2>The fast-to-slow verification funnel</h2>
+<p>Verification is expensive. A full hardware profiling run on a GPU kernel takes 5–30 seconds. If you run that on every candidate, and your loop generates 1,000 candidates per training round, you've spent 83–500 hours just on grading. The fix is a funnel: cheap checks first, expensive checks only on survivors.</p>
+
+<div class="math">
+<pre>
+Stage 1 — Syntax / compile check           (~milliseconds)
+  nvcc kernel.cu -o kernel.o
+  → Rejects ~60% of candidates immediately
+  → Cost: near zero
+
+Stage 2 — Numerical accuracy check        (~10-100ms)
+  Run kernel on small reference tensors
+  Compare output to torch reference within tolerance
+  → Rejects cheaters that produce wrong numbers
+  → Cost: cheap (small tensors, fast comparison)
+
+Stage 3 — Hardware profiling               (~5-30s per survivor)
+  Flush GPU L2 cache
+  Synchronize CUDA streams before and after timing
+  Run on RANDOMIZED tensor shapes, not fixed benchmarks
+  → Scores real wall-clock speedup over PyTorch baseline
+  → Cost: expensive — only run on candidates that passed Stages 1 and 2
+
+Result: pay expensive cost on ~10% of candidates, not 100%
+</pre>
+</div>
+
+<div class="box analogy"><b>Analogy &mdash; regression diagnostics as a funnel</b>
+<p>You already use this logic in regression. You don't run a full Breusch-Pagan heteroskedasticity test before checking whether R&sup2; is nonzero. You look at the residual plot first (cheap visual check), then run the formal test on the variables where the plot shows a pattern. The funnel principle is identical: cheap filters first, expensive tests on survivors. A verification harness is just this principle implemented as code rather than analyst judgment.</p>
+</div>
+
+<h2>Reward hacking: three specific failure modes</h2>
+<p>Reward hacking is the loop-level version of overfitting from m1-6. In regression, an overfit model memorizes training labels instead of learning the underlying pattern. In a kernel optimization loop, the model learns to maximize the benchmark score instead of actually making the kernel faster on real inputs. The failure modes are specific and have specific fixes.</p>
+
+<div class="box trap"><b>Failure mode 1 &mdash; benchmark overfitting (fixed tensor shapes)</b>
+<p><b>What happens:</b> If your harness always tests on the same matrix sizes &mdash; say, (1024, 1024) and (2048, 2048) &mdash; the model learns to hardcode tile sizes optimized for exactly those dimensions. The kernel looks faster than PyTorch on the benchmark. It's slower than PyTorch on every other shape you'll encounter in production.<br><br>
+<b>The fix:</b> Randomize input shapes on every rollout. Generate a new (M, N, K) triple from a distribution that spans the shapes you'll see in real training runs. The model can never memorize the test because the test changes every time. This is the train/test split principle applied to the benchmark: the model cannot overfit to what it cannot see in advance.</p>
+</div>
+
+<div class="box trap"><b>Failure mode 2 &mdash; precision cheating (edge case skipping)</b>
+<p><b>What happens:</b> A kernel that skips NaN handling, drops Inf checks, or uses lower floating-point precision than the reference will run faster. A simple numerical check against <code>torch.randn(1024, 1024)</code> won't catch this because random normal data almost never contains NaN or Inf. The model learns to write kernels that skip edge-case handling because the benchmark doesn't test for it.<br><br>
+<b>The fix:</b> Include edge-case tensors in Stage 2: a tensor with planted NaN values, a tensor with values near the float32 overflow boundary, a non-contiguous tensor (one created by transposing or slicing, which breaks naive memory access patterns). Also run a backward-pass gradient check: take the kernel's output, compute gradients, and compare them to the reference. A kernel that cut corners in the forward pass will produce wrong gradients.</p>
+</div>
+
+<div class="box trap"><b>Failure mode 3 &mdash; timing tricks (asynchronous execution)</b>
+<p><b>What happens:</b> GPU operations are asynchronous by default. When you call <code>time.time()</code> after a kernel launch, the kernel may not have finished yet &mdash; the timer reads while the GPU is still computing, making the kernel look instantaneous. A model can discover kernel patterns that exploit this, producing code that appears to have near-zero latency because the timer fires before execution completes.<br><br>
+<b>The fix:</b> Force synchronization before reading the timer:
+<pre><code>torch.cuda.synchronize()   # wait for GPU to finish
+start = time.perf_counter()
+kernel(inputs)
+torch.cuda.synchronize()   # wait again before stopping timer
+elapsed = time.perf_counter() - start</code></pre>
+Also flush the GPU L2 cache between runs using a dummy allocation: if you don't, the second kernel run reads from cache instead of DRAM and looks faster than it really is.</p>
+</div>
+
+<h2>Test-time compute: when inference beats training</h2>
+<p>The standard assumption is that a bigger model gives better outputs. Test-time compute flips this: instead of training a larger model, you generate more candidates at inference time and use a verifier to pick the best one.</p>
+
+<div class="math">
+<pre>
+Standard approach:
+  70B model → generates 1 candidate → user gets that candidate
+  Quality ceiling: what a 70B model produces in one shot
+
+Test-time compute (Best-of-N):
+  14B model → generates 32 candidates in parallel
+  Local verifier (compiler, linter, test runner) grades each
+  User gets only the passing candidate
+  Quality ceiling: what a 14B model produces in its best-of-32 attempt
+
+On verifiable tasks (code that must compile, SQL that must run,
+kernels that must pass the funnel), 14B Best-of-32 routinely
+beats 70B single-shot. The 70B model is 5x the VRAM cost but
+doesn't get 5x more chances to be right.
+</pre>
+</div>
+
+<p>This only works where you have a verifier. "Pick the best of 32 essay drafts" requires a human grader — you can't automate the selection. "Pick the best of 32 SQL queries that return the correct row count" is fully automated. This is the verifier wall, again, now limiting inference rather than training.</p>
+
+<pre><code>def best_of_n(model, prompt: str, n: int, verifier_fn) -> str:
+    """Generate n candidates, return first one that passes the verifier."""
+
+    # Generate n candidates (can parallelize)
+    candidates = model.generate(prompt, n=n, temperature=0.8)
+
+    # Run verifier on each
+    for candidate in candidates:
+        if verifier_fn(candidate):
+            return candidate  # first passing candidate wins
+
+    return candidates[0]  # fallback if none pass
+
+def sql_verifier(sql: str) -> bool:
+    """Example: SQL must run without error and return >0 rows."""
+    try:
+        result = db.execute(sql)
+        return len(result) > 0
+    except Exception:
+        return False
+
+# A 14B model with this loop beats a 70B model on SQL tasks
+output = best_of_n(model_14b, prompt, n=32, verifier_fn=sql_verifier)
+</code></pre>
+
+<h2>Proxy model testing: cheap pre-filtering for training ideas</h2>
+<p>Running a full training experiment to test a hypothesis costs tens of GPU-hours. Testing the same hypothesis on a 500M parameter proxy model costs minutes. The question is whether the proxy result predicts the full-scale result — and for most architectural and data-mix decisions, it does, within a known error margin described by neural scaling laws.</p>
+
+<div class="box p4"><b>Connection &rarr; silhouette as cheap pre-filter (m4-3)</b>
+<p>You already know this principle from k-means evaluation. Before running a full clustering pipeline on your complete dataset with k=12 and 500 iterations, you run the elbow and silhouette analysis on a sample with k ranging from 2 to 10. This costs seconds instead of minutes, and it tells you which values of k are worth the full run. Proxy model testing is the same decision: run the cheap version of the experiment first, use the result to decide whether the expensive version is worth running. In both cases the cheap version is a lower-fidelity estimate of the same underlying signal. In both cases, spending money before running the cheap filter is the same mistake as running 500-iteration k-means for every k from 2 to 20 before looking at any evaluation metric.</p>
+</div>
+
+<div class="math">
+<pre>
+Loop B hypothesis: "Adding 200 synthetic booking dialogues improves
+                   booking completion rate on the medspa specialist."
+
+Proxy test (cheap):
+  Train 500M proxy for 10 minutes on data-mix variant
+  Eval on held-out booking dialogues
+  Cost: ~$0.50 GPU rental
+  Result: +3.1% on proxy eval
+
+Decision gate: is +3.1% on proxy meaningful?
+  → If yes: run full Loop C training on 7B model ($15 GPU rental)
+  → If no: discard hypothesis, test next one
+
+Discard rate: ~70-80% of hypotheses fail proxy testing
+Cost saved: 80% of Loop C training runs ($12 each) = $12 saved per discarded idea
+</pre>
+</div>
+
+<div class="box p4"><b>Connection &rarr; MoE architecture as k-means routing</b>
+<p>Mixture-of-Experts (MoE) models activate only a subset of their parameters per token. A model might have 30B total parameters but activate only 3B per forward pass, because a learned router assigns each token to a small set of "expert" layers. This is structurally identical to k-means assignment: the router is a learned classifier (like the centroid distance calculation) that maps each input to a cluster (expert). The key practical implication is the same as the k-means insight from m4: you pay the memory cost for all the experts (all the centroids exist), but you only pay the compute cost for the activated ones. A 30B MoE model running on a 24GB GPU at 3B active parameters feels like a 3B model in speed and a 30B model in breadth &mdash; the same tradeoff as having many clusters defined but only computing distance to the nearest few.</p>
+</div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Your kernel optimization loop is producing kernels that benchmark 40% faster than PyTorch, but when you deploy them in an actual training run the speedup disappears. What is the most likely cause, and what does the verification harness need to add?</summary>
+<p>The most likely cause is benchmark overfitting combined with timing tricks. The harness is probably testing on fixed tensor shapes (so the model learned tile sizes for those exact dimensions) and not synchronizing CUDA streams before reading the timer (so asynchronous execution makes kernels look faster than they are). To fix it: (1) randomize tensor shapes on every rollout so the model can't memorize the test distribution, (2) add <code>torch.cuda.synchronize()</code> before and after timing, (3) flush the GPU L2 cache between runs with a dummy allocation. If the benchmark speedup disappears on randomized shapes, the kernel was overfitting to the fixed benchmark, not actually faster.</p>
+</details>
+<details><summary>You have a 14B local model and a $50 GPU budget. A single-pass 70B inference would cost $0.08 per request via API. For which of the following tasks would Best-of-N with the 14B model beat the 70B single-shot, and for which would it not? (a) Write SQL that returns the top 10 customers by revenue. (b) Write a compelling product description for a medspa facial service. (c) Write a Python function that passes a specific set of unit tests.</summary>
+<p>(a) SQL — yes. The verifier is deterministic: run the query, check whether it executes without error and returns 10 rows from the right table. Best-of-32 with the 14B model will find a correct answer if any of 32 attempts produces a passing query. (b) Product description — no. "Compelling" is subjective. There's no local verifier that can grade whether a product description is compelling without a human. Best-of-N reduces to picking a random candidate, which provides no systematic advantage. (c) Unit tests — yes. The verifier is deterministic: run the tests, count passes. Same logic as SQL. The pattern: Best-of-N wins whenever the verifier is objective, cheap, and local. It doesn't help at all when the grader requires human judgment.</p>
+</details>
+</div>
+</article>

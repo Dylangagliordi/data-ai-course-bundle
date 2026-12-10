@@ -1,0 +1,17 @@
+<article class="module" id="m15-3" data-ch="15" data-t="Embeddings: Putting Words on a Map">
+<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Embeddings: Putting Words on a Map</h1>
+<p class="needs">Needs: <a href="#m7-3">Cosine similarity on text</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain an embedding as a vector that places words by meaning</li><li>Use distance between vectors as similarity</li></ul></div>
+<p>An integer ID like 15339 doesn't tell the model anything about what "Hello" means or how it relates to "Hi" or "Greetings." To give words meaning, each token ID gets converted to an <strong>embedding</strong>: a list of numbers (a vector) that places the word in a high-dimensional space where similar words land near each other.</p>
+<div class="box analogy"><b>The Map Analogy</b>
+
+<p>Imagine plotting words on a 2D map. Words with similar meanings cluster together. "King" and "Queen" land close to each other. "Dog" and "Cat" land close to each other but far from "King." "Paris" and "France" are close, just like "Tokyo" and "Japan."</p>
+<p>An embedding is this same idea, but in 768 or 1024 or 4096 dimensions instead of 2. More dimensions = more nuance. The model can represent more complex relationships between words when it has more room to spread them out.</p>
+</div>
+<p>What makes embeddings remarkable: the relationships are <em>learned from data</em>, not hand-coded. After training on billions of sentences, the model figures out on its own that "King − Man + Woman ≈ Queen." These relationships emerge from pure co-occurrence patterns.</p>
+<div class="box analogy">
+<b>Key difference from classical NLP:</b> TF-IDF vectors are sparse (mostly zeros, one entry per unique word in the vocabulary). Embeddings are dense (every dimension has a meaningful value). This density is what lets models capture subtle similarities. "Joyful" and "happy" have high cosine similarity in embedding space even though they're different words.
+</div>
+<div class="box p4"><b>Connection → <a href="#m7-3">Cosine similarity on text</a></b><p>Same measure, now on learned dense vectors instead of TF-IDF.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does it mean that "king" and "queen" are close in embedding space?</summary><p>Their vectors are similar, because they appear in similar contexts.</p></details><details><summary>Which measure from the course compares two embeddings?</summary><p>Cosine similarity.</p></details></div>
+</article>

@@ -1,0 +1,71 @@
+<article class="module" id="m3-11" data-ch="3" data-t="Adjusted R² &amp; Model Comparison">
+<p class="crumb">Chapter 3 · Regression</p><h1>Adjusted R² &amp; Model Comparison</h1>
+<p class="needs">Needs: <a href="#m3-5">Multiple regression</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why R² never falls when a variable is added and what adjusted R² changes</li><li>Use adjusted R² to compare models of different size</li></ul></div>
+<p>The fundamental problem with R² as a model comparison metric: adding <em>any</em> predictor — even a random noise variable — can only increase R² or leave it unchanged. It can never decrease. This means R² rewards adding complexity indiscriminately.</p>
+<h3>The Problem Demonstrated</h3>
+<pre><code>import numpy as np
+import statsmodels.api as sm
+
+np.random.seed(42)
+n = 200
+X_real  = np.random.randn(n, 3)   # 3 real predictors
+X_noise = np.random.randn(n, 5)   # 5 pure noise columns
+y = 2*X_real[:,0] - 1.5*X_real[:,1] + 0.8*X_real[:,2] + np.random.randn(n)
+
+# Model with real predictors only
+m1 = sm.OLS(y, sm.add_constant(X_real)).fit()
+print(f"Real predictors only  — R²: {m1.rsquared:.4f}  Adj R²: {m1.rsquared_adj:.4f}")
+
+# Add 5 noise columns
+X_full = np.hstack([X_real, X_noise])
+m2 = sm.OLS(y, sm.add_constant(X_full)).fit()
+print(f"Real + 5 noise cols   — R²: {m2.rsquared:.4f}  Adj R²: {m2.rsquared_adj:.4f}")
+# R² goes UP even though the noise adds no real information
+# Adj R² stays flat or goes DOWN — this is what you want</code"></pre>
+<h3>The Adjusted R² Formula</h3>
+<div class="math">Adjusted R² = 1 − [(1 − R²) × (n − 1) / (n − k − 1)]</div>
+<div class="box analogy"><b>Simple Example — Adjusted R² Penalty in Action</b>
+
+<p>Your model has n=100 observations, k=3 predictors, R²=0.75.</p>
+<p>Adjusted R² = 1 − [(1 − 0.75) × (100 − 1) / (100 − 3 − 1)]<br/>
+  = 1 − [0.25 × 99/96]<br/>
+  = 1 − [0.25 × 1.03125]<br/>
+  = 1 − 0.258 = <strong>0.742</strong></p>
+<p>Now you add 10 useless noise predictors (k=13). R² creeps up to 0.76 — but:</p>
+<p>Adjusted R² = 1 − [(1 − 0.76) × 99/86] = 1 − [0.24 × 1.151] = 1 − 0.276 = <strong>0.724</strong></p>
+<p>R² went up (0.75→0.76) even though the extra predictors are garbage. Adjusted R² went DOWN (0.742→0.724), correctly penalizing the bloat. Use Adjusted R² any time you're comparing models with different numbers of predictors.</p>
+</div>
+<p>Where n = number of observations, k = number of predictors (not counting the intercept).</p>
+<p>The term (n−1)/(n−k−1) is always ≥ 1 and grows with k (more predictors). It inflates the penalty for adding predictors. Only predictors that contribute more than their penalty improve Adjusted R².</p>
+<h3>The Rule (from AN300)</h3>
+<div class="box trap"><b>When to Use R² vs. Adjusted R²</b><p><strong>Same number of predictors?</strong> → Use R² (they will rank models identically).</p><p><strong>Different number of predictors?</strong> → Use <strong>Adjusted R²</strong>. Using plain R² would unfairly favor the model with more variables, even if the extra variables add noise.</p></div>
+<h3>AIC and BIC — Alternative Comparison Metrics</h3>
+<p>Akaike Information Criterion (AIC) and Bayesian Information Criterion (BIC) are model selection metrics that penalize for complexity more formally than Adjusted R²:</p>
+<ul>
+<li><strong>Lower AIC/BIC = better model</strong></li>
+<li>BIC applies a heavier penalty than AIC for extra parameters (favors simpler models)</li>
+<li>Use these when comparing models with many different predictor counts</li>
+</ul>
+<pre><code>"# Full model comparison table
+models = {
+    'Base (exp only)':          smf.ols('log_salary ~ years_exp', data=sub).fit(),
+    '+ remote':                 smf.ols('log_salary ~ years_exp + is_remote', data=sub).fit(),
+    '+ remote + skills':        smf.ols('log_salary ~ years_exp + is_remote + n_skills', data=sub).fit(),
+    '+ work_setting (C)':       smf.ols('log_salary ~ years_exp + n_skills + C(work_setting)', data=sub).fit(),
+}
+
+comparison = pd.DataFrame([{
+    'Model':    name,
+    'k':        int(m.df_model),
+    'R²':       round(m.rsquared, 4),
+    'Adj R²':   round(m.rsquared_adj, 4),
+    'AIC':      round(m.aic, 1),
+    'BIC':      round(m.bic, 1),
+    'RMSE':     round(np.sqrt(m.mse_resid), 4)
+} for name, m in models.items()])
+
+print(comparison.to_string(index=False))</code></pre>
+<div class="box p4"><b>Connection → <a href="#m3-5">Multiple regression</a></b><p>Once you have several predictors (m3-5), adjusted R² is the first fair way to compare models.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Why can adding a useless predictor never lower R², and what does adjusted R² do about it?</summary><p>A larger model can always fit the training data at least as well, so SSE cannot rise. Adjusted R² penalises each added predictor, so it falls if the variable adds too little.</p></details><details><summary>Model A: R² 0.80, adjusted 0.79, 3 predictors. Model B: R² 0.81, adjusted 0.78, 9 predictors. Which do you prefer?</summary><p>Model A. B's extra six predictors raised R² slightly but lowered adjusted R², so they are not paying for themselves.</p></details></div>
+</article>

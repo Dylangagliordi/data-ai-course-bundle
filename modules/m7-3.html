@@ -1,0 +1,27 @@
+<article class="module" id="m7-3" data-ch="7" data-t="Cosine similarity on text">
+<p class="crumb">Chapter 7 · Text into numbers</p>
+<h1>Cosine similarity, "jobs like this one," and near-duplicates</h1>
+<p class="needs">Needs: <a href="#m1-4">1.4</a>, <a href="#m7-2">7.2</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Find the postings most similar to a target posting.</li><li>Run the near-duplicate audit and decide what to do with pairs.</li></ul></div>
+<p>Because TF-IDF rows already have length 1, cosine similarity is just the dot product of two rows. In the worked example above, D1 vs D3 shares sql and tableau: cosine ≈ <b>0.60</b>. D1 vs D2 shares only python: ≈ <b>0.27</b>. D2 vs D3 share nothing: <b>0</b>.</p>
+<h2>"Find jobs like the one I want"</h2>
+<pre><code>from sklearn.metrics.pairwise import cosine_similarity
+target = sub.index.get_loc(my_favorite_row)          <span class="c"># or vectorize your own dream-job text with tfidf.transform([...])</span>
+sims = cosine_similarity(X[target], X).ravel()
+sub.assign(sim=sims).sort_values('sim', ascending=False)[['title', 'company_name', 'state', 'sim']].head(10)</code></pre>
+<h2>Small similarity heatmap</h2>
+<pre><code>idx = sims.argsort()[::-1][:10]
+S = cosine_similarity(X[idx])
+sns.heatmap(S, annot=True, fmt='.2f', cmap='Blues',
+            xticklabels=sub['title'].iloc[idx].str[:20], yticklabels=sub['title'].iloc[idx].str[:20])</code></pre>
+<h2>Near-duplicate audit (cosine ≥ 0.95)</h2>
+<pre><code>import numpy as np
+S = cosine_similarity(X)                    <span class="c"># fine for a few thousand rows</span>
+i, j = np.where(np.triu(S, k=1) &gt;= 0.95)    <span class="c"># upper triangle only, so each pair once</span>
+pairs = pd.DataFrame({'a': sub['title'].iloc[i].values, 'a_city': sub['city'].iloc[i].values,
+                      'b': sub['title'].iloc[j].values, 'b_city': sub['city'].iloc[j].values,
+                      'sim': S[i, j]})
+len(pairs), pairs.head()</code></pre>
+<p>Decide, and explain: same text in different cities could be one job advertised in many places (counting it 10 times inflates that skill) or ten real openings. Your professor says not to delete automatically. A defensible approach: keep them for location analysis, de-duplicate for text clustering (otherwise duplicate copies form their own tiny, artificially tight cluster).</p>
+<div class="box p4"><b>Connection → Ch 1 distance (m1-4)</b><p>Cosine similarity here is not a new concept: it's the same "how close are two vectors?" idea from <a href="#m1-4">Module 1.4</a>, applied to TF-IDF vectors instead of raw feature rows. The formula is identical — it's just the dot product divided by the product of lengths. TF-IDF vectors already have length 1 (the vectorizer normalizes them), so cosine similarity collapses to a plain dot product. Every distance and similarity measure in this course — Euclidean for k-means, cosine for text, haversine for geography — is the same underlying question: "how far apart are these two points?" adapted to the space they live in.</p></div>
+</article>

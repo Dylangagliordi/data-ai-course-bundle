@@ -1,0 +1,27 @@
+<article class="module" id="m0-3" data-ch="0" data-t="What Presentation 4 asks">
+<p class="crumb">Chapter 0 · Start here</p>
+<h1>What Presentation 4 asks of you</h1>
+<p class="lede">The course is general, but it's aimed at a real target. Here's how your professor's Presentation 4 checklist maps onto the modules.</p>
+<p>The scenario: your group picks a slice of <code>US_Data_AI_Jobs_2026.csv</code> (2,905 postings, 21 columns including <code>title</code>, <code>skills</code>, <code>state</code>, <code>is_remote</code>, <code>salary_min</code>, <code>salary_max</code>, <code>description_text</code>), aims for roughly 300 to 1,500 postings, analyzes it with NLP, clustering and maps, and ends with recommendations for job seekers.</p>
+<div class="tbl"><table>
+<tr><th>Checklist item</th><th>Where it's taught</th></tr>
+<tr><td>Preprocessing and stopword rationale</td><td><a href="#m7-1">7.1</a></td></tr>
+<tr><td>N-gram visual</td><td><a href="#m7-1">7.1</a></td></tr>
+<tr><td>TF-IDF or similarity analysis</td><td><a href="#m7-2">7.2</a>, <a href="#m7-3">7.3</a></td></tr>
+<tr><td>K-means with interpretation</td><td>Chapter 4, <a href="#m7-4">7.4</a>, <a href="#m8-1">8.1</a></td></tr>
+<tr><td>LDA and pyLDAvis interpretation</td><td><a href="#m7-5">7.5</a> (overview)</td></tr>
+<tr><td>State choropleths, city bubble map, salary geography, skill concentration</td><td>Maps are outside this course's scope; DBSCAN spatial clusters are in <a href="#m6-1">6.1</a></td></tr>
+<tr><td>At least one normalized measure</td><td><a href="#m1-5">1.5</a> (the idea of normalizing)</td></tr>
+<tr><td>Three recommended locations, limitations</td><td><a href="#m8-2">8.2</a></td></tr>
+</table></div>
+<div class="box p4"><b>Presentation 4 · the specific k-means instructions</b>
+<ul>
+<li>Compare inertia and silhouette for k = 3 to 10. They may disagree.</li>
+<li>Expect low silhouette values. The full corpus scores about 0.015 at k = 6. That's normal for sparse text, but you must explain it: overlapping clusters, weak separation.</li>
+<li>Look at the top terms in each cluster and plot the clusters.</li>
+<li>Justify your final k with both the metrics and how interpretable the clusters are for a business audience.</li>
+<li>Under about 150 postings, clustering gets unstable. Broaden keywords.</li>
+</ul>
+<p>By Module 7.4 you'll understand every word of those bullets, including <em>why</em> 0.015 is normal.</p></div>
+<p>Regression isn't on the Presentation 4 checklist, but it's the foundation for almost everything in analytics and it gives you a way to answer questions like "how much does remote status change the posted salary?" Chapter 3 includes an optional salary regression on this exact dataset.</p>
+</article>

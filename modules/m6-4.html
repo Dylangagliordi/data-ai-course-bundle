@@ -1,0 +1,51 @@
+<article class="module" id="m6-4" data-ch="6" data-t="Cluster Stability — Adjusted Rand Index">
+<p class="crumb">Chapter 6 · More clustering tools</p><h1>Cluster Stability — Adjusted Rand Index</h1>
+<p class="needs">Needs: <a href="#m4-4">Choosing k</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Define the Adjusted Rand Index and read its scale</li><li>Use ARI to test whether a clustering is stable across resamples</li></ul></div>
+<p>How confident should you be that your clusters are real and stable — not just artifacts of random initialization or the specific K chosen? The <strong>Adjusted Rand Index (ARI)</strong> measures agreement between two sets of cluster labels.</p>
+<h3>When You Have Ground Truth Labels</h3>
+<p>ARI compares a predicted clustering to a known ground truth:</p>
+<div class="math">ARI = (RI − E[RI]) / (max(RI) − E[RI])</div>
+<ul>
+<li>ARI = 1.0: Perfect agreement — predicted clusters match ground truth exactly</li>
+<li>ARI ≈ 0: Random agreement — no better than chance</li>
+<li>ARI &lt; 0: Systematic disagreement (worse than random)</li>
+</ul>
+<div class="box analogy"><b>Plain-English Example: What ARI Actually Measures</b>
+
+<p>Say you have 6 employees and you know their true department: {Alice, Bob} = Engineering; {Carol, Dan} = Marketing; {Eve, Frank} = Sales.</p>
+<p><strong>Your clustering predicts</strong>: Cluster 0 = {Alice, Bob}, Cluster 1 = {Carol, Dan}, Cluster 2 = {Eve, Frank}.<br/>
+  Every pair that belongs together is grouped together, every pair that shouldn't be is kept apart. <strong>ARI = 1.0</strong> — perfect.</p>
+<p><strong>A second clustering predicts</strong>: Cluster 0 = {Alice, Carol, Eve}, Cluster 1 = {Bob, Dan, Frank}.<br/>
+  This just split everyone by some random pattern. The pairs that are co-grouped barely resemble the true structure. <strong>ARI ≈ 0</strong> — no better than random.</p>
+<p><strong>ARI for stability testing</strong>: Run K-Means 20 times with different random seeds. If ARI between any two runs is 0.95+, the algorithm keeps finding the same clusters → the structure is real. If ARI between runs is 0.3, the clusters are unstable — the data doesn't have clear natural groups, and K is probably wrong.</p>
+</div>
+<h3>Using ARI to Test Stability (Bootstrap)</h3>
+<pre><code>from sklearn.metrics import adjusted_rand_score
+
+# ── Stability test: run K-Means 20 times with different seeds ────
+# Measure how often different runs agree with each other
+n_runs = 20
+all_labels = []
+
+for seed in range(n_runs):
+    km_run = KMeans(n_clusters=3, init='k-means++', n_init=1, random_state=seed)
+    all_labels.append(km_run.fit_predict(X_scaled))
+
+# Compute pairwise ARI between all runs
+ari_matrix = np.zeros((n_runs, n_runs))
+for i in range(n_runs):
+    for j in range(n_runs):
+        ari_matrix[i,j] = adjusted_rand_score(all_labels[i], all_labels[j])
+
+print(f"Mean pairwise ARI across {n_runs} runs: {ari_matrix[np.triu_indices(n_runs,1)].mean():.4f}")
+print(f"Min  pairwise ARI: {ari_matrix[np.triu_indices(n_runs,1)].min():.4f}")
+print("ARI close to 1.0 → stable clusters; ARI &lt; 0.5 → unstable, reconsider K")
+
+# ── Example: comparing K-Means vs. Agglomerative ──────────────────
+ari_vs_agg = adjusted_rand_score(kmeans.labels_, agg_labels)
+print(f"\nARI (K-Means vs. Agglomerative): {ari_vs_agg:.4f}")
+print("High ARI between methods = both algorithms agree on the structure")</code></pre>
+<div class="box p4"><b>Connection → <a href="#m4-4">Choosing k</a></b><p>Choosing k with the elbow or silhouette tells you what looks best; ARI tells you whether it comes out the same again.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What do ARI = 1 and ARI near 0 mean?</summary><p>1 means the two clusterings are identical up to renaming the labels; near 0 means they agree no more than chance would.</p></details><details><summary>Why compare clusterings from two bootstrap samples with ARI instead of accuracy?</summary><p>Cluster labels are arbitrary: cluster 0 in one run may be cluster 2 in another. ARI ignores label names and is corrected for chance agreement.</p></details></div>
+</article>

@@ -1,0 +1,170 @@
+<article class="module" id="m1-5d" data-ch="1" data-t="Correlation and regression: the full family">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Correlation and regression: the full family</h1>
+<p class="needs">Needs: <a href="#m1-5a">1.5a</a>, <a href="#m1-5b">1.5b</a>, <a href="#m1-0d">1.0d</a></p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Distinguish correlation (relationship) from regression (prediction/inference with control).</li>
+<li>Select the right regression family from: OLS, log-linear, logistic, Poisson, Ridge, Lasso, random forest, and beyond.</li>
+<li>Explain when each assumption matters and what happens when it's violated.</li>
+</ul></div>
+<h2>Correlation: measuring linear association</h2>
+<h3>Pearson's r (parametric)</h3>
+<div class="math">Measures: strength and direction of a linear relationship between two continuous variables
+Range: -1 (perfect negative linear) to +1 (perfect positive linear); 0 = no linear relationship
+
+Assumptions: both variables are continuous (interval/ratio), roughly bivariate-normal,
+             no extreme outliers (highly sensitive to them)
+
+Formula: r = Σ[(xi - x̄)(yi - ȳ)] / [(n-1) × SD_x × SD_y]
+
+Python: stats.pearsonr(x, y)  → returns (r, p_value)
+
+Effect size: same r — 0.1 small, 0.3 medium, 0.5 large
+
+CRITICAL: correlation ≠ causation. r = 0.8 between X and Y means X and Y move together.
+           It says nothing about which causes which, or whether a third variable Z drives both.</div>
+<h3>Spearman's ρ (non-parametric)</h3>
+<div class="math">Measures: strength and direction of a MONOTONIC relationship (Y goes up as X goes up,
+          but not necessarily linearly)
+Use when: data is ordinal, heavily skewed, or has outliers
+
+How it works: rank both X and Y, then compute Pearson's r on the ranks
+Python: stats.spearmanr(x, y)
+
+If ρ >> r: the relationship is monotonic but not linear (consider a log transform or splines)</div>
+<h3>Kendall's τ (less common, more robust)</h3>
+<div class="math">Use when: small n, many tied values, or you need a rank correlation that's more robust
+          to outliers than Spearman's ρ
+Python: stats.kendalltau(x, y)</div>
+<h2>Regression: the full family tree</h2>
+<p>Regression is correlation with control — you can hold other variables constant and ask what X alone predicts. The Y-variable type determines which branch you use.</p>
+<h3>OLS Linear Regression — continuous, roughly symmetric Y</h3>
+<div class="math">Model:   Y = β₀ + β₁X₁ + β₂X₂ + ... + ε
+         ε (epsilon) = residuals = what the model couldn't predict
+
+Assumptions (LINE):
+  L - Linear relationship between each X and Y
+  I - Independence: rows don't influence each other
+  N - Normality: residuals are roughly normally distributed
+  E - Equal variance (homoscedasticity): residual spread is constant across all fitted values
+
+Fit: minimize Σ(actual - predicted)² (sum of squared errors / least squares)
+
+Key outputs:
+  β coefficient: for each 1-unit increase in X, Y changes by β units (all else equal)
+  R²: fraction of variance in Y explained by the model (0 to 1); higher is better
+  Adjusted R²: penalizes for adding useless predictors; use this for model comparison
+  p-value per coefficient: is this predictor adding information beyond the others?
+
+Python: import statsmodels.formula.api as smf
+        model = smf.ols('salary ~ years_exp + remote + C(industry)', data=df).fit()
+        print(model.summary())</div>
+<h3>Log-linear regression — continuous, right-skewed Y (Y > 0)</h3>
+<div class="math">When: OLS on right-skewed Y gives non-normal residuals (violates the N assumption)
+Fix: take log(Y) and run OLS on that
+
+Model:   log(Y) = β₀ + β₁X + ε
+Interpretation: each 1-unit increase in X multiplies Y by e^β₁
+                β = 0.1 means a 1-unit X increase raises Y by roughly 10%
+
+Backtransform predictions: Ŷ = e^(predicted log Y) × smearing correction factor
+                            (don't just exponentiate — Jensen's inequality creates bias)
+
+Alt: GLM with Gamma family if log transform still gives heteroscedastic residuals</div>
+<h3>Logistic Regression — binary Y (0/1)</h3>
+<div class="math">Why not OLS? OLS can predict probabilities outside [0,1], which is impossible.
+Logistic models the log-odds of Y=1:
+
+  log(P(Y=1) / P(Y=0)) = β₀ + β₁X
+  P(Y=1) = 1 / (1 + e^-(β₀ + β₁X))   [the sigmoid function from m9-3]
+
+Assumptions:
+  - Binary Y
+  - Independence
+  - No perfect separation (if X perfectly predicts Y, model fails to converge)
+  - No multicollinearity among predictors
+  - Large enough n (≥10 events per predictor)
+
+Outputs:
+  Coefficient β: log-odds change per 1-unit X increase
+  Odds ratio = e^β: how much more likely Y=1 for each 1-unit X increase
+  Accuracy, precision, recall, AUC-ROC — not R² (use McFadden's pseudo-R²)
+
+Python: from sklearn.linear_model import LogisticRegression
+        from statsmodels.formula.api import logit
+        model = logit('is_remote ~ years_exp + salary + C(seniority)', data=df).fit()</div>
+<h3>Poisson Regression — count Y (non-negative integers)</h3>
+<div class="math">When: Y = number of events (clicks, ticket requests, postings per company)
+Why not OLS? OLS predicts non-integer and negative values for count data.
+
+Poisson assumes: mean λ = variance (called equidispersion)
+If variance >> mean (overdispersion): use Negative Binomial Regression instead
+
+Python: import statsmodels.formula.api as smf
+        model = smf.glm('job_count ~ C(industry) + is_remote',
+                        data=df, family=sm.families.Poisson()).fit()</div>
+<h3>Ordinal Logistic Regression — ordered categories</h3>
+<div class="math">When: Y is ordinal (Low / Medium / High; star ratings 1-5)
+Models: cumulative log-odds of being at or below each threshold
+
+Python: from mord import LogisticAT  # or use statsmodels OrderedModel
+        from statsmodels.miscmodels.ordinal_model import OrderedModel</div>
+<h3>Multinomial Logistic Regression — nominal Y with 3+ classes</h3>
+<div class="math">When: Y is a category with no order (e.g., job_type: Analyst / Engineer / Scientist)
+Fits one binary logistic model per class vs. a reference class simultaneously.
+
+Python: from sklearn.linear_model import LogisticRegression
+        model = LogisticRegression(multi_class='multinomial', solver='lbfgs')</div>
+<h3>Survival / Time-to-event analysis</h3>
+<div class="math">When: Y = time until an event (time to hire, time to churn, time to failure)
+Problem: some subjects haven't experienced the event yet (right-censored — you can't just
+         drop them or treat them as no-event without biasing the analysis)
+
+Tools:
+  Kaplan-Meier curve: non-parametric estimate of survival function over time
+  Cox proportional hazards: semi-parametric regression; assumes the effect of X on
+                             hazard is constant over time (proportional hazards assumption)
+
+Python: from lifelines import KaplanMeierFitter, CoxPHFitter</div>
+<h3>Ridge and Lasso regression — when you have many predictors</h3>
+<div class="math">Problem: with many correlated predictors (high-dimensional data), OLS overfits —
+         it gives coefficients that fit the training data perfectly but generalize poorly.
+
+Ridge (L2 regularization): adds λΣβ² penalty to the loss function
+  Effect: shrinks all coefficients toward zero; keeps all predictors in the model
+  Best for: many predictors, all of which contribute a little
+
+Lasso (L1 regularization): adds λΣ|β| penalty
+  Effect: sets some coefficients exactly to zero (automatic feature selection)
+  Best for: many predictors, few of which actually matter
+
+Elastic Net: combination of Ridge + Lasso penalties; best of both worlds
+
+λ (lambda): tuning parameter. Find optimal λ via cross-validation.
+Python: from sklearn.linear_model import Ridge, Lasso, ElasticNet
+        from sklearn.model_selection import cross_val_score, GridSearchCV</div>
+<h3>Tree-based models — no distributional assumptions</h3>
+<div class="math">Decision Trees: split data on threshold rules (salary > 90K? → yes/no branch)
+  Interpretable, but overfit badly on their own.
+
+Random Forest: average of many trees, each trained on a bootstrap sample
+  + Handles mixed types, skew, non-linearity, interactions automatically
+  + Built-in feature importance
+  - Less interpretable than coefficients; slower to train
+
+Gradient Boosting (XGBoost, LightGBM, CatBoost): builds trees sequentially,
+  each correcting the previous one's errors
+  + Usually the highest accuracy on tabular data
+  - Requires careful hyperparameter tuning; can overfit
+
+When to choose trees over regression:
+  - Mixed numeric and categorical features (trees handle categories natively)
+  - Non-linear relationships you don't want to specify manually
+  - You care about accuracy, not coefficient interpretability
+  - Right-skewed, heavy-tailed features (trees are invariant to monotone transforms)</div>
+<div class="box p4"><b>Connection → your course's regression chapter (Ch 3)</b><p>Chapter 3 teaches OLS in depth because it's the foundation all other regression builds on. Once you understand OLS, logistic regression (m3-7) is just OLS with the sigmoid wrapper and log-odds output. Ridge and Lasso are OLS with a penalty term. Everything in this family tree shares the same "minimize a loss function over a linear combination of features" logic from m9-8.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your dataset has salary_max (continuous, right-skewed) as Y, and years_exp, remote status, and industry as X. Walk through every regression family and decide which applies.</summary><p>OLS: technically valid if log-transforming salary first (log-linear). Raw OLS on right-skewed Y will give non-normal residuals. Logistic: No — Y is not binary. Poisson: No — Y is not a count. Tree-based: Valid — and handles the skew automatically. Best choice for a quick accurate model: Random Forest or XGBoost. Best choice for interpretable coefficients: log-linear OLS (predict log(salary), then exponentiate back).</p></details>
+<details><summary>Pearson r between years_exp and salary_max is 0.45. Can you conclude that more experience causes higher salaries?</summary><p>No. Correlation does not imply causation. The 0.45 tells you they move together linearly, but a third variable (seniority level, industry, company size) almost certainly drives both. To make a causal claim, you'd need a randomized experiment, instrumental variables, difference-in-differences, or a regression discontinuity design — none of which a correlational analysis supports.</p></details>
+</div>
+</article>

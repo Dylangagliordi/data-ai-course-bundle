@@ -1,0 +1,106 @@
+<article class="module" id="m1-6c" data-ch="1" data-t="Bootstrap and resampling: inference without assumptions">
+<p class="crumb">Chapter 1 · Math foundations</p>
+<h1>Bootstrap and resampling: inference without assumptions</h1>
+<p class="needs">Needs: <a href="#m1-5b">1.5b</a> (hypothesis testing), <a href="#m1-0d">1.0d</a> (parametric vs non-parametric)</p>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain the core idea of the bootstrap: treat your sample as a stand-in for the population.</li>
+<li>Build bootstrap confidence intervals by resampling with replacement.</li>
+<li>Run a permutation test for two-group comparisons without distributional assumptions.</li>
+<li>Know when to reach for resampling instead of parametric inference.</li>
+</ul></div>
+<p>Parametric tests like the t-test require assumptions: the data is roughly normal, sample sizes are large enough, variances are equal. What do you do when you have only 20 data points, the distribution is weirdly skewed, and you need a confidence interval for the <em>median</em> (which has no standard formula)? You bootstrap.</p>
+<p>The bootstrap is a computational method for quantifying uncertainty. It doesn't require knowing the shape of the distribution. It doesn't need a formula. It just needs your data and a computer that can repeat a simple procedure thousands of times.</p>
+<h2>The core idea: your sample IS your population</h2>
+<div class="box analogy"><b>Analogy: a jar of marbles</b><p>You have a bag with 10,000 marbles of various colors, but you can only pull out 50 to examine. You want to know what fraction of the whole bag is red. You count your 50 marbles: 12 are red, so your estimate is 24%. But how uncertain is that estimate? The bootstrap says: treat your 50 marbles AS IF they were the whole bag. Put them back one by one, shaking after each. Draw 50 again (with replacement — so you might draw the same marble twice). Count the reds. Repeat 10,000 times. The spread of those 10,000 estimates is your confidence interval. You never needed to know the "true" distribution of marbles in the bag.</p></div>
+<div class="math">Bootstrap algorithm for a confidence interval:
+
+1. You have a sample of n observations: [x₁, x₂, ..., x_n]
+2. Compute your statistic on the original sample: θ̂ = stat([x₁, ..., x_n])
+   (median, mean, Sharpe ratio, Gini coefficient, R² — anything)
+3. Repeat B = 10,000 times:
+   a. Draw n observations WITH REPLACEMENT from your sample (a "bootstrap sample")
+      Some observations will appear twice or three times; some won't appear at all.
+   b. Compute the same statistic on this bootstrap sample: θ̂*_b
+4. You now have 10,000 bootstrap estimates: [θ̂*_1, θ̂*_2, ..., θ̂*_B]
+5. The 95% confidence interval = [2.5th percentile, 97.5th percentile] of those estimates
+
+Python:
+  import numpy as np
+  rng = np.random.default_rng(42)
+
+  data = np.array([12, 8, 34, 7, 19, 55, 11, 23, 9, 41])  # n=10, skewed
+  B = 10_000
+  bootstrap_medians = [
+      np.median(rng.choice(data, size=len(data), replace=True))
+      for _ in range(B)
+  ]
+  ci_low, ci_high = np.percentile(bootstrap_medians, [2.5, 97.5])
+  print(f'Median: {np.median(data)}, 95% CI: [{ci_low:.1f}, {ci_high:.1f}]')</div>
+<h2>Why "with replacement" is essential</h2>
+<div class="math">Without replacement: drawing n samples from n data points just gives you back the same dataset
+  every time (shuffled). No variation, no confidence interval.
+
+With replacement: on average, each bootstrap sample contains about 63.2% unique observations
+  (the rest are repeats). This creates natural variation that mimics sampling variation.
+  The variation in bootstrap estimates is your estimate of sampling uncertainty.
+
+Math note: probability that observation i is NOT drawn = (1 - 1/n)^n → e⁻¹ ≈ 0.368 as n → ∞
+  So 36.8% of observations are left out each time (the "out-of-bag" observations).</div>
+<h2>Permutation tests: hypothesis testing without assumptions</h2>
+<p>A permutation test answers: "If there's truly no difference between group A and group B, how often would we see a difference this large just by chance?"</p>
+<div class="math">Permutation test for two groups (alternative to independent t-test or Mann-Whitney):
+
+H₀: Group A and Group B come from the same distribution (no difference)
+H₁: The groups differ
+
+Algorithm:
+1. Compute the observed test statistic: difference in means (or medians, or any statistic)
+   observed_diff = mean(group_A) - mean(group_B)
+
+2. Pool all observations together (since H₀ says they're from the same distribution)
+
+3. Repeat P = 10,000 times:
+   a. Randomly shuffle the group labels
+   b. Split back into groups of the original sizes
+   c. Compute the same statistic on the permuted groups: perm_diff_p
+
+4. p-value = fraction of permuted differences as extreme as the observed one:
+   p_value = mean(|perm_diffs| >= |observed_diff|)  # two-tailed
+
+Python:
+  group_a = np.array([7, 9, 11, 8, 12])
+  group_b = np.array([14, 16, 13, 18, 15])
+  observed = np.mean(group_a) - np.mean(group_b)
+
+  combined = np.concatenate([group_a, group_b])
+  perm_diffs = []
+  for _ in range(10_000):
+      rng.shuffle(combined)
+      perm_diffs.append(np.mean(combined[:len(group_a)]) - np.mean(combined[len(group_a):]))
+  p_value = np.mean(np.abs(perm_diffs) >= np.abs(observed))
+  print(f'Observed diff: {observed:.2f}, p-value: {p_value:.4f}')</div>
+<h2>When to use resampling instead of parametric tests</h2>
+<div class="math">Use bootstrap CIs when:
+  - You need a CI for a statistic with no closed-form formula (median, ratio, Gini, Sharpe)
+  - Your sample is small (n &lt; 30) and you can't assume normality
+  - Your distribution is clearly non-normal and skewed
+  - You want to verify a parametric CI (they should roughly agree if assumptions hold)
+
+Use permutation tests when:
+  - You want to test a hypothesis without distributional assumptions
+  - Your data is ordinal or heavily skewed
+  - You have a small sample and Mann-Whitney's normal approximation is poor
+  - You want to test a custom statistic (not just means)
+
+Stick with parametric tests when:
+  - n is large (CLT makes the normal approximation valid)
+  - Assumptions are clearly met
+  - You need speed (parametric is instant; bootstrap takes seconds to minutes)
+  - You're presenting to a non-technical audience (t-test is universally understood)</div>
+<div class="box trap"><b>Trap: Bootstrap does NOT fix a bad sample</b><p>The bootstrap assumes your sample is representative of the population. If your sample is biased (you surveyed only UK students, your data only covers 2008-2009, your sensor had a systematic error), the bootstrap will give you a very precise estimate of the wrong quantity. Garbage in, garbage out — the bootstrap quantifies sampling uncertainty, not measurement error or selection bias.</p></div>
+<div class="box p4"><b>Connection → m1-5e (bias and overfitting) and m1-5b (hypothesis testing)</b><p>Bootstrap connects to cross-validation: out-of-bag observations in each bootstrap sample can be used to estimate model error without a separate test set. This is what Random Forest uses internally — each tree is trained on a bootstrap sample, and predictions on out-of-bag observations give a nearly unbiased estimate of test error. Permutation tests give exact p-values when parametric assumptions fail, complementing the Mann-Whitney and Kruskal-Wallis tests in m1-5c.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>You want a 95% CI for the correlation between job salary and years of experience. Your sample has n=25 and the scatter plot is not perfectly elliptical. How do you proceed?</summary><p>Bootstrap it. Resample 25 pairs (x, y) with replacement, B = 10,000 times. Each bootstrap sample gives one Pearson r. The 2.5th and 97.5th percentiles of those 10,000 r values is your 95% CI. This avoids the Fisher z-transformation, which assumes bivariate normality — an assumption you can't verify with n=25.</p></details>
+<details><summary>Your permutation test gives p = 0.03. Your t-test on the same data gives p = 0.07. Which do you trust?</summary><p>Trust the permutation test when your sample is small or non-normal, since it makes no distributional assumptions — it's exact. The t-test's p-value depends on the normality assumption being correct. That said, check: did you run a two-tailed permutation test vs a one-tailed t-test? Make sure you're comparing like with like. With a large normal sample, they should give very similar results.</p></details>
+</div>
+</article>

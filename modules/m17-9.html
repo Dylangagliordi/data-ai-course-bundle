@@ -1,0 +1,32 @@
+<article class="module" id="m17-9" data-ch="17" data-t="PivotTables">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>PivotTables</h1>
+<p class="needs">Needs: <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Build a PivotTable</li><li>Choose rows, columns, values and filters</li></ul></div>
+<p>PivotTables summarize a data table interactively — drag fields to rows, columns, values, and filters without writing any formulas. For a 50,000-row maintenance log, a PivotTable lets you see "total cost by region by order type" in 10 seconds.</p>
+<pre><code>Creating a PivotTable:
+1. Click anywhere inside your data table
+2. Insert tab → PivotTable → New Worksheet
+3. The PivotTable field list appears on the right
+
+PivotTable field zones:
+  FILTERS   — adds a dropdown filter above the table (e.g., filter to one year)
+  COLUMNS   — creates column headers (e.g., order_type across the top)
+  ROWS      — creates row labels (e.g., region down the left side)
+  VALUES    — the numbers inside the table (e.g., Sum of cost_usd)
+
+Example setup for maintenance analysis:
+  ROWS:    region
+  COLUMNS: order_type   (Inspection | Repair | Replacement)
+  VALUES:  Sum of cost_usd
+  FILTERS: year (from a year column you created from order_date)
+
+Result: a grid showing total cost by region and order type.</code></pre>
+<pre><code>Key PivotTable options:
+  Right-click on a value → Summarize Values By → switch between Sum/Count/Avg/Min/Max
+  Right-click on a row label → Group → group dates by Month/Quarter/Year automatically
+  Insert tab → Slicer → adds a visual click-to-filter button panel
+  Right-click on PivotTable → Refresh → updates when source data changes
+  PivotChart: Insert tab → PivotChart → creates a chart tied to the PivotTable</code></pre>
+<div class="box p4"><b>Connection → <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a></b><p>A PivotTable is a groupby with a drag-and-drop interface.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Which pivot area holds the number being summed?</summary><p>Values.</p></details><details><summary>You change the source data. What must you do?</summary><p>Refresh the PivotTable; it does not update automatically.</p></details></div>
+</article>

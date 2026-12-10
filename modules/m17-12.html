@@ -1,0 +1,36 @@
+<article class="module" id="m17-12" data-ch="17" data-t="Visuals and Slicers">
+<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Visuals and Slicers</h1>
+<p class="needs">Needs: <a href="#m17-11">Import Data and Build a Model</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Build visuals and slicers</li><li>Control how a slicer filters other visuals</li></ul></div>
+<pre><code>Building a visual:
+1. Click in the canvas (blank area) to deselect
+2. In Visualizations pane → click the visual type (bar chart icon, line chart, etc.)
+3. In Fields pane → drag fields into the visual's wells:
+   Bar chart wells:  Axis (category), Values (measure), Legend (color by)
+   Line chart wells: X-axis (time/date), Y-axis (measure), Legend
+   Card visual:      Fields (one measure — shows a single big number)
+   Table visual:     Columns (any fields)
+
+4. With visual selected → Format visual (paintbrush icon in Visualizations pane)
+   to change colors, labels, borders, titles
+
+Common visuals for an operations dashboard:
+  Card:            Total pipeline miles, Total maintenance cost YTD
+  Bar/column:      Cost by region, Order count by order type
+  Line chart:      Daily flow_mcf over time, Pressure trend
+  Map:             If you have lat/lon or region boundaries
+  Table/Matrix:    Detailed drill-down data</code></pre>
+<pre><code>Adding a Slicer:
+1. Visualizations pane → click the Slicer icon (funnel/filter shape)
+2. Drag the field you want to filter by into the slicer's Field well
+   (e.g., drag "region" to create a region filter)
+3. Clicking a region in the slicer now filters ALL visuals on the page
+
+Slicer types (Format visual → Slicer settings → Style):
+  List:       checkboxes for each value
+  Dropdown:   compact dropdown selector
+  Between:    for numeric or date ranges (e.g., date range picker)
+  Tile:       large clickable buttons</code></pre>
+<div class="box p4"><b>Connection → <a href="#m17-11">Import Data and Build a Model</a></b><p>Slicers rely on the model.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a slicer do?</summary><p>It filters every visual on the page that is connected to the same data.</p></details><details><summary>A visual shows the wrong total after a slicer. First check?</summary><p>The relationship direction and any interaction edits.</p></details></div>
+</article>

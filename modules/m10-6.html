@@ -1,0 +1,38 @@
+<article class="module" id="m10-6" data-ch="10" data-t="OrbStack: Faster Local Development on Mac">
+<p class="crumb">Chapter 10 · AI Agency</p>
+<h1>OrbStack: Faster Local Development on Mac</h1>
+<div class="objectives"><b>Objectives</b><ul>
+<li>Explain why Docker Desktop is a problem for Mac-based agency builders</li>
+<li>Compare OrbStack and Docker Desktop on the metrics that matter for daily development</li>
+<li>Describe the correct split: OrbStack on Mac for dev, Docker on VPS for production</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-5">Module 10.5</a></p>
+<h2>The Docker Desktop problem</h2>
+<p>Docker Desktop is the official tool for running Docker on Mac. It works, but it has a significant overhead: it runs a full Linux virtual machine to simulate the Linux environment that Docker requires. That VM takes 20–30 seconds to start, consumes 1+ GB of RAM at idle, and runs at non-zero CPU even when you are not actively using it. For an agency builder who opens their laptop to build workflows every morning, this is friction that compounds daily.</p>
+<h2>OrbStack: the same commands, 10x lighter</h2>
+<p>OrbStack is a Mac application that replaces Docker Desktop. It uses Apple Silicon's virtualization framework natively instead of emulation, achieving dramatically better performance. The Docker commands you learned in <a href="#m10-5">Module 10.5</a> work identically — OrbStack is a drop-in replacement, not a different tool. You install OrbStack, uninstall Docker Desktop, and your muscle memory carries over.</p>
+<div class="tbl"><table>
+<tr><th>Metric</th><th>OrbStack</th><th>Docker Desktop</th></tr>
+<tr><td>Startup time</td><td>~2 seconds</td><td>20–30 seconds</td></tr>
+<tr><td>Idle CPU</td><td>~0%</td><td>5–15%</td></tr>
+<tr><td>Idle memory</td><td>~100 MB</td><td>1–2 GB</td></tr>
+<tr><td>Battery impact</td><td>Minimal</td><td>Significant</td></tr>
+<tr><td>Apple Silicon native</td><td>✅ Yes</td><td>Partial (via Rosetta)</td></tr>
+<tr><td>Price</td><td>Free for personal use</td><td>Free (requires subscription for large teams)</td></tr>
+</table></div>
+<div class="box analogy"><b>Analogy: a production kitchen vs. a food truck</b>
+<p>Docker Desktop is like a full commercial kitchen built inside your apartment: powerful, capable of anything, but massive, loud, expensive, and overkill for cooking breakfast. OrbStack is a compact, efficient food truck parked outside: same cooking capability, starts in seconds, takes up almost no space. When you need to serve 500 people (production deployment), you go to the full kitchen (VPS with Docker Engine). When you are testing a new recipe on Tuesday morning (local development), the food truck is the right tool.</p></div>
+<h2>The correct environment split</h2>
+<div class="math">
+<p><b>Local Mac (OrbStack):</b> Where you build and test workflows. OrbStack runs n8n locally at localhost:5678. You iterate on workflow logic, test AI Agent node prompts, and verify that webhook triggers work correctly — all without touching a client's live environment. No costs, no risk to production.</p>
+<p><b>VPS (Docker Engine):</b> Where client workflows run 24/7. Docker Engine on Ubuntu Linux, deployed via the 6-step process in <a href="#m10-5">Module 10.5</a>. This is the production environment. Changes go here only after they work in OrbStack.</p>
+</div>
+<div class="box trap"><b>Trap: building directly in production</b>
+<p>Inexperienced agency builders configure client workflows directly on the production VPS. This means every test run triggers real Twilio SMS messages (costing real money), every mistake potentially corrupts real client data, and every workflow crash affects real client operations. Use OrbStack locally to build and test. Push to VPS only when the workflow works correctly end-to-end. This is the same test/production environment split that software engineers have used for 40 years — it applies to n8n workflows just as much as to code.</p></div>
+<div class="box p4"><b>Connection → Module 10.5 (Docker) + your Colab workflow</b>
+<p>OrbStack on Mac + Docker on VPS mirrors the two-environment setup you already use for class: you develop in Google Colab (the sandbox), and your final notebooks are what you submit (the production artifact). The environments are separated deliberately. OrbStack is your Colab. The VPS is your submission. Same principle; different tools.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Your client's lead qualification workflow fires a Twilio SMS every time a Facebook lead form is submitted. You are testing a new intent classification prompt. What is the correct testing approach?</summary><p>Test in OrbStack locally. Run the workflow on your Mac with test webhook payloads (use n8n's built-in webhook test mode, which lets you paste in a sample JSON payload without a real form submission). Verify the AI Agent node classifies intent correctly and that the SMS content looks right. Only after the workflow performs correctly end-to-end do you deploy the updated workflow to the production VPS. This prevents sending test SMS messages to real leads at 2am, charging your Twilio account, and potentially confusing real clients.</p></details>
+<details><summary>OrbStack's Docker commands are identical to Docker Engine commands. Why does this matter for the transition from local to production?</summary><p>It means there is no rewriting, no translation layer, and no new commands to learn when you go to deploy. The docker-compose.yml you built and tested on OrbStack runs identically on the VPS with Docker Engine — you change the domain, set production environment variables, and run the same <code>docker compose up -d</code>. The environment portability that Docker promised ("works on every machine") is exactly what makes this transition frictionless.</p></details>
+</div>
+</article>

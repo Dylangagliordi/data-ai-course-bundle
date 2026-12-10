@@ -1,0 +1,142 @@
+<article class="module" id="m10-10a" data-ch="10" data-t="Fine-Tuning LLMs: How Reward Functions Reshape Weights">
+<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<h1>Fine-Tuning LLMs: How Reward Functions Reshape Weights</h1>
+<div class="objectives"><b>Objectives</b><ul>
+  <li>Explain what fine-tuning does to a model's weights in terms you already know from regression</li>
+  <li>Distinguish supervised fine-tuning (SFT) from reinforcement learning with verifiable rewards (RLVR/GRPO)</li>
+  <li>Explain catastrophic forgetting and why LoRA adapters prevent it</li>
+  <li>Define "model collapse" and identify when a training loop will collapse vs. converge</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-9a">m10-9a (Qualume's production ML loop)</a>, <a href="#m1-6">m1-6 (loss functions and gradient descent)</a></p>
+
+<h2>What fine-tuning actually is</h2>
+<p>A base LLM (like Qwen or DeepSeek) is a giant lookup table of probabilities &mdash; given the words so far, what word comes next? Those probabilities live in billions of numerical weights. Pre-training set those weights using trillions of tokens of internet text, which makes the model a decent generalist. Fine-tuning re-runs gradient descent on a much smaller, targeted dataset to shift those weights toward a narrower goal.</p>
+<p>You already know gradient descent from regression: start with weights, compute an error (loss), calculate how each weight contributed to that error, nudge each weight in the direction that reduces it. Fine-tuning is exactly that &mdash; the difference is what counts as the "error."</p>
+
+<div class="box analogy"><b>Analogy &mdash; carving channels into terrain</b>
+<p>Imagine the model's weights as a giant terrain where every valley is a type of output the model tends to produce. Pre-training carved a broad plateau &mdash; the model can reach many valleys (many types of outputs). Fine-tuning is like routing a river: you deepen specific channels so water (inference) flows there naturally, while other channels gradually fill in. The more training passes on the target channel, the deeper and more automatic that route becomes.</p>
+<p>The danger: carve too deep and you destroy the surrounding terrain. The model forgets everything it knew before. This is <strong>catastrophic forgetting</strong>.</p>
+</div>
+
+<h2>Two kinds of fine-tuning signal</h2>
+
+<h3>Supervised Fine-Tuning (SFT)</h3>
+<p>You provide input-output pairs: "here is the prompt, here is the ideal response." The loss function is straightforward &mdash; how far is the model's predicted token distribution from the reference answer? Gradient descent nudges weights toward producing outputs that match your examples.</p>
+<p>SFT is fast and cheap, but limited: the model can only learn what your examples explicitly show. It cannot generalize to tasks your examples don't cover, and it cannot improve beyond the quality of whoever wrote the reference answers.</p>
+
+<h3>Reinforcement Learning with Verifiable Rewards (RLVR / GRPO)</h3>
+<p>Instead of a fixed reference answer, you give the model a <strong>reward function</strong> &mdash; a score() that evaluates any output on a numerical scale. The model generates many candidate outputs, they get scored, and gradient descent pushes weights toward outputs that score higher. If score() is objective and runs automatically, the model can improve indefinitely through self-play: generate, score, update, repeat.</p>
+
+<div class="box analogy"><b>Analogy &mdash; RLVR is regression with a custom loss</b>
+<p>In ordinary regression, the loss function is usually mean squared error: the gap between your prediction and the true label. In RLVR, the loss function is <em>negative reward</em>: the gap between the model's output and the highest possible score on your score() function. Same math, different signal source. A regression model that minimizes MSE is doing the exact same gradient dance as an LLM that maximizes reward &mdash; the loop structure is identical.</p>
+</div>
+
+<h2>The verifier wall</h2>
+<p>RLVR only works when score() can evaluate any output <em>objectively and automatically</em> without human judgment. This creates a hard boundary:</p>
+
+<div class="math">
+<pre>
+Tasks that clear the wall (self-play loop runs):
+  - SQL query          &rarr; run it, check result set
+  - Python code        &rarr; execute it, check output
+  - GPU kernel         &rarr; compile and time it, check ops/sec
+  - Math proof         &rarr; verify each step logically
+  - Medical diagnosis  &rarr; ??? (no ground truth at inference time)
+  - Marketing copy     &rarr; ??? (depends on audience taste)
+  - General reasoning  &rarr; ??? (no objective criterion)
+</pre>
+</div>
+
+<p>Tasks above the line have <strong>objective verifiers</strong>: the score function runs deterministically and produces a number the training loop can consume. Tasks below the line have no score() that works at scale without human graders. This is why RL-based self-improvement is powerful for specialized domains (coding assistants, kernel optimizers) and stalls for general intelligence &mdash; not because the math is different, but because the verifier doesn't exist.</p>
+
+<div class="box p4"><b>Connection &rarr; Qualume Loop C (m10-9a)</b>
+<p>Qualume's Loop C is a verifier. It takes Loop D's draft content and runs an ensemble of regression and classification models to grade it on predicted click rate and engagement. That is score() &mdash; an objective function that takes any piece of content and returns a number. This is exactly why Qualume's loop can self-improve: Loop C acts as the RLVR verifier that Loop D (content generation) is optimized against. Without Loop C, Qualume would have to hire human graders for every output. With it, the loop runs hands-free.</p>
+</div>
+
+<h2>LoRA: fine-tuning without catastrophic forgetting</h2>
+<p>Full fine-tuning updates every weight in the model. For a 70-billion-parameter model, that means adjusting 70 billion numbers &mdash; and each adjustment risks erasing something the pre-training had encoded. After enough fine-tuning steps, a generalist model can become a narrow specialist that has forgotten everything outside its training domain. This is catastrophic forgetting.</p>
+
+<p><strong>LoRA (Low-Rank Adaptation)</strong> sidesteps this by never touching the original weights at all. Instead, it inserts tiny trainable matrices alongside specific layers. The base model's weights are frozen; only the add-on matrices (adapters) update during training. At inference time, the adapter output is added to the frozen layer output.</p>
+
+<div class="math">
+<pre>
+Normal layer output:   y = W * x
+LoRA layer output:     y = W * x  +  (A * B) * x
+
+Where:
+  W    = original frozen weight matrix (e.g. 4096 x 4096 = 16.7M params)
+  A, B = small trainable matrices      (e.g. 4096 x 8 and 8 x 4096 = 65K params)
+  rank = 8  (the bottleneck dimension; typical range: 4-64)
+
+Params trained: ~65K vs. 16.7M = 0.4% of the original layer
+</pre>
+</div>
+
+<div class="box analogy"><b>Analogy &mdash; LoRA is regularization on the weight space</b>
+<p>You already know L2 regularization: it constrains how far weights can drift from zero by adding a penalty term to the loss. LoRA does something similar at the architecture level &mdash; it constrains updates to a low-dimensional subspace (the A&times;B bottleneck). Instead of "you can change any weight but not too much," LoRA says "you can only change weights in this small subspace." The result is the same: overfitting to the fine-tuning distribution is structurally prevented. The base model's knowledge is literally frozen in place.</p>
+</div>
+
+<p>Practical upside: a trained LoRA adapter for a 7B model is typically 100&ndash;300 MB. You can store dozens of adapters for different tasks and swap them onto the same frozen base in milliseconds &mdash; a hot-swappable specialist fleet sharing one base model.</p>
+
+<h2>Model collapse: when the loop eats itself</h2>
+<p>If a model trains on its own outputs without external grounding, it enters a feedback loop with no corrective signal. Early outputs have small errors; those errors get baked into the training data; the next generation amplifies them; eventually the model's distribution drifts far from reality and converges to a narrow, repetitive output space. This is model collapse.</p>
+
+<div class="box trap"><b>Trap &mdash; model collapse is the ceiling for small actors</b>
+<p>The only protection against model collapse is an external anchor: either human-verified ground truth data or an objective verifier (score()) that isn't derived from the model's own outputs. For most agency applications, you don't have a simulation environment (the way video game RL has a game engine). Your anchor is real-world client data: leads generated, revenue attributed, conversions tracked. That verified outcome data is what you must feed back into training. Training on model outputs alone &mdash; using the model to grade itself &mdash; is model collapse waiting to happen.</p>
+</div>
+
+<h2>Worked example: a LoRA fine-tuning run</h2>
+<div class="math">
+<pre>
+Setup:
+  Base model: Qwen-7B-Instruct (4-bit quantized, ~4 GB VRAM)
+  Task:       Generate Meta ad hooks in a specific brand voice
+  Dataset:    800 (prompt, winning_hook) pairs from past campaigns
+  LoRA rank:  16
+  Epochs:     3
+
+Training pass (one batch):
+  1. Frozen base model runs forward pass: predicts token distribution
+  2. SFT loss = cross-entropy(predicted_tokens, reference_tokens)
+  3. Backprop computes gradients for A and B matrices only (W is frozen)
+  4. AdamW updates A and B
+  5. Repeat for all 800 examples x 3 epochs = 2,400 gradient steps
+
+Result:
+  Adapter size:         ~180 MB
+  VRAM at training:     ~12 GB
+  Inference VRAM:       ~4 GB (base) + negligible (adapter)
+  Time to swap adapters: &lt;100 ms
+</pre>
+</div>
+
+<pre><code>from peft import get_peft_model, LoraConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+# Load frozen base
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2-7B-Instruct",
+                                              load_in_4bit=True)
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2-7B-Instruct")
+
+# Attach LoRA adapter (only these matrices will train)
+lora_config = LoraConfig(
+    r=16,                        # rank -- lower = less capacity, less risk of forgetting
+    lora_alpha=32,               # scaling factor
+    target_modules=["q_proj", "v_proj"],  # which layers get adapters
+    lora_dropout=0.05,
+    bias="none",
+)
+model = get_peft_model(model, lora_config)
+model.print_trainable_parameters()
+# Trainable params: ~8M / 7B total = 0.11%
+</code></pre>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the difference between a loss function in regression and a reward function in RLVR? Why does the distinction matter for LLM training?</summary>
+<p>Both are numbers that gradient descent tries to minimize (or maximize). The difference is where the signal comes from: a regression loss compares predictions to <em>fixed labels in your dataset</em>, while an RLVR reward function evaluates <em>any output the model produces</em> using an external verifier. This matters because a regression loss can only teach the model to match what's already in your dataset, while a reward function lets the model explore outputs you never explicitly showed it &mdash; and improve beyond the quality of your training examples, as long as score() is objective and automatic.</p>
+</details>
+<details><summary>A startup proposes to build a "self-improving AI copywriter" that trains on its own best-performing ad outputs each week, without any human graders. Identify the structural problem with this loop.</summary>
+<p>There is no external verifier anchoring the loop to reality. If the model rates its own outputs as "best-performing," it is using a score() derived from itself &mdash; the classic model collapse setup. Without an objective anchor (real conversion data, actual ad performance metrics from the platform), the model's distribution will drift. Early wins may look real, but the feedback signal corrupts over iterations. The fix: use verified real-world outcome data (actual conversion rates, revenue attributed) as the reward signal, not the model's internal quality estimates.</p>
+</details>
+</div>
+</article>

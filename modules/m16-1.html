@@ -1,0 +1,15 @@
+<article class="module" id="m16-1" data-ch="16" data-t="Where this part sits">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Where this part sits</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Place Chapter 16 in the course</li><li>Know which earlier modules to read first</li></ul></div>
+<p>Needs: Chapter 9 (gradient descent, backprop) · <a href="#m15-7">10b.7</a> (pre-training vs fine-tuning) · <a href="#m15-9">10b.9</a> (RLHF) · Chapter 3 (loss, least squares)</p>
+<p>Chapter 15 told you an LLM is a transformer pre-trained to predict the next token, then shaped by fine-tuning and RLHF. This part opens those last two steps. Everything here is one idea used repeatedly: <strong>pick a number that says "how good is this output", then nudge weights with gradients to raise it.</strong> You met that move in Chapter 3 (least squares) and Chapter 9 (gradient descent). Only the "how good" number changes.</p>
+<p>1</p><p><strong>Weights you can touch</strong> (<a href="#m16-2">10c.2</a>) — what "base", "instruct", "open-weight" mean.</p>
+<p>2</p><p><strong>How behavior is trained in</strong> (<a href="#m16-3">10c.3</a>–<a href="#m16-5">10c.5</a>) — SFT, RLHF, RLAIF, Constitutional AI, DPO, GRPO, deliberative alignment.</p>
+<p>3</p><p><strong>How behavior is trained out or steered</strong> (<a href="#m16-6">10c.6</a>) — steerable fine-tunes and abliteration.</p>
+<p>4</p><p><strong>What your hardware allows</strong> (<a href="#m16-7">10c.7</a>–<a href="#m16-9">10c.9</a>) — memory, speed, LoRA.</p>
+<p>5</p><p><strong>Loops and agents</strong> (<a href="#m16-10">10c.10</a>–<a href="#m16-13">10c.13</a>) — distillation, verifiers, harnesses, and the full local → cloud → local recipe.</p>
+<p>6</p><p><strong>Reading contested claims</strong> (<a href="#m16-14">10c.14</a>–<a href="#m16-15">10c.15</a>) — a live example plus a ledger of what the source chat got right and wrong.</p>
+<div class="box analogy"><b>Source warning.</b> This part was built from a long chat transcript that mixed solid facts with unverifiable numbers. Every claim was sorted in <a href="#m16-15">10c.15</a>. Where a number could not be confirmed it is labeled, and none of the worked arithmetic below depends on an unconfirmed claim.</div>
+<div class="box p4"><b>Connection → <a href="#m15-7">Pre-Training vs Fine-Tuning</a></b><p>The chapter extends this module.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does this chapter assume you know?</summary><p>Gradient descent and backprop (Ch 9), pre-training versus fine-tuning and RLHF (Ch 15), and loss and least squares (Ch 3).</p></details><details><summary>Why does the chapter separate "documented" from "alleged"?</summary><p>Several sections discuss contested claims; the course keeps verified facts distinct from speculation.</p></details></div>
+</article>

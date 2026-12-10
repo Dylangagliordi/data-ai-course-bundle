@@ -1,0 +1,46 @@
+<article class="module" id="m13-5" data-ch="13" data-t="Interpreting Association Rules">
+<p class="crumb">Chapter 13 · Association rules</p><h1>Interpreting Association Rules</h1>
+<p class="needs">Needs: <a href="#m3-4">Correlation and causation</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Read a rule using all three metrics</li><li>Avoid claiming causation from a rule</li></ul></div>
+<h3>Reading a Rule Completely</h3>
+<p>When you encounter a rule, report all three numbers, not just one:</p>
+<pre><code># Example rule output:
+# antecedents: (whole milk)
+# consequents: (other vegetables)
+# support:     0.0748   → 7.5% of all baskets contain both
+# confidence:  0.4867   → 48.7% of whole-milk buyers also buy vegetables
+# lift:        1.5136   → 51% more likely than independent chance</code></pre>
+<p>Translate in plain language: "Customers who buy whole milk also buy other vegetables nearly half the time — and they're 51% more likely to do so than a randomly selected customer."</p>
+<h3>The Confidence Trap</h3>
+<div class="box trap"><b>Exam trap</b><p>High confidence alone is not enough. If beer has 95% support (bought in almost every transaction), then ANY rule with beer as the consequent will have confidence near 95% — even a rule like {bubble wrap} → {beer} would be 95% confident! Lift corrects for this. A rule with confidence=0.80 and lift=0.9 is WORSE than one with confidence=0.50 and lift=2.1 — the first is weaker than expected given how common the consequent is.</p></div>
+<h3>Directionality Matters</h3>
+<p>Two rules can describe the same relationship but have very different confidence levels:</p>
+<ul>
+<li>{premium whiskey} → {soda water}: conf = 0.80, lift = 2.3</li>
+<li>{soda water} → {premium whiskey}: conf = 0.12, lift = 2.3 (same lift, low confidence — soda is very common)</li>
+</ul>
+<p>The first rule drives action: "stock soda water next to premium whiskey." The second doesn't — most people buying soda water are not buying premium whiskey.</p>
+<h3>Actionability Criteria</h3>
+<p>A rule is actionable if:</p>
+<ol>
+<li><strong>It's new information</strong> — {tea} → {milk} is obvious in British culture; not actionable</li>
+<li><strong>It's large enough to matter</strong> — support above a business-meaningful threshold</li>
+<li><strong>It's reliable</strong> — confidence high enough to act on without excessive misses</li>
+<li><strong>The association is real</strong> — lift meaningfully above 1</li>
+<li><strong>Action is possible</strong> — you can actually change shelf placement, offer bundles, trigger a recommendation</li>
+</ol>
+<h3>Interpreting Lift Values</h3>
+<div class="tbl"><table>
+<thead><tr><th>Lift Value</th><th>Interpretation</th><th>Business Implication</th></tr></thead>
+<tbody>
+<tr><td>&lt; 1</td><td>Negative association (items avoid each other)</td><td>Competing products; don't cross-promote</td></tr>
+<tr><td>= 1</td><td>Independence; no association</td><td>No relationship to exploit</td></tr>
+<tr><td>1.0 – 1.3</td><td>Weak positive association</td><td>Exists but marginally useful</td></tr>
+<tr><td>1.3 – 2.0</td><td>Moderate positive association</td><td>Worth testing in recommendation engine</td></tr>
+<tr><td>2.0 – 5.0</td><td>Strong positive association</td><td>High-value cross-sell opportunity</td></tr>
+<tr><td>&gt; 5.0</td><td>Very strong association</td><td>Near-complementary products; bundle deals</td></tr>
+</tbody>
+</table></div>
+<div class="box p4"><b>Connection → <a href="#m3-4">Correlation and causation</a></b><p>Rules are correlations between items.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>A rule has support 0.02, confidence 0.6, lift 3. Summarise in words.</summary><p>2% of baskets contain both; when the antecedent is present the consequent is present 60% of the time, 3× more often than usual.</p></details><details><summary>Does {diapers} → {beer} mean diapers cause beer purchases?</summary><p>No. It is co-occurrence only; the cause could be shopper type or time of day.</p></details></div>
+</article>

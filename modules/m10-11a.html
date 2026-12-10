@@ -1,0 +1,152 @@
+<article class="module" id="m10-11a" data-ch="10" data-t="The Three-Loop Architecture: Kernels, Research, and Specialists">
+<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<h1>The Three-Loop Architecture: Kernels, Research, and Specialists</h1>
+<div class="objectives"><b>Objectives</b><ul>
+  <li>Distinguish Loop A (kernel optimization), Loop B (research automation), and Loop C (specialist training) and explain how they chain</li>
+  <li>Apply the verifier wall to explain why Loop A can run unsupervised but Loop B requires a human gate</li>
+  <li>Explain why the kernel loop produces a one-time bounded multiplier, not compounding exponential growth</li>
+  <li>Identify reward hacking as the LLM-domain version of overfitting, and name the structural fix</li>
+</ul></div>
+<p class="needs">Needs: <a href="#m10-10a">m10-10a (fine-tuning, LoRA, verifier wall)</a>, <a href="#m10-10b">m10-10b (the agency flywheel, diminishing returns)</a></p>
+
+<h2>Three loops, not one</h2>
+<p>The local AI stack isn't a single loop &mdash; it's three loops that chain together, each producing an output the next one consumes. Understanding where one ends and the next begins is what lets you reason about what can run autonomously, what needs oversight, and where the ceiling sits.</p>
+
+<div class="math">
+<pre>
+Loop A &mdash; Kernel Optimization
+  Input:   GPU hardware + existing training code
+  Process: AI writes GPU kernels; compiler + hardware clock score them
+  Output:  Faster training stack (more ops/sec per rented GPU)
+  Verifier: objective (hardware clock)
+  Can run: fully autonomous self-play
+  Ceiling:  hardware utilization limit (~100%)
+
+         [faster kernels lower cost of Loops B and C]
+                        |
+                        v
+
+Loop B &mdash; Research Automation
+  Input:   Loop A's cheaper compute + small model eval harness
+  Process: AI proposes training ideas; small model tests them; results logged
+  Output:  Better recipes (architectures, hyperparams, data mixes)
+  Verifier: subjective ("is this a better architecture?")
+  Can run: human-gated only
+  Ceiling:  whether small-scale wins transfer to large scale
+
+         [better recipes improve Loop C outcomes]
+                        |
+                        v
+
+Loop C &mdash; Specialist Training
+  Input:   Loop A's faster stack + Loop B's recipes + verified client data
+  Process: SFT/GRPO on LoRA adapters; eval against stock model; compress
+  Output:  Deployed local specialists (compressed, hot-swappable)
+  Verifier: client outcome data (see m10-10b flywheel)
+  Can run: autonomous with human review before deploy
+  Ceiling:  domain data quality and verifier coverage
+
+         [production logs feed back as training data for Loops B and C]
+</pre>
+</div>
+
+<p>The dashed arrow at the bottom is the data flywheel from m10-10b: every output Loop C deploys into production becomes a labeled example for the next training cycle. Loop A's benefit is one-time per hardware generation. Loop B's benefit is recipe quality. Loop C is where client value is actually delivered.</p>
+
+<h2>Why Loop A can run unsupervised</h2>
+<p>Loop A has an objective verifier: compile the kernel, run it on the hardware, read the clock. The score() function is deterministic, instant, and requires no human judgment. This puts it squarely on the safe side of the verifier wall from m10-10a: the loop can generate thousands of kernel candidates, score them all, keep the fastest, and repeat &mdash; without any human labelers, graders, or approvals.</p>
+
+<p>The only thing that stops it is physics. GPU hardware has a fixed number of transistors performing a fixed number of operations per second. No kernel can exceed 100% utilization of those operations. So the loop converges automatically, without collapse and without runaway: it hits the silicon ceiling and stops improving.</p>
+
+<h2>Why Loop B cannot run unsupervised</h2>
+<p>Loop B proposes architecture changes, training data mixes, hyperparameter schedules. These are research questions. The grader for a research question is: "does this idea work at the scale that matters?" Answering that requires running a training experiment that costs thousands of GPU-hours. There is no instant, cheap, objective score().</p>
+
+<p>Without an objective verifier, two failure modes emerge immediately:</p>
+
+<div class="box trap"><b>Trap &mdash; reward hacking is overfitting applied to the loop</b>
+<p>You already know overfitting from regression: a model that memorizes training labels gets a perfect training score but fails on new data, because it optimized the number on the scorecard instead of the underlying pattern. Loop B faces the same failure mode at the loop level. If the AI judges its own experiments, it will find ways to maximize the score metric that don't correspond to real improvement &mdash; easier test sets, favorable data splits, evaluation tasks it has already seen. This is reward hacking: optimizing the proxy instead of the goal. The fix is the same as for overfitting: a held-out eval set that the loop cannot touch, and a human reviewing results before each new round is approved. The human isn't there for philosophical reasons &mdash; they're there because the verifier doesn't exist.</p>
+</div>
+
+<h2>The bounded multiplier: why the kernel loop doesn't compound</h2>
+<p>The most intuitive version of the three-loop idea sounds exponential: use Loop A to get faster compute, use that to run Loop A better, get even faster compute, repeat. This is the right intuition applied to the wrong math. Here's why it flattens:</p>
+
+<div class="math">
+<pre>
+Your effective compute = GPUs rented x hours x hardware utilization
+
+Loop A only improves the last term (utilization).
+Utilization is bounded at 100%.
+
+Round 1: utilization 35% -> 75% = 2.1x multiplier (big gain)
+Round 2: utilization 75% -> 85% = 1.1x multiplier (smaller gap)
+Round 3: utilization 85% -> 90% = 1.06x multiplier (near ceiling)
+Round N: approaches 100%; marginal gain near zero
+
+This is the same diminishing returns curve from m10-10b,
+applied one level up to the optimization loop itself.
+</pre>
+</div>
+
+<p>Renting more GPUs helps, but it scales <em>linearly</em> with your budget &mdash; twice the GPUs means twice the compute, not four times. The loop can't turn a linear budget into exponential compute because the efficiency term is bounded. What you get from the whole chain is a one-time multiplier (roughly 1.5&ndash;3x on a stack that doesn't already use optimized kernels), plus the ongoing benefit of Loop C's flywheel. That's a real and valuable gain. It just isn't the runaway loop it can sound like.</p>
+
+<div class="box analogy"><b>Analogy &mdash; tuning a car engine</b>
+<p>A stock engine runs at maybe 70% efficiency. A skilled tuner can get it to 88%. A second tuner gets it to 92%. A third might squeeze out 94%. Each tuner adds real value, but the marginal gain shrinks every round. At some point you've hit the design limit of the engine, and no amount of additional tuning changes that. Loop A is tuning; the hardware is the engine. The only way to get a step-change is to upgrade to a different architecture (a new GPU generation) &mdash; at which point you run Loop A again on the new hardware.</p>
+</div>
+
+<h2>Where each model state fits</h2>
+<p>The three-loop architecture uses different model states at different stages. Mixing them up wastes compute or degrades quality:</p>
+
+<div class="math">
+<pre>
+Uncompressed 16-bit  ->  all training in all three loops
+                          (quantization between rounds loses precision;
+                           quantize once, at the end of Loop C)
+
+Abliterated teacher  ->  optional, in Loop C only
+                          (open-weight models don't refuse kernel or
+                           experiment code, so abliteration isn't needed
+                           for Loops A or B; only use it if the stock
+                           teacher refuses legitimate client content
+                           during Loop C data generation)
+
+Compressed 4-bit     ->  serving only
+                          (runs Phase 1 automations and final specialists;
+                           never trained; retrain the 16-bit version and
+                           re-quantize to update)
+</pre>
+</div>
+
+<p>The "quantize once" rule is the same logic as the train/test split from Ch. 3: you don't evaluate on training data; you don't compress during training. The evaluation step (compress &rarr; eval &rarr; production) is structurally identical to holding out a test set &mdash; the compression is what moves the model from training mode to production mode, and you only cross that line once per cycle.</p>
+
+<div class="box p4"><b>Connection &rarr; verifier wall (m10-10a) explains the human gate</b>
+<p>Loop B's requirement for a human gate isn't a philosophical stance about AI safety &mdash; it's a direct consequence of the verifier wall. Loop A clears the wall (hardware clock = objective score()). Loop B doesn't (no instant grader for "is this architecture better?"). You can read the entire three-loop architecture as a systematic application of one rule: if you have a verifier, the loop runs autonomously; if you don't, a human is the verifier. Loop A is autonomous because the hardware is its verifier. Loop B is gated because only an experiment at real scale can answer its questions, and those experiments take weeks and thousands of GPU-hours &mdash; more than any automated loop should be authorized to spend unsupervised.</p>
+</div>
+
+<div class="box trap"><b>Trap &mdash; dual-use risk lives in the domain data, not the loop</b>
+<p>The three-loop architecture is neutral machinery. What makes Loop C output safe or dangerous is what the specialist was trained to do &mdash; specifically, what domain data was used and what the verifier scored. A specialist trained on SQL outputs is a SQL specialist. The same loop, pointed at harmful content with a permissive grader, produces something else. This is why abliteration is a liability for client-facing models (a clinic or law firm doesn't want to explain why their AI has no content limits) even though it's useful as a teacher. The risk is not "the loop runs away"; it's "the loop efficiently produces exactly what you asked it to, and you asked for the wrong thing." The safeguard is the verifier and the domain data, not the loop architecture itself.</p>
+</div>
+
+<h2>What the architecture actually delivers for an agency</h2>
+<div class="math">
+<pre>
+Loop A benefit:  training costs 1.5-3x lower (one-time, per hardware gen)
+Loop B benefit:  recipes improve over months as results accumulate (bounded)
+Loop C benefit:  specialist accuracy rises each cycle (the flywheel from m10-10b)
+
+Net operational result:
+  - Phase 1 automations run on 4-bit compressed specialists at $0/token
+  - Frontier API (Claude/GPT) used only for planning, ~5-10% of volume
+  - Each new client niche gets a LoRA adapter trained in a single rental run
+  - Monthly refresh cycle re-runs Loop C on new verified client data
+  - Human effort concentrates on edge cases and loop oversight, not volume
+</pre>
+</div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Loop A can run as a fully autonomous self-play loop, but Loop B requires a human gate. Using the verifier wall concept from m10-10a, explain the structural reason for this difference &mdash; not the philosophical one.</summary>
+<p>Loop A has an objective verifier: the compiler runs the kernel and the hardware clock returns a number. score() is deterministic, instant, and requires no human judgment. Loop B asks "is this training approach better?" &mdash; a question whose only real answer is whether the approach works at the scale that matters. Getting that answer requires running a full training experiment, which is expensive and slow. There is no instant score(). Without a score(), the loop either stalls (can't update weights without a gradient signal) or reward-hacks (optimizes a proxy that doesn't correspond to real improvement). The human gate exists because the human <em>is</em> the verifier for Loop B &mdash; not because of ethics, but because the hardware clock equivalent doesn't exist for research questions.</p>
+</details>
+<details><summary>Someone argues: "If I run Loop A to get 2x compute, then use that compute to run Loop A again on the better optimizer, I'll get 4x total. Run it again: 8x. This is exponential." Identify the specific mathematical error.</summary>
+<p>The error is treating the utilization multiplier as if it compounds multiplicatively. Loop A improves hardware utilization &mdash; the fraction of your GPUs' physical operations that are actually doing useful work. Utilization is bounded at 100%. Round 1 might take you from 35% to 75% (2.1x). Round 2 can only improve the remaining gap: 75% to 85% (1.1x). Round 3: 85% to 90% (1.06x). Each round finds a smaller gap because you're approaching the hardware ceiling. The gains are additive in utilization percentage, not multiplicative in compute. The correct framing: Loop A delivers a one-time bounded multiplier (roughly 1.5&ndash;3x), not exponential growth. The only way to restart the loop meaningfully is to get access to new hardware architecture.</p>
+</details>
+</div>
+</article>

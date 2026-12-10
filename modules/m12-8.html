@@ -1,0 +1,80 @@
+<article class="module" id="m12-8" data-ch="12" data-t="SARIMA — Theory">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>SARIMA — Theory</h1>
+<p class="needs">Needs: <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Read the notation SARIMA(p,d,q)(P,D,Q)s</li><li>Explain what each of AR, I and MA contributes</li></ul></div>
+<p>SARIMA (Seasonal AutoRegressive Integrated Moving Average) is the most flexible classical time-series model. It combines three mechanisms — autoregression, differencing, and moving average — with a seasonal layer on top. AN306 Chapter 3 and the P3 guide both cover SARIMA as the capstone forecasting method.</p>
+<h3>Building Up to SARIMA</h3>
+<p><strong>AR (AutoRegressive) — p</strong></p>
+<p>An AR(p) model predicts y_t as a linear combination of the p most recent values:</p>
+<div class="math">y_t = c + φ₁y_{t-1} + φ₂y_{t-2} + … + φₚy_{t-p} + ε_t</div>
+<p>φ (phi) are the autoregressive coefficients. High autocorrelation in a series → AR terms are needed. The ACF (Autocorrelation Function) plot reveals how many lags to include.</p>
+<p><strong>I (Integrated) — d</strong></p>
+<p>Most real-world time series are <strong>non-stationary</strong> — their mean and/or variance changes over time. A stock price trending upward is non-stationary. ARIMA differencing (d) subtracts each value from the previous to remove the trend:</p>
+<div class="math">y'_t = y_t − y_{t-1}   (first difference, d=1)
+y''_t = y'_t − y'_{t-1}   (second difference, d=2)</div>
+<p>d=1 removes a linear trend; d=2 removes a quadratic trend. Most series need d=0 or d=1.</p>
+<p><strong>MA (Moving Average) — q</strong></p>
+<p>An MA(q) model predicts y_t using the q most recent <em>forecast errors</em>:</p>
+<div class="math">y_t = c + ε_t + θ₁ε_{t-1} + θ₂ε_{t-2} + … + θ_qε_{t-q}</div>
+<p>θ (theta) are the moving average coefficients. The <strong>ACF</strong> (Autocorrelation Function) plot reveals how many MA terms to include — the lag at which ACF cuts off is q.</p>
+<div class="box analogy"><b>Plain-English Example: What Are "Forecast Errors"?</b>
+
+<p>An MA model doesn't use past prices directly — it uses past <em>mistakes</em>. Here's what that means:<br/><br/>
+Suppose on Monday you predicted Tuesday's price would be $105, but it came in at $110. Your forecast error was <strong>+$5</strong> (you under-predicted by $5).<br/><br/>
+An MA(1) model says: "My prediction today is the baseline (c) plus a correction based on how wrong I was yesterday."<br/><br/>
+If θ₁ = 0.8, then today's forecast = c + 0.8 × (+$5) = c + $4. You're nudging today's forecast upward because yesterday's actual was higher than expected.<br/><br/>
+This is powerful for capturing short bursts of unexpected movement — like a one-day news event that briefly pushed prices up. The error term captures that shock and fades it out over q periods.</p>
+</div>
+<h3>ARIMA(p, d, q)</h3>
+<p>Combining all three: ARIMA(p, d, q) = AR(p) + I(d) + MA(q). It models the differenced series as an autoregressive moving-average process.</p>
+<h3>Seasonal SARIMA(p, d, q)(P, D, Q)[m]</h3>
+<p>SARIMA adds a second set of seasonal parameters — capitalized to distinguish from the non-seasonal (regular) layer:</p>
+<div class="tbl"><table>
+<thead><tr><th>Parameter</th><th>Meaning</th><th>Applies to</th></tr></thead>
+<tbody>
+<tr><td>p</td><td>Non-seasonal AR order</td><td>Short-term autoregression</td></tr>
+<tr><td>d</td><td>Non-seasonal differencing</td><td>Remove non-seasonal trend</td></tr>
+<tr><td>q</td><td>Non-seasonal MA order</td><td>Short-term error correction</td></tr>
+<tr><td>P</td><td>Seasonal AR order</td><td>Year-over-year autoregression</td></tr>
+<tr><td>D</td><td>Seasonal differencing</td><td>Remove seasonal pattern</td></tr>
+<tr><td>Q</td><td>Seasonal MA order</td><td>Seasonal error correction</td></tr>
+<tr><td>m</td><td>Seasonal period</td><td>12 for monthly; 4 for quarterly; 252 for daily</td></tr>
+</tbody>
+</table></div>
+<div class="box analogy"><b>Reading SARIMA(1,1,1)(0,1,1)[12] Aloud — What Each Number Means</b>
+
+<p>Say you see <code>SARIMA(1, 1, 1)(0, 1, 1)[12]</code> for monthly retail sales data. Here's how to decode it in plain English:</p>
+<div class="tbl"><table>
+<tr><th>Number</th><th>What It Is</th><th>What It Does</th></tr>
+<tr><td>p = 1</td><td>Non-seasonal AR(1)</td><td>Today's value depends on yesterday's value directly</td></tr>
+<tr><td>d = 1</td><td>Non-seasonal differencing</td><td>Take first differences (remove the trend — the series was drifting upward)</td></tr>
+<tr><td>q = 1</td><td>Non-seasonal MA(1)</td><td>Adjust for how wrong we were last month</td></tr>
+<tr><td>P = 0</td><td>Seasonal AR(0)</td><td>No year-over-year autoregression</td></tr>
+<tr><td>D = 1</td><td>Seasonal differencing</td><td>Subtract last year's same month (removes annual seasonality — December always spikes)</td></tr>
+<tr><td>Q = 1</td><td>Seasonal MA(1)</td><td>Adjust for how wrong we were in the same month last year</td></tr>
+<tr><td>m = 12</td><td>Seasonal period</td><td>The cycle repeats every 12 months (monthly data, annual seasonality)</td></tr>
+</table></div>
+<p><strong>In one sentence:</strong> "This model uses yesterday's value and last month's error to predict today, after removing both a linear upward trend AND a December-spike pattern." That's the story behind the seven numbers.</p>
+<p><strong>Starting point for most AN306 problems:</strong> ARIMA(1,1,1) with no seasonal layer is a sensible first guess; auto_arima will refine it. For monthly data with clear annual patterns, try (1,1,1)(0,1,1)[12].</p>
+</div>
+<h3>How to Choose Parameters (p, d, q)</h3>
+
+<p><strong>Step 1 — Check Stationarity</strong><br/>Plot the series. If it trends, d=1. Run the ADF test to confirm: p-value &gt; 0.05 → non-stationary → difference. p-value &lt; 0.05 → stationary → d=0.</p>
+<p><strong>Step 2 — Plot ACF and PACF</strong><br/>After differencing, plot ACF (q) and PACF (p). ACF cuts off at lag q → MA(q). PACF cuts off at lag p → AR(p). Both tail off → both AR and MA terms needed.</p>
+
+<div class="box analogy"><b>Memory Hook: Which Plot Gives p and Which Gives q?</b>
+
+<p>This is the most commonly confused ARIMA concept. Here's the trick:<br/><br/>
+<strong>PACF → p (AR order)</strong> — "P for PACF, P for AR<strong>P</strong>(p)"<br/>
+PACF measures the direct relationship between today and each past day, <em>after removing the indirect links</em>. If PACF has a sharp cutoff at lag 3, your time series "directly" depends on the last 3 days → AR(3), p=3.<br/><br/>
+<strong>ACF → q (MA order)</strong> — "ACF gives q for MA(q)"<br/>
+ACF measures total correlation (direct + indirect). If ACF cuts off sharply at lag 2, only the last 2 error terms matter → MA(2), q=2.<br/><br/>
+<strong>Mnemonic:</strong> "PACF is Picky — it only counts direct connections" (→ p). "ACF counts All Correlations" (→ q).<br/><br/>
+In practice: if only PACF cuts off → pure AR. If only ACF cuts off → pure MA. If both tail off slowly → ARMA (need both p and q terms).</p>
+</div>
+
+<p><strong>Step 3 — Fit candidate models</strong><br/>Try a small grid of (p, q) combinations. Compare AIC/BIC. Lower is better.</p>
+<p><strong>Step 4 — Check residuals</strong><br/>Fit is acceptable when residuals look like white noise: ACF/PACF of residuals shows no significant spikes; Ljung-Box p-value &gt; 0.05.</p>
+<div class="box p4"><b>Connection → <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>Stationarity and the ACF/PACF from m1-6a are how you choose the orders.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does the "I" in ARIMA do?</summary><p>Differencing: it subtracts the previous value (d times) to remove trend and make the series stationary.</p></details><details><summary>What does s mean in the seasonal part?</summary><p>The season length, for example 12 for monthly data with a yearly pattern.</p></details></div>
+</article>

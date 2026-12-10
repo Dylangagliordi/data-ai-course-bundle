@@ -1,0 +1,11 @@
+{
+ "id": "capstone-interviews",
+ "title": "Capstones and interview skills",
+ "tagline": "Projects, practice problems, case framework.",
+ "kind": "topic",
+ "accent": "#facc15",
+ "chapters": [
+  8,
+  21
+ ]
+}

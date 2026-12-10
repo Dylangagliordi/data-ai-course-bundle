@@ -1,0 +1,262 @@
+<article class="module" id="ma-6" data-ch="22" data-t="E — Code Library">
+<p class="crumb">Appendix</p><h1>E — Code Library</h1>
+<p class="needs">Needs: <a href="#m2-3">The scikit-learn pattern</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Reuse common code patterns</li><li>Adapt a pattern to a new dataset</li></ul></div>
+<p>Most-used code patterns from across the course, organized by task. Copy-paste ready.</p>
+<h3>Data Loading &amp; Initial Inspection</h3>
+
+<h3>EDA Starter Template</h3>
+<pre><code>import pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns
+
+df = pd.read_csv('data.csv')
+print(df.shape, '\n', df.dtypes)
+print(df.isnull().sum() / len(df) * 100)   # missingness %
+print(df.describe())
+df.hist(bins=30, figsize=(12,8)); plt.tight_layout(); plt.show()
+print(df.duplicated().sum())                 # duplicate rows</code></pre>
+
+<h3>Cleaning</h3>
+
+<h3>Common Cleaning Patterns</h3>
+<pre><code># Drop duplicates
+df = df.drop_duplicates()
+
+# Fix dtypes
+df['date_col'] = pd.to_datetime(df['date_col'])
+df['cat_col'] = df['cat_col'].astype('category')
+
+# Fill missings
+df['numeric_col'] = df['numeric_col'].fillna(df['numeric_col'].median())
+df['cat_col'] = df['cat_col'].fillna('Unknown')
+
+# Cap outliers (IQR method)
+Q1, Q3 = df['col'].quantile([0.25, 0.75])
+IQR = Q3 - Q1
+df['col'] = df['col'].clip(Q1 - 1.5*IQR, Q3 + 1.5*IQR)
+
+# Encode categoricals
+df = pd.get_dummies(df, columns=['cat_col'], drop_first=True)
+
+# Scale numerics
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X_train)   # fit only on train, transform both</code></pre>
+
+<h3>Regression</h3>
+
+<h3>Linear Regression + Diagnostics</h3>
+<pre><code>from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
+import statsmodels.api as sm
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# sklearn (predictive metrics)
+reg = LinearRegression()
+reg.fit(X_train, y_train)
+y_pred = reg.predict(X_test)
+print(f"R²: {r2_score(y_test,y_pred):.3f}  MAE: {mean_absolute_error(y_test,y_pred):.2f}")
+
+# statsmodels (p-values, CIs)
+ols = sm.OLS(y_train, sm.add_constant(X_train)).fit()
+print(ols.summary())    # look at: coef, P&gt;|t|, [0.025, 0.975]
+
+# Residual plot
+residuals = y_test.values - y_pred
+plt.scatter(y_pred, residuals, alpha=0.4); plt.axhline(0, c='r'); plt.show()</code></pre>
+
+<h3>Classification</h3>
+
+<h3>Classification Pipeline + Evaluation</h3>
+<pre><code>from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+# Fit
+clf = RandomForestClassifier(n_estimators=100, random_state=42, class_weight='balanced')
+clf.fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+y_prob = clf.predict_proba(X_test)[:, 1]
+
+# Evaluate
+print(classification_report(y_test, y_pred))
+print(f"ROC-AUC: {roc_auc_score(y_test, y_prob):.3f}")
+
+# Confusion matrix heatmap
+sns.heatmap(confusion_matrix(y_test, y_pred), annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted'); plt.ylabel('Actual'); plt.show()
+
+# Feature importance
+importances = pd.Series(clf.feature_importances_, index=X.columns)
+importances.sort_values().tail(15).plot(kind='barh'); plt.show()</code></pre>
+
+<h3>Clustering</h3>
+
+<h3>K-Means + Optimal k</h3>
+<pre><code>from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+# Find optimal k
+inertias, silhouettes = [], []
+for k in range(2, 11):
+    km = KMeans(n_clusters=k, random_state=42, n_init='auto')
+    labels = km.fit_predict(X_scaled)
+    inertias.append(km.inertia_)
+    silhouettes.append(silhouette_score(X_scaled, labels))
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+ax1.plot(range(2,11), inertias, 'o-'); ax1.set_title('Elbow Method')
+ax2.plot(range(2,11), silhouettes, 'o-', color='green'); ax2.set_title('Silhouette Score')
+plt.show()
+
+# Fit final model
+km = KMeans(n_clusters=4, random_state=42, n_init='auto')
+df['cluster'] = km.fit_predict(X_scaled)</code></pre>
+
+<h3>Time Series</h3>
+
+<h3>Decomposition + ARIMA</h3>
+<pre><code>from statsmodels.tsa.seasonal import seasonal_decompose
+from statsmodels.tsa.stattools import adfuller
+from statsmodels.tsa.arima.model import ARIMA
+import warnings; warnings.filterwarnings('ignore')
+
+# Decompose
+result = seasonal_decompose(df['value'], model='additive', period=12)
+result.plot(); plt.tight_layout(); plt.show()
+
+# Stationarity test
+adf_stat, p_val = adfuller(df['value'])[:2]
+print(f"ADF stat: {adf_stat:.4f}, p-value: {p_val:.4f}")
+# p &lt; 0.05 → stationary; else → difference the series
+
+# ARIMA forecast
+model = ARIMA(train, order=(1,1,1))   # (p=AR, d=diff, q=MA)
+fitted = model.fit()
+forecast = fitted.forecast(steps=12)
+print(fitted.summary())</code></pre>
+
+<h3>NLP</h3>
+
+<h3>Full NLP Pipeline (Text Classification)</h3>
+<pre><code>import re, string
+import nltk
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+nltk.download(['stopwords','wordnet','punkt'], quiet=True)
+stops = set(stopwords.words('english'))
+lem = WordNetLemmatizer()
+
+def preprocess(text):
+    text = text.lower()
+    text = re.sub(r'[^a-z\s]', ' ', text)   # remove non-alpha
+    tokens = text.split()
+    tokens = [lem.lemmatize(t) for t in tokens if t not in stops and len(t) &gt; 2]
+    return ' '.join(tokens)
+
+df['clean'] = df['text'].apply(preprocess)
+
+pipeline = Pipeline([
+    ('tfidf', TfidfVectorizer(ngram_range=(1,2), max_features=10000, sublinear_tf=True)),
+    ('clf', LogisticRegression(C=1.0, max_iter=1000, class_weight='balanced'))
+])
+pipeline.fit(X_train, y_train)
+print(classification_report(y_test, pipeline.predict(X_test)))</code></pre>
+
+<h3>spaCy NER + POS</h3>
+<pre><code>import spacy
+nlp = spacy.load("en_core_web_sm")   # sm/md/lg; md/lg have word vectors
+
+doc = nlp("Compressor 3A at Chanute Station failed on Tuesday.")
+
+# Named Entity Recognition
+for ent in doc.ents:
+    print(f"{ent.text:&lt;30} {ent.label_:&lt;12} {spacy.explain(ent.label_)}")
+
+# POS Tagging
+for token in doc:
+    print(f"{token.text:&lt;20} {token.pos_:&lt;8} {token.tag_:&lt;6} {token.dep_}")
+
+# Dependency parsing — SVO extraction
+for token in doc:
+    if token.dep_ == "nsubj":
+        subj = token.text
+        verb = token.head.text
+        obj = [t.text for t in token.head.children if t.dep_ == "dobj"]
+        print(f"Subject: {subj}, Verb: {verb}, Object: {obj}")</code></pre>
+
+<h3>VADER Sentiment</h3>
+<pre><code>from nltk.sentiment.vader import SentimentIntensityAnalyzer
+import nltk; nltk.download('vader_lexicon', quiet=True)
+
+sia = SentimentIntensityAnalyzer()
+
+def get_sentiment(text):
+    scores = sia.polarity_scores(text)
+    if scores['compound'] &gt;= 0.05:   return 'POSITIVE'
+    elif scores['compound'] &lt;= -0.05: return 'NEGATIVE'
+    else:                              return 'NEUTRAL'
+
+df['sentiment'] = df['text'].apply(get_sentiment)
+df['compound_score'] = df['text'].apply(lambda x: sia.polarity_scores(x)['compound'])</code></pre>
+
+<h3>SQL Quick Reference</h3>
+
+<h3>Window Functions Cheat Sheet</h3>
+<pre><code>-- RANK vs ROW_NUMBER vs DENSE_RANK
+SELECT
+    station_id,
+    cost,
+    ROW_NUMBER() OVER (ORDER BY cost DESC) AS row_num,  -- no ties
+    RANK()       OVER (ORDER BY cost DESC) AS rnk,       -- gaps after ties
+    DENSE_RANK() OVER (ORDER BY cost DESC) AS dense_rnk, -- no gaps
+
+-- Running total and lag
+    SUM(cost) OVER (PARTITION BY station_id ORDER BY order_date) AS running_total,
+    LAG(cost, 1, 0) OVER (PARTITION BY station_id ORDER BY order_date) AS prev_cost,
+    cost - LAG(cost, 1, 0) OVER (PARTITION BY station_id ORDER BY order_date) AS cost_delta
+
+-- nth row per group (e.g., most expensive per station)
+FROM (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY station_id ORDER BY cost DESC) AS rn
+    FROM maintenance_orders
+) t
+WHERE rn = 1;</code></pre>
+
+<h3>Visualization Cheat Sheet</h3>
+
+<h3>Chart Type Selection Guide</h3>
+<pre><code># Distribution of one numeric variable → histogram
+df['col'].hist(bins=30, edgecolor='none')
+# or: sns.histplot(df['col'], kde=True)
+
+# Relationship between two numerics → scatter
+plt.scatter(df['x'], df['y'], alpha=0.5, s=20)
+# correlation matrix:
+sns.heatmap(df.corr(), annot=True, cmap='coolwarm', center=0)
+
+# Compare groups (numeric ~ categorical) → boxplot or violin
+sns.boxplot(x='category', y='value', data=df)
+
+# Change over time → line chart
+plt.plot(df['date'], df['value'])
+# multiple groups:
+for group in df['group'].unique():
+    sub = df[df['group']==group]
+    plt.plot(sub['date'], sub['value'], label=group)
+plt.legend()
+
+# Proportions → bar chart (not pie)
+df['category'].value_counts().plot(kind='bar', edgecolor='none')
+
+# Golden rule: title = your CONCLUSION, not a description
+plt.title('Station 7 accounts for 61% of unplanned maintenance costs')</code></pre>
+<div class="box p4"><b>Connection → <a href="#m2-3">The scikit-learn pattern</a></b><p>Most patterns here follow fit and predict.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What goes first in an EDA starter?</summary><p>Load, shape, dtypes, head, missing counts and describe.</p></details><details><summary>Why not paste code without checking column names?</summary><p>Names differ per dataset and silent mismatches produce wrong results.</p></details></div>
+</article>
