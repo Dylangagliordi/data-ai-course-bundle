@@ -124,7 +124,7 @@ results = pd.DataFrame([
 results = results.sort_values('RMSE').reset_index(drop=True)
 print("═══ MODEL COMPARISON ═══")
 print(results.to_string(index=False))
-print(f"\n✓ Best Model: {results.iloc[0]['Model']}  (RMSE={results.iloc[0]['RMSE']}, MAPE={results.iloc[0]['MAPE']}%)")</code"></pre>
+print(f"\n✓ Best Model: {results.iloc[0]['Model']}  (RMSE={results.iloc[0]['RMSE']}, MAPE={results.iloc[0]['MAPE']}%)")</code></pre>
 <pre><code># ── CELL 6: Best Model Plot ──────────────────────────────────────
 best_name  = results.iloc[0]['Model']
 best_preds = {'Naïve':naive_pred.values, "SMA(20)":sma_pred.values,

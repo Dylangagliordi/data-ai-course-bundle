@@ -93,7 +93,7 @@ ax1.set_title('Raw Salary (right-skewed)')
 ax2.hist(sub['log_salary'].dropna(), bins=40, color='mediumseagreen', edgecolor='white')
 ax2.set_title('Log(Salary) (more normal)')
 plt.tight_layout()
-plt.show()</code"></pre>
+plt.show()</code></pre>
 <div class="box analogy"><b>Plain-English Example: np.log vs np.log1p — Why the +1?</b>
 
 <p><code>np.log(0)</code> is undefined (negative infinity). If your salary column ever contains a 0 — or if you later apply the same function to a word-count column where some rows have 0 occurrences — it blows up silently. <code>np.log1p(x)</code> computes <code>log(1 + x)</code>, which is safe for x = 0:</p>

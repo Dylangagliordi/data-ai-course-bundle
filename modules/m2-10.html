@@ -24,7 +24,7 @@ ax.set_ylabel('Annual Salary (USD)', fontsize=12)  # ← include unit
 
 # Format y-axis as dollar amounts
 import matplotlib.ticker as mtick
-ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda x, _: f'\${x/1000:.0f}K'))</code"></pre>
+ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda x, _: f'\${x/1000:.0f}K'))</code></pre>
 <h3>Color Rules</h3>
 <ul>
 <li><strong>Categorical data (clusters, work settings)</strong>: use qualitative palette — <code>tab10</code>, <code>Set1</code>, <code>Paired</code></li>
@@ -37,7 +37,7 @@ ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda x, _: f'\${x/1000:.0f}K'
 <pre><code>plt.savefig('chart_name.png',
             dpi=150,            # 150 dpi is fine for slides; use 300 for print
             bbox_inches='tight', # prevents label clipping
-            facecolor='white')   # explicit white background for slides</code"></pre>
+            facecolor='white')   # explicit white background for slides</code></pre>
 <h3>The "Data-Ink Ratio" Principle</h3>
 <p>Every element on a chart uses cognitive bandwidth. Remove anything that does not carry information:</p>
 <ul>
@@ -54,7 +54,7 @@ ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda x, _: f'\${x/1000:.0f}K'
 ax.spines['top'].set_visible(False)
 ax.spines['right'].set_visible(False)
 ax.yaxis.grid(True, alpha=0.5, linestyle='--')  # subtle gridlines
-ax.set_axisbelow(True)   # gridlines behind bars</code"></pre>
+ax.set_axisbelow(True)   # gridlines behind bars</code></pre>
 <h3>Annotation — Adding Insight Directly on the Chart</h3>
 <pre><code>fig, ax = plt.subplots(figsize=(8, 5))
 # ... scatter plot with clusters ...
@@ -69,7 +69,7 @@ ax.annotate('Highest-paying cluster',
 # Add a horizontal reference line
 ax.axhline(y=100000, color='gray', lw=1.5, linestyle='--',
            label='$100K Benchmark')
-ax.legend()</code"></pre>
+ax.legend()</code></pre>
 <div class="box p4"><b>Connection → <a href="#m8-2">Presenting it</a></b><p>Presentation 4 slides are judged partly on chart clarity; these rules are the checklist.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Why must a bar chart's y-axis start at zero?</summary><p>Bar length encodes the value, so a truncated axis makes small differences look large.</p></details><details><summary>A chart separates two groups only by red versus green. What is the risk and the fix?</summary><p>Many readers cannot tell red from green. Add labels or markers, or use a colour-blind-safe palette.</p></details></div>
 </article>

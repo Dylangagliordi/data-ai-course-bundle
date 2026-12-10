@@ -91,3 +91,4 @@ html{scroll-behavior:smooth}
 
 body{margin:0}
 @media (max-width:640px){.lnav .logo{font-size:.9rem;min-width:0}.lnav .logo .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnav .lbtn{flex:none;padding:8px 11px}.lnav{gap:8px}.hero h1{font-size:2.3rem}}
+article.module,.pathpage{scroll-margin-top:70px}

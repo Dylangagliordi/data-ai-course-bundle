@@ -22,7 +22,7 @@ X_full = np.hstack([X_real, X_noise])
 m2 = sm.OLS(y, sm.add_constant(X_full)).fit()
 print(f"Real + 5 noise cols   — R²: {m2.rsquared:.4f}  Adj R²: {m2.rsquared_adj:.4f}")
 # R² goes UP even though the noise adds no real information
-# Adj R² stays flat or goes DOWN — this is what you want</code"></pre>
+# Adj R² stays flat or goes DOWN — this is what you want</code></pre>
 <h3>The Adjusted R² Formula</h3>
 <div class="math">Adjusted R² = 1 − [(1 − R²) × (n − 1) / (n − k − 1)]</div>
 <div class="box analogy"><b>Simple Example — Adjusted R² Penalty in Action</b>

@@ -52,7 +52,7 @@ region_stats = sub.groupby('region')['salary_min'].agg(
 sub = sub.merge(region_stats, on='region', how='left')
 
 # Now each row has its region's median salary as a feature
-sub[['title', 'region', 'salary_min', 'region_med_salary']].head()</code"></pre>
+sub[['title', 'region', 'salary_min', 'region_med_salary']].head()</code></pre>
 <h3>Technique 4 — Interaction Features</h3>
 <pre><code># Salary efficiency: how much salary per year of required experience
 sub['salary_per_exp_year'] = sub['salary_min'] / (sub['years_exp'] + 1)  # +1 avoids division by 0
@@ -60,7 +60,7 @@ sub['salary_per_exp_year'] = sub['salary_min'] / (sub['years_exp'] + 1)  # +1 av
 # Salary relative to regional median (normalized within region)
 sub['salary_vs_region'] = (sub['salary_min'] - sub['region_med_salary']) / sub['region_med_salary']
 
-print(sub[['salary_min', 'years_exp', 'salary_per_exp_year', 'salary_vs_region']].describe().round(2))</code"></pre>
+print(sub[['salary_min', 'years_exp', 'salary_per_exp_year', 'salary_vs_region']].describe().round(2))</code></pre>
 <h3>Technique 5 — Skill Count (Demand Score)</h3>
 <pre><code># Count how many of our tracked skills a job mentions
 sub['n_skills'] = sub[skill_cols].sum(axis=1)

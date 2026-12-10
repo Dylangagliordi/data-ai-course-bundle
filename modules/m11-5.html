@@ -49,7 +49,7 @@ print(df.groupby('work_setting')['salary_min'].agg(['mean','median','std','count
 
 # Categorical vs Categorical: cross-tab
 ct = pd.crosstab(df['work_setting'], df['category'], normalize='index').round(2)
-print(ct)</code"></pre>
+print(ct)</code></pre>
 <div class="box analogy"><b>Plain-English Example: normalize='index' in pd.crosstab — What It Actually Shows</b>
 
 <p>Without normalization, a crosstab shows raw counts. With <code>normalize='index'</code>, it shows <em>row percentages</em>. Here's the difference:</p>

@@ -139,7 +139,7 @@ function route(){
   setHbar(p, id);
   setPager(target);
   document.title = target.dataset.t + " · " + DATA.title;
-  closeRail(); window.scrollTo(0,0);
+  closeRail(); window.scrollTo(0,0); requestAnimationFrame(function(){ window.scrollTo(0,0); });
   if (target.querySelector("#lab-reg")) Reg.draw();
   if (target.querySelector("#lab-km")) KM.draw();
   if (target.querySelector("#lab-hc")) HC.draw();
