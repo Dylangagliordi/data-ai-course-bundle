@@ -1,0 +1,132 @@
+{
+ "id": "python-pandas",
+ "title": "Python and pandas for data",
+ "accent": "#f5b942",
+ "tagline": "Load, clean, group and plot data in code.",
+ "intro": "This course teaches the data libraries, not Python syntax itself. If you have never written code, do the official tutorial linked below first, then come back.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Load a file, look at it and make one chart."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Clean, group and plot, and fit a first model."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Use regex, scikit-learn patterns and AI-assisted coding well."
+  }
+ },
+ "foundations": [
+  {
+   "id": "table",
+   "title": "Data as a table",
+   "know": "You know what a DataFrame is conceptually.",
+   "why": "pandas is a table in code.",
+   "levels": {
+    "basics": [
+     "m1-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "env",
+   "title": "Running code (Colab)",
+   "know": "You can open a notebook and run a cell.",
+   "why": "You need somewhere to practise.",
+   "levels": {
+    "basics": [
+     "m2-5"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "np",
+   "title": "NumPy arrays",
+   "know": "You understand shapes.",
+   "why": "pandas sits on arrays.",
+   "levels": {
+    "basics": [
+     "m2-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "pd",
+   "title": "pandas",
+   "know": "You can filter, group and summarise.",
+   "why": "The core skill.",
+   "levels": {
+    "basics": [
+     "m2-1"
+    ],
+    "working": [
+     "m2-8",
+     "m2-7"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "plot",
+   "title": "Plotting",
+   "know": "You can pick a chart and make it clean.",
+   "why": "Charts are how you check and show results.",
+   "levels": {
+    "basics": [
+     "m2-4"
+    ],
+    "working": [
+     "m2-9",
+     "m2-10"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "ml",
+   "title": "First models",
+   "know": "You know the fit, predict pattern.",
+   "why": "Connects data work to modelling.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m2-3",
+     "m3-8"
+    ],
+    "deep": [
+     "m2-6",
+     "m2-11"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "Python tutorial (official)",
+   "url": "https://docs.python.org/3/tutorial/",
+   "note": "Syntax and basics"
+  },
+  {
+   "title": "pandas: 10 minutes to pandas",
+   "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+   "note": "Official quick start"
+  },
+  {
+   "title": "scikit-learn user guide",
+   "url": "https://scikit-learn.org/stable/user_guide.html",
+   "note": "Every model with examples"
+  }
+ ],
+ "related": [
+  "sql",
+  "regression"
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "id": "clustering",
+ "title": "Clustering",
+ "accent": "#2dd4ff",
+ "tagline": "Find groups in data without labels.",
+ "intro": "Clustering needs three foundations: rows as points, distance, and scaling. Then k-means and hierarchical methods, and how to choose.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Understand and run k-means."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Choose k, compare methods and interpret clusters."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Handle messy shapes, validate stability and reduce dimensions."
+  }
+ },
+ "foundations": [
+  {
+   "id": "pts",
+   "title": "Rows as points, and distance",
+   "know": "You can compute a distance between two rows.",
+   "why": "Clustering is grouping by distance.",
+   "levels": {
+    "basics": [
+     "m1-3",
+     "m1-4"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "scale",
+   "title": "Scaling features",
+   "know": "You know why units can ruin distance.",
+   "why": "Skipping this breaks results.",
+   "levels": {
+    "basics": [
+     "m1-5"
+    ],
+    "working": [
+     "m1-5f"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "km",
+   "title": "k-means",
+   "know": "You can run it by hand once.",
+   "why": "The standard method.",
+   "levels": {
+    "basics": [
+     "m4-1",
+     "m4-2",
+     "m4-3",
+     "m4-7"
+    ],
+    "working": [
+     "m4-4",
+     "m4-5",
+     "m4-6"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "hc",
+   "title": "Hierarchical clustering",
+   "know": "You can read a dendrogram.",
+   "why": "Shows structure at every scale.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m5-1",
+     "m5-2",
+     "m5-3",
+     "m5-4",
+     "m5-5"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "more",
+   "title": "DBSCAN, PCA, stability",
+   "know": "You can pick a method for odd shapes.",
+   "why": "Real data is rarely round.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m6-3"
+    ],
+    "deep": [
+     "m6-1",
+     "m6-2",
+     "m6-4",
+     "m1-6b"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "scikit-learn: clustering",
+   "url": "https://scikit-learn.org/stable/modules/clustering.html",
+   "note": "Official comparison of methods"
+  }
+ ],
+ "related": [
+  "regression",
+  "python-pandas"
+ ]
+}

@@ -92,3 +92,5 @@ html{scroll-behavior:smooth}
 body{margin:0}
 @media (max-width:640px){.lnav .logo{font-size:.9rem;min-width:0}.lnav .logo .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnav .lbtn{flex:none;padding:8px 11px}.lnav{gap:8px}.hero h1{font-size:2.3rem}}
 article.module,.pathpage{scroll-margin-top:70px}
+
+.tknow{display:grid;gap:8px;margin:10px 0 18px}.tk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;cursor:pointer}.tk.on{opacity:.65;border-style:dashed}.tk small{display:block;opacity:.75;margin-top:2px}.tk input{margin-top:4px}.res li{margin:6px 0}.res small{opacity:.7}

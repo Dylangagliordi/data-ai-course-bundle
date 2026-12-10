@@ -1,0 +1,126 @@
+{
+ "id": "statistics",
+ "title": "Statistics from zero",
+ "accent": "#b57bff",
+ "tagline": "Describe data, measure uncertainty and test claims.",
+ "intro": "Statistics is about how sure you can be. Start with describing data, then sampling, then intervals and tests.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Describe data and read a confidence interval."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Run and interpret the standard tests."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Handle power, bias, resampling and Bayesian ideas."
+  }
+ },
+ "foundations": [
+  {
+   "id": "desc",
+   "title": "Describing data",
+   "know": "You know center, spread and shape.",
+   "why": "Everything starts here.",
+   "levels": {
+    "basics": [
+     "m1-0a",
+     "m1-2",
+     "m1-0b",
+     "m19-2"
+    ],
+    "working": [
+     "m1-0c"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "normal",
+   "title": "The normal distribution and z-scores",
+   "know": "You can read a z-score.",
+   "why": "Most intervals and tests use it.",
+   "levels": {
+    "basics": [
+     "m19-6",
+     "m19-7"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "samp",
+   "title": "Sampling and intervals",
+   "know": "You know why samples vary and what a CI means.",
+   "why": "This is the heart of inference.",
+   "levels": {
+    "basics": [
+     "m19-3",
+     "m19-4"
+    ],
+    "working": [
+     "m19-8",
+     "m19-9",
+     "m19-5"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "test",
+   "title": "Hypothesis tests",
+   "know": "You can run a t-test and a proportion test.",
+   "why": "Testing claims is the usual goal.",
+   "levels": {
+    "basics": [
+     "m1-5b"
+    ],
+    "working": [
+     "m19-10",
+     "m19-11",
+     "m19-12",
+     "m19-13"
+    ],
+    "deep": [
+     "m1-5a",
+     "m1-5c"
+    ]
+   }
+  },
+  {
+   "id": "adv",
+   "title": "Beyond the basics",
+   "know": "You know power, bootstrap and Bayesian ideas.",
+   "why": "Prevents common misuse.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m1-5e",
+     "m1-6c",
+     "m1-6d",
+     "m19-1"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "OpenIntro Statistics (free book)",
+   "url": "https://www.openintro.org/book/os/",
+   "note": "A free textbook"
+  },
+  {
+   "title": "Khan Academy: statistics and probability",
+   "url": "https://www.khanacademy.org/math/statistics-probability",
+   "note": "Free video lessons"
+  }
+ ],
+ "related": [
+  "regression",
+  "data-start"
+ ]
+}

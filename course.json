@@ -1,10 +1,11 @@
 {
- "title": "Clustering & Regression from Zero",
+ "title": "Data & AI Course: Learn Any Topic From the Ground Up",
  "chapters": [
   {
    "n": 0,
    "title": "Start here",
    "modules": [
+    "m0-8",
     "m0-1",
     "m0-2",
     "m0-3",
@@ -146,7 +147,8 @@
     "m8-1",
     "m8-2",
     "m8-3"
-   ]
+   ],
+   "public_title": "Capstone: a text-clustering project"
   },
   {
    "n": 9,
@@ -380,7 +382,8 @@
     "m20-9",
     "m20-10",
     "m20-11"
-   ]
+   ],
+   "public_title": "Statistics software companion (JMP)"
   },
   {
    "n": 21,
@@ -394,6 +397,23 @@
     "m21-6",
     "m21-7",
     "m21-8"
+   ]
+  },
+  {
+   "n": 23,
+   "title": "Automation and n8n from the ground up",
+   "modules": [
+    "m23-1",
+    "m23-2",
+    "m23-3",
+    "m23-4",
+    "m23-5",
+    "m23-6",
+    "m23-7",
+    "m23-8",
+    "m23-9",
+    "m23-10",
+    "m23-11"
    ]
   },
   {
@@ -411,14 +431,24 @@
    ]
   }
  ],
- "description": "A single-file interactive course for beginners: clustering and regression from zero, then statistics, Python, time series, association rules, NLP, LLMs, running models locally, SQL and BI tools, and interview preparation. A launch screen with learning paths, search and progress tracking, then a chapter reader. Each module explains a concept, works the numbers by hand, shows Python, flags traps and ends with check questions.",
+ "description": "A free, single-file course for beginners. Pick a topic (SQL, n8n and automation, Python, statistics, regression, clustering, BI, LLMs and agents), say what you already know, choose how deep to go, and get an ordered path. Every module explains the idea in plain English, works the numbers by hand, shows code, flags the common traps and ends with check questions.",
  "private_modules": [
   "m0-7",
   "m21-7",
   "m21-8",
   "m10-7a",
   "m10-9a",
-  "m10-16"
+  "m10-16",
+  "m0-1",
+  "m0-3",
+  "m0-5",
+  "ma-3",
+  "ma-7",
+  "ma-8",
+  "m10-9",
+  "m11-9",
+  "m12-11",
+  "m12-12"
  ],
  "path_order": [
   "southern-star-interview",
@@ -430,5 +460,28 @@
   "local-ai-agency",
   "capstone-interviews",
   "history-timeline"
+ ],
+ "topic_order": [
+  "n8n",
+  "data-start",
+  "sql",
+  "python-pandas",
+  "statistics",
+  "regression",
+  "clustering",
+  "bi",
+  "llm-agents"
+ ],
+ "class_modules": [
+  "m0-1",
+  "m0-3",
+  "m0-5",
+  "ma-3",
+  "ma-7",
+  "ma-8",
+  "m10-9",
+  "m11-9",
+  "m12-11",
+  "m12-12"
  ]
 }

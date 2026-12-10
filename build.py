@@ -11,6 +11,7 @@ R=os.path.dirname(os.path.abspath(__file__))
 def rd(p): return open(os.path.join(R,p),encoding='utf-8').read()
 course=json.loads(rd('course.json'))
 PRIV=set(course.get('private_modules',[]))
+CLASS=set(course.get('class_modules',[]))   # class-specific: kept in the private build, left out of the public one
 today=datetime.date.today().isoformat()
 ver=sys.argv[sys.argv.index('--version')+1] if '--version' in sys.argv else datetime.datetime.now().strftime('%Y.%m.%d.%H%M')
 errors=[];warns=[];MISSING_PRIV=set()
@@ -47,8 +48,29 @@ def load_paths():
     order=course.get('path_order')
     if order: ps.sort(key=lambda p:order.index(p['id']) if p['id'] in order else 99)
     return ps
+def load_topics():
+    ts=[]
+    for f in sorted(glob.glob(os.path.join(R,'topics','*.json'))):
+        t=json.load(open(f)); ts.append(t)
+    order=course.get('topic_order')
+    if order: ts.sort(key=lambda t:order.index(t['id']) if t['id'] in order else 99)
+    return ts
+NEUT=[(r"your professor's",'the instructor\'s'),(r"[Yy]our professor",lambda m:('Your' if m.group(0)[0]=='Y' else 'your')+' instructor'),(r"[Tt]he professor",lambda m:m.group(0)[:-9]+'instructor'),(r"\bProfessor's",'Instructor\'s'),(r"\b[Pp]rofessors?\b",lambda m:'instructor'+('s' if m.group(0).endswith('s') else '')),
+ (r"(?<=[>.!?] )Presentation 4",'The capstone project'),(r"Presentation 4",'the capstone project'),(r"(?<=[>.!?] )Presentation 3",'The forecasting project'),(r"Presentation 3",'the forecasting project'),(r"Presentation 2",'the case-study project'),
+ (r"AN ?30[06](?:-\d+)?",'this course'),
+ (r"[Tt]he this course",lambda m:'This course' if m.group(0)[0]=='T' and False else 'this course'),(r"The this course",'This course'),
+ (r"this course P[1-5]\b",'the course projects'),(r"P1–P4",'the projects'),(r"\(Used in P2, P3, P4\)",'(used across the projects)'),(r"Typical Use in P3",'Typical Use'),(r"your P3 ticker",'your ticker'),(r"Your P3 presentation",'Your forecasting presentation'),(r"For P3:",'For a forecasting project:'),(r"the P3 guide",'the forecasting guide'),(r"what P4 requires",'what a text-mining capstone requires'),(r"\bP[1-5]\b",'the project'),
+ (r"At Southern Star,",'At a gas pipeline company,'),(r"The Southern Star posting",'A typical data job posting'),(r"Southern Star's responsibilities section",'A typical posting\'s responsibilities section'),(r"Southern Star likely uses",'Companies often use'),(r"Southern Star Central Corp",'Meridian Gas Corp'),(r"Southern Star",'Meridian Gas'),
+]
+def neutral(t):
+    s=BeautifulSoup(t,'html.parser')
+    for b in s.select('.box.p4, .box.src'):
+        if re.search(r'AN ?30[06]|Presentation \d|[Pp]rofessor|Southern Star|Greenbabe|\bP[1-5]\b',b.get_text()): b.decompose()
+    t=str(s)
+    for p,r in NEUT: t=re.sub(p,r,t)
+    return t
 def build(public):
-    keep={i:t for i,t in MODH.items() if not(public and i in PRIV)}
+    keep={i:neutral(t) if public else t for i,t in MODH.items() if not(public and (i in PRIV or i in CLASS))}
     def unlink(t):
         def rep(m):
             return m.group(0) if m.group(1) in keep else m.group(2)
@@ -61,7 +83,17 @@ def build(public):
     for p in paths:
         for ph in p['phases']:
             ph['steps']=[s for s in ph['steps'] if s['id'] in keep or (errors.append(f"path {p['id']} names missing module {s['id']}") if (s['id'] not in MODH and s['id'] not in PRIV) else False)]
-    chapters=[{'n':c['n'],'title':c['title'],'modules':[i for i in c['modules'] if i in keep]} for c in course['chapters']]
+    topics=load_topics()
+    for t in topics:
+        for f in t['foundations']:
+            for lv in f['levels']:
+                for i in f['levels'][lv]:
+                    if i not in keep and i not in MODH and i not in PRIV: errors.append(f"topic {t['id']} foundation {f['id']} names missing module {i}")
+                f['levels'][lv]=[i for i in f['levels'][lv] if i in keep]
+        t['foundations']=[f for f in t['foundations'] if any(f['levels'].values())]
+        for l in t.get('resources',[]):
+            if not l['url'].startswith('https://'): errors.append(f"topic {t['id']} resource {l['title']} is not https")
+    chapters=[{'n':c['n'],'title':(c.get('public_title') or c['title']) if public else c['title'],'modules':[i for i in c['modules'] if i in keep]} for c in course['chapters']]
     mods={i:{'min':minutes(t),'ch':int(re.search(r'data-ch="(\d+)"',t).group(1))} for i,t in body.items()}
     LN={'lab-dist':'Distance and similarity','lab-reg':'Regression: drag points, see the line','lab-km':'K-means: step the algorithm','lab-elbow':'Elbow and silhouette','lab-hc':'Hierarchical clustering: cut the tree','lab-tfidf':'TF-IDF: edit documents','lab-vram':'Local-model VRAM calculator'}
     labs=[{'id':i,'name':n} for i,t in body.items() for k,n in LN.items() if 'id="%s"'%k in t]
@@ -71,7 +103,7 @@ def build(public):
     for i,t in body.items():
         for h in re.findall(r'href="#(m[^"]+)"',t):
             if h not in body: errors.append(f'{i} links to missing {h}')
-    data={'title':course['title'],'chapters':chapters,'mods':mods,'paths':paths,'labs':labs,'build':{'version':ver,'date':today,'private':not public}}
+    data={'title':course['title'],'chapters':chapters,'mods':mods,'paths':paths,'topics':topics,'labs':labs,'build':{'version':ver,'date':today,'private':not public}}
     dj=json.dumps(data,separators=(',',':')).replace('</','<\\/')
     arts='\n'.join(body[i] for c in chapters for i in c['modules'])
     shell=rd('src/shell.html')

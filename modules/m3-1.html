@@ -1,19 +1,29 @@
 <article class="module" id="m3-1" data-ch="3" data-t="What regression is">
-<p class="crumb">Chapter 3 · Regression</p>
-<h1>What regression is</h1>
-<p class="needs">Needs: <a href="#m0-2">0.2</a>, <a href="#m1-6">1.6</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Say what regression does in one sentence.</li><li>Name the two jobs regression does: predict and explain.</li></ul></div>
-<p><b>Regression</b> models a numeric target as a function of one or more features, learned from examples. "Linear" regression means that function is a straight line (or a flat plane, with more features).</p>
-<h2>Two jobs</h2>
-<ul>
-<li><b>Prediction:</b> "A remote BI analyst posting in Ohio requiring 3 years: what salary should we expect?"</li>
-<li><b>Explanation:</b> "Holding experience and state fixed, how much more do remote postings pay?" Here you care about the <em>coefficients</em>, not the predictions.</li>
-</ul>
-<h2>The model, in words and symbols</h2>
-<div class="math">y = b₀ + b₁·x + error
+<p class="crumb">Chapter 3 · Regression</p><h1>What regression is</h1>
+<p class="needs">Needs: <a href="#m0-2">The map of machine learning</a>, <a href="#m1-6">Lines and squared error</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Say what regression does in one sentence.</li><li>Name the two jobs regression does: predict and explain.</li><li>Read a fitted line and use it to predict, then check the leftover error.</li></ul></div>
+<p><b>Regression</b> models a number you care about (the <b>target</b>) as a function of one or more things you know (the <b>features</b>), learned from examples. "Linear" regression means that function is a straight line, or a flat plane when there are several features.</p><h2>Two jobs</h2><ul><li><b>Prediction:</b> "A delivery is 6 miles away. How long will it take?" You care about the predicted number.</li><li><b>Explanation:</b> "Holding everything else fixed, how many extra minutes does each mile cost?" You care about the <em>coefficient</em>, not the predictions.</li></ul><h2>The model, in words and symbols</h2><div class="math">y = b0 + b1 * x + error
 
-salary = (base pay) + (pay per year of experience) × years + (everything else)</div>
-<p>The <b>error</b> term admits the truth: experience doesn't fully determine salary. Company, city, negotiation and luck all matter. Regression finds the best straight-line summary and tells you how much is left unexplained.</p>
-<div class="box analogy"><b>Analogy</b><p>A regression line is a rule of thumb, like "a pizza delivery takes 10 minutes plus 3 minutes per mile." It won't be exact for any single trip, but it's the best simple rule, and it tells you how much each extra mile costs you.</p></div>
-<div class="box src"><b>You've already met a regression</b><p>Your Presentation 3 SARIMA model is a regression in disguise: "AR" stands for <b>autoregressive</b>, meaning it regresses today's price on past prices. Module 3.7 shows the connection.</p></div>
+minutes = (base time) + (minutes per mile) * miles + (everything else)</div><p>The <b>error</b> term admits the truth: miles do not fully determine time. Traffic, lights and finding the door all matter. Regression finds the best straight-line summary and tells you how much is left unexplained.</p><div class="box analogy"><b>Analogy</b><p>A regression line is a rule of thumb, like "a delivery takes 10 minutes plus 3 minutes per mile". It will not be exact for any single trip, but it is the best simple rule, and it tells you what each extra mile costs.</p></div><h2>Worked numbers: five trips</h2><div class="tbl"><table><tr><th>Trip</th><th>Miles (x)</th><th>Minutes (y)</th></tr><tr><td>1</td><td>1</td><td>13</td></tr><tr><td>2</td><td>2</td><td>16</td></tr><tr><td>3</td><td>3</td><td>19</td></tr><tr><td>4</td><td>4</td><td>23</td></tr><tr><td>5</td><td>5</td><td>26</td></tr></table></div><p>Mean of x is 3 and mean of y is 19.4. The best-fit slope divides how x and y move together by how much x varies (module <a href="#m3-2">3.2</a> derives this):</p><div class="math">slope b1 = sum((x - 3)(y - 19.4)) / sum((x - 3)^2)
+   = (12.8 + 3.4 + 0 + 3.6 + 13.2) / (4 + 1 + 0 + 1 + 4)
+   = 33.0 / 10 = 3.3 minutes per mile
+
+intercept b0 = 19.4 - 3.3 * 3 = 9.5 minutes
+
+line: minutes = 9.5 + 3.3 * miles
+prediction for 6 miles: 9.5 + 3.3 * 6 = 29.3 minutes</div><p>Now the leftovers (<b>residuals</b> = actual minus predicted):</p><div class="tbl"><table><tr><th>Miles</th><th>Actual</th><th>Predicted</th><th>Residual</th></tr><tr><td>1</td><td>13</td><td>12.8</td><td>+0.2</td></tr><tr><td>2</td><td>16</td><td>16.1</td><td>-0.1</td></tr><tr><td>3</td><td>19</td><td>19.4</td><td>-0.4</td></tr><tr><td>4</td><td>23</td><td>22.7</td><td>+0.3</td></tr><tr><td>5</td><td>26</td><td>26.0</td><td>0.0</td></tr></table></div><p>The residuals add to zero, as they always do for a fitted line. The sum of squared residuals is 0.04 + 0.01 + 0.16 + 0.09 + 0 = <b>0.30</b>. Compare the "10 + 3 per mile" rule of thumb: its squared errors add to 2.0. The fitted line has the smallest possible total, which is what "best fit" means.</p><pre><code>import numpy as np
+x = np.array([1, 2, 3, 4, 5])
+y = np.array([13, 16, 19, 23, 26])
+
+b1, b0 = np.polyfit(x, y, 1)          # degree 1 = a straight line
+print(round(b1, 2), round(b0, 2))      # 3.3 9.5
+print(round(b0 + b1 * 6, 1))           # 29.3 minutes for 6 miles
+
+resid = y - (b0 + b1 * x)
+print(round((resid ** 2).sum(), 2))    # 0.3</code></pre><div class="box trap"><b>Trap: predicting far outside your data</b><p>Your trips ran from 1 to 5 miles. A prediction at 6 is a small stretch. At 60 miles the line says 207.5 minutes, but a highway changes the rule entirely. A line only describes the range it was fitted on. Also: a good fit does not prove miles <em>cause</em> time. See <a href="#m3-4">correlation and causation</a>.</p></div><div class="box p4"><b>Connection → time series</b><p>A forecasting model that regresses today's value on past values is regression in disguise: "autoregressive" means exactly that. Module <a href="#m3-7">3.7</a> shows the link.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>In one sentence, what does regression do?</summary><p>It models a numeric target as a function of features, learned from examples, so you can predict it or explain how each feature moves it.</p></details>
+<details><summary>Using minutes = 9.5 + 3.3 * miles, what is the prediction for 2.5 miles, and what does the 3.3 mean?</summary><p>9.5 + 3.3 * 2.5 = 17.75 minutes. The 3.3 means each extra mile adds about 3.3 minutes on average, holding the rest fixed.</p></details>
+<details><summary>A fitted line has residuals +2, -1, -3, +2. Is that plausible, and what is the sum of squares?</summary><p>Yes: they add to 0. Squares are 4 + 1 + 9 + 4 = 18.</p></details>
+</div>
 </article>

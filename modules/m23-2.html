@@ -1,0 +1,35 @@
+<article class="module" id="m23-2" data-ch="23" data-t="JSON from scratch: the shape of data in motion">
+<p class="crumb">Chapter 23 · Automation and n8n from the ground up</p><h1>JSON from scratch: the shape of data in motion</h1>
+<p class="needs">Needs: <a href="#m23-1">What automation is: do this whenever that happens</a>, <a href="#m1-1">Data as a table</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Read and write JSON objects, arrays and nested values.</li><li>Write the path to any value, like lead.address.city.</li><li>Spot the five most common JSON mistakes.</li></ul></div>
+<h2>The plain idea</h2><p>Apps send each other data as text. <b>JSON</b> (JavaScript Object Notation) is the most common format. It is a way to write labeled values so both sides read them the same way. You already know a table: columns have names and each row fills them in. JSON writes one row like this:</p><pre><code>{
+  "name": "Ava Smith",
+  "email": "ava@example.com",
+  "interest": "consultation",
+  "budget": 250,
+  "is_new": true,
+  "notes": null
+}</code></pre><p>Curly braces <code>{ }</code> make an <b>object</b>: a set of <code>"label": value</code> pairs. The label is called a <b>key</b>. Square brackets <code>[ ]</code> make an <b>array</b>: an ordered list. A value can be text (in double quotes), a number, <code>true</code> or <code>false</code>, <code>null</code> (empty), or another object or array.</p><div class="box analogy"><b>Analogy: a labeled form and a stack of forms</b><p>An object is one filled-in form. An array is a stack of forms. A table with 900 rows is an array of 900 objects, one object per row, where every key is a column name.</p></div><h2>Nesting and paths</h2><p>Values can contain objects and arrays, so data can nest.</p><pre><code>{
+  "name": "Ava Smith",
+  "address": { "city": "Louisville", "state": "KY" },
+  "tags": ["facebook", "late-night"]
+}</code></pre><div class="tbl"><table><tr><th>To get</th><th>Write the path</th><th>Result</th></tr><tr><td>the city</td><td>address.city</td><td>"Louisville"</td></tr><tr><td>the first tag</td><td>tags[0]</td><td>"facebook"</td></tr><tr><td>the second tag</td><td>tags[1]</td><td>"late-night"</td></tr><tr><td>how many tags</td><td>tags.length (JavaScript) or len(tags) (Python)</td><td>2</td></tr></table></div><p>Counting in arrays starts at 0, so the first item is <code>[0]</code>. You will write these paths constantly in <a href="#m23-7">expressions</a>.</p><h2>In Python</h2><pre><code>import json
+
+text = '''{"name": "Ava Smith", "address": {"city": "Louisville"}, "tags": ["facebook", "late-night"], "budget": 250}'''
+lead = json.loads(text)          # text -&gt; Python dict
+print(lead["address"]["city"])   # Louisville
+print(lead["tags"][1])           # late-night
+print(type(lead["budget"]))      # &lt;class 'int'&gt;  a number, not text
+
+print(json.dumps(lead, indent=2))  # dict -&gt; pretty text again</code></pre><p>A list of objects turns into a table in one line, which connects this to <a href="#m2-1">pandas</a>:</p><pre><code>import pandas as pd
+rows = [{"name": "Ava", "budget": 250}, {"name": "Ben", "budget": 90}]
+print(pd.DataFrame(rows))
+#   name  budget
+# 0  Ava     250
+# 1  Ben      90</code></pre><div class="box trap"><b>Trap: the five mistakes that break JSON</b><p>(1) Single quotes instead of double. (2) A trailing comma after the last item. (3) Unquoted keys. (4) Writing a number as text: <code>"250"</code> is text and <code>250</code> is a number, and <code>"250" &gt; "99"</code> is false when compared as text because it compares letter by letter. (5) Comments, which JSON does not allow. When a workflow fails with an "invalid JSON" error, check these five first.</p></div><div class="box p4"><b>Connection → every automation tool</b><p>The tool you will learn next, <a href="#m23-6">n8n</a>, passes data between steps as a list of JSON objects it calls items. Reading JSON fluently is the single biggest speed-up for using it. APIs return JSON too (<a href="#m23-3">next module</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>In the nested example, what is the path to the state?</summary><p>address.state, which is "KY" if the address object contains it.</p></details>
+<details><summary>A table has 3 columns and 40 rows. How would that look as JSON?</summary><p>An array of 40 objects. Each object has 3 keys, one per column.</p></details>
+<details><summary>Why does {"price": "19.99"} cause trouble when you add 5 to the price?</summary><p>The price is text, not a number. Depending on the tool it may join the text ("19.995") or error. Convert it to a number first.</p></details>
+</div>
+</article>

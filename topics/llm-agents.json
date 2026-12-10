@@ -1,0 +1,120 @@
+{
+ "id": "llm-agents",
+ "title": "LLMs, agents and local AI",
+ "accent": "#ff5fa2",
+ "tagline": "How language models work and how to build with them.",
+ "intro": "Understand text as numbers, how a model predicts the next word, then agents and the choice between prompting, retrieval and fine-tuning.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Know what an LLM is and is not."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Choose prompt, RAG or fine-tune and understand agents."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Run models locally and understand training, LoRA and quantization."
+  }
+ },
+ "foundations": [
+  {
+   "id": "txt",
+   "title": "Text as numbers",
+   "know": "You know tokens and embeddings.",
+   "why": "Models only see numbers.",
+   "levels": {
+    "basics": [
+     "m15-2",
+     "m15-3"
+    ],
+    "working": [
+     "m15-1"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "llm",
+   "title": "How an LLM works",
+   "know": "You can explain next-word prediction and attention.",
+   "why": "Prevents magical thinking.",
+   "levels": {
+    "basics": [
+     "m15-4",
+     "m15-10"
+    ],
+    "working": [
+     "m15-5",
+     "m15-6",
+     "m15-7",
+     "m15-8",
+     "m15-9"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "build",
+   "title": "Building with models",
+   "know": "You can choose prompt, RAG or fine-tune and describe an agent.",
+   "why": "The practical decisions.",
+   "levels": {
+    "basics": [
+     "m16-12"
+    ],
+    "working": [
+     "m16-11",
+     "m23-11"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "local",
+   "title": "Running models locally",
+   "know": "You can estimate memory and speed.",
+   "why": "Cost and privacy.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m16-7",
+     "m16-8",
+     "m9-16"
+    ],
+    "deep": [
+     "m9-10",
+     "m16-9",
+     "m9-15"
+    ]
+   }
+  },
+  {
+   "id": "train",
+   "title": "How models learn",
+   "know": "You know loss, gradients and descent.",
+   "why": "The foundation of all training.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m9-1",
+     "m9-3",
+     "m9-5",
+     "m9-6"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "Anthropic documentation",
+   "url": "https://docs.anthropic.com/",
+   "note": "Prompting and API guides"
+  }
+ ],
+ "related": [
+  "n8n"
+ ]
+}

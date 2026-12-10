@@ -32,3 +32,11 @@ Tiers: `M` must, `S` should, `O` optional. Or use `"chapters":[17]` to make a pa
 ## Build and release
 `python3 build.py --deploy` writes the public build to `index.html`. The GitHub Action in `.github/workflows` rebuilds on every push and attaches `course.html` to the release named `latest`, so these links always give the newest file:
 - https://github.com/Dylangagliordi/data-ai-course-bundle/releases/latest/download/course.html
+
+## Topic guides
+
+`topics/*.json` define the "pick a topic" guides on the home page. Each lists ordered foundations (with a plain "you can already do X" description), the modules for three depths (`basics`, `working`, `deep`), and resources. The reader lets people tick what they know and picks a depth; the build checks every module id exists.
+
+## Class-specific material
+
+Modules listed in `class_modules` (and `private_modules`) are left out of the public build, and remaining class wording is rewritten at build time (see `neutral()` in `build.py`).

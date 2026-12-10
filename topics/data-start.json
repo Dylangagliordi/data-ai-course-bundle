@@ -1,0 +1,112 @@
+{
+ "id": "data-start",
+ "title": "Data analytics: start here",
+ "accent": "#4f8cff",
+ "tagline": "The vocabulary and habits every later topic assumes.",
+ "intro": "This is the base layer. If you are new to data, begin here. Everything else in the course builds on these ideas.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Know what data is and how to describe it."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Describe, clean and chart a dataset in Python."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Understand the full pipeline from raw files to a decision."
+  }
+ },
+ "foundations": [
+  {
+   "id": "table",
+   "title": "Data as a table",
+   "know": "You know rows, columns, and that rows can be points.",
+   "why": "Everything else builds on this.",
+   "levels": {
+    "basics": [
+     "m1-1",
+     "m1-0a"
+    ],
+    "working": [
+     "m1-0f"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "describe",
+   "title": "Describing data",
+   "know": "You can pick a center and spread, and read a distribution shape.",
+   "why": "Summaries are the first thing you do with any dataset.",
+   "levels": {
+    "basics": [
+     "m1-2",
+     "m1-0b"
+    ],
+    "working": [
+     "m1-0c",
+     "m1-0d"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "tools",
+   "title": "Tools: Colab, pandas, charts",
+   "know": "You can load a file in pandas and plot it.",
+   "why": "Practice needs a place to run code.",
+   "levels": {
+    "basics": [
+     "m2-5"
+    ],
+    "working": [
+     "m2-1",
+     "m2-9",
+     "m2-10"
+    ],
+    "deep": [
+     "m11-5"
+    ]
+   }
+  },
+  {
+   "id": "pipe",
+   "title": "The pipeline and the roles",
+   "know": "You know ETL and who does what on a data team.",
+   "why": "It shows where your work fits.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m1-0e"
+    ],
+    "deep": [
+     "m11-1",
+     "m11-2"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "Python tutorial (official)",
+   "url": "https://docs.python.org/3/tutorial/",
+   "note": "Learn Python syntax first if you have never coded"
+  },
+  {
+   "title": "pandas: 10 minutes to pandas",
+   "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+   "note": "Official quick start"
+  },
+  {
+   "title": "Khan Academy: statistics and probability",
+   "url": "https://www.khanacademy.org/math/statistics-probability",
+   "note": "Free video lessons"
+  }
+ ],
+ "related": [
+  "python-pandas",
+  "statistics"
+ ]
+}

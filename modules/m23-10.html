@@ -1,0 +1,23 @@
+<article class="module" id="m23-10" data-ch="23" data-t="When things break: errors, retries and alerts">
+<p class="crumb">Chapter 23 · Automation and n8n from the ground up</p><h1>When things break: errors, retries and alerts</h1>
+<p class="needs">Needs: <a href="#m23-3">How apps talk: requests, responses and status codes</a>, <a href="#m23-6">What n8n is: nodes, items and executions</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Sort failures into temporary and permanent.</li><li>Compute a sensible retry plan.</li><li>Set up an alert so you hear about failures.</li></ul></div>
+<h2>The plain idea</h2><p>Every automation fails sometimes: the other service is down, a limit is hit, the data is odd, a key expired. The goal is not zero failures. The goal is that failures are <b>caught, retried when sensible, and reported to a person</b>.</p><div class="tbl"><table><tr><th>Kind</th><th>Examples</th><th>Right response</th></tr><tr><td>Temporary</td><td>503, timeout, 429 too many requests</td><td>Retry after a wait</td></tr><tr><td>Permanent</td><td>401 bad key, 404 not found, bad data</td><td>Do not retry. Fix, then rerun.</td></tr><tr><td>Silent</td><td>Run succeeds with wrong data</td><td>Add checks; compare results to expectations</td></tr></table></div><h2>Retries with backoff</h2><p>Retrying instantly makes an overloaded service worse. Wait longer after each failure. With a 1-second start that doubles: waits of 1, 2, 4 seconds, total 7 seconds across 3 retries. Add small random variation so many workflows do not retry together.</p><div class="math">wait after attempt k = base x 2^(k-1)
+base 1s : 1, 2, 4  -&gt; total 7 s for 3 retries</div><pre><code>import time, random
+
+def call_with_retry(fn, tries=4, base=1.0):
+    for k in range(1, tries + 1):
+        try:
+            return fn()
+        except TemporaryError:
+            if k == tries:
+                raise                       # give up and let the alert fire
+            time.sleep(base * 2 ** (k - 1) + random.random() * 0.3)
+
+class TemporaryError(Exception): pass</code></pre><p>n8n has this built in: node settings include <b>Retry On Fail</b> with the number of tries and the wait between them (five tries at most), and an option to continue on error so one bad item does not stop the rest. For a whole-workflow safety net, make a second workflow that begins with an <b>Error Trigger</b> node and sends you a message with the workflow name, the error and a link to the run, then select it as the Error Workflow in the first workflow's settings. For rate limits specifically, the docs suggest Retry On Fail, or splitting the work with Loop Over Items and a Wait node.</p><div class="box trap"><b>Trap: retrying a step that is not safe to repeat</b><p>If a node "creates an invoice" and the failure happened after the invoice was made, a retry makes a duplicate. Sending steps and payment steps need a check first ("does a record with this ID already exist?"). This property is called idempotency: running twice has the same effect as running once.</p></div><div class="box p4"><b>Connection → status codes</b><p>Retry rules come straight from the status code table in <a href="#m23-3">module 23.3</a>: 5xx and 429 are retried, 4xx are not.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>An API returns 401. Should the workflow retry?</summary><p>No. It is a permanent error: the key is wrong or expired. Retrying only repeats the failure. Alert a person.</p></details>
+<details><summary>With base 2 seconds and doubling, what are the waits for 3 retries?</summary><p>2, 4 and 8 seconds, 14 seconds in total.</p></details>
+<details><summary>Why is a duplicate invoice a retry risk?</summary><p>The first attempt may have worked before the error reached you. Check for an existing record before creating a new one.</p></details>
+</div>
+</article>

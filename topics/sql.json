@@ -1,0 +1,110 @@
+{
+ "id": "sql",
+ "title": "SQL",
+ "accent": "#2ecc9a",
+ "tagline": "Ask a database a question and get a trustworthy answer.",
+ "intro": "SQL is how most business data is stored and queried. You need the idea of a table, then four verbs: SELECT, JOIN, GROUP BY and filtering, and then the habit of checking your row counts.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Write SELECT, WHERE and GROUP BY queries."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Join tables safely and answer a business question end to end."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Add spreadsheet-style lookups and pivot-style thinking so you move between tools."
+  }
+ },
+ "foundations": [
+  {
+   "id": "table",
+   "title": "Data as a table",
+   "know": "You know rows, columns and keys.",
+   "why": "Tables are the thing SQL queries.",
+   "levels": {
+    "basics": [
+     "m1-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "core",
+   "title": "SELECT, GROUP BY, HAVING",
+   "know": "You can filter and summarise one table.",
+   "why": "These are the daily verbs.",
+   "levels": {
+    "basics": [
+     "m17-1",
+     "m17-2",
+     "m17-4"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "join",
+   "title": "JOINs",
+   "know": "You can combine two tables and spot a row-count explosion.",
+   "why": "Most real questions need more than one table.",
+   "levels": {
+    "basics": [
+     "m17-3"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "biz",
+   "title": "A full business question",
+   "know": "You can go from a vague question to a checked query.",
+   "why": "This is the real job.",
+   "levels": {
+    "basics": [
+     "m17-5"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "sheet",
+   "title": "Spreadsheet equivalents",
+   "know": "You can do lookups and conditional sums in Excel.",
+   "why": "Most people meet data in a spreadsheet first.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m17-6",
+     "m17-7",
+     "m17-9"
+    ],
+    "deep": [
+     "m17-8"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "PostgreSQL tutorial (official)",
+   "url": "https://www.postgresql.org/docs/current/tutorial.html",
+   "note": "A full free SQL tutorial"
+  },
+  {
+   "title": "SQLite tutorial site",
+   "url": "https://www.sqlitetutorial.net/",
+   "note": "Runs on your own machine with nothing to install"
+  }
+ ],
+ "related": [
+  "data-start",
+  "bi"
+ ]
+}

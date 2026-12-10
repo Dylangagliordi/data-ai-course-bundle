@@ -1,0 +1,132 @@
+{
+ "id": "regression",
+ "title": "Regression",
+ "accent": "#ff8a4c",
+ "tagline": "Fit a line, judge it, and avoid the classic mistakes.",
+ "intro": "Regression predicts a number from other numbers. Learn the line and its error first, then how to judge it and how to use many inputs.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Fit and read a simple regression."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Use multiple regression, check diagnostics and compare models."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Go beyond lines: logistic, random forests and causality."
+  }
+ },
+ "foundations": [
+  {
+   "id": "pts",
+   "title": "Points, mean and spread",
+   "know": "You can plot rows as points and compute a mean.",
+   "why": "The line is drawn through points.",
+   "levels": {
+    "basics": [
+     "m1-1",
+     "m1-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "line",
+   "title": "Lines and squared error",
+   "know": "You know why we square errors.",
+   "why": "This is the idea behind least squares.",
+   "levels": {
+    "basics": [
+     "m1-6",
+     "m3-1",
+     "m3-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "fit",
+   "title": "How good is the fit",
+   "know": "You can read R-squared and error metrics.",
+   "why": "A line always fits something.",
+   "levels": {
+    "basics": [
+     "m3-3",
+     "m3-4"
+    ],
+    "working": [
+     "m3-9"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "multi",
+   "title": "Multiple regression and testing",
+   "know": "You can add inputs and check p-values.",
+   "why": "Real data has many inputs.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m3-5",
+     "m3-6",
+     "m3-11"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "code",
+   "title": "In Python",
+   "know": "You can fit with scikit-learn or statsmodels.",
+   "why": "Practice.",
+   "levels": {
+    "basics": [
+     "m3-8"
+    ],
+    "working": [
+     "m2-3"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "more",
+   "title": "Beyond linear",
+   "know": "You know logistic and forest models.",
+   "why": "Choosing the right tool.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m3-7"
+    ],
+    "deep": [
+     "m14-1",
+     "m14-9",
+     "m14-13",
+     "m1-6f"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "scikit-learn user guide",
+   "url": "https://scikit-learn.org/stable/user_guide.html",
+   "note": "Linear and logistic models"
+  },
+  {
+   "title": "OpenIntro Statistics (free book)",
+   "url": "https://www.openintro.org/book/os/",
+   "note": "Regression chapters"
+  }
+ ],
+ "related": [
+  "statistics",
+  "clustering"
+ ]
+}

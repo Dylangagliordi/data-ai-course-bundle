@@ -1,7 +1,7 @@
 "use strict";
 var SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 var DATA = JSON.parse(document.getElementById("course-data").textContent);
-var CH = DATA.chapters, MOD = DATA.mods, PATHS = DATA.paths, BUILD = DATA.build;
+var CH = DATA.chapters, MOD = DATA.mods, PATHS = DATA.paths, TOPICS = DATA.topics || [], BUILD = DATA.build;
 var mods = Array.prototype.slice.call(document.querySelectorAll("article.module"));
 var byId = {}; mods.forEach(function(m){ byId[m.id] = m; });
 var KEY = "crf-done-v1", LAST = "crf-last", PATHK = "crf-path", TIERK = "crf-tier";
@@ -14,7 +14,22 @@ var tier = ls(TIERK, "MSO");
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function fmt(m){ return m >= 60 ? Math.floor(m/60) + " h " + (m%60 ? (m%60) + " min" : "") : m + " min"; }
-function pathById(id){ for (var i = 0; i < PATHS.length; i++) if (PATHS[i].id === id) return PATHS[i]; return null; }
+var LV = ["basics","working","deep"];
+function tsel(t){ var d = {level:"basics", known:[]}; try { var v = JSON.parse(ls("crf-topic-" + t.id, "")); if (v && v.level) d = v; } catch(e){} if (!Array.isArray(d.known)) d.known = []; return d; }
+function tstore(t, sel){ lset("crf-topic-" + t.id, JSON.stringify(sel)); }
+function topicPlan(t, sel){
+  var upto = LV.indexOf(sel.level), seen = {}, phases = [];
+  t.foundations.forEach(function(f){
+    if (sel.known.indexOf(f.id) >= 0) return;
+    var steps = [];
+    LV.slice(0, upto + 1).forEach(function(lv){ (f.levels[lv] || []).forEach(function(id){ if (byId[id] && !seen[id]){ seen[id] = 1; steps.push({id:id, tier:"M", why:f.why || ""}); } }); });
+    if (steps.length) phases.push({title:f.title, intro:f.know, steps:steps});
+  });
+  return phases;
+}
+function topicPath(t){ var sel = tsel(t); return {id:"topic-" + t.id, title:t.title, tagline:t.tagline, kind:"topic", accent:t.accent, phases:topicPlan(t, sel)}; }
+function topicById(id){ for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].id === id) return TOPICS[i]; return null; }
+function pathById(id){ if (id.indexOf("topic-") === 0){ var t = topicById(id.slice(6)); return t ? topicPath(t) : null; } for (var i = 0; i < PATHS.length; i++) if (PATHS[i].id === id) return PATHS[i]; return null; }
 function pathSteps(p, t){ var out = []; p.phases.forEach(function(ph){ ph.steps.forEach(function(s){ if (t.indexOf(s.tier) >= 0) out.push(s); }); }); return out; }
 function pathMins(steps){ return steps.reduce(function(a, s){ return a + (MOD[s.id] ? MOD[s.id].min : 0); }, 0); }
 function pathDone(steps){ return steps.filter(function(s){ return done[s.id]; }).length; }
@@ -75,11 +90,12 @@ function renderLaunch(){
    '<div class="lnav"><span class="logo"><span class="mark"><i></i></span><span class="lt">' + esc(DATA.title) + '</span></span><span class="sp"></span>' +
    '<button class="lbtn" id="lSearch">Search <kbd>/</kbd></button><button class="lbtn" id="lDl">Download</button></div>' +
    '<section class="hero"><span class="eyebrow">' + globalOrder.length + ' modules · ' + Math.round(totalMin/60) + ' hours · ' + labs.length + ' interactive labs</span>' +
-   '<h1>Learn data analytics from the ground up.</h1>' +
-   '<p>Every idea starts from something you already know, gets worked by hand with real numbers, then runs in code. Clustering, regression, statistics, SQL, NLP and local AI in one reader that grows with you.</p>' +
+   '<h1>Pick a topic. Learn it from the ground up.</h1>' +
+   '<p>Choose what you want to learn, such as SQL, n8n automation, statistics or LLMs. The guide lists the foundations it needs, lets you skip what you already know, and sets how deep to go. Every idea is worked by hand with real numbers before the code.</p>' +
    '<div class="cta">' + (hasLast ? '<a class="lbtn pri" href="#' + last + '">Continue: ' + esc(byId[last].dataset.t) + '</a>' : '<a class="lbtn pri" href="#' + globalOrder[0] + '">Start at the beginning</a>') +
-   '<a class="lbtn" href="#paths">Browse learning paths</a></div></section>' +
+   '<a class="lbtn" href="#topics">Pick a topic</a><a class="lbtn" href="#paths">Browse learning paths</a></div></section>' +
    '<div class="stats"><div class="stat"><b>' + globalOrder.length + '</b><span>modules</span></div><div class="stat"><b>' + CH.length + '</b><span>chapters</span></div><div class="stat"><b>' + PATHS.length + '</b><span>learning paths</span></div><div class="stat"><b>' + labs.length + '</b><span>interactive labs</span></div><div class="stat"><b>' + Object.keys(done).filter(function(k){ return byId[k]; }).length + '</b><span>modules you finished</span></div></div>' +
+   '<section class="sec" id="topics"><h2>Pick a topic</h2><p class="sub">Choose what you want to learn. The guide lists the foundations it needs, lets you skip what you know, and sets how deep to go.</p><div class="pgrid">' + TOPICS.map(function(t){ var st = []; topicPlan(t, {level:"deep", known:[]}).forEach(function(ph){ st = st.concat(ph.steps); }); var b = []; topicPlan(t, {level:"basics", known:[]}).forEach(function(ph){ b = b.concat(ph.steps); }); return '<a class="pcard" style="--c:' + (t.accent || "#4f8cff") + '" href="#topic/' + t.id + '"><span class="k">topic guide</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.tagline || "") + '</p><div class="meta"><span>basics ' + fmt(pathMins(b)) + '</span><span>full ' + fmt(pathMins(st)) + '</span></div></a>'; }).join("") + '</div></section>' +
    '<section class="sec" id="paths"><h2>Learning paths</h2><p class="sub">Pick a goal. Each path is an ordered list of modules from the course, with time estimates and progress.</p><div class="pgrid">';
   PATHS.forEach(function(p){
     var st = pathSteps(p, "MSO"), mn = pathMins(st), dn = pathDone(st);
@@ -120,6 +136,34 @@ function renderPath(id){
   Array.prototype.forEach.call(v.querySelectorAll("[data-d]"), function(c){ c.onchange = function(){ var k = c.getAttribute("data-d"); if (c.checked) done[k] = 1; else delete done[k]; save(); refresh(); renderPath(id); }; });
   Array.prototype.forEach.call(v.querySelectorAll("a[data-path]"), function(a){ a.addEventListener("click", function(){ setActive(a.getAttribute("data-path")); }); });
 }
+function renderTopic(id){
+  var t = topicById(id), v = $("pathview"); if (!t){ location.hash = ""; return; }
+  var sel = tsel(t), phases = topicPlan(t, sel), steps = []; phases.forEach(function(ph){ steps = steps.concat(ph.steps); });
+  var mn = pathMins(steps), dn = pathDone(steps);
+  var h = '<p class="crumb">Topic guide</p><h1>' + esc(t.title) + '</h1><p>' + esc(t.tagline || "") + '</p>';
+  if (t.intro) h += '<p>' + esc(t.intro) + '</p>';
+  h += '<h2>1. What do you already know?</h2><p>Tick anything you are comfortable with. Those parts are skipped and the path gets shorter. When unsure, leave it unticked.</p><div class="tknow">';
+  t.foundations.forEach(function(f){ var k = sel.known.indexOf(f.id) >= 0;
+    h += '<label class="tk' + (k ? " on" : "") + '"><input type="checkbox" data-k="' + f.id + '"' + (k ? " checked" : "") + '><span><b>' + esc(f.title) + '</b><small>' + esc(f.know || "") + '</small></span></label>'; });
+  h += '</div><h2>2. How deep do you need to go?</h2><div class="tiers" role="group" aria-label="Depth">';
+  var info = t.levels || {};
+  LV.forEach(function(lv){ var tmp = {level:lv, known:sel.known}, st = []; topicPlan(t, tmp).forEach(function(ph){ st = st.concat(ph.steps); });
+    h += '<button aria-pressed="' + (sel.level === lv) + '" data-l="' + lv + '">' + esc((info[lv] && info[lv].title) || lv) + ' · ' + fmt(pathMins(st)) + '</button>'; });
+  h += '</div><p class="mmeta">' + esc((info[sel.level] && info[sel.level].blurb) || "") + '</p>';
+  h += '<h2>3. Your path</h2><p class="mmeta">' + steps.length + ' modules · about ' + fmt(mn) + ' · ' + dn + ' done</p>';
+  if (steps.length) h += '<p><a class="btn-start" style="display:inline-block;background:var(--accent);color:#fff;padding:9px 16px;border-radius:10px;font:600 .88rem var(--ui);text-decoration:none" href="#' + (steps.filter(function(s){ return !done[s.id]; })[0] || steps[0]).id + '" data-path="topic-' + t.id + '">' + (dn ? "Continue" : "Start") + '</a></p>';
+  else h += '<p>You ticked everything, so nothing is left at this depth. Pick a deeper level.</p>';
+  var n = 0;
+  phases.forEach(function(ph){ h += '<h2>' + esc(ph.title) + '</h2>' + (ph.intro ? '<p>' + esc(ph.intro) + '</p>' : "");
+    ph.steps.forEach(function(s){ n++; h += '<div class="pstep' + (done[s.id] ? " done" : "") + '"><input type="checkbox" data-d="' + s.id + '"' + (done[s.id] ? " checked" : "") + ' aria-label="Done"><div><a href="#' + s.id + '" data-path="topic-' + t.id + '">' + n + '. ' + esc(byId[s.id].dataset.t) + '</a></div><span></span><span class="mn">' + MOD[s.id].min + ' min</span></div>'; }); });
+  if (t.resources && t.resources.length){ h += '<h2>Go further: official and trusted resources</h2><ul class="res">'; t.resources.forEach(function(r){ h += '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + '</a>' + (r.note ? ' <small>' + esc(r.note) + '</small>' : "") + '</li>'; }); h += '</ul>'; }
+  if (t.related && t.related.length){ h += '<p class="mmeta">Related topics: ' + t.related.map(function(r){ var o = topicById(r); return o ? '<a href="#topic/' + o.id + '">' + esc(o.title) + '</a>' : ""; }).join(" · ") + '</p>'; }
+  v.innerHTML = h;
+  Array.prototype.forEach.call(v.querySelectorAll("[data-k]"), function(c){ c.onchange = function(){ var k = c.getAttribute("data-k"), i = sel.known.indexOf(k); if (c.checked && i < 0) sel.known.push(k); if (!c.checked && i >= 0) sel.known.splice(i, 1); tstore(t, sel); renderTopic(id); }; });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-l]"), function(b){ b.onclick = function(){ sel.level = b.getAttribute("data-l"); tstore(t, sel); renderTopic(id); }; });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-d]"), function(c){ c.onchange = function(){ var k = c.getAttribute("data-d"); if (c.checked) done[k] = 1; else delete done[k]; save(); refresh(); renderTopic(id); }; });
+  Array.prototype.forEach.call(v.querySelectorAll("a[data-path]"), function(a){ a.addEventListener("click", function(){ setActive(a.getAttribute("data-path")); }); });
+}
 function setActive(id){ activePath = id; try { sessionStorage.setItem(PATHK, id); } catch(e){} }
 
 /* ---------- routing ---------- */
@@ -127,6 +171,8 @@ var launch = $("launch"), app = $("app"), pv = $("pathview");
 function route(){
   var id = (location.hash || "").slice(1);
   if (id.indexOf("path/") === 0){ showApp(); mods.forEach(function(m){ m.hidden = true; }); pv.hidden = false; renderPath(id.slice(5)); setHbar(null); document.title = "Paths · " + DATA.title; window.scrollTo(0,0); return; }
+  if (id.indexOf("topic/") === 0){ showApp(); mods.forEach(function(m){ m.hidden = true; }); pv.hidden = false; renderTopic(id.slice(6)); setHbar(null); document.title = "Topics · " + DATA.title; window.scrollTo(0,0); return; }
+  if (id === "paths" || id === "topics"){ showLaunch(); var e0 = $(id); if (e0) e0.scrollIntoView(); return; }
   if (id === "paths"){ showLaunch(); var e = $("paths"); if (e) e.scrollIntoView(); return; }
   if (!id || !byId[id]){ showLaunch(); return; }
   showApp(); pv.hidden = true;
@@ -150,7 +196,7 @@ function setHbar(p, id){
   var c = $("pathChip");
   if (!p){ c.hidden = true; return; }
   var st = pathSteps(p, tier), i = st.map(function(s){ return s.id; }).indexOf(id);
-  c.hidden = false; c.href = "#path/" + p.id; c.textContent = p.title + (i >= 0 ? " · " + (i+1) + "/" + st.length : "");
+  c.hidden = false; c.href = (p.id.indexOf("topic-") === 0 ? "#topic/" + p.id.slice(6) : "#path/" + p.id); c.textContent = p.title + (i >= 0 ? " · " + (i+1) + "/" + st.length : "");
 }
 window.addEventListener("hashchange", route);
 
