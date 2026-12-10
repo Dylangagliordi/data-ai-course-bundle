@@ -2,7 +2,7 @@ name: build-course
 on:
   push:
     branches: [main]
-    paths: ['modules/**','paths/**','src/**','course.json','build.py']
+    paths: ['modules/**','paths/**','topics/**','src/**','course.json','build.py']
 permissions:
   contents: write
 jobs:
