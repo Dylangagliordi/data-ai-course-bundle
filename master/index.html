@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Course: Clustering &amp; Regression from Zero + AN 306 Bundle</title>
+<meta name="claude:search" content="A two-tab course reader that holds two complete data-analytics courses side by side: a 114-module interactive course on clustering, regression and the local AI stack, and an older AN 306 bundle covering Parts 0 to 13 plus an appendix. Click a tab to switch courses. Dark top bar with the course content shown below. Also known as a course library or study hub.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f1117;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.bar{height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#1a1d27;border-bottom:1px solid rgba(255,255,255,.1);overflow-x:auto;white-space:nowrap}
+.bar b{color:#fff;font-size:14px;margin-right:12px}
+.bar button{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
+.bar button.on{background:#6366f1;border-color:#6366f1}
+iframe{width:100%;height:calc(100% - 48px);border:0;display:none;background:#fff}
+iframe.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bar"><b>Master Course</b>
+<button id="ba" class="on" onclick="show('a')">Course A: Clustering &amp; Regression from Zero (114 modules)</button>
+<button id="bb" onclick="show('b')">Course B: AN 306 bundle (Parts 0-13 + Appendix)</button></div>
+<iframe id="fa" class="on" src="a.html" title="Course A"></iframe>
+<iframe id="fb" src="b.html" title="Course B"></iframe>
+<script>
+function show(k){for(const x of ['a','b']){document.getElementById('f'+x).classList.toggle('on',x===k);document.getElementById('b'+x).classList.toggle('on',x===k)}}
+</script></body></html>
