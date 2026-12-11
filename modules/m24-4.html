@@ -1,0 +1,37 @@
+<article class="module" id="m24-4" data-ch="24" data-t="Conditions: IF, SUMIFS and COUNTIFS">
+<p class="crumb">Chapter 24 · Excel from zero</p><h1>Conditions: IF, SUMIFS and COUNTIFS</h1>
+<p class="needs">Needs: <a href="#m24-2">Copying formulas: relative and absolute references</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Write IF with AND and OR.</li><li>Total, count and average by condition with SUMIFS, COUNTIFS and AVERAGEIFS.</li><li>Avoid the mismatched-range and argument-order mistakes.</li></ul></div>
+<h2>The plain idea</h2><p>Most business questions are "how much, <em>but only for</em> ...": revenue for the North, orders over 25, sales in February. Excel answers with <b>conditional</b> functions: a test goes in, and only the rows that pass are used.</p><div class="box analogy"><b>Analogy: a sorting tray</b><p>Imagine tipping the orders into trays, one per region, then adding what is in one tray. SUMIFS does the tipping and the adding in one step. You never move the rows.</p></div><div class="box analogy"><b>The sample data used throughout this chapter</b><p>Eight sales orders in A1:G9 of a sheet called Orders, with headers in row 1 (Order, Date, Region, Product, Units, Price, Revenue). The first column of the table below is the row number. If you type it in, every number in this chapter will match yours.</p></div><div class="tbl"><table><tr><th></th><th>A Order</th><th>B Date</th><th>C Region</th><th>D Product</th><th>E Units</th><th>F Price</th><th>G Revenue</th></tr><tr><td>2</td><td>1001</td><td>2026-01-05</td><td>North</td><td>Pen</td><td>10</td><td>2.50</td><td>25</td></tr><tr><td>3</td><td>1002</td><td>2026-01-07</td><td>South</td><td>Pen</td><td>4</td><td>2.50</td><td>10</td></tr><tr><td>4</td><td>1003</td><td>2026-01-12</td><td>North</td><td>Notebook</td><td>3</td><td>6.00</td><td>18</td></tr><tr><td>5</td><td>1004</td><td>2026-02-02</td><td>East</td><td>Notebook</td><td>5</td><td>6.00</td><td>30</td></tr><tr><td>6</td><td>1005</td><td>2026-02-09</td><td>South</td><td>Bag</td><td>1</td><td>30.00</td><td>30</td></tr><tr><td>7</td><td>1006</td><td>2026-02-15</td><td>North</td><td>Bag</td><td>2</td><td>30.00</td><td>60</td></tr><tr><td>8</td><td>1007</td><td>2026-03-01</td><td>East</td><td>Pen</td><td>20</td><td>2.50</td><td>50</td></tr><tr><td>9</td><td>1008</td><td>2026-03-04</td><td>South</td><td>Notebook</td><td>6</td><td>6.00</td><td>36</td></tr></table></div><h2>IF: decide per row</h2><pre><code>=IF(test, value_if_true, value_if_false)
+
+=IF(G2&gt;=50, "Big", IF(G2&gt;=25, "Medium", "Small"))
+   G2 = 25  -&gt;  "Medium"   (not &gt;= 50, but &gt;= 25)
+
+=IF(AND(C2="North", G2&gt;=25), "Check", "")      both must be true
+=IF(OR(C2="North", C2="East"), "Yes", "No")    either is enough</code></pre><p>Keep nesting shallow. Past three levels use a lookup table instead (<a href="#m24-5">module 24.5</a>).</p><h2>SUMIFS, COUNTIFS, AVERAGEIFS: summarise by condition</h2><pre><code>=SUMIFS(G2:G9, C2:C9, "North")                          sum of Revenue where Region = North
+        -&gt; 25 + 18 + 60 = 103
+
+=SUMIFS(G2:G9, C2:C9, "South", D2:D9, "Notebook")       two conditions, both must hold
+        -&gt; only order 1008 -&gt; 36
+
+=COUNTIFS(C2:C9, "North", G2:G9, "&gt;=25")               orders in North with revenue 25 or more
+        -&gt; 25 and 60 -&gt; 2
+
+=AVERAGEIFS(G2:G9, D2:D9, "Pen")                       average revenue of Pen orders
+        -&gt; (25 + 10 + 50) / 3 = 28.33
+
+=SUMIFS(G2:G9, B2:B9, "&gt;="&amp;DATE(2026,2,1), B2:B9, "&lt;"&amp;DATE(2026,3,1))   February only
+        -&gt; 30 + 30 + 60 = 120</code></pre><p>Read each one as: <b>what to add up</b>, then pairs of <b>where to look</b> and <b>what to match</b>. A comparison goes in quotes with the operator in front (<code>">=25"</code>). To use a cell or a function in the test, join with <code>&amp;</code>, as in <code>"&gt;="&amp;DATE(2026,2,1)</code>.</p><p>A share is one formula divided by another: North's share of revenue is <code>=SUMIFS(G2:G9,C2:C9,"North")/SUM(G2:G9)</code> = 103 / 259 = 0.398, or 39.8 percent when formatted as a percentage.</p><pre><code>import pandas as pd
+df = pd.DataFrame({"Region": ["North","South","North","East","South","North","East","South"],
+                   "Product": ["Pen","Pen","Notebook","Notebook","Bag","Bag","Pen","Notebook"],
+                   "Revenue": [25,10,18,30,30,60,50,36]})
+print(df.loc[df.Region == "North", "Revenue"].sum())                                  # 103
+print(((df.Region == "North") &amp; (df.Revenue &gt;= 25)).sum())                             # 2
+print(df.loc[df.Product == "Pen", "Revenue"].mean().round(2))                          # 28.33</code></pre><div class="box trap"><b>Trap: three silent mistakes</b><p>(1) The sum range and the criteria ranges must be the same size and start on the same row. If one starts at row 2 and another at row 3, the answers are shifted and Excel does not warn you. (2) The old SUMIF puts the sum range <em>last</em>, but SUMIFS puts it <em>first</em>. Mixing them gives wrong numbers. (3) A criterion that looks right but does not match (a stray space, text numbers) returns 0 or a short total with no error. Always compare one total to a hand check.</p></div><div class="box p4"><b>Connection → SQL</b><p><code>SUMIFS</code> with one criterion is a <code>WHERE</code> plus a <code>SUM</code>, and a table of SUMIFS (one per region) is a <code>GROUP BY</code> (<a href="#m17-4">GROUP BY</a>). A PivotTable (<a href="#m24-6">module 24.6</a>) does the whole table in one step. For more patterns see <a href="#m17-7">SUMIFS, COUNTIFS and nested IF</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does =COUNTIFS(C2:C9,"East") return on our table?</summary><p>2 (orders 1004 and 1007).</p></details>
+<details><summary>Write the formula for total revenue of Bag orders.</summary><p>=SUMIFS(G2:G9, D2:D9, "Bag"), which is 30 + 60 = 90.</p></details>
+<details><summary>You get a total that is slightly too small and no error. Name two checks.</summary><p>Compare to a hand total, and check the criteria cells for stray spaces or text-stored numbers. Also check that all ranges are the same size and start on the same row.</p></details>
+<details><summary>Why is nesting IF five levels deep a bad idea?</summary><p>It is hard to read and easy to break. A small lookup table with thresholds is clearer and changeable without editing formulas.</p></details>
+</div>
+</article>

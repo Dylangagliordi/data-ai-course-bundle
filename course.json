@@ -417,6 +417,20 @@
    ]
   },
   {
+   "n": 24,
+   "title": "Excel from zero",
+   "modules": [
+    "m24-1",
+    "m24-2",
+    "m24-3",
+    "m24-4",
+    "m24-5",
+    "m24-6",
+    "m24-7",
+    "m24-8"
+   ]
+  },
+  {
    "n": 22,
    "title": "Appendix",
    "modules": [
@@ -464,6 +478,7 @@
  "topic_order": [
   "n8n",
   "data-start",
+  "excel",
   "sql",
   "python-pandas",
   "statistics",

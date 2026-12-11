@@ -39,6 +39,7 @@
    "why": "Core spreadsheet skills.",
    "levels": {
     "basics": [
+     "m24-8",
      "m17-6",
      "m17-7"
     ],
@@ -103,6 +104,7 @@
   }
  ],
  "related": [
+  "excel",
   "sql",
   "data-start"
  ]

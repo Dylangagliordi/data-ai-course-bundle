@@ -1,0 +1,170 @@
+{
+ "id": "excel",
+ "title": "Excel from zero",
+ "accent": "#21a366",
+ "tagline": "Formulas, lookups, pivots and charts, plus when Excel is the wrong tool.",
+ "intro": "Excel is where most people first work with data. This guide starts at what a cell is, builds up to lookups and PivotTables, and teaches you to tell when another tool (SQL, Python, a BI tool, automation) is the better choice. It runs on one small sales table, so every number can be checked by hand.",
+ "levels": {
+  "basics": {
+   "title": "Just enough",
+   "blurb": "Build formulas, a pivot and a clean chart, and know the main traps."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Add lookups, text cleanup and conditional logic, and know when to switch tools."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Connect Excel to SQL, pandas, dashboards and automation."
+  }
+ },
+ "foundations": [
+  {
+   "id": "cells",
+   "title": "Cells, ranges and formulas",
+   "know": "You can write =SUM(G2:G9) and say what it does.",
+   "why": "Everything else is a formula.",
+   "levels": {
+    "basics": [
+     "m24-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "refs",
+   "title": "Copying formulas and $ references",
+   "know": "You know why a copied formula gives 0 and how F4 fixes it.",
+   "why": "The most common beginner bug.",
+   "levels": {
+    "basics": [
+     "m24-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "tidy",
+   "title": "Tidy data and the text traps",
+   "know": "You can lay out a table so tools can read it and spot text-numbers and extra spaces.",
+   "why": "Most errors are data errors.",
+   "levels": {
+    "basics": [
+     "m24-3"
+    ],
+    "working": [
+     "m17-8"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "cond",
+   "title": "IF, SUMIFS and COUNTIFS",
+   "know": "You can total or count only the rows that match.",
+   "why": "Real questions have conditions.",
+   "levels": {
+    "basics": [
+     "m24-4"
+    ],
+    "working": [
+     "m17-7"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "look",
+   "title": "Lookups",
+   "know": "You can pull a value from another table and avoid the approximate-match trap.",
+   "why": "Tables are always linked.",
+   "levels": {
+    "basics": [
+     "m24-5"
+    ],
+    "working": [
+     "m17-6"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "pivot",
+   "title": "PivotTables",
+   "know": "You can summarise by two fields and check against a hand total.",
+   "why": "The fastest summary tool.",
+   "levels": {
+    "basics": [
+     "m24-6"
+    ],
+    "working": [
+     "m17-9"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "show",
+   "title": "Charts and error checks",
+   "know": "You can pick a chart and verify a number that shows no error.",
+   "why": "Trusted results are the point.",
+   "levels": {
+    "basics": [
+     "m24-7"
+    ],
+    "working": [
+     "m17-10",
+     "m2-10"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "when",
+   "title": "Excel versus other tools",
+   "know": "You can say when Excel is right and when to switch, with break-even arithmetic.",
+   "why": "Choosing the tool saves more time than any formula.",
+   "levels": {
+    "basics": [
+     "m24-8"
+    ],
+    "working": [],
+    "deep": [
+     "m17-1",
+     "m2-1",
+     "m17-11",
+     "m23-6"
+    ]
+   }
+  }
+ ],
+ "resources": [
+  {
+   "title": "Excel specifications and limits",
+   "url": "https://support.microsoft.com/en-us/excel/excel-specifications-and-limits",
+   "note": "Current row, column and size limits"
+  },
+  {
+   "title": "What to do if a data set is too large for the Excel grid",
+   "url": "https://support.microsoft.com/en-us/office/what-to-do-if-a-data-set-is-too-large-for-the-excel-grid-976e6a34-9756-48f4-828c-ca80b3d0e15c",
+   "note": "Loading big files with Get Data"
+  },
+  {
+   "title": "Power Query specifications and limits",
+   "url": "https://support.microsoft.com/en-us/office/power-query-specifications-and-limits-in-excel-5fb2807c-1b16-4257-aa5b-6793f051a9f4",
+   "note": "Repeatable cleaning inside Excel"
+  },
+  {
+   "title": "Power BI documentation",
+   "url": "https://learn.microsoft.com/en-us/power-bi/",
+   "note": "When you outgrow a sheet"
+  }
+ ],
+ "related": [
+  "sql",
+  "python-pandas",
+  "bi"
+ ]
+}
