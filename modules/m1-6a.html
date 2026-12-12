@@ -1,4 +1,4 @@
-<article class="module" id="m1-6a" data-ch="1" data-t="Time series from zero: stationarity, ACF, and ARIMA">
+<article class="module" data-ch="1" data-t="Time series from zero: stationarity, ACF, and ARIMA" id="m1-6a">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Time series from zero: stationarity, ACF, and ARIMA</h1>
 <p class="needs">Needs: <a href="#m1-5a">1.5a</a>, <a href="#m1-0b">1.0b</a></p>
@@ -145,7 +145,7 @@ Metrics:
 
 Baseline to beat: naïve forecast (predict tomorrow = today's value)
   If your ARIMA barely beats the naïve forecast, the data may not be predictable.</div>
-<div class="box p4"><b>Connection → your Presentation 3 (stock forecasting)</b><p>Your Presentation 3 was a time series forecasting project on a stock. The workflow is: (1) plot the price series — is it stationary? (2) run ADF test — almost certainly non-stationary for a stock. (3) first-difference or log-difference. (4) plot ACF/PACF to find p and q. (5) fit ARIMA, compare models by AIC, (6) forecast, evaluate on a held-out period using RMSE. The connection to regression: OLS on time-series data without differencing is a spurious regression — it shows high R² just because both series are trending, not because X actually predicts Y.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>Your ADF test on a stock price series returns p = 0.73. What do you do next?</summary><p>Fail to reject H₀ — the series is non-stationary. Take the first difference (today's price minus yesterday's price, or log return). Then re-run the ADF test on the differenced series. If p &lt; 0.05 on the differenced series, your ARIMA will use d=1.</p></details>
 <details><summary>Your ACF plot of the differenced series shows significant spikes at lags 1 and 2, then cuts off. Your PACF shows a gradual decay. What ARIMA order does this suggest?</summary><p>ACF cuts off at lag 2 → MA(2), so q=2. PACF decays gradually → AR component. The cut-off in ACF is the signature of a pure MA process. Try ARIMA(0, 1, 2) first, then compare AIC with ARIMA(1, 1, 2) and ARIMA(1, 1, 1) using auto_arima.</p></details>

@@ -51,7 +51,10 @@ INNER JOIN pipeline_segments AS ps  ON mr.segment_id = ps.segment_id
 LEFT JOIN  maintenance_orders AS mo ON ps.segment_id = mo.segment_id
 WHERE   mr.status = 'Critical'
 ORDER BY mr.reading_date DESC;</code></pre>
-<div class="box trap"><b>Exam trap</b><p>INNER JOIN vs LEFT JOIN: INNER removes non-matching rows from BOTH sides. LEFT keeps ALL rows from the left table regardless of whether they match. If you need "all segments even if no readings," put <code>pipeline_segments</code> on the left side of a LEFT JOIN. If you accidentally use INNER JOIN, segments with no readings silently disappear from your results — a common data-quality mistake.</p></div>
+<div class="box trap"><b>Common trap</b><p>INNER JOIN vs LEFT JOIN: INNER removes non-matching rows from BOTH sides. LEFT keeps ALL rows from the left table regardless of whether they match. If you need "all segments even if no readings," put <code>pipeline_segments</code> on the left side of a LEFT JOIN. If you accidentally use INNER JOIN, segments with no readings silently disappear from your results — a common data-quality mistake.</p></div>
 <div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>pandas merge uses the same join logic.</p></div>
+<h2>Try it</h2>
+<p class="mmeta">The playground runs real SQLite on the course shop: orders, customers and products.</p>
+<div class="sim" data-sim="sql" data-tasks="sql-join,sql-left"></div>
 <div class="check"><b>Check yourself</b><details><summary>Which join keeps all rows from the left table?</summary><p>LEFT JOIN, with NULLs where there is no match.</p></details><details><summary>A join on a non-unique key doubled your row count. Why?</summary><p>One-to-many matches repeat the left row once per match; check key uniqueness before joining.</p></details></div>
 </article>

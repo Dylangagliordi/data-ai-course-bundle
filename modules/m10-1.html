@@ -1,4 +1,4 @@
-<article class="module" id="m10-1" data-ch="10" data-t="The Agency Model: Trigger → AI Logic → Action">
+<article class="module" data-ch="10" data-t="The Agency Model: Trigger → AI Logic → Action" id="m10-1">
 <p class="crumb">Chapter 10 · AI Agency</p>
 <h1>The Agency Model: Trigger → AI Logic → Action</h1>
 <div class="objectives"><b>Objectives</b><ul>
@@ -10,9 +10,9 @@
 <p>An <b>AI agency</b> is a business that builds and operates automated systems for clients — systems that listen for events, think about them with AI, and take action. You are not selling your time (freelancer). You are not selling software licenses (SaaS vendor). You are selling <i>outcomes</i> maintained by infrastructure you built and continue to run.</p>
 <p>Every workflow you will ever build — regardless of industry, client size, or complexity — follows the same three-layer skeleton:</p>
 <ol>
-  <li><b>Trigger</b> — something happens that starts the workflow</li>
-  <li><b>AI Logic</b> — a model reads context and decides what to do</li>
-  <li><b>Action</b> — the system does something in the world</li>
+<li><b>Trigger</b> — something happens that starts the workflow</li>
+<li><b>AI Logic</b> — a model reads context and decides what to do</li>
+<li><b>Action</b> — the system does something in the world</li>
 </ol>
 <p>That is the entire model. Everything else is detail inside one of those three layers.</p>
 <div class="box analogy"><b>Analogy: a thermostat, upgraded</b>
@@ -20,15 +20,14 @@
 <h2>A worked example end-to-end</h2>
 <p>A med spa runs a Facebook ad. Someone submits a lead form at 11:47pm on a Tuesday.</p>
 <ul>
-  <li><b>Trigger:</b> Facebook webhook fires → n8n receives a JSON payload with name, email, phone, and service interest.</li>
-  <li><b>AI Logic:</b> An AI Agent node sends the lead data to Claude or GPT with a prompt: "Classify this lead's interest level and generate a personalized SMS response offering to book a consultation." The model returns a classification (High / Medium / Low) and a text message draft.</li>
-  <li><b>Action:</b> n8n routes by classification. High intent → Twilio sends the SMS within 90 seconds. Medium → SMS at 9am next morning. Low → tagged in GHL CRM for a nurture sequence.</li>
+<li><b>Trigger:</b> Facebook webhook fires → n8n receives a JSON payload with name, email, phone, and service interest.</li>
+<li><b>AI Logic:</b> An AI Agent node sends the lead data to Claude or GPT with a prompt: "Classify this lead's interest level and generate a personalized SMS response offering to book a consultation." The model returns a classification (High / Medium / Low) and a text message draft.</li>
+<li><b>Action:</b> n8n routes by classification. High intent → Twilio sends the SMS within 90 seconds. Medium → SMS at 9am next morning. Low → tagged in GHL CRM for a nurture sequence.</li>
 </ul>
 <p>The business owner woke up to three booked consultations they did not have to touch.</p>
 <div class="box trap"><b>Trap: confusing "AI Logic" with a chatbot</b>
 <p>A chatbot is a single-turn interface: human types → AI responds → done. The AI Logic layer in an agency workflow is a <i>decision-making node inside a larger pipeline</i>. It never talks directly to a human. It reads structured inputs (form fields, CRM data, prior messages), makes a classification or generates a draft, and passes that output to the next node.</p></div>
-<div class="box p4"><b>Connection → Your AN 306 Coursework</b>
-<p>The three-layer model is exactly what your class projects implemented — without the infrastructure wrapper. Your Valvoline regression model was AI Logic (predict which app feature to recommend). The Presentation 4 NLP classifier was AI Logic (classify job posting by role type). What was missing was the Trigger and the Action. This chapter adds those two outer layers and turns analytics work into deployable systems. See <a href="#m10-9">Module 10.9</a> for the full mapping.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>A client's website contact form sends an email to their inbox. Where is the AI Logic layer in this current setup?</summary><p>There is none — this is a Trigger (form submit) → Action (email sent) with a hardcoded rule in the middle. Zero intelligence. The agency opportunity is to insert AI Logic between trigger and action: classify the inquiry, generate a personalized reply, route by urgency.</p></details>
 <details><summary>What is the key business difference between being an AI agency and being a SaaS company?</summary><p>A SaaS company sells access to a platform — the client configures and maintains their own workflows. An agency owns and operates the infrastructure. The client pays for outcomes (booked appointments, recovered no-shows), not for a login. This means higher margins at scale (you amortize infra cost across clients) and stickier relationships.</p></details>

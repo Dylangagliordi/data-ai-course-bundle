@@ -1,4 +1,4 @@
-<article class="module" id="m7-4" data-ch="7" data-t="K-means on text">
+<article class="module" data-ch="7" data-t="K-means on text" id="m7-4">
 <p class="crumb">Chapter 7 · Text into numbers</p>
 <h1>K-means on text, and why the silhouette is so low</h1>
 <p class="needs">Needs: Chapter 4, <a href="#m7-2">7.2</a></p>
@@ -12,7 +12,7 @@ for c in range(km.n_clusters):
     print(c, (sub.cluster == c).sum(), ', '.join(terms[order[c, :12]]))</code></pre>
 <p>A centroid here is an "average posting": its highest-weight terms are the words that best characterize that cluster. Those lists are how you name clusters ("Cluster 2: Cloud data engineering: aws, spark, pipelines, databricks, airflow").</p>
 <h2>Why text silhouettes are tiny</h2>
-<p>Your professor says the full corpus scores about 0.015 at k = 6, and you must explain what that means. Here's the mechanism:</p>
+<p>On a full job-postings corpus, expect scores of about 0.015 at k = 6, and you must explain what that means. Here's the mechanism:</p>
 <ol>
 <li>Each TF-IDF row has length 1 and lives in thousands of dimensions.</li>
 <li>Any two postings share only a handful of distinctive terms, so most pairs have low cosine similarity.</li>
@@ -20,7 +20,7 @@ for c in range(km.n_clusters):
 <li>So a point's average distance to its own cluster (a) and to the nearest other cluster (b) are both close to 1.41. Silhouette = (b − a) / max(a, b) ends up close to 0.</li>
 </ol>
 <p>This is sometimes called the <b>curse of dimensionality</b>: in very high dimensions, distances bunch together.</p>
-<div class="box p4"><b>Presentation 4 · a sentence you can adapt</b><p>"Silhouette scores were low (0.01 to 0.03), which is typical for sparse, high-dimensional text: almost every pair of postings looks about equally different, so clusters overlap and separation is weak. We therefore chose k by combining the elbow, the silhouette trend and whether each cluster's top terms describe a distinct, recognizable job type."</p></div>
+
 <h2>Things that legitimately help</h2>
 <ul>
 <li>Stronger <code>min_df</code> / <code>max_df</code> and better custom stopwords (less noise).</li>

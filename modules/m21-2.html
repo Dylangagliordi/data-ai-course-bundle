@@ -1,11 +1,8 @@
-<article class="module" id="m21-2" data-ch="21" data-t="Project 1 — Pipeline Pressure Anomaly Detection">
+<article class="module" data-ch="21" data-t="Project 1 — Pipeline Pressure Anomaly Detection" id="m21-2">
 <p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>Project 1 — Pipeline Pressure Anomaly Detection</h1>
 <p class="needs">Needs: <a href="#m11-3">Detecting &amp; Handling Outliers</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Frame an anomaly-detection project from a business question</li><li>Choose a method and an evaluation</li></ul></div>
-<div class="box src"><b>Southern Star angle</b>
-<strong>Business Question:</strong> "Our SCADA system generates thousands of pressure readings per day. We're drowning in alerts. How do we identify which readings represent genuine anomalies worth investigating vs. normal operational variance?" <br/>
-<strong>Skills used:</strong> EDA, visualization, statistics, clustering (K-Means / DBSCAN), time series decomposition
-</div>
+
 <h3>Step 1 — Dataset Setup</h3>
 <pre><code>import pandas as pd
 import numpy as np

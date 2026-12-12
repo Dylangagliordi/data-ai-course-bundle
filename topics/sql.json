@@ -1,21 +1,32 @@
 {
  "id": "sql",
  "title": "SQL",
- "accent": "#2ecc9a",
+ "part": "B",
+ "aliases": [
+  "sql",
+  "database",
+  "databases",
+  "query",
+  "queries",
+  "postgres",
+  "sqlite",
+  "join",
+  "joins"
+ ],
  "tagline": "Ask a database a question and get a trustworthy answer.",
- "intro": "SQL is how most business data is stored and queried. You need the idea of a table, then four verbs: SELECT, JOIN, GROUP BY and filtering, and then the habit of checking your row counts.",
+ "intro": "Most business data lives in databases, and SQL is how you ask them questions. Every query here runs for real in the built-in playground.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Write SELECT, WHERE and GROUP BY queries."
+   "title": "Just enough to use it",
+   "blurb": "SELECT, WHERE, ORDER BY and GROUP BY."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Join tables safely and answer a business question end to end."
+   "blurb": "JOINs, a full business question, subqueries and CTEs."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Add spreadsheet-style lookups and pivot-style thinking so you move between tools."
+   "blurb": "Window functions and query design you can defend."
   }
  },
  "foundations": [
@@ -23,7 +34,7 @@
    "id": "table",
    "title": "Data as a table",
    "know": "You know rows, columns and keys.",
-   "why": "Tables are the thing SQL queries.",
+   "why": "Tables are what SQL queries.",
    "levels": {
     "basics": [
      "m1-1"
@@ -34,13 +45,25 @@
   },
   {
    "id": "core",
-   "title": "SELECT, GROUP BY, HAVING",
-   "know": "You can filter and summarise one table.",
-   "why": "These are the daily verbs.",
+   "title": "SELECT and filtering",
+   "know": "You can pick columns and filter rows.",
+   "why": "The daily verbs.",
    "levels": {
     "basics": [
      "m17-1",
-     "m17-2",
+     "m17-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "group",
+   "title": "GROUP BY and HAVING",
+   "know": "You can total by group and filter groups.",
+   "why": "Every summary is a GROUP BY.",
+   "levels": {
+    "basics": [
      "m17-4"
     ],
     "working": [],
@@ -50,8 +73,8 @@
   {
    "id": "join",
    "title": "JOINs",
-   "know": "You can combine two tables and spot a row-count explosion.",
-   "why": "Most real questions need more than one table.",
+   "know": "You can combine tables and spot a row-count explosion.",
+   "why": "Real questions need several tables.",
    "levels": {
     "basics": [
      "m17-3"
@@ -64,48 +87,159 @@
    "id": "biz",
    "title": "A full business question",
    "know": "You can go from a vague question to a checked query.",
-   "why": "This is the real job.",
+   "why": "This is the actual job.",
    "levels": {
-    "basics": [
+    "basics": [],
+    "working": [
      "m17-5"
     ],
-    "working": [],
     "deep": []
    }
   },
   {
-   "id": "sheet",
-   "title": "Spreadsheet equivalents",
-   "know": "You can do lookups and conditional sums in Excel.",
-   "why": "Most people meet data in a spreadsheet first.",
+   "id": "nest",
+   "title": "Subqueries and CTEs",
+   "know": "You can build a two-step answer.",
+   "why": "Many questions need a summary of a summary.",
    "levels": {
     "basics": [],
     "working": [
-     "m17-6",
-     "m17-7",
-     "m17-9"
+     "m28-1"
     ],
+    "deep": []
+   }
+  },
+  {
+   "id": "win",
+   "title": "Window functions",
+   "know": "You can rank, run totals and compare with last month.",
+   "why": "The step from beginner to confident.",
+   "levels": {
+    "basics": [],
+    "working": [],
     "deep": [
-     "m17-8"
+     "m28-2"
+    ]
+   }
+  },
+  {
+   "id": "design",
+   "title": "Query design and reading",
+   "know": "You can explain run order and debug someone else's query.",
+   "why": "Wrong answers usually come from queries that run fine.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m28-3"
+    ]
+   }
+  },
+  {
+   "id": "model",
+   "title": "How data is modelled",
+   "know": "You know primary and foreign keys and star schemas.",
+   "why": "It tells you which joins are safe.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m30-1",
+     "m30-2"
     ]
    }
   }
+ ],
+ "practical": {
+  "for": "Getting exact, repeatable answers from data that lives in a database, at any size.",
+  "use_when": [
+   "The data is in a database or warehouse.",
+   "The question will be asked again (save the query).",
+   "Tables must be joined on keys."
+  ],
+  "avoid_when": [
+   "You have one small file and need a chart in five minutes (use a spreadsheet).",
+   "You need statistics or machine learning beyond grouping (use Python on the query result)."
+  ],
+  "real_work": "A manager asks why March revenue dropped. You join orders to customers and products, group by month and segment, rank products by change with a window function, and reconcile the total with the finance report before sending anything.",
+  "choose_over": [
+   {
+    "vs": "Excel",
+    "pick": "SQL when data is large, lives in a database, or the question repeats."
+   },
+   {
+    "vs": "pandas",
+    "pick": "SQL to filter and aggregate where the data lives; pandas for modelling and complex reshaping after."
+   }
+  ],
+  "first_task": {
+   "text": "Run your first SELECT on the shop's orders.",
+   "module": "m17-2"
+  }
+ },
+ "history": {
+  "problem": "In the 1960s, programs found data by following pointers through files; changing the storage broke the programs. Codd wanted to ask for what you want, not how to find it.",
+  "timeline": [
+   {
+    "y": "1970",
+    "t": "Edgar Codd publishes the relational model at IBM."
+   },
+   {
+    "y": "1974",
+    "t": "Chamberlin and Boyce design SEQUEL, later renamed SQL."
+   },
+   {
+    "y": "1979",
+    "t": "Oracle ships the first commercial SQL database."
+   },
+   {
+    "y": "1986",
+    "t": "SQL becomes an ANSI standard."
+   },
+   {
+    "y": "2000",
+    "t": "SQLite is released; today it is in most phones and browsers."
+   },
+   {
+    "y": "2003",
+    "t": "Window functions are standardised."
+   },
+   {
+    "y": "2010s",
+    "t": "Cloud warehouses such as BigQuery and Snowflake run SQL over billions of rows."
+   }
+  ],
+  "today": "SQL describes what you want and the database works out how, which is why a 1970s idea still runs modern warehouses and why the same query works from a phone database to a cloud cluster."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "data-modelling",
+  "bi",
+  "python-pandas"
+ ],
+ "related": [
+  "excel",
+  "careers"
  ],
  "resources": [
   {
    "title": "PostgreSQL tutorial (official)",
    "url": "https://www.postgresql.org/docs/current/tutorial.html",
-   "note": "A full free SQL tutorial"
+   "note": "A complete free SQL tutorial"
   },
   {
-   "title": "SQLite tutorial site",
-   "url": "https://www.sqlitetutorial.net/",
-   "note": "Runs on your own machine with nothing to install"
+   "title": "SQLite SQL language reference",
+   "url": "https://www.sqlite.org/lang.html",
+   "note": "The dialect used in this course's playground"
+  },
+  {
+   "title": "SQLBolt",
+   "url": "https://sqlbolt.com/",
+   "note": "Short interactive lessons",
+   "checked": "2026-12-11"
   }
  ],
- "related": [
-  "excel",
-  "data-start",
-  "bi"
- ]
+ "accent": "#111110"
 }

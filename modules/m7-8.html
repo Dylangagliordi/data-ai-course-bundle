@@ -84,10 +84,10 @@ print(lemmatize_text(text))
 <tr><td>Accuracy</td><td>Crude; misses irregular forms ("ran"≠"run")</td><td>Handles irregular forms correctly</td></tr>
 <tr><td>POS needed?</td><td>No</td><td>Yes for best results</td></tr>
 <tr><td>Use when</td><td>Speed matters, interpretability less critical; large-scale IR</td><td>Interpretability matters; NLP pipelines needing valid vocabulary</td></tr>
-<tr><td>AN306 default</td><td>OK for quick analysis</td><td>Preferred for final pipelines</td></tr>
+<tr><td>Course default</td><td>OK for quick analysis</td><td>Preferred for final pipelines</td></tr>
 </tbody>
 </table></div>
-<div class="box trap"><b>Exam trap</b><p>Stemming and lemmatization are NOT interchangeable. Stemming is a heuristic suffix-stripper; lemmatization is morphological analysis returning valid dictionary words. The key difference: "ran" → Porter stem is "ran" (unchanged), lemmatization is "run." Stemming can produce non-words; lemmatization never does.</p></div>
+<div class="box trap"><b>Common trap</b><p>Stemming and lemmatization are NOT interchangeable. Stemming is a heuristic suffix-stripper; lemmatization is morphological analysis returning valid dictionary words. The key difference: "ran" → Porter stem is "ran" (unchanged), lemmatization is "run." Stemming can produce non-words; lemmatization never does.</p></div>
 <div class="box p4"><b>Connection → <a href="#m7-2">TF-IDF</a></b><p>Both merge word forms so TF-IDF counts "run", "runs" and "running" as one term.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>What is the difference between stemming and lemmatisation?</summary><p>Stemming chops suffixes by rule and can produce non-words ("studi"). Lemmatisation uses vocabulary and part of speech to return a real base form ("better" → "good").</p></details><details><summary>When do you prefer a stemmer?</summary><p>Large-scale search or clustering where speed matters and readable output does not. Prefer lemmas when topics or terms will be shown to people.</p></details></div>
 </article>

@@ -1,4 +1,4 @@
-<article class="module" id="m1-5" data-ch="1" data-t="Scaling features">
+<article class="module" data-ch="1" data-t="Scaling features" id="m1-5">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Scaling: why units can wreck a distance</h1>
 <p class="needs">Needs: <a href="#m1-2">1.2</a>, <a href="#m1-4">1.4</a></p>
@@ -26,7 +26,7 @@
 <h3>Min-max normalization</h3>
 <div class="math">x_scaled = (x − min) / (max − min)        → every value lands between 0 and 1</div>
 <p>Simple, but one extreme outlier squeezes everyone else into a tiny range. Standardization is the usual default for k-means and hierarchical clustering.</p>
-<div class="box trap"><b>Trap in a professor's reading</b><p>The Built In feature-engineering article (Sep 3) says standardization divides by the <em>variance</em>. It's the <b>standard deviation</b>. Dividing by variance would give the wrong units. The formula above is the correct one.</p></div>
+<div class="box trap"><b>Trap in a popular article</b><p>The Built In feature-engineering article says standardization divides by the <em>variance</em>. It's the <b>standard deviation</b>. Dividing by variance would give the wrong units. The formula above is the correct one.</p></div>
 <h2>When to scale</h2>
 <ul>
 <li><b>Always</b> for distance-based methods with numeric columns in different units: k-means, hierarchical, DBSCAN, k-nearest-neighbors. The Built In article says the same: k-means requires scaled features.</li>
@@ -35,7 +35,7 @@
 <li><b>Careful with latitude/longitude</b>: they're already in the same units, and for DBSCAN on a map you use a special distance (haversine) instead (Module 6.1).</li>
 </ul>
 <div class="box analogy"><b>Go deeper: why this formula works, and what else is on the menu</b><p>Three follow-up modules open this one up. <a href="#m1-5f">1.5f</a> takes z = (x − mean) / SD apart into its two jobs and shows which model families care about units. <a href="#m1-5g">1.5g</a> works min-max, robust, log, Box-Cox, quantile and L2 by hand and says when to pick each. <a href="#m1-5h">1.5h</a> shows how to apply them without leaking test data.</p></div>
-<div class="box p4"><b>Presentation 4 · "normalized measure"</b><p>The same instinct powers your required normalized measure: raw posting counts favor big states, so you divide by population (jobs per million residents) or adjust salary by cost of living. Scaling features and normalizing a metric are cousins: both stop a big-unit number from dominating a comparison.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>A salary of $120K when the mean is $90K and SD is $15K. z-score?</summary><p>(120 − 90) / 15 = 2.0. Two SDs above average.</p></details>
 <details><summary>You cluster postings on salary_max and number of skills listed without scaling. What happens?</summary><p>The clusters will basically be salary bands. Skill count, measured in single digits, will have almost no effect on distance.</p></details>

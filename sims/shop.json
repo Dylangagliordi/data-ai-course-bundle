@@ -1,0 +1,11 @@
+{
+ "about": "The course's sample shop. Small on purpose so every answer can be checked by hand.",
+ "orders": {"cols": ["order_id","order_date","customer_id","region","product","units","price","revenue"],
+  "rows": [[1001,"2026-01-05",1,"North","Pen",10,2.5,25],[1002,"2026-01-07",2,"South","Pen",4,2.5,10],[1003,"2026-01-12",1,"North","Notebook",3,6,18],[1004,"2026-02-02",3,"East","Notebook",5,6,30],[1005,"2026-02-09",2,"South","Bag",1,30,30],[1006,"2026-02-15",4,"North","Bag",2,30,60],[1007,"2026-03-01",3,"East","Pen",20,2.5,50],[1008,"2026-03-04",5,"South","Notebook",6,6,36]]},
+ "customers": {"cols": ["customer_id","name","region","signup_date"],
+  "rows": [[1,"Ana","North","2025-11-02"],[2,"Ben","South","2025-12-15"],[3,"Chen","East","2026-01-20"],[4,"Dee","North","2026-02-01"],[5,"Eli","South","2026-02-20"],[6,"Fay","West","2026-03-01"]]},
+ "products": {"cols": ["product","category","price","unit_cost"],
+  "rows": [["Pen","Stationery",2.5,1.0],["Notebook","Stationery",6.0,2.5],["Bag","Accessories",30.0,12.0],["Mug","Kitchen",8.0,3.0]]},
+ "sheet_cols": ["order_id","order_date","region","product","units","price","revenue"],
+ "sheet_heads": ["Order","Date","Region","Product","Units","Price","Revenue"]
+}

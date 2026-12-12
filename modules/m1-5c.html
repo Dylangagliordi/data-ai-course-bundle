@@ -1,4 +1,4 @@
-<article class="module" id="m1-5c" data-ch="1" data-t="Comparison tests: when and why">
+<article class="module" data-ch="1" data-t="Comparison tests: when and why" id="m1-5c">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Comparison tests: choosing and using every major test</h1>
 <p class="needs">Needs: <a href="#m1-5a">1.5a</a>, <a href="#m1-5b">1.5b</a></p>
@@ -106,7 +106,7 @@ Python: from scipy.stats import chi2_contingency
 Effect size: Cramér's V = sqrt(chi2 / (n * (min(rows,cols) - 1)))
              V = 0.1 small, 0.3 medium, 0.5 large</div>
 <h3>Fisher's exact test</h3>
-<div class="math">Use when: 2x2 table, any expected cell count < 5, or small n.
+<div class="math">Use when: 2x2 table, any expected cell count &lt; 5, or small n.
 Python: stats.fisher_exact([[a, b], [c, d]])
         Returns: odds ratio + p-value</div>
 <h3>McNemar's test</h3>
@@ -114,7 +114,7 @@ Python: stats.fisher_exact([[a, b], [c, d]])
 Example: Did the same group of employers change their remote policy before vs. after a policy event?
 Python: from statsmodels.stats.contingency_tables import mcnemar
         mcnemar(table, exact=True)</div>
-<div class="box p4"><b>Connection → your Presentation 4 analysis</b><p>The most natural comparison tests for your job-postings dataset: Mann-Whitney U (is remote salary different from in-person? — salary is right-skewed), Kruskal-Wallis (do salary distributions differ across industries?), and chi-square (is remote status associated with industry sector?). With n = 2,905, the CLT means parametric tests would work too — but non-parametric is the technically correct choice for right-skewed salary data.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>You want to test whether salaries differ across 5 industries. Why not run 10 pairwise t-tests?</summary><p>Family-wise error rate. With 10 tests at α = 0.05, you expect 10 × 0.05 = 0.5 false positives on average — and P(at least one false positive) ≈ 40%. Use Kruskal-Wallis (since salary is skewed), and if significant, follow up with Dunn's post-hoc test with Bonferroni correction to find which specific pairs differ.</p></details>
 <details><summary>A 2x2 contingency table has expected cell counts of 2, 3, 15, and 20. Which test: chi-square or Fisher's exact?</summary><p>Fisher's exact — two of the expected cell counts are below 5. Chi-square's approximation breaks down with small expected counts, producing unreliable p-values. Fisher's exact computes the exact probability and has no minimum cell-count requirement.</p></details>

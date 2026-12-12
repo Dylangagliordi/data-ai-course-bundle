@@ -46,7 +46,7 @@ profile</code></pre>
 
   The pattern <code>new_col_name = ('source_col', 'function')</code> inside <code>.agg()</code> is called <em>named aggregation</em>. It creates <code>new_col_name</code> in the result directly, avoiding the need to rename columns afterward. The <code>.reset_index()</code> at the end demotes the groupby key from the index back to a regular column.
 </div>
-<h3>Cluster Profiling Pattern (Used in P2, P3, P4)</h3>
+<h3>Cluster Profiling Pattern </h3>
 <p>After running K-Means and storing labels in <code>df['cluster']</code>, profile each cluster with <code>groupby</code>:</p>
 <pre><code># Full cluster profile
 profile = df.groupby('cluster').agg(

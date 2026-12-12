@@ -1,10 +1,10 @@
-<article class="module" id="m7-13" data-ch="7" data-t="NLP on Job Postings">
+<article class="module" data-ch="7" data-t="NLP on Job Postings" id="m7-13">
 <p class="crumb">Chapter 7 · Text into numbers</p><h1>NLP on Job Postings</h1>
 <p class="needs">Needs: <a href="#m8-1">The full pipeline</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Run the full pipeline on job postings</li><li>Interpret top terms critically</li></ul></div>
 <p>This lab applies the full NLP pipeline to a dataset of data/analytics job postings. We clean text, extract skills, compute TF-IDF, find similar postings, perform sentiment analysis on descriptions, and run LDA topic modeling to discover job categories.</p>
 <div class="box analogy">
-<b>Relevance to Presentation 4:</b> The AN306 P4 group project uses a 2026 US data/analytics/AI job postings dataset. This lab mirrors exactly what P4 requires — text preprocessing, TF-IDF vectorization, clustering job postings by skills, and NLP-based feature extraction.
+<b>Why this dataset: job postings are a realistic, messy text dataset. This lab covers — text preprocessing, TF-IDF vectorization, clustering job postings by skills, and NLP-based feature extraction.
 </div>
 <h3>Setup — Install and Import</h3>
 <pre><code># Install in Colab (quiet = suppress output)
@@ -257,11 +257,10 @@ print("         Topic 2 (nlp, language, model) → 'AI/NLP Research'")</code></p
 <li>✓ All three visualizations: similarity heatmap, sentiment scores, topic distributions</li>
 </ul>
 </div>
-
 <p>
 Chapter 21 of 16
 Next: Advanced NLP Lab →
 </p>
-<div class="box p4"><b>Connection → <a href="#m8-1">The full pipeline</a></b><p>The Presentation 4 capstone is this lab with clustering added.</p></div>
+
 <div class="check"><b>Check yourself</b><details><summary>What do you inspect first after vectorising postings?</summary><p>Vocabulary size, the most frequent terms, sparsity, and whether boilerplate dominates.</p></details><details><summary>The top TF-IDF term in every cluster is "experience". What does that tell you?</summary><p>It is a generic term that does not separate clusters. Add it to a custom stopword list or lower max_df.</p></details></div>
 </article>

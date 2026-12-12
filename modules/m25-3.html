@@ -1,0 +1,52 @@
+<article class="module" id="m25-3" data-ch="25" data-t="Dictionaries and rows of data">
+<p class="crumb">Chapter 25 · Python from zero</p><h1>Dictionaries and rows of data</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Look values up by name with a dictionary.</li><li>Represent a table as a list of dictionaries, one per row.</li><li>Loop over rows to filter and total, and see why pandas exists.</li></ul></div>
+<p class="needs">Needs: <a href="#m25-2">Lists, loops and decisions</a>.</p>
+<h2>The plain idea</h2>
+<p>A list finds things by position: item 0, item 1. Often you want to find things by <i>name</i>: the price of a Bag, the email of customer 3. A <b>dictionary</b> (<code>dict</code>) stores pairs of <b>key</b> and <b>value</b>, and finds a value from its key instantly.</p>
+<div class="box analogy"><b>Analogy: a price list on a shop wall</b><p>You do not count down the list to the fifth line; you look for the word "Bag" and read across. The product name is the key; the price is the value. That is also exactly what XLOOKUP does in a spreadsheet.</p></div>
+<h2>Making and using a dictionary</h2>
+<pre><code>prices = {"Pen": 2.5, "Notebook": 6.0, "Bag": 30.0}
+print(prices["Bag"])
+prices["Mug"] = 8.0          # add a new key
+prices["Pen"] = 3.0          # change an existing one
+print(len(prices), "Mug" in prices)
+print(prices.get("Hat", "not sold"))</code></pre>
+<pre><code>30.0
+4 True
+not sold</code></pre>
+<p>Curly brackets, a colon between key and value, commas between pairs. Asking for a key that is not there with square brackets, <code>prices["Hat"]</code>, raises <code>KeyError: 'Hat'</code>. <code>.get(key, default)</code> returns the default instead, which is handy when a missing key is normal.</p>
+<h2>A table is a list of rows</h2>
+<p>Put the two ideas together. Each row of a table is a dictionary (column name → value), and the table is a list of those rows. Here are the first four of the shop's eight orders:</p>
+<pre><code>orders = [
+    {"order_id": 1001, "region": "North", "product": "Pen",      "units": 10, "price": 2.5},
+    {"order_id": 1002, "region": "South", "product": "Pen",      "units": 4,  "price": 2.5},
+    {"order_id": 1003, "region": "North", "product": "Notebook", "units": 3,  "price": 6.0},
+    {"order_id": 1004, "region": "East",  "product": "Notebook", "units": 5,  "price": 6.0},
+]
+north_revenue = 0
+for row in orders:
+    if row["region"] == "North":
+        north_revenue = north_revenue + row["units"] * row["price"]
+print(north_revenue)</code></pre>
+<pre><code>43.0</code></pre>
+<p>By hand: the North rows are 1001 (10 × 2.5 = 25) and 1003 (3 × 6 = 18), so 25 + 18 = 43. This is <code>SUMIFS</code> or <code>SELECT SUM(...) WHERE region = 'North'</code>, written out.</p>
+<h2>Counting into a dictionary</h2>
+<p>Dictionaries are also the natural way to build a summary, one key per group:</p>
+<pre><code>units_by_product = {}
+for row in orders:
+    p = row["product"]
+    units_by_product[p] = units_by_product.get(p, 0) + row["units"]
+print(units_by_product)</code></pre>
+<pre><code>{'Pen': 14, 'Notebook': 8}</code></pre>
+<p>The first time a product appears, <code>.get(p, 0)</code> gives 0, so the count starts from zero. Pen: 10 + 4 = 14. Notebook: 3 + 5 = 8. You have just written a GROUP BY.</p>
+<div class="box trap"><b>Trap: this works, and it does not scale</b><p>Lists of dictionaries are perfect for learning and for small jobs, such as reading one API response in an automation (JSON is exactly this shape: see <a href="#m23-2">JSON from scratch</a>). For thousands of rows and many summaries, the loops get long and slow, and one typo in a key name silently skips data. That is the problem pandas solves.</p></div>
+<h2>Try it</h2>
+<div class="sim" data-sim="py" data-tasks="py-dict"></div>
+<div class="box connect"><b>Connection → JSON and APIs</b><p>When n8n or any API hands you data, it arrives as JSON: lists and dictionaries nested inside each other. Reading <code>item["customer"]["email"]</code> is the same skill as reading <code>row["region"]</code> here.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does <code>{"a": 1, "b": 2}.get("c", 0)</code> return, and what would <code>{"a": 1}["c"]</code> do?</summary><p>0, the default. The square-bracket version raises <code>KeyError: 'c'</code>.</p></details>
+<details><summary>Using the four orders above, what is the total of units for the North region?</summary><p>13: 10 (order 1001) + 3 (order 1003).</p></details>
+<details><summary>Why use a dictionary for the price list instead of two lists, one of names and one of prices?</summary><p>A dictionary finds a price by name directly. With two lists you must search for the name's position first, and the lists can fall out of step.</p></details>
+</div>
+</article>

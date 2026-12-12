@@ -1,11 +1,8 @@
-<article class="module" id="m21-3" data-ch="21" data-t="Project 2 — Maintenance Cost Regression + SQL Analysis">
+<article class="module" data-ch="21" data-t="Project 2 — Maintenance Cost Regression + SQL Analysis" id="m21-3">
 <p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>Project 2 — Maintenance Cost Regression + SQL Analysis</h1>
 <p class="needs">Needs: <a href="#m3-12">Salary Regression Model</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Frame a cost regression with SQL feature extraction</li><li>Explain results to a non-technical audience</li></ul></div>
-<div class="box src"><b>Southern Star angle</b>
-<strong>Business Question:</strong> "What factors predict which pipeline segments will have high unplanned maintenance costs? We want to prioritize preventive maintenance on the segments most likely to fail expensively." <br/>
-<strong>Skills used:</strong> SQL, regression (linear + multiple), feature selection, interpretation, visualization, Excel/Power BI reporting
-</div>
+
 <h3>Step 1 — SQL: Pull and Aggregate the Data</h3>
 <pre><code>-- Pull maintenance costs aggregated by segment, joined with segment attributes
 -- This query produces the dataset you'll use for regression
@@ -162,7 +159,6 @@ plt.tight_layout()
 plt.savefig('regression_diagnostics.png', dpi=150, bbox_inches='tight')
 plt.show()</code></pre>
 <div class="box analogy"><b>Reading the 3 Regression Diagnostic Plots — What "Good" Looks Like</b>
-
 <p>These three plots check whether your regression's assumptions hold. Here's exactly what to look for:</p>
 <div class="tbl"><table>
 <tr><th>Plot</th><th>What to look for (GOOD)</th><th>Warning sign (BAD)</th></tr>

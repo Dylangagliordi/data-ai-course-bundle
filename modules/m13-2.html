@@ -34,7 +34,7 @@
 <li>confidence({diapers} → {beer}) = 0.60 / 0.60 = <strong>1.00</strong></li>
 </ul>
 <p>Perfect confidence! Every time diapers appear, beer appears too in this tiny dataset.</p>
-<div class="box trap"><b>Exam trap</b><p>Confidence is a conditional probability, not joint probability. confidence(A → B) ≠ confidence(B → A). A rule and its reverse can have wildly different confidences. If confidence(A → B) = 0.9, that tells you nothing about confidence(B → A).</p></div>
+<div class="box trap"><b>Common trap</b><p>Confidence is a conditional probability, not joint probability. confidence(A → B) ≠ confidence(B → A). A rule and its reverse can have wildly different confidences. If confidence(A → B) = 0.9, that tells you nothing about confidence(B → A).</p></div>
 <h3>Lift</h3>
 <p>Lift is the most important of the three for <em>actionability</em>. It measures <strong>how much more often A and B co-occur than expected if they were independent</strong>.</p>
 <div class="math">lift(A → B) = confidence(A → B) / support(B) = support(A ∪ B) / (support(A) × support(B))</div>
@@ -65,7 +65,7 @@
 </table></div>
 <strong>Key insight:</strong> Confidence = 0.38 looks mediocre until you realize the baseline is only 0.25. Lift = 1.52 reveals the genuine association. The non-dairy creamer row (lift = 0.40) also reveals a negative association — people buying creamer are <em>less</em> likely to also buy milk, which you'd never see from confidence alone.
 </div>
-<div class="box trap"><b>Exam trap</b><p>Lift is symmetric: lift(A → B) = lift(B → A). Support is also symmetric. Confidence is NOT symmetric. This asymmetry is why you should always examine both directions of a rule.</p></div>
+<div class="box trap"><b>Common trap</b><p>Lift is symmetric: lift(A → B) = lift(B → A). Support is also symmetric. Confidence is NOT symmetric. This asymmetry is why you should always examine both directions of a rule.</p></div>
 <h3>Putting It Together</h3>
 <div class="tbl"><table>
 <thead><tr><th>Metric</th><th>Measures</th><th>Range</th><th>Threshold</th></tr></thead>

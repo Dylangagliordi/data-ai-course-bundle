@@ -1,62 +1,43 @@
 {
  "id": "bi",
- "title": "Spreadsheets and BI dashboards",
- "accent": "#5fd36b",
- "tagline": "Excel formulas, pivots, Power BI and Tableau.",
- "intro": "Business teams live in spreadsheets and dashboards. Start with lookups and pivots, then dashboards.",
+ "title": "BI dashboards: Power BI and Tableau",
+ "part": "B",
+ "aliases": [
+  "bi",
+  "power bi",
+  "powerbi",
+  "tableau",
+  "dashboard",
+  "dashboards",
+  "dax",
+  "business intelligence"
+ ],
+ "tagline": "Build a dashboard people trust and actually use.",
+ "intro": "From a clean table to a modelled, refreshing dashboard: import, model, DAX measures, visuals, slicers, and Tableau.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Pivots and lookups."
+   "title": "Just enough to use it",
+   "blurb": "Clean data and choose visuals."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Build a clean chart and a Power BI model."
+   "blurb": "Model, measures and a first dashboard."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Add DAX measures and Tableau, and chart design rules."
+   "blurb": "Star schemas, DAX and Tableau."
   }
  },
  "foundations": [
   {
    "id": "table",
-   "title": "Data as a table",
-   "know": "You know rows and columns.",
-   "why": "Pivots need this.",
+   "title": "Tidy data",
+   "know": "You keep one row per record.",
+   "why": "Dashboards break on messy layouts.",
    "levels": {
     "basics": [
-     "m1-1"
-    ],
-    "working": [],
-    "deep": []
-   }
-  },
-  {
-   "id": "xl",
-   "title": "Lookups and conditional sums",
-   "know": "You can use XLOOKUP and SUMIFS.",
-   "why": "Core spreadsheet skills.",
-   "levels": {
-    "basics": [
-     "m24-8",
-     "m17-6",
-     "m17-7"
-    ],
-    "working": [
-     "m17-8"
-    ],
-    "deep": []
-   }
-  },
-  {
-   "id": "pv",
-   "title": "PivotTables",
-   "know": "You can summarise by group.",
-   "why": "The fastest summary tool.",
-   "levels": {
-    "basics": [
-     "m17-9"
+     "m1-1",
+     "m24-3"
     ],
     "working": [],
     "deep": []
@@ -64,15 +45,15 @@
   },
   {
    "id": "viz",
-   "title": "Chart choice and design",
-   "know": "You pick the right chart.",
-   "why": "Bad charts mislead.",
+   "title": "Chart choice",
+   "know": "You can choose and design honest visuals.",
+   "why": "A dashboard is a set of charts.",
    "levels": {
     "basics": [
-     "m2-9"
+     "m27-1"
     ],
     "working": [
-     "m17-10",
+     "m2-9",
      "m2-10"
     ],
     "deep": []
@@ -80,32 +61,132 @@
   },
   {
    "id": "pbi",
-   "title": "Power BI and Tableau",
-   "know": "You can import data and add a visual.",
-   "why": "The dashboard layer.",
+   "title": "Power BI: import and model",
+   "know": "You can load data and relate tables.",
+   "why": "The model decides what filters work.",
    "levels": {
     "basics": [],
     "working": [
      "m17-11",
-     "m17-12",
+     "m17-12"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "dax",
+   "title": "DAX measures",
+   "know": "You can write SUM, CALCULATE-style measures.",
+   "why": "Measures are the dashboard's numbers.",
+   "levels": {
+    "basics": [],
+    "working": [
      "m17-13"
     ],
+    "deep": []
+   }
+  },
+  {
+   "id": "star",
+   "title": "Star schemas",
+   "know": "You can design a fact table with dimensions.",
+   "why": "The shape every BI tool expects.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m30-2"
+    ]
+   }
+  },
+  {
+   "id": "tab",
+   "title": "Tableau",
+   "know": "You know Tableau's core ideas.",
+   "why": "Many teams use it.",
+   "levels": {
+    "basics": [],
+    "working": [],
     "deep": [
      "m17-14"
     ]
    }
   }
  ],
- "resources": [
-  {
-   "title": "Power BI documentation",
-   "url": "https://learn.microsoft.com/en-us/power-bi/",
-   "note": "Official docs and learning paths"
+ "practical": {
+  "for": "Giving many people the same up-to-date numbers, with filters, without emailing spreadsheets.",
+  "use_when": [
+   "The same metrics are checked weekly or daily by several people.",
+   "Data refreshes from a source on a schedule."
+  ],
+  "avoid_when": [
+   "One-off analysis (use a spreadsheet or notebook).",
+   "Nobody has agreed what the metrics mean yet."
+  ],
+  "real_work": "Agree on five metrics with the sales lead, model orders as a fact table with date, product and customer dimensions, write measures, build one page that answers 'are we on track and why not', and schedule a daily refresh.",
+  "choose_over": [
+   {
+    "vs": "Excel",
+    "pick": "BI for shared, refreshing, filterable views; Excel for analysis."
+   },
+   {
+    "vs": "Tableau vs Power BI",
+    "pick": "Power BI is common in Microsoft organisations; Tableau is strong for visual exploration. The concepts transfer."
+   }
+  ],
+  "first_task": {
+   "text": "Import data and build a model.",
+   "module": "m17-11"
   }
+ },
+ "history": {
+  "problem": "Executives waited weeks for IT to produce reports; analysts emailed conflicting spreadsheets.",
+  "timeline": [
+   {
+    "y": "1958",
+    "t": "Hans Peter Luhn describes a 'business intelligence system'."
+   },
+   {
+    "y": "1990s",
+    "t": "Data warehouses and OLAP cubes power enterprise reporting."
+   },
+   {
+    "y": "2003",
+    "t": "Tableau launches from Stanford research."
+   },
+   {
+    "y": "2010",
+    "t": "Power Pivot brings in-memory models to Excel."
+   },
+   {
+    "y": "2015",
+    "t": "Power BI launches as a standalone service."
+   }
+  ],
+  "today": "Self-service BI moved report building from IT to analysts; the hard part shifted from building charts to agreeing on definitions."
+ },
+ "stands_on": [
+  "excel",
+  "charts"
+ ],
+ "leads_to": [
+  "data-modelling"
  ],
  "related": [
-  "excel",
-  "sql",
-  "data-start"
- ]
+  "sql"
+ ],
+ "resources": [
+  {
+   "title": "Power BI documentation (Microsoft Learn)",
+   "url": "https://learn.microsoft.com/en-us/power-bi/",
+   "note": "Official guides and training paths",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Tableau free training videos",
+   "url": "https://www.tableau.com/learn/training",
+   "note": "Official tutorials"
+  }
+ ],
+ "accent": "#111110"
 }

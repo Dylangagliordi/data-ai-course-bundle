@@ -1,0 +1,63 @@
+<article class="module" id="m28-2" data-ch="17" data-t="Window functions: rank, running totals and change">
+<p class="crumb">Chapter 17 · SQL from zero to confident</p><h1>Window functions: rank, running totals and change</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain how a window function differs from GROUP BY.</li><li>Use <code>RANK</code>, <code>ROW_NUMBER</code>, running <code>SUM</code>, share of total and <code>LAG</code>.</li><li>Answer "top one per group" and "change since last month" questions.</li></ul></div>
+<p class="needs">Needs: <a href="#m17-4">GROUP BY and HAVING</a> and <a href="#m28-1">Subqueries and CTEs</a>.</p>
+<h2>The plain idea</h2>
+<p><code>GROUP BY</code> squashes rows: eight orders become three region totals. Often you want to keep every row <i>and</i> see something about its group next to it: its rank in the region, the region's total, the running total so far, last month's value. A <b>window function</b> does exactly that. It looks through a "window" of related rows and writes the answer on each row, without removing any.</p>
+<div class="box analogy"><b>Analogy: a race results board</b><p>GROUP BY would print one line per team: "North: 103". A window function keeps every runner's line and adds columns: place within the team, team total, gap to the runner ahead.</p></div>
+<h2>The shape of every window function</h2>
+<pre><code>function() OVER (PARTITION BY group_column ORDER BY sort_column)</code></pre>
+<p><code>PARTITION BY</code> says which rows belong together (leave it out for the whole table). <code>ORDER BY</code> inside the brackets says the order within each group, which matters for ranks, running totals and "previous row".</p>
+<h2>Ranking</h2>
+<pre><code>SELECT region, order_id, revenue,
+       RANK() OVER (PARTITION BY region ORDER BY revenue DESC) AS rnk,
+       ROW_NUMBER() OVER (ORDER BY revenue DESC) AS overall
+FROM orders
+ORDER BY region, rnk;</code></pre>
+<div class="tbl"><table><tr><th>region</th><th>order_id</th><th class="n">revenue</th><th class="n">rnk</th><th class="n">overall</th></tr><tr><td>East</td><td>1007</td><td class="n">50</td><td class="n">1</td><td class="n">2</td></tr><tr><td>East</td><td>1004</td><td class="n">30</td><td class="n">2</td><td class="n">4</td></tr><tr><td>North</td><td>1006</td><td class="n">60</td><td class="n">1</td><td class="n">1</td></tr><tr><td>North</td><td>1001</td><td class="n">25</td><td class="n">2</td><td class="n">6</td></tr><tr><td>North</td><td>1003</td><td class="n">18</td><td class="n">3</td><td class="n">7</td></tr><tr><td>South</td><td>1008</td><td class="n">36</td><td class="n">1</td><td class="n">3</td></tr><tr><td>South</td><td>1005</td><td class="n">30</td><td class="n">2</td><td class="n">5</td></tr><tr><td>South</td><td>1002</td><td class="n">10</td><td class="n">3</td><td class="n">8</td></tr></table></div>
+<p>All eight rows survive. <code>rnk</code> restarts at 1 in each region; <code>overall</code> ranks across the whole table. Two orders have revenue 30 (1004 and 1005). <code>ROW_NUMBER</code> always gives distinct numbers, so it broke the tie (4 and 5) in an order you did not choose; <code>RANK</code> would give both the same rank and skip the next one. If ties matter, decide which you want, or add a second sort column to make the order deliberate.</p>
+<h2>Top one per group</h2>
+<p>A very common request: "the biggest order in each region". Rank inside a CTE, then keep rank 1.</p>
+<pre><code>WITH ranked AS (
+  SELECT region, order_id, revenue,
+         ROW_NUMBER() OVER (PARTITION BY region ORDER BY revenue DESC) AS rn
+  FROM orders
+)
+SELECT region, order_id, revenue
+FROM ranked
+WHERE rn = 1;</code></pre>
+<p>Result: East 1007 (50), North 1006 (60), South 1008 (36). You cannot filter on a window function in the same query's <code>WHERE</code>, because <code>WHERE</code> runs before window functions are calculated. That is why the CTE is needed.</p>
+<h2>Running totals and share of total</h2>
+<pre><code>SELECT order_date, revenue,
+       SUM(revenue) OVER (ORDER BY order_date) AS running_total
+FROM orders
+ORDER BY order_date;</code></pre>
+<p>The running total goes 25, 35, 53, 83, 113, 173, 223, 259: each row adds its revenue to everything before it. The last value equals the grand total, which is a free check.</p>
+<pre><code>SELECT region, order_id, revenue,
+       SUM(revenue) OVER (PARTITION BY region) AS region_total,
+       ROUND(100.0 * revenue / SUM(revenue) OVER (PARTITION BY region), 1) AS pct_of_region
+FROM orders
+ORDER BY region, revenue DESC;</code></pre>
+<p>Order 1006 is 60 of North's 103, so 58.3%. Writing <code>100.0</code> rather than <code>100</code> matters in some databases: dividing two whole numbers can throw away the decimals.</p>
+<h2>Change since last time: LAG</h2>
+<pre><code>WITH monthly AS (
+  SELECT substr(order_date, 1, 7) AS month, SUM(revenue) AS revenue
+  FROM orders
+  GROUP BY month
+)
+SELECT month, revenue,
+       LAG(revenue) OVER (ORDER BY month) AS prev,
+       revenue - LAG(revenue) OVER (ORDER BY month) AS change
+FROM monthly;</code></pre>
+<div class="tbl"><table><tr><th>month</th><th class="n">revenue</th><th class="n">prev</th><th class="n">change</th></tr><tr><td>2026-01</td><td class="n">53</td><td class="n">NULL</td><td class="n">NULL</td></tr><tr><td>2026-02</td><td class="n">120</td><td class="n">53</td><td class="n">67</td></tr><tr><td>2026-03</td><td class="n">86</td><td class="n">120</td><td class="n">-34</td></tr></table></div>
+<p><code>LAG</code> reads the previous row's value; <code>LEAD</code> reads the next. January has no previous month, so it gets NULL, and anything calculated from NULL is NULL. That is correct: there is no change to report, not a change of zero.</p>
+<div class="box trap"><b>Trap: forgetting ORDER BY inside OVER</b><p><code>SUM(revenue) OVER ()</code> with no order gives the grand total on every row, not a running total. <code>LAG(revenue) OVER ()</code> has no defined "previous" row at all. If a window result looks random or constant, check the brackets after <code>OVER</code>.</p></div>
+<h2>Try it</h2>
+<div class="sim" data-sim="sql" data-tasks="sql-rank,sql-running,sql-lag"></div>
+<div class="box connect"><b>Connection → time series and spreadsheets</b><p><code>LAG</code> is how month-over-month growth and the naïve forecast are built in SQL (see <a href="#m12-3">Naïve forecasting</a>). In Excel, a running total is <code>=SUM($G$2:G2)</code> copied down: an absolute start and a relative end, from <a href="#m24-2">relative and absolute references</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the difference between <code>GROUP BY region</code> with <code>SUM</code> and <code>SUM(...) OVER (PARTITION BY region)</code>?</summary><p>GROUP BY returns one row per region. The window version returns every order row, each carrying its region's total.</p></details>
+<details><summary>Two orders tie at revenue 30. What do RANK and ROW_NUMBER give them?</summary><p>RANK gives both the same rank and skips the next number. ROW_NUMBER gives them different numbers, in an order the database chooses unless you add a tie-breaking sort column.</p></details>
+<details><summary>Why can you not write <code>WHERE RANK() OVER (...) = 1</code>?</summary><p>WHERE is applied before window functions are calculated. Compute the rank in a CTE or subquery, then filter it in the outer query.</p></details>
+</div>
+</article>

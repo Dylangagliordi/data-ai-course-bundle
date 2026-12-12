@@ -89,11 +89,11 @@ import spacy
 nlp_trf = spacy.load("en_core_web_trf")  # based on RoBERTa
 
 # Same spaCy API, but backed by a transformer encoder
-doc = nlp_trf("FERC reported that Southern Star's pipeline pressure exceeded safe limits")
+doc = nlp_trf("FERC reported that Meridian Gas's pipeline pressure exceeded safe limits")
 for ent in doc.ents:
     print(f"{ent.text} → {ent.label_}")
 # FERC → ORG
-# Southern Star → ORG
+# Meridian Gas → ORG
 # (much better accuracy than sm model for domain-specific text)</code></pre>
 <div class="box analogy">
 <b>Transfer learning is what makes NLP tractable for data analysts.</b> Pre-trained models have already learned the structure of language from billions of sentences. You only need to teach them your specific task with a few hundred to a few thousand examples. The explosion.ai team's key insight: "Transfer learning has made annotation take hours instead of months." This is why NLP is now accessible to data analysts, not just ML researchers.

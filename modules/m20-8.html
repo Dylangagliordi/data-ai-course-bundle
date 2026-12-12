@@ -1,5 +1,5 @@
 <article class="module" id="m20-8" data-ch="20" data-t="Text Mining: Tokenize → Phrase → Term">
-<p class="crumb">Chapter 20 · AN 300 and JMP companion</p><h1>Text Mining: Tokenize → Phrase → Term</h1>
+<p class="crumb">Chapter 20 · Statistics software companion (JMP)</p><h1>Text Mining: Tokenize → Phrase → Term</h1>
 <p class="needs">Needs: <a href="#m7-11">The Full Text Preprocessing Pipeline</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Follow the tokenise, phrase, term pipeline</li><li>Apply the golden rule about intermediate counts</li></ul></div>
 <p> The 3-Step JMP Pipeline That Transforms Raw Text</p>
@@ -29,7 +29,7 @@
 <h3>Step 3: Terming — Stop Words and Stemming</h3>
 <h3>Stop Words</h3>
 <p>Common, uninformative words that add noise. Examples: "the," "and," "is," "a," "to." Removing them focuses analysis on meaningful content words. JMP has built-in lists; you can also add custom stop words for domain-specific noise (e.g., "flight" in airline reviews).</p>
-<div class="box trap"><b>Exam trap</b><p>To add a custom stop word in JMP Text Explorer: right-click the <strong>term text itself</strong> in the Term column — NOT the row number and NOT the row background. If you right-click the row background, the "Add Stop Word" option will not appear. This JMP quirk is confirmed as a source of student errors.</p></div>
+<div class="box trap"><b>Common trap</b><p>To add a custom stop word in JMP Text Explorer: right-click the <strong>term text itself</strong> in the Term column — NOT the row number and NOT the row background. If you right-click the row background, the "Add Stop Word" option will not appear. This JMP quirk is confirmed as a source of student errors.</p></div>
 <h3>Stemming</h3>
 <p>Reduces words to their root form by removing variable endings, grouping related words as a single term.</p>
 <div class="box analogy">Stemming examples:<br/>

@@ -38,7 +38,7 @@ print(f"Real + 5 noise cols   — R²: {m2.rsquared:.4f}  Adj R²: {m2.rsquared_
 </div>
 <p>Where n = number of observations, k = number of predictors (not counting the intercept).</p>
 <p>The term (n−1)/(n−k−1) is always ≥ 1 and grows with k (more predictors). It inflates the penalty for adding predictors. Only predictors that contribute more than their penalty improve Adjusted R².</p>
-<h3>The Rule (from AN300)</h3>
+<h3>The rule</h3>
 <div class="box trap"><b>When to Use R² vs. Adjusted R²</b><p><strong>Same number of predictors?</strong> → Use R² (they will rank models identically).</p><p><strong>Different number of predictors?</strong> → Use <strong>Adjusted R²</strong>. Using plain R² would unfairly favor the model with more variables, even if the extra variables add noise.</p></div>
 <h3>AIC and BIC — Alternative Comparison Metrics</h3>
 <p>Akaike Information Criterion (AIC) and Bayesian Information Criterion (BIC) are model selection metrics that penalize for complexity more formally than Adjusted R²:</p>

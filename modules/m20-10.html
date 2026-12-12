@@ -1,18 +1,18 @@
 <article class="module" id="m20-10" data-ch="20" data-t="Text Mining: JMP Pitfalls &amp; Confirmed Rules">
-<p class="crumb">Chapter 20 · AN 300 and JMP companion</p><h1>Text Mining: JMP Pitfalls &amp; Confirmed Rules</h1>
+<p class="crumb">Chapter 20 · Statistics software companion (JMP)</p><h1>Text Mining: JMP Pitfalls &amp; Confirmed Rules</h1>
 <p class="needs">Needs: <a href="#m20-8">Text Mining: Tokenize → Phrase → Term</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>List the confirmed JMP text-mining pitfalls</li><li>Avoid each in a new analysis</li></ul></div>
 <p> Everything that goes wrong — confirmed from graded exams</p>
 
 <h3>Pitfall 1: Reading Values Too Early</h3>
-<div class="box trap"><b>Exam trap</b><p>Every Recode, stop word addition, and stemming step changes term counts. If you record a count before all preprocessing is complete, that count is wrong. The confirmed correct final values in the airline review exercise: 157 total terms; count of 191 for airfranc·; count of 11 for servic·.</p></div>
+<div class="box trap"><b>Common trap</b><p>Every Recode, stop word addition, and stemming step changes term counts. If you record a count before all preprocessing is complete, that count is wrong. The confirmed correct final values in the airline review exercise: 157 total terms; count of 191 for airfranc·; count of 11 for servic·.</p></div>
 
 <h3>Pitfall 2: Right-Click Location for Stop Words</h3>
 <p>To add a custom stop word in JMP Text Explorer:</p>
 <h3>1. In the term list, find the term you want to remove</h3>
 <h3>2. Right-click on the term text itself in the Term column — not the row number, not the row background, but the actual text value</h3>
 <h3>3. Select "Add Stop Word" from the context menu</h3>
-<div class="box trap"><b>Exam trap</b><p>If you right-click the row background instead of the term text, you will NOT see "Add Stop Word." This is a JMP quirk that caused many students to get stuck. Right-click the TEXT, not the ROW.</p></div>
+<div class="box trap"><b>Common trap</b><p>If you right-click the row background instead of the term text, you will NOT see "Add Stop Word." This is a JMP quirk that caused many students to get stuck. Right-click the TEXT, not the ROW.</p></div>
 
 <h3>Concept Distinctions Confirmed on Exams</h3>
 <div class="tbl"><table>

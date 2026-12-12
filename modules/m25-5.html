@@ -1,0 +1,41 @@
+<article class="module" id="m25-5" data-ch="25" data-t="Reading error messages and fixing them">
+<p class="crumb">Chapter 25 · Python from zero</p><h1>Reading error messages and fixing them</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Read a traceback from the bottom up and find the line at fault.</li><li>Recognise the six errors beginners meet most and fix each one.</li><li>Use a simple routine for any bug, with or without an AI assistant.</li></ul></div>
+<p class="needs">Needs: <a href="#m25-1">Your first lines of Python</a> and <a href="#m25-3">Dictionaries and rows of data</a>.</p>
+<h2>The plain idea</h2>
+<p>An error message, called a <b>traceback</b>, is Python explaining which instruction it could not carry out and why. It looks frightening because it is long, but you only need two lines: the <b>last line</b> (the kind of error and its detail) and the <b>line number</b> just above it (where it happened). Everything else is the route Python took to get there.</p>
+<div class="box analogy"><b>Analogy: a delivery driver's note</b><p>"Could not deliver: no house number 41 on Elm Street (stop 3 of 7)." The last part tells you what went wrong and at which stop. You do not need the driver's whole route to fix the address.</p></div>
+<h2>Reading one</h2>
+<pre><code>Traceback (most recent call last):
+  File "report.py", line 7, in &lt;module&gt;
+    total = total + row["revenu"]
+KeyError: 'revenu'</code></pre>
+<p>Bottom line: <code>KeyError: 'revenu'</code>, a dictionary was asked for a key it does not have. Line above: line 7, the code that failed. The fix is the spelling: <code>"revenue"</code>.</p>
+<h2>The six you will meet most</h2>
+<div class="tbl"><table><tr><th>Error</th><th>What it means</th><th>Typical cause and fix</th></tr>
+<tr><td><code>NameError</code></td><td>A name was used that does not exist</td><td>A typo, wrong capitals, or a variable used before the line that creates it ran</td></tr>
+<tr><td><code>SyntaxError</code></td><td>The line is not valid Python</td><td>A missing colon after <code>if</code>/<code>for</code>/<code>def</code>, an unclosed bracket or quote. The real mistake is often at the end of the line <i>before</i></td></tr>
+<tr><td><code>IndentationError</code></td><td>The spacing does not match the structure</td><td>A body line under <code>if</code> or <code>for</code> is not indented, or tabs and spaces are mixed</td></tr>
+<tr><td><code>TypeError</code></td><td>An operation got the wrong kind of value</td><td><code>"10" + 5</code>: text plus a number. Convert with <code>int("10")</code> or <code>str(5)</code></td></tr>
+<tr><td><code>KeyError</code> / <code>IndexError</code></td><td>Asked for a key or position that is not there</td><td>A misspelled column name; <code>x[8]</code> on an 8-item list (positions go 0 to 7)</td></tr>
+<tr><td><code>ValueError</code></td><td>Right type, impossible value</td><td><code>int("ten")</code>, or <code>float("1,200")</code> because of the comma</td></tr></table></div>
+<p>Two of these, worked by hand:</p>
+<pre><code>units = "10"          # came from a text file, so it is a string
+price = 2.5
+print(units * price)</code></pre>
+<pre><code>TypeError: can't multiply sequence by non-int of type 'float'</code></pre>
+<p>Python cannot multiply text by 2.5. The fix is to convert first: <code>int(units) * price</code> gives 25.0. Data loaded from files and forms often arrives as text; this is the Python version of the spreadsheet "number stored as text" trap.</p>
+<pre><code>revenues = [25, 10, 18]
+print(revenues[3])</code></pre>
+<pre><code>IndexError: list index out of range</code></pre>
+<p>Three items live at positions 0, 1 and 2. There is no position 3.</p>
+<h2>A routine for any bug</h2>
+<ol><li><b>Read the last line</b> and say out loud what it means in plain words.</li><li><b>Go to the line number</b>. Look at the values used on that line, not the whole program.</li><li><b>Print the suspects</b>. Add <code>print(type(units), units)</code> just above the failing line. Most bugs are a value that is not what you assumed.</li><li><b>Change one thing</b> and run again. Changing three things at once hides which one mattered.</li><li><b>Ask with context</b>. If you ask an AI assistant or a person, paste the full traceback and the few lines around it, and say what you expected. "It doesn't work" cannot be answered; a traceback usually can.</li></ol>
+<div class="box trap"><b>Trap: code that runs is not code that is right</b><p>The worst bugs raise no error at all. A loop with the wrong indentation, a filter on <code>"north"</code> when the data says <code>"North"</code>, an average over the wrong list: all run happily and give a wrong number. Always check one result by hand, as every module in this course does. If the number is surprising, assume the code is wrong before you assume the world is.</p></div>
+<div class="box connect"><b>Connection → working with AI coding assistants</b><p>Assistants are very good at explaining tracebacks and suggesting fixes, and they also invent plausible code that is subtly wrong. The routine above is how you stay in charge. See <a href="#m2-6">GenAI-assisted coding</a> and <a href="#m0-4">When AI replaces syntax</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Which error does <code>if total &gt; 100</code> (with no colon) raise, and where might Python point?</summary><p><code>SyntaxError</code>, usually pointing at the end of that line where the colon is expected.</p></details>
+<details><summary><code>int("1,200")</code> fails. Which error, and how would you fix it?</summary><p><code>ValueError</code>, because of the comma. Remove it first: <code>int("1,200".replace(",", ""))</code> gives 1200.</p></details>
+<details><summary>Your code runs without errors, but the North total is 0. Name two likely causes.</summary><p>The filter text does not match exactly (for example <code>"north"</code> versus <code>"North"</code> or a trailing space), or the line that adds to the total is not indented inside the <code>if</code>.</p></details>
+</div>
+</article>

@@ -1,10 +1,8 @@
-<article class="module" id="m17-5" data-ch="17" data-t="Answering a Business Question — Full Query Walkthrough">
+<article class="module" data-ch="17" data-t="Answering a Business Question — Full Query Walkthrough" id="m17-5">
 <p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Answering a Business Question — Full Query Walkthrough</h1>
 <p class="needs">Needs: <a href="#m8-2">Presenting it</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Turn a business question into a query</li><li>Explain the reasoning aloud as in an interview</li></ul></div>
-<div class="box src"><b>Southern Star angle</b>
-Real interview question: "Using the data available, identify which pipeline regions have the highest rate of non-normal meter readings and what maintenance has been done there." Here's how you'd build that query step by step.
-</div>
+
 <pre><code>-- Business question: which regions have the worst meter-reading health in 2026?
 -- Show: region, total readings, % non-normal, maintenance cost YTD.
 -- Readings and maintenance orders are BOTH one-to-many from a segment, so
@@ -37,7 +35,6 @@ LEFT JOIN maintenance AS m ON m.region = r.region
 ORDER BY pct_non_normal DESC;</code></pre>
 <div class="box trap"><b>Trap: join fan-out</b>
 <p>The tempting version joins <code>meter_readings</code> and <code>maintenance_orders</code> to the same segment in one query. Each reading is then repeated once per maintenance order on that segment, so <code>COUNT</code> and <code>SUM</code> are inflated. On a test set with 20 real readings and $5,000 of real cost in a region, the one-query version reported 60 readings and $50,000. The percentage can still look right while the counts and dollars are wrong. Rule: when two tables are both "many" relative to the same parent, aggregate each to the grain you report on, then join.</p></div>
-
 <div class="box analogy">
 <b>New SQL used above:</b><br/>
 <code>WITH name AS (...)</code> — a common table expression (CTE): a named, temporary result you can query like a table. It keeps each step readable.<br/>

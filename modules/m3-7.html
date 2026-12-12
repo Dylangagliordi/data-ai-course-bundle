@@ -1,13 +1,13 @@
-<article class="module" id="m3-7" data-ch="3" data-t="Logistic and autoregression">
+<article class="module" data-ch="3" data-t="Logistic and autoregression" id="m3-7">
 <p class="crumb">Chapter 3 · Regression</p>
 <h1>Regression's relatives: logistic and autoregressive</h1>
 <p class="needs">Needs: <a href="#m3-5">3.5</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Know when to use logistic regression.</li><li>See how SARIMA from Presentation 3 is a kind of regression.</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Know when to use logistic regression.</li><li>See how SARIMA is a kind of regression.</li></ul></div>
 <h2>Logistic regression: predicting a yes/no</h2>
 <p>To predict <code>is_remote</code> (0 or 1), a straight line would happily predict 1.4 or −0.3. Logistic regression bends the line into an S-curve (the <b>sigmoid</b>) that always stays between 0 and 1, so its output is a probability:</p>
 <div class="math">P(remote) = 1 / (1 + e^−(b₀ + b₁x₁ + …))</div>
 <p>Despite the name, it's a <em>classification</em> model. Coefficients describe changes in log-odds; a positive coefficient means "makes remote more likely." Grade it with accuracy, precision and recall instead of R².</p>
 <h2>Autoregression: regressing on your own past</h2>
 <p>An AR(1) model predicts today from yesterday: <code>priceₜ = b₀ + b₁·priceₜ₋₁ + error</code>. That's simple regression where x is the lagged value of y. SARIMA adds more lags (AR), past errors (MA), differencing to remove trend (I) and seasonal versions of each (S). Your ORCL forecast was a stack of regressions on the stock's own history.</p>
-<div class="box src"><b>Note on the SARIMA readings</b><p>The three Medium SARIMA articles from the Oct 6 announcement wouldn't load for me (Medium blocks automated readers), so I couldn't check them line by line. The description above is standard SARIMA, consistent with what you built in Presentation 3.</p></div>
+
 </article>

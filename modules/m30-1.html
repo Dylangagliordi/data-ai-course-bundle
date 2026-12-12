@@ -1,0 +1,49 @@
+<article class="module" id="m30-1" data-ch="30" data-t="How companies store data: tables, keys and models">
+<p class="crumb">Chapter 30 · Databases, storage and pipelines</p><h1>How companies store data: tables, keys and models</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain primary keys, foreign keys and why data is split across tables.</li><li>Read and sketch a simple entity-relationship diagram.</li><li>Create tables with types and rules, and see the database refuse bad data.</li></ul></div>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a> and <a href="#m17-3">JOINs</a>.</p>
+<h2>The plain idea</h2>
+<p>A company's app does not keep one giant spreadsheet. It keeps several tables, each about one kind of thing (customers, products, orders), linked by ID numbers. Each fact is stored once, in one place. Change a customer's email in the customers table and every order "sees" the new email, because orders store only the customer's ID. Designing those tables is called <b>data modelling</b>.</p>
+<div class="box analogy"><b>Analogy: a library's card catalogue</b><p>The library does not write the author's biography inside every book they wrote. Books carry an author number; one card per author holds the biography. Update the card once, and it is right for every book.</p></div>
+<h2>Keys: how tables point at each other</h2>
+<ul><li>A <b>primary key</b> uniquely identifies each row in its table: <code>customer_id</code> in customers, <code>order_id</code> in orders. No two rows share one, and it is never blank.</li><li>A <b>foreign key</b> is a column that holds another table's primary key: <code>orders.customer_id</code> points at <code>customers.customer_id</code>. It is the arrow a JOIN follows.</li></ul>
+<p>The course's shop, drawn as an <b>entity-relationship diagram</b>:</p>
+<div class="math">customers                orders                    products
+──────────────           ───────────────           ────────────
+customer_id  PK ──┐      order_id     PK      ┌─── product    PK
+name              └───&lt;  customer_id  FK      │    category
+region                   product      FK  &gt;───┘    price
+signup_date              order_date                unit_cost
+                         units, price, revenue</div>
+<p>Read the crow's-foot <code>&lt;</code> as "many". One customer has many orders; each order has exactly one customer. One product appears in many orders. Ana (customer 1) has two orders, 1001 and 1003; Fay (customer 6) has none, which is allowed.</p>
+<h2>Why split the data: normalisation</h2>
+<p>Imagine storing the customer's name and region on every order row instead. Ana's name would appear twice. If she moves region, someone must update every one of her orders; miss one and the data contradicts itself. Splitting tables so each fact lives once is called <b>normalisation</b>. It prevents three problems: wasted space, contradictions after updates, and being unable to store a customer who has not ordered yet (like Fay).</p>
+<p>The cost: questions need JOINs to put the pieces back together. Analytics databases sometimes deliberately undo some of the splitting for speed, which is the subject of <a href="#m30-2">warehouses and star schemas</a>.</p>
+<h2>Types and rules: the database as a bouncer</h2>
+<p>When you create a table you declare each column's type and rules, and the database enforces them for everyone, for ever. This SQL runs in SQLite (the engine in this course's SQL playground):</p>
+<pre><code>CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL,
+  region      TEXT CHECK (region IN ('North', 'South', 'East', 'West'))
+);
+CREATE TABLE orders (
+  order_id    INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+  units       INTEGER CHECK (units &gt; 0)
+);
+INSERT INTO customers VALUES (1, 'Ana', 'North');
+INSERT INTO orders VALUES (1001, 1, 10);</code></pre>
+<p>Now try three bad inserts. Each is refused with an error:</p>
+<div class="tbl"><table><tr><th>Insert</th><th>Refused because</th><th>SQLite's message</th></tr><tr><td><code>INSERT INTO customers VALUES (1, 'Ben', 'South')</code></td><td>customer_id 1 already exists</td><td>UNIQUE constraint failed: customers.customer_id</td></tr><tr><td><code>INSERT INTO customers VALUES (2, 'Ben', 'Nroth')</code></td><td>not an allowed region</td><td>CHECK constraint failed: region IN (…)</td></tr><tr><td><code>INSERT INTO orders VALUES (1002, 1, 0)</code></td><td>units must be above 0</td><td>CHECK constraint failed: units &gt; 0</td></tr></table></div>
+<p>Compare with a spreadsheet, where any cell accepts anything unless someone added <a href="#m24-10">data validation</a>, and the validation disappears when a value is pasted over it.</p>
+<h2>Two kinds of database work</h2>
+<div class="tbl"><table><tr><th></th><th>Transactional (OLTP)</th><th>Analytical (OLAP)</th></tr><tr><td>Job</td><td>Run the app: record each order as it happens</td><td>Answer questions over all orders</td></tr><tr><td>Typical query</td><td>Insert one order; look up one customer</td><td>Total revenue by month for three years</td></tr><tr><td>Design</td><td>Normalised, many small tables</td><td>Fewer, wider tables, often columnar</td></tr><tr><td>Examples</td><td>PostgreSQL, MySQL, SQL Server, SQLite</td><td>Snowflake, BigQuery, Redshift, Databricks</td></tr></table></div>
+<p>Analysts usually query the analytical copy, so that a heavy report never slows the shop's checkout.</p>
+<div class="box trap"><b>Trap: a key that is not really unique</b><p>Using an email address or a name as a key feels natural until two customers share one, or someone changes theirs. Then joins duplicate rows (the problem from <a href="#m28-3">Designing a query</a>). Use a meaningless ID number as the primary key, and store the email as an ordinary column.</p></div>
+<div class="box connect"><b>Connection → file formats and pipelines</b><p>How tables are laid out on disk (by row or by column) decides how fast analytical queries run: see <a href="#m1-0f">rows versus columns</a> and <a href="#m1-0g">how Parquet compresses</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>In the shop, which column in orders is a foreign key to products?</summary><p><code>orders.product</code>, which points at <code>products.product</code>.</p></details>
+<details><summary>Give one problem caused by storing customer names on every order row.</summary><p>If a name changes, every order row must be updated; missing one leaves contradictory data. (Also: wasted space, and no place to store a customer with no orders.)</p></details>
+<details><summary>Why do companies copy data from the app's database to a separate warehouse for analysis?</summary><p>Heavy analytical queries would slow the app, and analytical databases are designed differently (wide, columnar) to make those queries fast.</p></details>
+</div>
+</article>

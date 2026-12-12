@@ -1,4 +1,4 @@
-<article class="module" id="m1-5e" data-ch="1" data-t="Modern statistical considerations: power, bias, testing, and validity">
+<article class="module" data-ch="1" data-t="Modern statistical considerations: power, bias, testing, and validity" id="m1-5e">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Modern statistical considerations: the stuff textbooks skip</h1>
 <p class="needs">Needs: <a href="#m1-5b">1.5b</a>, <a href="#m1-5d">1.5d</a></p>
@@ -90,8 +90,8 @@ Posterior: updated belief after seeing data
 
 Bayes factor (BF):
   BF = P(data | H₁) / P(data | H₀)
-  BF > 10: strong evidence for H₁;  BF > 100: decisive evidence
-  BF < 1/10: strong evidence for H₀
+  BF &gt; 10: strong evidence for H₁;  BF &gt; 100: decisive evidence
+  BF &lt; 1/10: strong evidence for H₀
   Advantage over p-values: BF can support H₀ (absence of effect); p-values cannot
 
 In practice: Bayesian A/B testing is becoming standard in industry (Google, Airbnb) because
@@ -111,7 +111,7 @@ Strength of causal evidence (weakest → strongest):
 
 In data analytics work: you will almost always be at level 1–3. Be honest about this.
 "X is associated with Y" is defensible. "X causes Y" requires levels 4–7.</div>
-<div class="box p4"><b>Connection → every analysis you present to a business stakeholder</b><p>When you present findings from your Presentation 4 dataset, every table and chart implicitly claims something about the world. Naming the bias risks (selection: job postings are not all jobs; measurement: posted salary ≠ paid salary), stating whether you're making descriptive or inferential claims, and being explicit about what your sample represents vs. what it misses — that's what separates a junior analyst from a credible one. Executives expect confidence; statisticians expect honesty; great analysts deliver both.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>Your company wants to know if a new onboarding program improved 90-day retention. You compare retention for the 60 employees who went through the new program vs. 60 from the prior year who didn't. What bias threatens this analysis most?</summary><p>Selection bias / confounding. Employees who experienced the new program were hired in a different period than the control group — the economy, the labor market, the manager cohort, and many other things changed simultaneously. Any retention difference could be from the program OR from dozens of other differences between the two cohorts. The fix is a randomized trial (randomly assign new hires to old vs. new onboarding), or a difference-in-differences design that controls for the time-based differences.</p></details>
 <details><summary>You have 500 features and run OLS with all of them. R² on training data = 0.97. Should you report this?</summary><p>No — this is classic overfitting. With 500 features and presumably far fewer observations, OLS will memorize the training data perfectly. Report R² on a held-out test set (or cross-validated R²). Also consider Lasso to select the features that actually matter. A model that explains 97% of its own training data but 30% of new data is a liability, not an asset.</p></details>

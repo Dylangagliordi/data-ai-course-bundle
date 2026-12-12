@@ -30,7 +30,7 @@ Where M = total number of features in your dataset</div>
 
 <h3>Combining Both Sources of Diversity</h3>
 <p>Between bootstrapping (different rows) and feature subsets (different columns at each split), every tree in the forest has seen a genuinely unique slice of the problem. Some trees will be weaker individually — but averaged together, the ensemble is stronger than any single tree.</p>
-<div class="box trap"><b>Exam trap</b><p>This two-layer randomness is why the technique is called <em>Random</em> Forest. The randomness isn't a bug — it's the core design principle. Removing the randomness and giving all trees the same data with all features turns it into a standard (and much weaker) decision tree ensemble called Bagging.</p></div>
+<div class="box trap"><b>Common trap</b><p>This two-layer randomness is why the technique is called <em>Random</em> Forest. The randomness isn't a bug — it's the core design principle. Removing the randomness and giving all trees the same data with all features turns it into a standard (and much weaker) decision tree ensemble called Bagging.</p></div>
 <div class="box p4"><b>Connection → <a href="#m14-4">Random Forest Step 1: Bootstrapping</a></b><p>Bootstrapping varies rows; feature subsets vary columns.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Why restrict features at each split?</summary><p>Without it one strong predictor dominates every tree, so the trees look alike and averaging them helps little.</p></details><details><summary>A common default for classification feature subset size?</summary><p>The square root of the number of features.</p></details></div>
 </article>

@@ -1,0 +1,181 @@
+{
+ "id": "local-ai",
+ "title": "Running AI locally",
+ "part": "D",
+ "aliases": [
+  "local ai",
+  "local llm",
+  "ollama",
+  "llama.cpp",
+  "gguf",
+  "quantization",
+  "lora",
+  "vram",
+  "gpu",
+  "open weights"
+ ],
+ "tagline": "Run models on your own hardware: the memory maths, quantization and fine-tuning.",
+ "intro": "Open weights, memory and speed arithmetic, quantization, LoRA, distillation, and when local beats the cloud.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Open weights and memory maths."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Speed, quantization and LoRA."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Post-training, steering and local-cloud loops."
+  }
+ },
+ "foundations": [
+  {
+   "id": "w",
+   "title": "What weights are",
+   "know": "You know what an open-weights model is.",
+   "why": "The thing you download.",
+   "levels": {
+    "basics": [
+     "m9-10",
+     "m16-1",
+     "m16-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "mem",
+   "title": "Memory maths",
+   "know": "You can estimate VRAM for a model.",
+   "why": "Decides what fits on your GPU.",
+   "levels": {
+    "basics": [
+     "m16-7"
+    ],
+    "working": [
+     "m16-8"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "q",
+   "title": "Quantization",
+   "know": "You know what 4-bit means and costs.",
+   "why": "How big models fit small hardware.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m9-16"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "ft",
+   "title": "Fine-tuning cheaply",
+   "know": "You can explain LoRA.",
+   "why": "Customising without a data centre.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m16-9",
+     "m9-15"
+    ],
+    "deep": [
+     "m9-14",
+     "m16-10"
+    ]
+   }
+  },
+  {
+   "id": "post",
+   "title": "Post-training",
+   "know": "You know instruct tuning and RLHF-style methods.",
+   "why": "Why models behave as they do.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m16-3",
+     "m16-4",
+     "m16-5",
+     "m16-6",
+     "m16-13"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Privacy, offline use, fixed costs and experimentation with open models.",
+  "use_when": [
+   "Data must not leave your machine.",
+   "Volume is high and steady, so fixed hardware beats per-token fees.",
+   "You want to learn how models work by running them."
+  ],
+  "avoid_when": [
+   "You need the strongest available model quality.",
+   "You lack the hardware and time to maintain it."
+  ],
+  "real_work": "Estimate that a 7-billion-parameter model at 4-bit needs about 4 to 5 GB for weights, run it with llama.cpp or Ollama, and benchmark it against a cloud model on your own test set.",
+  "choose_over": [
+   {
+    "vs": "Cloud APIs",
+    "pick": "Local for privacy and steady volume; cloud for top quality and zero maintenance."
+   }
+  ],
+  "first_task": {
+   "text": "Use the VRAM calculator.",
+   "module": "m16-7"
+  }
+ },
+ "history": {
+  "problem": "Frontier models lived only in big labs' data centres; researchers and hobbyists wanted to run and modify them.",
+  "timeline": [
+   {
+    "y": "2021",
+    "t": "LoRA makes fine-tuning cheap."
+   },
+   {
+    "y": "2023",
+    "t": "LLaMA weights released; llama.cpp runs them on laptops; GGUF format; QLoRA."
+   },
+   {
+    "y": "2024-2025",
+    "t": "Open-weights models from many labs close much of the gap to closed models."
+   }
+  ],
+  "today": "Quantization and LoRA turned billion-parameter models into something a single consumer GPU can run and adapt."
+ },
+ "stands_on": [
+  "llm-agents"
+ ],
+ "leads_to": [],
+ "related": [
+  "n8n"
+ ],
+ "resources": [
+  {
+   "title": "llama.cpp",
+   "url": "https://github.com/ggml-org/llama.cpp",
+   "note": "Run models locally in C/C++",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Ollama",
+   "url": "https://ollama.com/",
+   "note": "Simple local model runner",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "LoRA paper (2021)",
+   "url": "https://arxiv.org/abs/2106.09685",
+   "note": "Low-rank adaptation",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

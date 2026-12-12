@@ -1,0 +1,9 @@
+{"id":"first-analyst","title":"Zero to working analyst","tagline":"The designed default journey: spreadsheet, SQL, Python, statistics, charts, one project.","kind":"journey",
+"phases":[
+ {"title":"1 · See the whole map","intro":"Know where every tool sits before learning any of them.","steps":[{"id":"m0-9","why":"The six stages from click to decision."},{"id":"m1-1"},{"id":"m1-2"}]},
+ {"title":"2 · Spreadsheets you can trust","steps":[{"id":"m24-1"},{"id":"m24-2"},{"id":"m24-4"},{"id":"m24-5"},{"id":"m24-6"},{"id":"m24-9"}]},
+ {"title":"3 · Ask a database","steps":[{"id":"m17-1"},{"id":"m17-2"},{"id":"m17-4"},{"id":"m17-3"},{"id":"m17-5"},{"id":"m28-1"}]},
+ {"title":"4 · Code from zero","steps":[{"id":"m25-1"},{"id":"m25-2"},{"id":"m25-3"},{"id":"m25-4"},{"id":"m25-5"},{"id":"m25-6"}]},
+ {"title":"5 · Is it real? Probability and statistics","steps":[{"id":"m26-1"},{"id":"m26-2"},{"id":"m19-3"},{"id":"m19-10"},{"id":"m31-1"},{"id":"m31-2"}]},
+ {"title":"6 · Clean, model, show","steps":[{"id":"m11-1"},{"id":"m11-2"},{"id":"m3-1"},{"id":"m3-2"},{"id":"m3-3"},{"id":"m27-1"}]},
+ {"title":"7 · Prove it","intro":"One end-to-end project you can explain in three minutes.","steps":[{"id":"m21-1"},{"id":"m21-6"}]}]}

@@ -1,0 +1,47 @@
+<article class="module" id="m25-1" data-ch="25" data-t="Your first lines of Python">
+<p class="crumb">Chapter 25 · Python from zero</p><h1>Your first lines of Python</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Say what a program is and what Python does with your lines.</li><li>Use numbers, text and variables, and predict what each line prints.</li><li>Read a short error message without panic.</li></ul></div>
+<p class="needs">Needs: nothing. This is a true starting point. If you have used a spreadsheet formula, you already know more than you think (<a href="#m24-1">Cells, ranges and your first formulas</a>).</p>
+<h2>The plain idea</h2>
+<p>A program is a list of instructions that a computer follows exactly, top to bottom. Python is a language for writing those instructions so that people can read them too. When you press Run, Python reads your first line, does it, then the next line, and so on. It never guesses what you meant. That is annoying at first and very useful later: the same code gives the same answer every time.</p>
+<div class="box analogy"><b>Analogy: a recipe card for a very literal cook</b><p>The cook does each step in order and nothing else. "Add salt" with no amount gets you an error, not a guess. Writing code is writing recipe cards for this cook: short steps, exact words, one thing per line.</p></div>
+<h2>Printing: making Python show you something</h2>
+<p><code>print</code> displays a value. Text must be inside quotes, so Python knows it is text and not an instruction. Text in quotes is called a <b>string</b>.</p>
+<pre><code>print("Hello, data")
+print(10 + 4)
+print("10 + 4")</code></pre>
+<p>Output, line by line:</p>
+<pre><code>Hello, data
+14
+10 + 4</code></pre>
+<p>The second line did the sum; the third printed the characters, because they were in quotes. That difference (a value versus text that looks like one) causes many beginner bugs, in Python and in spreadsheets.</p>
+<h2>Numbers and arithmetic</h2>
+<div class="tbl"><table><tr><th>You write</th><th>Meaning</th><th>Result</th></tr><tr><td><code>7 + 3</code></td><td>add</td><td>10</td></tr><tr><td><code>7 - 3</code></td><td>subtract</td><td>4</td></tr><tr><td><code>7 * 3</code></td><td>multiply</td><td>21</td></tr><tr><td><code>7 / 2</code></td><td>divide</td><td>3.5</td></tr><tr><td><code>7 // 2</code></td><td>divide, drop the remainder</td><td>3</td></tr><tr><td><code>7 % 2</code></td><td>remainder only</td><td>1</td></tr><tr><td><code>2 ** 3</code></td><td>power</td><td>8</td></tr></table></div>
+<p>Python follows the usual order: powers, then multiply and divide, then add and subtract, with brackets first. <code>2 + 3 * 4</code> is 14; <code>(2 + 3) * 4</code> is 20. Whole numbers are called <b>integers</b> (<code>int</code>); numbers with a decimal point are <b>floats</b>. <code>7 / 2</code> always gives a float, even <code>8 / 2</code> gives <code>4.0</code>.</p>
+<h2>Variables: giving a value a name</h2>
+<p>A <b>variable</b> is a name that points at a value. You create one with a single equals sign. Read <code>units = 10</code> as "units now means 10", not as "units equals 10" in the maths sense.</p>
+<pre><code>units = 10
+price = 2.5
+revenue = units * price
+print(revenue)
+units = 4
+print(revenue)
+print(units * price)</code></pre>
+<p>Work it through by hand before reading on. The first print shows <code>25.0</code>. Then <code>units</code> is changed to 4, but <code>revenue</code> still shows <code>25.0</code>: it was calculated once, when that line ran, and does not update itself. The last line recalculates and prints <code>10.0</code>.</p>
+<div class="box trap"><b>Trap: variables do not update like spreadsheet cells</b><p>A spreadsheet formula recalculates whenever an input changes. A Python variable keeps the value it had when its line ran. If you change an input, run the lines that depend on it again. This is the single biggest surprise for people coming from Excel.</p></div>
+<h2>Names that work</h2>
+<p>Variable names can use letters, digits and underscores, cannot start with a digit, and are case sensitive (<code>Price</code> and <code>price</code> are different). Use descriptive lower-case names with underscores: <code>unit_price</code>, <code>total_revenue</code>. Code is read far more often than it is written, mostly by you, later.</p>
+<h2>Your first error message</h2>
+<pre><code>print(revnue)</code></pre>
+<pre><code>NameError: name 'revnue' is not defined</code></pre>
+<p>Read error messages from the bottom line. It names the kind of problem (<code>NameError</code>) and the detail (no variable called <code>revnue</code>). Here it is a typo. Errors are not a sign you are bad at this; they are Python telling you exactly which instruction it could not follow. <a href="#m25-5">Module 25.5</a> covers the common ones.</p>
+<h2>Try it</h2>
+<div class="sim" data-sim="py" data-tasks="py-print,py-vars"></div>
+<div class="box connect"><b>Connection → spreadsheets and SQL</b><p><code>revenue = units * price</code> is the same calculation as <code>=E2*F2</code> in a spreadsheet and <code>units * price AS revenue</code> in SQL. Learn the idea once; each tool just spells it differently. See <a href="#m24-8">Excel versus other data tools</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does <code>print(3 + 4 * 2)</code> show? And <code>print("3 + 4 * 2")</code>?</summary><p>11, because multiplication goes first (4 × 2 = 8, plus 3). The second shows the text <code>3 + 4 * 2</code>, because it is in quotes.</p></details>
+<details><summary>After <code>a = 5</code>, <code>b = a * 2</code>, <code>a = 1</code>, what is <code>b</code>?</summary><p>10. <code>b</code> was calculated when its line ran, while <code>a</code> was still 5. Changing <code>a</code> later does not change <code>b</code>.</p></details>
+<details><summary>What is the difference between <code>7 / 2</code>, <code>7 // 2</code> and <code>7 % 2</code>?</summary><p>3.5 (true division), 3 (whole part only) and 1 (the remainder).</p></details>
+<details><summary>You see <code>NameError: name 'Price' is not defined</code> but you created <code>price</code>. Why?</summary><p>Python is case sensitive. <code>Price</code> and <code>price</code> are different names.</p></details>
+</div>
+</article>

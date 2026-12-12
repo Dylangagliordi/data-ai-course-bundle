@@ -1,0 +1,34 @@
+<article class="module" id="m30-2" data-ch="30" data-t="Warehouses, lakes and star schemas">
+<p class="crumb">Chapter 30 · Databases, storage and pipelines</p><h1>Warehouses, lakes and star schemas</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Tell a database, a data warehouse, a data lake and a lakehouse apart.</li><li>Read a star schema: one fact table surrounded by dimension tables.</li><li>Explain ETL versus ELT and why analytics moved to the second.</li></ul></div>
+<p class="needs">Needs: <a href="#m30-1">How companies store data</a>. Helpful: <a href="#m1-0e">ETL and data pipelines</a>.</p>
+<h2>The plain idea</h2>
+<p>As a company grows, data arrives from many places: the shop, the ad platforms, email, support tickets. Analysts need it in one place, tidy, and fast to query, without slowing any of the source systems. That place is a <b>data warehouse</b> (tidy tables, built for SQL) or a <b>data lake</b> (cheap storage of raw files of any kind), and increasingly a mix of both.</p>
+<div class="box analogy"><b>Analogy: a supermarket and its stockroom</b><p>The stockroom (lake) takes deliveries in whatever boxes they arrive in: cheap, flexible, messy. The shop floor (warehouse) has everything unpacked, labelled and shelved by aisle: easy to find, but someone had to do the unpacking. A lakehouse is a stockroom organised well enough that you can shop in it.</p></div>
+<h2>Four places data lives</h2>
+<div class="tbl"><table><tr><th>Store</th><th>Holds</th><th>Good for</th><th>Examples</th></tr><tr><td>App database</td><td>Current state, normalised tables</td><td>Running the business</td><td>PostgreSQL, MySQL</td></tr><tr><td>Data warehouse</td><td>Cleaned, structured history</td><td>SQL reporting and dashboards</td><td>Snowflake, BigQuery, Redshift</td></tr><tr><td>Data lake</td><td>Raw files: CSV, JSON, logs, images</td><td>Cheap storage, data science, things not yet modelled</td><td>Amazon S3, Azure Data Lake Storage</td></tr><tr><td>Lakehouse</td><td>Files in open table formats with warehouse-like features</td><td>One copy for both SQL and machine learning</td><td>Databricks, Apache Iceberg tables</td></tr></table></div>
+<h2>The star schema</h2>
+<p>Warehouses usually arrange tables in a <b>star schema</b>, an approach popularised by Ralph Kimball. In the middle is a <b>fact table</b>: one row per event, with numbers you add up (units, revenue) and keys. Around it are <b>dimension tables</b> that describe the who, what, when and where.</p>
+<div class="math">                 dim_date
+            (date, month, quarter,
+             weekday, is_holiday)
+                     │
+dim_customer ── fact_sales ── dim_product
+(name, region,  (date_key, customer_key,   (name, category,
+ signup_month)   product_key, units,         unit_cost)
+                 revenue)</div>
+<p>The shop's orders table is already almost a fact table. Adding a date dimension means questions like "revenue on weekends by product category" become one join per dimension and a GROUP BY. Dimensions are allowed to repeat values (category "Stationery" sits on both Pen and Notebook rows) because analytical queries care about speed and simplicity more than about avoiding repetition. This is deliberate, controlled denormalisation.</p>
+<p>The same shape is what Power BI and Tableau expect: one fact table, filter tables around it. See <a href="#m17-11">Import data and build a model</a>.</p>
+<h2>ETL versus ELT</h2>
+<ul><li><b>ETL</b> (extract, transform, load): clean the data on the way in, then load only the tidy result. This was standard when warehouse storage and computing were expensive.</li><li><b>ELT</b> (extract, load, transform): load raw data first, then transform it inside the warehouse with SQL. Cloud warehouses made storage cheap and computing elastic, so this became common. Tools such as dbt manage those SQL transformations as tested, version-controlled code.</li></ul>
+<p>ELT has a practical advantage for analysts: the raw data is still there, so when a cleaning rule turns out to be wrong you can fix the rule and rebuild, instead of asking for a re-export.</p>
+<h2>Why analytics stores data by column</h2>
+<p>"Total revenue for 2026" reads one column out of perhaps forty. A row store reads every row in full; a column store reads only the revenue column, and compresses it well because similar values sit together. On wide tables that can mean reading a small fraction of the data. The mechanics are in <a href="#m1-0f">Rows versus columns</a> and <a href="#m1-0g">Parquet</a>.</p>
+<div class="box trap"><b>Trap: the data swamp</b><p>A lake with no catalogue, no owners and no agreed definitions becomes a swamp: everything is stored, nothing can be trusted, and three teams report three different revenue numbers. The fix is not technology but agreements: one definition of each metric, an owner for each table, and documentation of what each column means.</p></div>
+<div class="box connect"><b>Connection → automation pipelines</b><p>The "move" step does not need a big platform to start. A scheduled n8n workflow that pulls yesterday's orders from an API and appends them to a database table is a small ELT pipeline. See <a href="#m23-5">Webhooks, polling and schedules</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>In a star schema for the shop, which columns belong in the fact table and which in dimensions?</summary><p>Fact: keys (date, customer, product), units and revenue. Dimensions: customer name and region; product name, category and cost; date attributes such as month and weekday.</p></details>
+<details><summary>Why did ELT become common?</summary><p>Cloud warehouses made storage cheap and computing scalable, so loading raw data first and transforming it inside the warehouse with SQL became practical, and it keeps the raw data available for rebuilding.</p></details>
+<details><summary>What turns a data lake into a data swamp?</summary><p>No catalogue, no owners, no agreed definitions: data is stored but nobody can find or trust it.</p></details>
+</div>
+</article>

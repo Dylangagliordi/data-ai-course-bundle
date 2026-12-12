@@ -1,0 +1,159 @@
+{
+ "id": "careers",
+ "title": "Careers, projects and interviews",
+ "part": "F",
+ "aliases": [
+  "career",
+  "careers",
+  "job",
+  "jobs",
+  "interview",
+  "interviews",
+  "portfolio",
+  "resume",
+  "data analyst",
+  "data scientist",
+  "internship",
+  "stakeholders"
+ ],
+ "tagline": "What data roles do, how to build a portfolio, and how to answer case questions.",
+ "intro": "The analytics process, end-to-end practice projects, interview case frameworks, and practice problems by topic.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "The analytics process and roles."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Practice projects end to end."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Case interviews and problem sets."
+  }
+ },
+ "foundations": [
+  {
+   "id": "proc",
+   "title": "The analytics process",
+   "know": "You can run a project from question to recommendation.",
+   "why": "What employers pay for.",
+   "levels": {
+    "basics": [
+     "m21-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "biz",
+   "title": "Answering a business question",
+   "know": "You can turn a vague ask into a checked answer.",
+   "why": "The core of interviews.",
+   "levels": {
+    "basics": [
+     "m17-5"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "proj",
+   "title": "Practice projects",
+   "know": "You can complete an end-to-end project.",
+   "why": "Portfolio material.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m21-2",
+     "m21-3",
+     "m21-4"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "case",
+   "title": "Case interviews",
+   "know": "You can structure a case answer.",
+   "why": "How interviews test thinking.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m21-6"
+    ],
+    "deep": [
+     "m21-5"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Turning skills into a job: knowing the roles, showing proof, and performing in interviews.",
+  "use_when": [
+   "You are applying for analyst or data roles.",
+   "You need portfolio projects."
+  ],
+  "avoid_when": [
+   "You have not learned the basics yet: start with Excel and SQL."
+  ],
+  "real_work": "Pick one public dataset, answer one business question end to end, write a one-page recommendation with one chart, publish the code, and practise explaining it in three minutes.",
+  "choose_over": [
+   {
+    "vs": "Collecting certificates",
+    "pick": "One finished project with a clear recommendation beats several certificates."
+   }
+  ],
+  "first_task": {
+   "text": "Learn the seven-phase analytics process.",
+   "module": "m21-1"
+  }
+ },
+ "history": {
+  "problem": "Companies collecting data needed people who could turn it into decisions.",
+  "timeline": [
+   {
+    "y": "1990s",
+    "t": "Business analysts and BI developers report from warehouses."
+   },
+   {
+    "y": "2008",
+    "t": "'Data scientist' popularised at LinkedIn and Facebook."
+   },
+   {
+    "y": "2012",
+    "t": "Harvard Business Review calls it 'the sexiest job of the 21st century'."
+   },
+   {
+    "y": "2020s",
+    "t": "Analytics engineers and AI engineers emerge; AI tools shift work toward judgement and communication."
+   }
+  ],
+  "today": "Tools changed constantly; the durable skills are asking the right question, checking numbers and explaining results."
+ },
+ "stands_on": [
+  "sql",
+  "excel"
+ ],
+ "leads_to": [],
+ "related": [
+  "marketing",
+  "charts"
+ ],
+ "resources": [
+  {
+   "title": "US BLS Occupational Outlook: Data Scientists",
+   "url": "https://www.bls.gov/ooh/math/data-scientists.htm",
+   "note": "Pay, outlook and duties",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Kaggle datasets",
+   "url": "https://www.kaggle.com/datasets",
+   "note": "Public data for portfolio projects"
+  }
+ ],
+ "accent": "#111110"
+}

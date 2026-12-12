@@ -1,4 +1,4 @@
-<article class="module" id="m1-0b" data-ch="1" data-t="Distribution shapes">
+<article class="module" data-ch="1" data-t="Distribution shapes" id="m1-0b">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Distribution shapes: what does your data actually look like?</h1>
 <p class="needs">Needs: <a href="#m1-0a">1.0a</a></p>
@@ -22,7 +22,7 @@ Why:    A handful of $400K postings raise the mean salary significantly;
         the median only shifts slightly because it only cares about rank, not magnitude.
 
 Common in: income, revenue, house prices, session duration, wait times, salary data</div>
-<div class="box p4"><b>Connection → your salary columns</b><p><code>salary_max</code> in your Presentation 4 dataset will almost certainly be right-skewed: most postings cluster in the $60K–$120K range, but a few ML/AI roles post $250K+. Report median salary as the "typical" figure; use the mean only if you're forecasting total payroll (mean × n = total). The connection box in <a href="#m1-2">Module 1.2</a> makes this precise.</p></div>
+
 <h2>3. Left-skewed / Negatively skewed (long tail to the left)</h2>
 <p>Most values cluster at the high end, with a tail of low outliers to the left. Less common in business data.</p>
 <div class="math">Mean &lt; Median &lt; Mode

@@ -1,29 +1,40 @@
 {
  "id": "clustering",
  "title": "Clustering",
- "accent": "#2dd4ff",
- "tagline": "Find groups in data without labels.",
- "intro": "Clustering needs three foundations: rows as points, distance, and scaling. Then k-means and hierarchical methods, and how to choose.",
+ "part": "C",
+ "aliases": [
+  "clustering",
+  "clusters",
+  "k-means",
+  "kmeans",
+  "segmentation",
+  "hierarchical",
+  "dbscan",
+  "pca",
+  "dimensionality reduction"
+ ],
+ "tagline": "Find natural groups in data without being told the answer.",
+ "intro": "Distance and scaling, k-means step by step, choosing k, hierarchical clustering, DBSCAN, PCA and validating clusters.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Understand and run k-means."
+   "title": "Just enough to use it",
+   "blurb": "Distance, scaling and k-means."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Choose k, compare methods and interpret clusters."
+   "blurb": "Choosing k, interpreting and hierarchical methods."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Handle messy shapes, validate stability and reduce dimensions."
+   "blurb": "DBSCAN, PCA and stability."
   }
  },
  "foundations": [
   {
    "id": "pts",
-   "title": "Rows as points, and distance",
+   "title": "Rows as points",
    "know": "You can compute a distance between two rows.",
-   "why": "Clustering is grouping by distance.",
+   "why": "Clustering is grouping nearby points.",
    "levels": {
     "basics": [
      "m1-3",
@@ -35,9 +46,9 @@
   },
   {
    "id": "scale",
-   "title": "Scaling features",
-   "know": "You know why units can ruin distance.",
-   "why": "Skipping this breaks results.",
+   "title": "Scaling",
+   "know": "You know why features must be scaled.",
+   "why": "Unscaled data clusters on units, not meaning.",
    "levels": {
     "basics": [
      "m1-5"
@@ -50,17 +61,17 @@
   },
   {
    "id": "km",
-   "title": "k-means",
-   "know": "You can run it by hand once.",
+   "title": "K-means",
+   "know": "You can run k-means by hand.",
    "why": "The standard method.",
    "levels": {
     "basics": [
      "m4-1",
      "m4-2",
-     "m4-3",
      "m4-7"
     ],
     "working": [
+     "m4-3",
      "m4-4",
      "m4-5",
      "m4-6"
@@ -72,7 +83,7 @@
    "id": "hc",
    "title": "Hierarchical clustering",
    "know": "You can read a dendrogram.",
-   "why": "Shows structure at every scale.",
+   "why": "Shows structure at every level.",
    "levels": {
     "basics": [],
     "working": [
@@ -87,32 +98,91 @@
   },
   {
    "id": "more",
-   "title": "DBSCAN, PCA, stability",
-   "know": "You can pick a method for odd shapes.",
-   "why": "Real data is rarely round.",
+   "title": "More tools",
+   "know": "You know DBSCAN, PCA and stability checks.",
+   "why": "For shapes and checks k-means misses.",
    "levels": {
     "basics": [],
-    "working": [
-     "m6-3"
-    ],
+    "working": [],
     "deep": [
+     "m6-3",
      "m6-1",
      "m6-2",
-     "m6-4",
-     "m1-6b"
+     "m1-6b",
+     "m6-4"
     ]
    }
   }
+ ],
+ "practical": {
+  "for": "Segmenting customers, products or documents when nobody has labelled the groups.",
+  "use_when": [
+   "You want segments for targeting or reporting.",
+   "You are exploring structure before building a model."
+  ],
+  "avoid_when": [
+   "You already have labels (use classification).",
+   "You need groups that are stable and defensible but have not checked stability."
+  ],
+  "real_work": "Cluster customers on recency, frequency and spend after scaling, compare k = 3 to 6 with silhouette and business sense, name each segment, and check the segments survive a re-run.",
+  "choose_over": [
+   {
+    "vs": "Rules (e.g. 'spend over $100')",
+    "pick": "Rules when the business already knows the cut-offs; clustering to discover them."
+   }
+  ],
+  "first_task": {
+   "text": "Step through k-means in the lab.",
+   "module": "m4-2"
+  }
+ },
+ "history": {
+  "problem": "Biologists wanted to classify species objectively; engineers needed to compress signals.",
+  "timeline": [
+   {
+    "y": "1901",
+    "t": "Pearson describes principal components."
+   },
+   {
+    "y": "1957",
+    "t": "Lloyd devises the k-means algorithm at Bell Labs."
+   },
+   {
+    "y": "1963",
+    "t": "Ward's linkage for hierarchical clustering."
+   },
+   {
+    "y": "1967",
+    "t": "MacQueen names k-means."
+   },
+   {
+    "y": "1996",
+    "t": "DBSCAN finds clusters of any shape."
+   },
+   {
+    "y": "2007",
+    "t": "k-means++ makes starting points smarter."
+   }
+  ],
+  "today": "Clustering is mostly decades-old algorithms; the modern skill is choosing features and validating that clusters mean something."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "nlp"
+ ],
+ "related": [
+  "regression",
+  "marketing"
  ],
  "resources": [
   {
    "title": "scikit-learn: clustering",
    "url": "https://scikit-learn.org/stable/modules/clustering.html",
-   "note": "Official comparison of methods"
+   "note": "Official guide comparing methods",
+   "checked": "2026-12-11"
   }
  ],
- "related": [
-  "regression",
-  "python-pandas"
- ]
+ "accent": "#111110"
 }

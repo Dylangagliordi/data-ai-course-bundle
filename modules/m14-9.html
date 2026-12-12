@@ -6,7 +6,7 @@
 
 <h3>The Core Confusion</h3>
 <p>When you use a Random Forest, two separate "data splitting" operations happen. They look similar on the surface — both involve dividing up your data — but they serve completely different purposes and happen at completely different stages.</p>
-<div class="box trap"><b>Exam trap</b><p>Bootstrapping is NOT how you calculate your R² or final performance score. It is an internal training mechanism. The Train/Test split is what produces your final score. These are two separate events at two separate points in the pipeline.</p></div>
+<div class="box trap"><b>Common trap</b><p>Bootstrapping is NOT how you calculate your R² or final performance score. It is an internal training mechanism. The Train/Test split is what produces your final score. These are two separate events at two separate points in the pipeline.</p></div>
 
 <h3>Split A: The Global Train/Test Split</h3>
 <p><strong>Who does it:</strong> You, before training begins.<br/>

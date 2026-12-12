@@ -1,29 +1,52 @@
 {
  "id": "data-start",
- "title": "Data analytics: start here",
- "accent": "#4f8cff",
- "tagline": "The vocabulary and habits every later topic assumes.",
- "intro": "This is the base layer. If you are new to data, begin here. Everything else in the course builds on these ideas.",
+ "title": "Data from zero",
+ "part": "start",
+ "aliases": [
+  "start",
+  "beginner",
+  "data",
+  "analytics",
+  "data analytics",
+  "what is data"
+ ],
+ "tagline": "The floor everything else stands on: what data is and how to describe it.",
+ "intro": "Start here if words like variable, distribution or median feel shaky. Everything else in the course builds on these few ideas.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Know what data is and how to describe it."
+   "title": "Just enough to use it",
+   "blurb": "Tables, data types and averages."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Describe, clean and chart a dataset in Python."
+   "blurb": "Distributions, choosing summaries, where data comes from."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Understand the full pipeline from raw files to a decision."
+   "blurb": "How data is stored and moved, and the full map."
   }
  },
  "foundations": [
   {
+   "id": "map",
+   "title": "The map of the course",
+   "know": "You can name the stages from raw data to a decision.",
+   "why": "So every later topic has a place to sit.",
+   "levels": {
+    "basics": [
+     "m0-9"
+    ],
+    "working": [
+     "m0-2"
+    ],
+    "deep": []
+   }
+  },
+  {
    "id": "table",
    "title": "Data as a table",
-   "know": "You know rows, columns, and that rows can be points.",
-   "why": "Everything else builds on this.",
+   "know": "You know rows, columns, keys and data types.",
+   "why": "Every tool sees data this way.",
    "levels": {
     "basics": [
      "m1-1",
@@ -38,14 +61,14 @@
   {
    "id": "describe",
    "title": "Describing data",
-   "know": "You can pick a center and spread, and read a distribution shape.",
-   "why": "Summaries are the first thing you do with any dataset.",
+   "know": "You can find and choose the mean, median and spread.",
+   "why": "Summaries are the first question asked of any data.",
    "levels": {
     "basics": [
-     "m1-2",
-     "m1-0b"
+     "m1-2"
     ],
     "working": [
+     "m1-0b",
      "m1-0c",
      "m1-0d"
     ],
@@ -53,60 +76,129 @@
    }
   },
   {
+   "id": "prob",
+   "title": "Chance",
+   "know": "You can compute a simple probability.",
+   "why": "Statistics is built on it.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m26-1"
+    ],
+    "deep": []
+   }
+  },
+  {
    "id": "tools",
-   "title": "Tools: Colab, pandas, charts",
-   "know": "You can load a file in pandas and plot it.",
-   "why": "Practice needs a place to run code.",
+   "title": "Your first tools",
+   "know": "You have used a spreadsheet and opened a notebook.",
+   "why": "Practice beats reading.",
    "levels": {
     "basics": [
-     "m2-5"
+     "m24-1"
     ],
     "working": [
-     "m2-1",
-     "m2-9",
-     "m2-10"
+     "m25-1",
+     "m2-5"
     ],
     "deep": [
-     "m11-5"
+     "m24-8"
     ]
    }
   },
   {
    "id": "pipe",
-   "title": "The pipeline and the roles",
-   "know": "You know ETL and who does what on a data team.",
-   "why": "It shows where your work fits.",
+   "title": "Where data comes from",
+   "know": "You know what a pipeline and a data-quality check are.",
+   "why": "Bad inputs ruin every analysis.",
    "levels": {
     "basics": [],
     "working": [
-     "m1-0e"
+     "m11-1"
     ],
     "deep": [
-     "m11-1",
-     "m11-2"
+     "m30-1",
+     "m1-0e"
     ]
    }
   }
  ],
- "resources": [
-  {
-   "title": "Python tutorial (official)",
-   "url": "https://docs.python.org/3/tutorial/",
-   "note": "Learn Python syntax first if you have never coded"
-  },
-  {
-   "title": "pandas: 10 minutes to pandas",
-   "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
-   "note": "Official quick start"
-  },
-  {
-   "title": "Khan Academy: statistics and probability",
-   "url": "https://www.khanacademy.org/math/statistics-probability",
-   "note": "Free video lessons"
+ "practical": {
+  "for": "Reading any table, report or dashboard with confidence, and asking the right first questions of new data.",
+  "use_when": [
+   "You are new to data and every other topic feels like it assumes something.",
+   "You need to sanity-check a number someone hands you.",
+   "You are choosing which topic to learn first."
+  ],
+  "avoid_when": [
+   "You already compute medians and spreads comfortably: skip to a tool or method."
+  ],
+  "real_work": "An analyst's first hour with new data is always the same: how many rows, what does one row mean, which columns are numbers and which are categories, what is typical, what is strange. These modules are that hour.",
+  "choose_over": [
+   {
+    "vs": "Jumping straight to Python or AI",
+    "pick": "Learn these ideas first; every tool assumes them, and they take a few hours."
+   }
+  ],
+  "first_task": {
+   "text": "Total a column of revenue in a real spreadsheet grid, then check it by hand.",
+   "module": "m24-1"
   }
+ },
+ "history": {
+  "problem": "Governments and businesses needed to count people, harvests and money reliably, then to compare and predict.",
+  "timeline": [
+   {
+    "y": "1662",
+    "t": "John Graunt publishes tables of London deaths, an early piece of statistics."
+   },
+   {
+    "y": "1890",
+    "t": "Herman Hollerith's punched cards speed up the US census."
+   },
+   {
+    "y": "1946",
+    "t": "Stevens proposes the four levels of measurement."
+   },
+   {
+    "y": "1970",
+    "t": "Codd's relational model makes tables mathematical."
+   },
+   {
+    "y": "1977",
+    "t": "Tukey's Exploratory Data Analysis makes looking at data first respectable."
+   },
+   {
+    "y": "Today",
+    "t": "Data from apps, sensors and ads flows through pipelines into warehouses, dashboards and AI models."
+   }
+  ],
+  "today": "The words (variable, distribution, median) are centuries old; the volume and speed are new. The ideas did not change, the tools did."
+ },
+ "stands_on": [],
+ "leads_to": [
+  "excel",
+  "sql",
+  "python-pandas",
+  "statistics",
+  "probability"
  ],
  "related": [
-  "python-pandas",
-  "statistics"
- ]
+  "charts",
+  "cleaning"
+ ],
+ "resources": [
+  {
+   "title": "Kaggle Learn",
+   "url": "https://www.kaggle.com/learn",
+   "note": "Free short courses with in-browser notebooks"
+  },
+  {
+   "title": "Seeing Theory",
+   "url": "https://seeing-theory.brown.edu/",
+   "note": "Visual introduction to probability and statistics",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
 }

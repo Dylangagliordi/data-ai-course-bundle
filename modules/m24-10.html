@@ -1,0 +1,31 @@
+<article class="module" id="m24-10" data-ch="24" data-t="Conditional formatting, data validation and named ranges">
+<p class="crumb">Chapter 24 · Excel from zero to confident</p><h1>Conditional formatting, data validation and named ranges</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Highlight cells or whole rows with a rule, including a formula rule with a mixed reference.</li><li>Stop bad data at the door with a dropdown list and a number rule.</li><li>Name a range or use a Table so formulas say what they mean.</li></ul></div>
+<p class="needs">Needs: <a href="#m24-2">Copying formulas: relative and absolute references</a> and <a href="#m24-3">Clean, tidy data</a>.</p>
+<h2>The plain idea</h2>
+<p>These three features do not calculate anything new. They make a workbook <b>safer and easier to read</b>: conditional formatting makes the important cells jump out, data validation stops people typing "Nroth" into a Region column, and names turn <code>=SUM(G2:G9)</code> into <code>=SUM(Revenue)</code>. Workbooks that other people use live or die on these.</p>
+<div class="box analogy"><b>Analogy: road signs, a turnstile and street names</b><p>Conditional formatting is a road sign that lights up when it matters. Validation is a turnstile that only lets valid tickets through. Names are street names instead of grid coordinates: "meet on Revenue Street" beats "meet at G2 to G9".</p></div>
+<h2>Conditional formatting</h2>
+<p><b>Simple rule.</b> Select G2:G9, then Home → Conditional Formatting → Highlight Cells Rules → Greater Than, type 40, choose a fill. Orders 1006 (60) and 1007 (50) light up. Change 1008 to 45 and it lights up too: the rule is live.</p>
+<p><b>Whole-row rule with a formula.</b> To shade the entire row of every order with revenue of 30 or more, select A2:G9, choose New Rule → "Use a formula to determine which cells to format", and enter:</p>
+<pre><code>=$G2&gt;=30</code></pre>
+<p>The rule is written for the top-left cell (A2) and Excel applies it to every cell in the selection, shifting it like a copied formula. The <code>$</code> before G locks the column, so every cell in a row looks at that row's revenue; the row number has no <code>$</code>, so it moves down. Without the <code>$</code>, cell B2 would test H2, C2 would test I2, and the shading would be nonsense. Rows 5, 6, 7, 8 and 9 (orders 1004 to 1008) are shaded.</p>
+<p>Colour scales and data bars (also under Conditional Formatting) are a quick way to show size across a column. Use them sparingly: when everything is coloured, nothing stands out.</p>
+<h2>Data validation</h2>
+<p><b>A dropdown list.</b> Put the allowed regions somewhere, say L2:L5 (North, South, East, West). Select C2:C100, then Data → Data Validation → Allow: List, Source: <code>=$L$2:$L$5</code>. Each cell now has a dropdown, and typing anything else is refused. This one step prevents a large share of the cleaning work in <a href="#m11-1">Data quality assessment</a>.</p>
+<p><b>A number rule.</b> Select E2:E100 → Data Validation → Allow: Whole number, between 1 and 1000. Add an input message ("Units per order, 1 to 1000") so people know the rule before they break it.</p>
+<p>To find bad data that was already there before the rule, use Data → Data Validation → Circle Invalid Data.</p>
+<h2>Named ranges and Tables</h2>
+<p><b>A name.</b> Select G2:G9, click the Name Box (left of the formula bar, showing G2), type <code>Revenue</code> and press Enter. Now <code>=SUM(Revenue)</code> returns 259 and <code>=AVERAGE(Revenue)</code> returns 32.375. Names are absolute by nature, so they never shift when copied. Manage them under Formulas → Name Manager.</p>
+<p><b>A Table</b> is usually better. Click inside the data and press Ctrl+T (Cmd+T on a Mac). Excel names it (rename it <code>Orders</code> under Table Design) and you can write <b>structured references</b>:</p>
+<pre><code>=SUM(Orders[Revenue])
+=SUMIFS(Orders[Revenue], Orders[Region], "North")</code></pre>
+<p>The results are 259 and 103. The big advantage: when you add order 1009 in the next row, the Table grows and every formula that refers to it includes the new row automatically. Fixed ranges like G2:G9 do not.</p>
+<div class="box trap"><b>Trap: rules that silently stop working</b><p>Copying and pasting over validated cells replaces the validation with whatever was copied, so a pasted "Nroth" gets in. Formula-based formatting with the wrong <code>$</code> highlights the wrong cells without any error. After setting either up, test it on purpose: type a bad value, change a number across the threshold, and check the right thing happens.</p></div>
+<div class="box connect"><b>Connection → databases enforce this for you</b><p>A database column can be declared as a number, required, or limited to a list of allowed values, and the database refuses anything else. Data validation is Excel's lighter version of the same idea. See <a href="#m30-1">How companies store data</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A whole-row rule uses <code>=G2&gt;=30</code> with no dollar sign, applied to A2:G9. What goes wrong?</summary><p>Each cell tests the cell six columns to its right of where it should: B2 tests H2, C2 tests I2 and so on. Only column A tests the right cell. Use <code>=$G2&gt;=30</code>.</p></details>
+<details><summary>What is the advantage of <code>=SUM(Orders[Revenue])</code> over <code>=SUM(G2:G9)</code> when new orders arrive?</summary><p>The Table expands to include new rows, so the structured reference picks them up. G2:G9 stays fixed and misses them.</p></details>
+<details><summary>Validation was added after the data was typed. How do you find existing bad values?</summary><p>Data → Data Validation → Circle Invalid Data.</p></details>
+</div>
+</article>

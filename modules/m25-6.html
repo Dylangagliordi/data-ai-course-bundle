@@ -1,0 +1,52 @@
+<article class="module" id="m25-6" data-ch="25" data-t="From lists to a DataFrame: your first pandas">
+<p class="crumb">Chapter 25 · Python from zero</p><h1>From lists to a DataFrame: your first pandas</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Turn rows of data into a pandas DataFrame and look at it.</li><li>Select a column, filter rows, add a column and total by group.</li><li>Match each pandas step to the loop you would have written, and to SQL and Excel.</li></ul></div>
+<p class="needs">Needs: <a href="#m25-3">Dictionaries and rows of data</a> and <a href="#m25-4">Functions</a>.</p>
+<h2>The plain idea</h2>
+<p>pandas is a Python library that gives you a <b>DataFrame</b>: a table with named columns, like a spreadsheet sheet that you control with code. Every loop from the last three modules becomes one short line, runs far faster, and is harder to get subtly wrong. pandas is the standard tool for data work in Python.</p>
+<div class="box analogy"><b>Analogy: from counting by hand to a calculator</b><p>You learned to add receipts by hand so you know what adding means. Now you get a calculator. You still need to know what you are asking it, and to recognise an answer that cannot be right.</p></div>
+<h2>Making and looking at a DataFrame</h2>
+<pre><code>import pandas as pd
+orders = pd.DataFrame({
+    "order_id": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+    "region":   ["North", "South", "North", "East", "South", "North", "East", "South"],
+    "product":  ["Pen", "Pen", "Notebook", "Notebook", "Bag", "Bag", "Pen", "Notebook"],
+    "units":    [10, 4, 3, 5, 1, 2, 20, 6],
+    "price":    [2.5, 2.5, 6.0, 6.0, 30.0, 30.0, 2.5, 6.0],
+})
+print(orders.shape)
+print(orders.head(3))</code></pre>
+<pre><code>(8, 5)
+   order_id region   product  units  price
+0      1001  North       Pen     10    2.5
+1      1002  South       Pen      4    2.5
+2      1003  North  Notebook      3    6.0</code></pre>
+<p><code>shape</code> is (rows, columns). <code>head(3)</code> shows the first three rows. The numbers on the left are the <b>index</b>, pandas' row labels. In real work you would load a file instead: <code>pd.read_csv("orders.csv")</code>.</p>
+<h2>Four moves that cover most work</h2>
+<pre><code>orders["revenue"] = orders["units"] * orders["price"]       # 1. new column
+print(orders["revenue"].sum())                               # 2. summarise a column
+north = orders[orders["region"] == "North"]                  # 3. filter rows
+print(len(north), north["revenue"].sum())
+print(orders.groupby("region")["revenue"].sum())             # 4. total by group</code></pre>
+<pre><code>259.0
+3 103.0
+region
+East      80.0
+North    103.0
+South     76.0
+Name: revenue, dtype: float64</code></pre>
+<p>Check by hand. Revenue per row is units × price: 25, 10, 18, 30, 30, 60, 50, 36, which sum to 259. North rows are 25, 18 and 60, which sum to 103. East is 30 + 50 = 80 and South is 10 + 30 + 36 = 76; 103 + 80 + 76 = 259, so the groups add back to the total, which is a check you should always make.</p>
+<p>Move 1 multiplies whole columns at once, with no loop. Move 3 is worth reading slowly: <code>orders["region"] == "North"</code> makes a column of True/False values, and <code>orders[...]</code> keeps only the True rows.</p>
+<h2>The same question in four tools</h2>
+<div class="tbl"><table><tr><th>Tool</th><th>Total revenue by region</th></tr><tr><td>Loop (25.3)</td><td>a dictionary filled row by row</td></tr><tr><td>pandas</td><td><code>orders.groupby("region")["revenue"].sum()</code></td></tr><tr><td>SQL</td><td><code>SELECT region, SUM(revenue) FROM orders GROUP BY region</code></td></tr><tr><td>Excel</td><td>a PivotTable, or <code>=SUMIFS(G:G, C:C, "North")</code> per region</td></tr></table></div>
+<div class="box trap"><b>Trap: one equals sign, and "and" inside a filter</b><p><code>orders[orders["region"] = "North"]</code> is a syntax error: comparing needs <code>==</code>. To combine conditions, pandas needs <code>&amp;</code> and brackets around each part: <code>orders[(orders["region"] == "North") &amp; (orders["units"] &gt; 2)]</code>. Writing <code>and</code> raises <code>ValueError: The truth value of a Series is ambiguous</code>.</p></div>
+<h2>Try it</h2>
+<p>In these tasks <code>orders</code>, <code>customers</code> and <code>products</code> are already loaded as DataFrames, including the revenue column. The first run downloads pandas, so give it a few seconds.</p>
+<div class="sim" data-sim="py" data-tasks="py-pd-sum,py-pd-filter,py-pd-group,py-pd-new,py-pd-merge"></div>
+<div class="box connect"><b>Connection → the rest of the pandas chapter</b><p>Next, <a href="#m2-1">pandas essentials</a> loads real files and handles messy columns, <a href="#m2-8">GroupBy and aggregation</a> goes deeper on summaries, and <a href="#m11-2">Handling missing values</a> covers the blanks that real data always has.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does <code>orders[orders["units"] &gt; 5]</code> return for the shop data?</summary><p>The rows with more than 5 units: orders 1001 (10), 1007 (20) and 1008 (6).</p></details>
+<details><summary>Why does <code>orders["units"] * orders["price"]</code> not need a loop?</summary><p>pandas multiplies the two columns element by element for you, row 1 with row 1, row 2 with row 2, and so on.</p></details>
+<details><summary>The group totals add up to 250, but the grand total is 259. What should you suspect?</summary><p>Some rows have a missing or unexpected region value (for example a blank or "north"), so they fall into no group or a separate one. Check <code>orders["region"].value_counts(dropna=False)</code>.</p></details>
+</div>
+</article>

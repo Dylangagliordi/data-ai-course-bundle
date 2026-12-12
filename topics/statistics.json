@@ -1,29 +1,40 @@
 {
  "id": "statistics",
- "title": "Statistics from zero",
- "accent": "#b57bff",
- "tagline": "Describe data, measure uncertainty and test claims.",
- "intro": "Statistics is about how sure you can be. Start with describing data, then sampling, then intervals and tests.",
+ "title": "Statistics and inference",
+ "part": "A",
+ "aliases": [
+  "statistics",
+  "stats",
+  "hypothesis test",
+  "p-value",
+  "confidence interval",
+  "t-test",
+  "inference",
+  "bootstrap",
+  "jmp"
+ ],
+ "tagline": "Tell a real pattern from noise, and say how sure you are.",
+ "intro": "From describing data to sampling, confidence intervals and tests, built from first principles with numbers you can check by hand.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Describe data and read a confidence interval."
+   "title": "Just enough to use it",
+   "blurb": "Describe data and understand sampling."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Run and interpret the standard tests."
+   "blurb": "Confidence intervals and the main tests."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Handle power, bias, resampling and Bayesian ideas."
+   "blurb": "Power, multiple testing, bootstrap and Bayesian ideas."
   }
  },
  "foundations": [
   {
    "id": "desc",
    "title": "Describing data",
-   "know": "You know center, spread and shape.",
-   "why": "Everything starts here.",
+   "know": "You can choose mean or median and measure spread.",
+   "why": "Inference starts from a summary.",
    "levels": {
     "basics": [
      "m1-0a",
@@ -38,10 +49,38 @@
    }
   },
   {
+   "id": "prob",
+   "title": "Probability",
+   "know": "You can compute probabilities and use base rates.",
+   "why": "Every test is a probability statement.",
+   "levels": {
+    "basics": [
+     "m26-1"
+    ],
+    "working": [
+     "m26-2"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "design",
+   "title": "Study design",
+   "know": "You know experiment versus observation.",
+   "why": "It decides what you may conclude.",
+   "levels": {
+    "basics": [
+     "m19-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
    "id": "normal",
-   "title": "The normal distribution and z-scores",
+   "title": "The normal curve and z-scores",
    "know": "You can read a z-score.",
-   "why": "Most intervals and tests use it.",
+   "why": "Most tests use it.",
    "levels": {
     "basics": [
      "m19-6",
@@ -53,18 +92,18 @@
   },
   {
    "id": "samp",
-   "title": "Sampling and intervals",
-   "know": "You know why samples vary and what a CI means.",
-   "why": "This is the heart of inference.",
+   "title": "Sampling and confidence intervals",
+   "know": "You can explain a 95% interval.",
+   "why": "How sure you are matters as much as the estimate.",
    "levels": {
     "basics": [
      "m19-3",
-     "m19-4"
+     "m19-5"
     ],
     "working": [
+     "m19-4",
      "m19-8",
-     "m19-9",
-     "m19-5"
+     "m19-9"
     ],
     "deep": []
    }
@@ -72,55 +111,134 @@
   {
    "id": "test",
    "title": "Hypothesis tests",
-   "know": "You can run a t-test and a proportion test.",
-   "why": "Testing claims is the usual goal.",
+   "know": "You can run and explain a t-test.",
+   "why": "The standard way to separate signal from noise.",
    "levels": {
-    "basics": [
-     "m1-5b"
-    ],
+    "basics": [],
     "working": [
+     "m1-5b",
      "m19-10",
      "m19-11",
      "m19-12",
-     "m19-13"
-    ],
-    "deep": [
-     "m1-5a",
+     "m19-13",
      "m1-5c"
-    ]
+    ],
+    "deep": []
    }
   },
   {
    "id": "adv",
-   "title": "Beyond the basics",
-   "know": "You know power, bootstrap and Bayesian ideas.",
-   "why": "Prevents common misuse.",
+   "title": "Modern practice",
+   "know": "You know about power, multiple testing, bootstrap and priors.",
+   "why": "Avoids the classic mistakes.",
    "levels": {
     "basics": [],
     "working": [],
     "deep": [
+     "m1-5a",
      "m1-5e",
      "m1-6c",
      "m1-6d",
-     "m19-1"
+     "m1-5d"
+    ]
+   }
+  },
+  {
+   "id": "jmp",
+   "title": "Software companion",
+   "know": "You can do the same in point-and-click software.",
+   "why": "Some classes and teams use JMP.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m20-1",
+     "m20-11"
     ]
    }
   }
  ],
- "resources": [
-  {
-   "title": "OpenIntro Statistics (free book)",
-   "url": "https://www.openintro.org/book/os/",
-   "note": "A free textbook"
-  },
-  {
-   "title": "Khan Academy: statistics and probability",
-   "url": "https://www.khanacademy.org/math/statistics-probability",
-   "note": "Free video lessons"
+ "practical": {
+  "for": "Deciding whether a difference or pattern is real before anyone acts on it, and saying how big it plausibly is.",
+  "use_when": [
+   "Comparing groups (regions, versions, cohorts) with limited data.",
+   "Reporting an estimate that will drive a decision.",
+   "Planning how much data you need."
+  ],
+  "avoid_when": [
+   "You have the whole population and just need a description.",
+   "Effects are so large that no test is needed (but report them honestly anyway)."
+  ],
+  "real_work": "Is the new supplier's defect rate really lower, or did we get a lucky batch? Compute the rates, a confidence interval for the difference, and say what sample size would settle it.",
+  "choose_over": [
+   {
+    "vs": "Eyeballing a chart",
+    "pick": "Statistics when the sample is small or the stakes are high; charts alone cannot tell chance from signal."
+   },
+   {
+    "vs": "Machine learning",
+    "pick": "Statistics to explain and test; machine learning to predict."
+   }
+  ],
+  "first_task": {
+   "text": "Work a positive-test problem with natural frequencies.",
+   "module": "m26-2"
   }
+ },
+ "history": {
+  "problem": "Brewers, farmers and doctors had to decide from small, noisy samples: is this barley better, does this treatment work?",
+  "timeline": [
+   {
+    "y": "1908",
+    "t": "William Gosset ('Student') publishes the t-test while at Guinness."
+   },
+   {
+    "y": "1925",
+    "t": "Fisher's Statistical Methods for Research Workers popularises significance tests."
+   },
+   {
+    "y": "1933",
+    "t": "Neyman and Pearson frame tests with error rates and power."
+   },
+   {
+    "y": "1937",
+    "t": "Neyman introduces confidence intervals."
+   },
+   {
+    "y": "1979",
+    "t": "Efron's bootstrap replaces formulas with resampling."
+   },
+   {
+    "y": "2016",
+    "t": "The American Statistical Association warns against misuse of p-values."
+   }
+  ],
+  "today": "Tests were designed for small samples and expensive data. With big data almost everything is 'significant', so modern practice stresses effect sizes, intervals and pre-registered plans."
+ },
+ "stands_on": [
+  "data-start",
+  "probability"
+ ],
+ "leads_to": [
+  "regression",
+  "ab-testing",
+  "time-series"
  ],
  "related": [
-  "regression",
-  "data-start"
- ]
+  "charts"
+ ],
+ "resources": [
+  {
+   "title": "OpenIntro Statistics",
+   "url": "https://www.openintro.org/book/os/",
+   "note": "Free, rigorous introductory textbook"
+  },
+  {
+   "title": "Seeing Theory",
+   "url": "https://seeing-theory.brown.edu/",
+   "note": "Interactive visual explanations",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
 }

@@ -10,8 +10,8 @@
 </ul>
 <p>Because the right answers exist, you can grade a supervised model: compare its predictions to the truth.</p>
 <h2>Unsupervised learning: there is no answer key</h2>
-<p>You have rows and features but no target column. The goal is to find structure. <b>Clustering</b> is the main example: put similar rows in the same group. K-means, hierarchical clustering and DBSCAN are all clustering methods. LDA topic modeling (also in Presentation 4) is unsupervised too.</p>
-<p>Because there's no answer key, you can't grade a clustering as "correct." You can only ask: are the groups tight, are they separated, and are they <em>useful</em>? That's why your professor asks you to justify <code>k</code> with both metrics and business interpretability.</p>
+<p>You have rows and features but no target column. The goal is to find structure. <b>Clustering</b> is the main example: put similar rows in the same group. K-means, hierarchical clustering and DBSCAN are all clustering methods. LDA topic modeling is unsupervised too.</p>
+<p>Because there's no answer key, you can't grade a clustering as "correct." You can only ask: are the groups tight, are they separated, and are they <em>useful</em>? That is why you should justify <code>k</code> with both metrics and business interpretability.</p>
 <div class="box analogy"><b>Analogy</b><p>Supervised: a teacher grades your homework against an answer key. Unsupervised: someone dumps 900 job postings on a table and says "sort these into piles that make sense." Different people could make different, equally reasonable piles.</p></div>
 <div class="tbl"><table>
 <tr><th>Question you're asking</th><th>Family</th><th>Method in this course</th></tr>
@@ -21,7 +21,7 @@
 <tr><td>Where do postings bunch up on a map?</td><td>Unsupervised</td><td>DBSCAN (Module 6.1)</td></tr>
 <tr><td>Which postings are most like the one I want?</td><td>Neither (a measurement)</td><td>Cosine similarity (Module 7.3)</td></tr>
 </table></div>
-<div class="box trap"><b>Trap</b><p>"Clusters" are not facts about the world. They're the output of a choice: which features, which scaling, which distance, which <code>k</code>. Change any of those and the clusters change. Your professor's limitations bullet ("clusters and topics being model constructs") is exactly this point.</p></div>
+<div class="box trap"><b>Trap</b><p>"Clusters" are not facts about the world. They're the output of a choice: which features, which scaling, which distance, which <code>k</code>. Change any of those and the clusters change. A good limitations slide ("clusters and topics being model constructs") is exactly this point.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>You want to predict <code>salary_max</code> from <code>is_remote</code>, state and years of experience. Which family and method?</summary><p>Supervised, regression (the target is a number). Linear regression is the starting point.</p></details>
 <details><summary>Why can't you compute "accuracy" for k-means?</summary><p>Accuracy needs true labels to compare against. Clustering has none. You use internal measures (inertia, silhouette) and judgment instead.</p></details>

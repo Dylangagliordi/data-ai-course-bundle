@@ -51,7 +51,7 @@ print(comparison.to_string())
 print("\nBest model by RMSE:", comparison['RMSE'].idxmin())
 print("Best model by MAPE:", comparison['MAPE'].idxmin())
 print("Best model by R²:  ", comparison['R2'].idxmax())</code></pre>
-<div class="box trap"><b>Exam Trap — RMSE Range (Repeated for Time-Series Context)</b><p>RMSE for a stock price forecast might be $14.73. That is not "14.73 out of 1" — it means your forecasts are off by roughly $14.73 per day on average. RMSE is 0 to ∞. If the stock trades at $150 and RMSE is $14.73, your MAPE would be roughly 10% — MAPE gives the scale-independent view.</p></div>
+<div class="box trap"><b>Common trap — RMSE Range (Repeated for Time-Series Context)</b><p>RMSE for a stock price forecast might be $14.73. That is not "14.73 out of 1" — it means your forecasts are off by roughly $14.73 per day on average. RMSE is 0 to ∞. If the stock trades at $150 and RMSE is $14.73, your MAPE would be roughly 10% — MAPE gives the scale-independent view.</p></div>
 <div class="box p4"><b>Connection → <a href="#m3-9">The 5 Error Metrics</a></b><p>Same formulas, now applied in time order.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Why must error be measured on a hold-out period and not on the fitted period?</summary><p>In-sample fit rewards over-flexible models; only unseen future data shows forecasting skill.</p></details><details><summary>Why not shuffle a time series before splitting?</summary><p>Shuffling puts future observations in training. Split by time so training always precedes testing.</p></details></div>
 </article>

@@ -9,7 +9,7 @@
 <tr><td>Input</td><td>TF-IDF weights</td><td>Raw word counts (CountVectorizer)</td></tr>
 <tr><td>Output per doc</td><td>One cluster</td><td>A share for every topic</td></tr>
 <tr><td>Described by</td><td>Centroid's top terms</td><td>Topic's top words</td></tr>
-<tr><td>Choose</td><td>k</td><td>number of topics (your professor suggests 3 to 10)</td></tr>
+<tr><td>Choose</td><td>k</td><td>number of topics (3 to 10 is a sensible range)</td></tr>
 </table></div>
 <pre><code>from sklearn.decomposition import LatentDirichletAllocation
 cv = CountVectorizer(stop_words=stop, min_df=5, max_df=0.8)

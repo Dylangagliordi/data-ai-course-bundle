@@ -1,4 +1,4 @@
-<article class="module" id="m11-5" data-ch="11" data-t="EDA Workflow">
+<article class="module" data-ch="11" data-t="EDA Workflow" id="m11-5">
 <p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>EDA Workflow</h1>
 <p class="needs">Needs: <a href="#m8-1">The full pipeline</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Follow a repeatable EDA sequence</li><li>Write down the questions EDA raises for modelling</li></ul></div>
@@ -28,7 +28,6 @@ for col in cat_cols:
     print(f"\n{col}:")
     print(df[col].value_counts(normalize=True).mul(100).round(1).head(10))</code></pre>
 <div class="box analogy"><b>Plain-English Example: What Skewness Values Actually Mean</b>
-
 <p>Skewness measures how lopsided a distribution is. Here's an anchor table so the number has meaning:</p>
 <pre><code>skew ≈  0.0   → symmetric, bell-curve shape (like heights)
 skew =  0.5   → mild right skew: a few high values pulling the tail right
@@ -51,7 +50,6 @@ print(df.groupby('work_setting')['salary_min'].agg(['mean','median','std','count
 ct = pd.crosstab(df['work_setting'], df['category'], normalize='index').round(2)
 print(ct)</code></pre>
 <div class="box analogy"><b>Plain-English Example: normalize='index' in pd.crosstab — What It Actually Shows</b>
-
 <p>Without normalization, a crosstab shows raw counts. With <code>normalize='index'</code>, it shows <em>row percentages</em>. Here's the difference:</p>
 <pre><code># Raw counts (no normalize)
 pd.crosstab(df['work_setting'], df['category'])
@@ -84,6 +82,6 @@ g = sns.pairplot(sample, hue='cluster', plot_kws={'alpha': 0.5, 's': 20})
 g.figure.suptitle('Pair Plot — DA Job Features by Cluster', y=1.02)
 plt.tight_layout()
 plt.show()</code></pre>
-<div class="box p4"><b>Connection → <a href="#m8-1">The full pipeline</a></b><p>EDA is stage one of the Presentation 4 pipeline.</p></div>
+
 <div class="check"><b>Check yourself</b><details><summary>Put these in order: outliers, shape and types, bivariate relationships, missingness, univariate distributions.</summary><p>Shape and types, missingness, univariate distributions, bivariate relationships, outliers (and anomalies), then write the questions to test.</p></details><details><summary>Why do EDA on the training data only?</summary><p>Choices made after looking at the test set leak information about it into your model.</p></details></div>
 </article>

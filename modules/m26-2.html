@@ -1,0 +1,40 @@
+<article class="module" id="m26-2" data-ch="26" data-t="Conditional probability, base rates and Bayes">
+<p class="crumb">Chapter 26 · Probability and causal thinking</p><h1>Conditional probability, base rates and Bayes</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Compute a conditional probability from a table of counts.</li><li>Use natural frequencies to solve a "positive test" problem and see why base rates matter.</li><li>State Bayes' rule and recognise the confusion it prevents.</li></ul></div>
+<p class="needs">Needs: <a href="#m26-1">Probability from zero</a>.</p>
+<h2>The plain idea</h2>
+<p>A <b>conditional probability</b> is a probability after you learn something. "What share of orders are Bags?" is 2/8. "What share of <i>North</i> orders are Bags?" is a different question with a different answer: you only look inside the North rows. It is written P(Bag | North) and read "the probability of Bag given North". Most misleading statistics come from mixing up which group you are looking inside.</p>
+<div class="box analogy"><b>Analogy: zooming in on part of the spreadsheet</b><p>Conditioning is applying a filter. P(Bag) uses all 8 rows. P(Bag | North) filters to the 3 North rows first, then counts Bags among them.</p></div>
+<h2>From a table of counts</h2>
+<div class="tbl"><table><tr><th></th><th class="n">Pen</th><th class="n">Notebook</th><th class="n">Bag</th><th class="n">Total</th></tr><tr><td>North</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">3</td></tr><tr><td>South</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">3</td></tr><tr><td>East</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">2</td></tr><tr><td>Total</td><td class="n">3</td><td class="n">3</td><td class="n">2</td><td class="n">8</td></tr></table></div>
+<div class="math">P(Bag | North) = Bags in North / all North    = 1 / 3 ≈ 0.333
+P(North | Bag) = Bags in North / all Bags     = 1 / 2 = 0.5</div>
+<p>Same top number, different bottom number. P(A | B) and P(B | A) are usually not equal. Swapping them is a common, serious error, sometimes called the prosecutor's fallacy.</p>
+<h2>The positive-test problem</h2>
+<p>A screening test for a condition that 1% of people have catches 90% of real cases, and wrongly flags 9% of healthy people. You test positive. How likely is it that you have the condition? Most people guess around 90%. Work it out with <b>natural frequencies</b>: imagine 1,000 people.</p>
+<div class="math">1,000 people
+├─ 10 have it (1%)      → 9 test positive (90% of 10)
+└─ 990 do not           → 89.1 test positive (9% of 990)
+
+Positives: 9 + 89.1 = 98.1
+P(has it | positive) = 9 / 98.1 ≈ 0.092, about 9%</div>
+<p>About 9%, not 90%. Because the condition is rare (the <b>base rate</b> is 1%), the false alarms from the large healthy group outnumber the true cases. This is why screening programmes follow a positive result with a second, more precise test.</p>
+<h2>Bayes' rule</h2>
+<p>The calculation above is Bayes' rule, written with counts. In symbols:</p>
+<div class="math">P(A | B) = P(B | A) × P(A) / P(B)
+
+P(has it | positive) = 0.90 × 0.01 / 0.0981 ≈ 0.092</div>
+<p>where P(positive) = 0.0981 is the share of everyone who tests positive (98.1 out of 1,000). Bayes' rule is a recipe for updating a belief: start with the base rate (the <b>prior</b>), weigh the evidence, get the updated belief (the <b>posterior</b>). <a href="#m1-6d">Bayesian inference in practice</a> builds a whole approach to statistics on it.</p>
+<pre><code>prior, sensitivity, false_pos = 0.01, 0.90, 0.09
+p_positive = sensitivity * prior + false_pos * (1 - prior)
+posterior = sensitivity * prior / p_positive
+print(round(p_positive, 4), round(posterior, 3))</code></pre>
+<pre><code>0.0981 0.092</code></pre>
+<div class="box trap"><b>Trap: ignoring the base rate in business too</b><p>"Our fraud model flags 95% of fraud" sounds great. But if 1 order in 1,000 is fraud and the model also flags 2% of honest orders, then per 100,000 orders it catches 95 frauds and wrongly flags 1,998 honest ones: about 95 of the 2,093 flags, roughly 1 in 22, are real. Always ask: out of the cases flagged, how many are right? That is called <b>precision</b>, covered in <a href="#m21-4">the NLP classification project</a>.</p></div>
+<div class="box connect"><b>Connection → correlation, causation and experiments</b><p>Conditional probabilities describe association: customers who saw the ad bought more. They do not say the ad caused it. Separating the two is the job of <a href="#m3-4">correlation and causation</a>, <a href="#m1-6f">causal inference</a> and randomised <a href="#m31-1">A/B tests</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>From the table, what is P(Pen | East) and P(East | Pen)?</summary><p>P(Pen | East) = 1/2 (one of East's two orders). P(East | Pen) = 1/3 (one of three Pen orders).</p></details>
+<details><summary>Redo the test problem with a base rate of 10% instead of 1%.</summary><p>Of 1,000 people, 100 have it and 90 test positive; 900 do not and 81 test positive. P = 90 / 171 ≈ 0.53. A higher base rate makes a positive result far more convincing.</p></details>
+<details><summary>Why is "most car accidents happen near home, so driving near home is dangerous" misleading?</summary><p>It ignores the base rate: most driving happens near home. You would need accidents per mile driven in each area, not the share of all accidents.</p></details>
+</div>
+</article>

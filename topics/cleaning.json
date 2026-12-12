@@ -1,0 +1,204 @@
+{
+ "id": "cleaning",
+ "title": "Cleaning data and features",
+ "part": "A",
+ "aliases": [
+  "cleaning",
+  "data cleaning",
+  "missing values",
+  "outliers",
+  "feature engineering",
+  "eda",
+  "encoding",
+  "wrangling"
+ ],
+ "tagline": "Turn messy real data into something you can trust.",
+ "intro": "Quality checks, missing values, outliers, types, exploration and building features for models.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Quality checks, missing values and types."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Outliers, exploration and feature engineering."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Encoding and leakage-safe pipelines."
+  }
+ },
+ "foundations": [
+  {
+   "id": "q",
+   "title": "Data quality",
+   "know": "You can list the checks to run on new data.",
+   "why": "Garbage in, garbage out.",
+   "levels": {
+    "basics": [
+     "m11-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "miss",
+   "title": "Missing values",
+   "know": "You can choose how to handle blanks.",
+   "why": "Every real dataset has them.",
+   "levels": {
+    "basics": [
+     "m11-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "type",
+   "title": "Types and dates",
+   "know": "You can fix numbers stored as text and parse dates.",
+   "why": "Silent type errors give wrong totals.",
+   "levels": {
+    "basics": [
+     "m11-4"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "out",
+   "title": "Outliers",
+   "know": "You can find and decide about extreme values.",
+   "why": "One bad value can move an average a lot.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m11-3"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "eda",
+   "title": "Exploratory analysis",
+   "know": "You can explore a dataset systematically.",
+   "why": "Find surprises before they find you.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m11-5"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "feat",
+   "title": "Feature engineering",
+   "know": "You can create and encode useful columns.",
+   "why": "Models only see what you give them.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m11-6",
+     "m11-7"
+    ],
+    "deep": [
+     "m11-8",
+     "m1-5h"
+    ]
+   }
+  },
+  {
+   "id": "tools",
+   "title": "Repeatable cleaning",
+   "know": "You can record cleaning in Power Query or code.",
+   "why": "Cleaning repeats every time data arrives.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m24-11"
+    ],
+    "deep": [
+     "m24-3"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Every analysis. Cleaning is usually the biggest share of the work and the main source of silent errors.",
+  "use_when": [
+   "Any new dataset arrives.",
+   "Totals do not reconcile.",
+   "A model performs suspiciously well or badly."
+  ],
+  "avoid_when": [
+   "Never skip it; only scale it down when the data is already certified clean."
+  ],
+  "real_work": "An export has 'N/A', blank and 0 meaning three different things in one column, dates in two formats and duplicate customers. You document each fix, record it as code, and reconcile row counts before and after.",
+  "choose_over": [
+   {
+    "vs": "Fixing by hand",
+    "pick": "Record cleaning as steps (Power Query, SQL, pandas) so it can be repeated and checked."
+   }
+  ],
+  "first_task": {
+   "text": "Run a data quality checklist.",
+   "module": "m11-1"
+  }
+ },
+ "history": {
+  "problem": "As data grew, analysts spent most of their time fixing it, invisibly and inconsistently.",
+  "timeline": [
+   {
+    "y": "1977",
+    "t": "Tukey's Exploratory Data Analysis."
+   },
+   {
+    "y": "1990s",
+    "t": "Data warehouses formalise ETL cleaning steps."
+   },
+   {
+    "y": "2011",
+    "t": "OpenRefine (formerly Google Refine) popularises interactive cleaning."
+   },
+   {
+    "y": "2014",
+    "t": "Wickham's Tidy Data paper names one-row-per-observation."
+   },
+   {
+    "y": "Today",
+    "t": "Data quality tests run automatically in pipelines (for example in dbt)."
+   }
+  ],
+  "today": "Cleaning moved from a private chore to recorded, tested steps, because untraceable fixes made results impossible to trust."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "regression",
+  "clustering",
+  "ml-models"
+ ],
+ "related": [
+  "python-pandas",
+  "excel"
+ ],
+ "resources": [
+  {
+   "title": "Tidy Data (Wickham, 2014)",
+   "url": "https://www.jstatsoft.org/article/view/v059i10",
+   "note": "The paper behind tidy layouts"
+  },
+  {
+   "title": "pandas: working with missing data",
+   "url": "https://pandas.pydata.org/docs/user_guide/missing_data.html",
+   "note": "Official guide",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

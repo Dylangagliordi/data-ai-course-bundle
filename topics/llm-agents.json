@@ -1,120 +1,230 @@
 {
  "id": "llm-agents",
- "title": "LLMs, agents and local AI",
- "accent": "#ff5fa2",
- "tagline": "How language models work and how to build with them.",
- "intro": "Understand text as numbers, how a model predicts the next word, then agents and the choice between prompting, retrieval and fine-tuning.",
+ "title": "LLMs and agents",
+ "part": "D",
+ "aliases": [
+  "llm",
+  "llms",
+  "ai",
+  "agents",
+  "agent",
+  "chatgpt",
+  "claude",
+  "gpt",
+  "prompting",
+  "prompt",
+  "rag",
+  "transformer",
+  "neural network",
+  "deep learning"
+ ],
+ "tagline": "How language models work, and how to use them well.",
+ "intro": "Neural networks and training from first principles, transformers and attention, then prompting, structured output, evaluation, RAG, agents and cost.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Know what an LLM is and is not."
+   "title": "Just enough to use it",
+   "blurb": "What an LLM is and how to prompt it well."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Choose prompt, RAG or fine-tune and understand agents."
+   "blurb": "How models learn and how transformers work; RAG and agents."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Run models locally and understand training, LoRA and quantization."
+   "blurb": "Training details, fine-tuning and evaluation at depth."
   }
  },
  "foundations": [
+  {
+   "id": "use",
+   "title": "Using LLMs well",
+   "know": "You can prompt, validate JSON and evaluate.",
+   "why": "Most value comes from using models well.",
+   "levels": {
+    "basics": [
+     "m32-1"
+    ],
+    "working": [
+     "m16-12",
+     "m16-11"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "what",
+   "title": "What an LLM is",
+   "know": "You can explain next-token prediction.",
+   "why": "Explains strengths and failures.",
+   "levels": {
+    "basics": [
+     "m15-10",
+     "m15-4"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
   {
    "id": "txt",
    "title": "Text as numbers",
    "know": "You know tokens and embeddings.",
    "why": "Models only see numbers.",
    "levels": {
-    "basics": [
+    "basics": [],
+    "working": [
+     "m15-1",
      "m15-2",
      "m15-3"
     ],
-    "working": [
-     "m15-1"
-    ],
     "deep": []
-   }
-  },
-  {
-   "id": "llm",
-   "title": "How an LLM works",
-   "know": "You can explain next-word prediction and attention.",
-   "why": "Prevents magical thinking.",
-   "levels": {
-    "basics": [
-     "m15-4",
-     "m15-10"
-    ],
-    "working": [
-     "m15-5",
-     "m15-6",
-     "m15-7",
-     "m15-8",
-     "m15-9"
-    ],
-    "deep": []
-   }
-  },
-  {
-   "id": "build",
-   "title": "Building with models",
-   "know": "You can choose prompt, RAG or fine-tune and describe an agent.",
-   "why": "The practical decisions.",
-   "levels": {
-    "basics": [
-     "m16-12"
-    ],
-    "working": [
-     "m16-11",
-     "m23-11"
-    ],
-    "deep": []
-   }
-  },
-  {
-   "id": "local",
-   "title": "Running models locally",
-   "know": "You can estimate memory and speed.",
-   "why": "Cost and privacy.",
-   "levels": {
-    "basics": [],
-    "working": [
-     "m16-7",
-     "m16-8",
-     "m9-16"
-    ],
-    "deep": [
-     "m9-10",
-     "m16-9",
-     "m9-15"
-    ]
    }
   },
   {
    "id": "train",
-   "title": "How models learn",
-   "know": "You know loss, gradients and descent.",
-   "why": "The foundation of all training.",
+   "title": "How neural networks learn",
+   "know": "You can explain loss and gradient descent.",
+   "why": "The engine under every model.",
    "levels": {
     "basics": [],
-    "working": [],
-    "deep": [
+    "working": [
      "m9-1",
+     "m9-2",
      "m9-3",
-     "m9-5",
-     "m9-6"
+     "m9-5"
+    ],
+    "deep": [
+     "m9-4",
+     "m9-6",
+     "m9-7",
+     "m9-8"
     ]
+   }
+  },
+  {
+   "id": "arch",
+   "title": "Transformers",
+   "know": "You can explain attention.",
+   "why": "The architecture behind LLMs.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m15-5",
+     "m15-6"
+    ],
+    "deep": [
+     "m15-7",
+     "m15-8",
+     "m15-9"
+    ]
+   }
+  },
+  {
+   "id": "build",
+   "title": "Building with LLMs",
+   "know": "You can wire a model into a workflow.",
+   "why": "Turning a model into a system.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m23-11",
+     "m10-13"
+    ],
+    "deep": []
    }
   }
  ],
- "resources": [
-  {
-   "title": "Anthropic documentation",
-   "url": "https://docs.anthropic.com/",
-   "note": "Prompting and API guides"
+ "practical": {
+  "for": "Reading, writing, classifying and extracting from text, and acting through tools, faster than people can.",
+  "use_when": [
+   "Tasks involve language and errors are cheap or checkable.",
+   "You can build a small test set to measure quality."
+  ],
+  "avoid_when": [
+   "Exact, auditable calculations (use code or SQL).",
+   "High-stakes decisions without a person in the loop.",
+   "Personal or confidential data in unapproved tools."
+  ],
+  "real_work": "Classify 10,000 reviews into five topics with a validated JSON prompt, measure 85% accuracy on 20 labelled examples, route low-confidence cases to a person, and report the cost: about $4.",
+  "choose_over": [
+   {
+    "vs": "Classic NLP",
+    "pick": "LLMs for nuance and flexibility; classic NLP for cheap, transparent volume."
+   },
+   {
+    "vs": "Fine-tuning",
+    "pick": "Start with prompting and retrieval; fine-tune only for behaviour prompting cannot fix."
+   }
+  ],
+  "first_task": {
+   "text": "Validate a model's JSON reply in code.",
+   "module": "m32-1"
   }
+ },
+ "history": {
+  "problem": "Rule-based language systems broke on real language; statistical models needed ever more context.",
+  "timeline": [
+   {
+    "y": "1948",
+    "t": "Shannon models English as next-character prediction."
+   },
+   {
+    "y": "1958",
+    "t": "Rosenblatt's perceptron."
+   },
+   {
+    "y": "1986",
+    "t": "Backpropagation popularised."
+   },
+   {
+    "y": "2012",
+    "t": "AlexNet starts the deep-learning boom."
+   },
+   {
+    "y": "2017",
+    "t": "The transformer ('Attention Is All You Need')."
+   },
+   {
+    "y": "2020",
+    "t": "GPT-3 shows abilities emerging with scale; RAG is named."
+   },
+   {
+    "y": "2022-today",
+    "t": "Chat assistants go mainstream; tool use and agents become standard features."
+   }
+  ],
+  "today": "The core task is still Shannon's next-token prediction, scaled up enormously and tuned to follow instructions."
+ },
+ "stands_on": [
+  "nlp",
+  "probability"
+ ],
+ "leads_to": [
+  "local-ai",
+  "n8n"
  ],
  "related": [
-  "n8n"
- ]
+  "python-pandas"
+ ],
+ "resources": [
+  {
+   "title": "Prompt engineering overview (Anthropic docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+   "note": "Practical guidance from a model provider",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "3Blue1Brown: neural networks",
+   "url": "https://www.3blue1brown.com/topics/neural-networks",
+   "note": "Visual explanations of how networks learn",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Attention Is All You Need (2017)",
+   "url": "https://arxiv.org/abs/1706.03762",
+   "note": "The transformer paper",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
 }

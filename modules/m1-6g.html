@@ -1,4 +1,4 @@
-<article class="module" id="m1-6g" data-ch="1" data-t="Survival analysis (time-to-event modeling)">
+<article class="module" data-ch="1" data-t="Survival analysis (time-to-event modeling)" id="m1-6g">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Survival analysis: how long until something happens?</h1>
 <div class="objectives"><b>Objectives</b><ul>
@@ -8,17 +8,15 @@
 <li>Know when survival analysis applies vs. plain regression.</li>
 </ul></div>
 <p>Survival analysis answers a specific question that regression cannot: <em>how long until an event occurs — and what do we do about people who haven't experienced the event yet?</em> The event can be anything: customer churn, employee resignation, equipment failure, loan default, clinical recovery. The time until the event is called the <b>survival time</b>.</p>
-
 <h2>The censoring problem: why you can't just use regression</h2>
 <p>Suppose you're studying how long customers stay subscribed before churning. At the end of your study window, 40% of customers haven't churned yet. You know their current tenure but not when — or if — they'll eventually churn. These observations are <b>right-censored</b>: the event hasn't happened yet, but that partial information is still real and valuable.</p>
 <div class="box trap"><b>The wrong approach: drop censored observations</b><p>If you drop everyone who hasn't churned yet and run a regression on churn time for those who have, you're systematically throwing away your most loyal customers. Your model will dramatically underestimate average tenure. Survival analysis keeps every observation — it just uses censored observations differently: they contribute to the model right up until the last time we observed them.</p></div>
 <div class="box analogy"><b>Analogy: a race with early dropouts</b><p>Imagine timing a 10K race, but some runners had to leave partway through. You know they ran at least 4 km (or 7 km). That's information — they're faster than zero. Dropping them entirely would bias the finish-time average toward the slowest runners. Survival analysis keeps them in the picture until the moment they left.</p></div>
-
 <h2>Key concepts</h2>
 <div class="math">T  = survival time (the random variable we're modeling)
 t  = a specific point in time
 
-Survival function:   S(t) = P(T > t)
+Survival function:   S(t) = P(T &gt; t)
   The probability of surviving PAST time t (i.e., the event hasn't happened yet).
   S(0) = 1 (everyone starts alive / subscribed / working)
   S(∞) = 0 (eventually everyone experiences the event)
@@ -31,7 +29,6 @@ Hazard function:     h(t) = rate at which the event occurs at time t,
   Increasing hazard: aging effect (older = more likely to fail)
   Decreasing hazard: learning curve (new users churn less as they settle in)
   Bathtub curve: high early + low middle + high late (many physical systems)</div>
-
 <h2>Method 1: Kaplan-Meier (nonparametric, no covariates)</h2>
 <p>The Kaplan-Meier estimator computes S(t) directly from the data, with no assumptions about the shape of the curve. It's your first plot: a staircase that drops each time an event occurs.</p>
 <div class="math">At each event time tᵢ:
@@ -50,7 +47,6 @@ Worked example (customer churn, 6 customers):
   t=5: n=4, d=2  → S(5) = 0.833 × (1 − 2/4) = 0.417
   t=7: censored  → S(7) = 0.417
   t=9: n=1, d=1  → S(9) = 0.417 × (1 − 1/1) = 0.000</div>
-
 <pre><code>from lifelines import KaplanMeierFitter
 import matplotlib.pyplot as plt
 
@@ -71,7 +67,6 @@ results = logrank_test(group_A_times, group_B_times,
                        event_observed_A=group_A_events,
                        event_observed_B=group_B_events)
 print(f'p-value: {results.p_value:.4f}')  # H₀: identical survival curves</code></pre>
-
 <h2>Method 2: Cox proportional hazards (semi-parametric, with covariates)</h2>
 <p>Kaplan-Meier shows you the curve. Cox regression tells you which features (age, plan type, usage level) predict how fast the event happens, and by how much.</p>
 <div class="math">Cox model:  h(t | X) = h₀(t) × exp(β₁X₁ + β₂X₂ + ... + βₚXₚ)
@@ -94,7 +89,6 @@ Worked numbers:
   Hazard ratio = exp(−0.51) = 0.60
   Interpretation: annual-plan customers churn at 60% the rate of monthly customers
   at any given point in time, holding everything else constant.</div>
-
 <pre><code>from lifelines import CoxPHFitter
 
 cph = CoxPHFitter()
@@ -110,7 +104,6 @@ cph.check_assumptions(df, p_value_threshold=0.05)
 cph2 = CoxPHFitter()
 cph2.fit(df, duration_col='tenure_months', event_col='churned',
          strata=['plan_tier'])  # separate baseline hazard per tier</code></pre>
-
 <h2>When to use survival analysis vs. alternatives</h2>
 <div class="tbl"><table>
 <tr><th>Situation</th><th>Right tool</th><th>Why not plain regression?</th></tr>
@@ -119,8 +112,6 @@ cph2.fit(df, duration_col='tenure_months', event_col='churned',
 <tr><td>Will the event happen? (binary)</td><td>Logistic regression</td><td>Ignores time dimension entirely</td></tr>
 <tr><td>Competing risks (churn vs. upgrade vs. downgrade)</td><td>Fine-Gray or cause-specific Cox</td><td>Standard Cox treats non-primary events as censored, biasing estimates</td></tr>
 </table></div>
-
-<div class="box p4"><b>Connection → job market analytics</b><p>Survival analysis applies whenever you study duration or tenure in workforce data: how long until a posted job is filled, how long employees stay at a company, how long a skills gap persists before a new cohort fills it. If your Presentation 4 dataset included application_date and hire_date, time-to-hire would be a classic survival analysis problem. The same framework appears in customer analytics (churn), operations (time-to-failure), and clinical research (time-to-recovery).</p></div>
 
 <div class="check"><b>Check yourself</b>
 <details><summary>You study how long employees stay at a company. After 2 years, 30% haven't left yet. What type of censoring is this, and why can't you just drop those 30%?</summary><p>Right censoring — the event (departure) hasn't happened yet within the observation window. Dropping them removes your longest-tenured employees, biasing average tenure dramatically downward. Those 30% tell you that at least X years passed without the event — that partial information belongs in the model. Survival analysis incorporates it correctly.</p></details>

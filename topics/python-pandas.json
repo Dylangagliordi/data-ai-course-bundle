@@ -1,32 +1,72 @@
 {
  "id": "python-pandas",
- "title": "Python and pandas for data",
- "accent": "#f5b942",
- "tagline": "Load, clean, group and plot data in code.",
- "intro": "This course teaches the data libraries, not Python syntax itself. If you have never written code, do the official tutorial linked below first, then come back.",
+ "title": "Python and pandas",
+ "part": "B",
+ "aliases": [
+  "python",
+  "pandas",
+  "coding",
+  "programming",
+  "code",
+  "notebook",
+  "jupyter",
+  "colab",
+  "git"
+ ],
+ "tagline": "From never having coded to cleaning, grouping and modelling data.",
+ "intro": "Starts with Python itself: values, lists, loops, functions and errors. Then pandas, notebooks, git and AI assistants. The built-in Python sandbox runs real Python in the page.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Load a file, look at it and make one chart."
+   "title": "Just enough to use it",
+   "blurb": "Python basics and your first DataFrame."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Clean, group and plot, and fit a first model."
+   "blurb": "pandas for cleaning and grouping, notebooks and git."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Use regex, scikit-learn patterns and AI-assisted coding well."
+   "blurb": "NumPy, scikit-learn and working with AI assistants."
   }
  },
  "foundations": [
   {
-   "id": "table",
-   "title": "Data as a table",
-   "know": "You know what a DataFrame is conceptually.",
-   "why": "pandas is a table in code.",
+   "id": "py",
+   "title": "Python itself",
+   "know": "You can write a loop, an if and a function.",
+   "why": "pandas makes no sense without it.",
    "levels": {
     "basics": [
-     "m1-1"
+     "m25-1",
+     "m25-2",
+     "m25-3",
+     "m25-4"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "err",
+   "title": "Reading errors",
+   "know": "You can read a traceback and fix it.",
+   "why": "You will see errors every day.",
+   "levels": {
+    "basics": [
+     "m25-5"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "pd1",
+   "title": "First pandas",
+   "know": "You can filter and group a DataFrame.",
+   "why": "The core of data work in Python.",
+   "levels": {
+    "basics": [
+     "m25-6"
     ],
     "working": [],
     "deep": []
@@ -34,40 +74,26 @@
   },
   {
    "id": "env",
-   "title": "Running code (Colab)",
-   "know": "You can open a notebook and run a cell.",
-   "why": "You need somewhere to practise.",
+   "title": "Notebooks",
+   "know": "You can run code in Colab.",
+   "why": "Where most analysis happens.",
    "levels": {
-    "basics": [
+    "basics": [],
+    "working": [
      "m2-5"
     ],
-    "working": [],
-    "deep": []
-   }
-  },
-  {
-   "id": "np",
-   "title": "NumPy arrays",
-   "know": "You understand shapes.",
-   "why": "pandas sits on arrays.",
-   "levels": {
-    "basics": [
-     "m2-2"
-    ],
-    "working": [],
     "deep": []
    }
   },
   {
    "id": "pd",
-   "title": "pandas",
-   "know": "You can filter, group and summarise.",
-   "why": "The core skill.",
+   "title": "pandas in depth",
+   "know": "You can load files, clean text and aggregate.",
+   "why": "Real data is messy.",
    "levels": {
-    "basics": [
-     "m2-1"
-    ],
+    "basics": [],
     "working": [
+     "m2-1",
      "m2-8",
      "m2-7"
     ],
@@ -75,58 +101,135 @@
    }
   },
   {
-   "id": "plot",
-   "title": "Plotting",
-   "know": "You can pick a chart and make it clean.",
-   "why": "Charts are how you check and show results.",
-   "levels": {
-    "basics": [
-     "m2-4"
-    ],
-    "working": [
-     "m2-9",
-     "m2-10"
-    ],
-    "deep": []
-   }
-  },
-  {
-   "id": "ml",
-   "title": "First models",
-   "know": "You know the fit, predict pattern.",
-   "why": "Connects data work to modelling.",
+   "id": "git",
+   "title": "Git and AI assistants",
+   "know": "You can commit work and review an assistant's changes.",
+   "why": "Your safety net.",
    "levels": {
     "basics": [],
     "working": [
-     "m2-3",
-     "m3-8"
+     "m35-1"
     ],
     "deep": [
      "m2-6",
+     "m0-4"
+    ]
+   }
+  },
+  {
+   "id": "np",
+   "title": "NumPy and the model pattern",
+   "know": "You know array shapes and fit/predict.",
+   "why": "Every modelling library uses them.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m2-2",
+     "m2-3",
      "m2-11"
     ]
    }
   }
  ],
- "resources": [
-  {
-   "title": "Python tutorial (official)",
-   "url": "https://docs.python.org/3/tutorial/",
-   "note": "Syntax and basics"
-  },
-  {
-   "title": "pandas: 10 minutes to pandas",
-   "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
-   "note": "Official quick start"
-  },
-  {
-   "title": "scikit-learn user guide",
-   "url": "https://scikit-learn.org/stable/user_guide.html",
-   "note": "Every model with examples"
+ "practical": {
+  "for": "Automating and scaling any data task: cleaning, analysis, statistics, models and charts, repeatably.",
+  "use_when": [
+   "The same analysis must run again next week.",
+   "Data is too big or messy for a spreadsheet.",
+   "You need statistics, machine learning or text processing."
+  ],
+  "avoid_when": [
+   "A one-off look at a small file that a PivotTable answers in two minutes.",
+   "Your audience needs to edit the numbers themselves in a familiar tool."
+  ],
+  "real_work": "Load three CSV exports, fix types and blanks, join them, compute monthly metrics per segment, fit a regression, save charts, and schedule the notebook to rerun, all in one script you can read later.",
+  "choose_over": [
+   {
+    "vs": "Excel",
+    "pick": "Python when the work repeats, grows or needs models."
+   },
+   {
+    "vs": "SQL",
+    "pick": "SQL to pull and aggregate where data lives; Python for what comes after."
+   },
+   {
+    "vs": "R",
+    "pick": "Both are fine for statistics; Python is more common in industry and automation."
+   }
+  ],
+  "first_task": {
+   "text": "Run your first Python lines in the in-page sandbox.",
+   "module": "m25-1"
   }
+ },
+ "history": {
+  "problem": "Scientists and analysts needed a language that was easy to read and write but could also call fast numerical code.",
+  "timeline": [
+   {
+    "y": "1991",
+    "t": "Guido van Rossum releases Python, aiming for readable code."
+   },
+   {
+    "y": "2001",
+    "t": "IPython, the interactive shell that becomes Jupyter, is created."
+   },
+   {
+    "y": "2006",
+    "t": "NumPy unifies Python's array libraries."
+   },
+   {
+    "y": "2008",
+    "t": "Wes McKinney starts pandas; Python 3 is released."
+   },
+   {
+    "y": "2010",
+    "t": "scikit-learn's first public release."
+   },
+   {
+    "y": "2014",
+    "t": "Jupyter notebooks spin out of IPython."
+   },
+   {
+    "y": "2021-today",
+    "t": "AI coding assistants write much routine code; reading and checking code becomes the core skill."
+   }
+  ],
+  "today": "Python won data work not by being fastest but by being readable and gluing fast libraries together. That is also why AI assistants write it well."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "statistics",
+  "regression",
+  "clustering",
+  "nlp"
  ],
  "related": [
   "sql",
-  "regression"
- ]
+  "excel",
+  "cleaning"
+ ],
+ "resources": [
+  {
+   "title": "The Python Tutorial (official)",
+   "url": "https://docs.python.org/3/tutorial/",
+   "note": "The language from the people who make it",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "pandas: Getting started",
+   "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+   "note": "Official introduction and 10-minute guide",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Pro Git book",
+   "url": "https://git-scm.com/book/en/v2",
+   "note": "Free official git book",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
 }

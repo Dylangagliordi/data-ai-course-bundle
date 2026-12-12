@@ -1,0 +1,34 @@
+<article class="module" id="m31-1" data-ch="31" data-t="Designing an A/B test">
+<p class="crumb">Chapter 31 · Experiments and A/B testing</p><h1>Designing an A/B test</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why random assignment lets you claim cause, not just correlation.</li><li>Write a test plan: hypothesis, one primary metric, guardrails, unit and duration.</li><li>Estimate the sample size you need, by formula and by rule of thumb.</li></ul></div>
+<p class="needs">Needs: <a href="#m26-1">Probability from zero</a> and <a href="#m19-1">Study design: experiments versus observation</a>. Helpful: <a href="#m19-9">Sample size calculation</a>.</p>
+<h2>The plain idea</h2>
+<p>You want to know whether a new product page sells more. If you simply switch to it and sales rise, you cannot tell whether the page did it or the weather, a holiday or an ad campaign did. An <b>A/B test</b> shows the old version (A, the control) and the new version (B) at the same time to randomly chosen visitors. Because a coin flip decided who saw what, the two groups are alike in every other way, on average. So any difference large enough to be beyond chance was caused by the change.</p>
+<div class="box analogy"><b>Analogy: a fair race</b><p>To find out whether new shoes make runners faster, you do not give them only to the fastest runners. You flip a coin for each runner. Then the shoe groups have the same mix of fast and slow runners, and a difference in times can only come from the shoes (or from luck, which statistics measures).</p></div>
+<h2>Write the plan before you start</h2>
+<ol><li><b>Hypothesis.</b> "Showing delivery dates on the product page increases purchases, because uncertainty about delivery stops people buying."</li><li><b>One primary metric.</b> Conversion rate: purchases divided by visitors. Choose it in advance. If you look at twenty metrics afterwards, one will "win" by chance (see <a href="#m1-5b">multiple testing</a>).</li><li><b>Guardrail metrics.</b> Things that must not get worse: refund rate, page load time, average order value.</li><li><b>Unit of randomisation.</b> Usually the visitor or user, not the page view, so one person always sees the same version.</li><li><b>Minimum effect worth detecting.</b> The smallest lift that would change your decision. Small effects need very large samples.</li><li><b>Sample size and duration</b>, fixed in advance, covering at least one full week so weekday and weekend shoppers are both included.</li></ol>
+<h2>How many visitors do you need?</h2>
+<p>Say conversion is currently 4% and you want to detect a rise to 5% (one percentage point). The standard formula for comparing two proportions, with a 5% false-alarm rate (α = 0.05, two-sided) and an 80% chance of detecting a real effect (power), is:</p>
+<div class="math">n per group = ( z₀.₉₇₅ × √(2 p̄(1 − p̄)) + z₀.₈ × √(p₁(1 − p₁) + p₂(1 − p₂)) )² / (p₂ − p₁)²
+
+with p₁ = 0.04, p₂ = 0.05, p̄ = 0.045, z₀.₉₇₅ = 1.96, z₀.₈ = 0.84
+n ≈ 6,745 visitors per group</div>
+<p>A quick rule of thumb gives a similar answer: n ≈ 16 × p̄(1 − p̄) / δ², where δ is the difference you want to detect. Here 16 × 0.045 × 0.955 / 0.01² ≈ 6,876. Both say roughly 7,000 visitors per version, about 14,000 in total. If the shop gets 1,000 visitors a day, the test needs about two weeks.</p>
+<pre><code>import math
+p1, p2 = 0.04, 0.05
+pbar = (p1 + p2) / 2
+z_a, z_b = 1.959964, 0.841621
+n = (z_a * math.sqrt(2 * pbar * (1 - pbar)) + z_b * math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)))**2 / (p2 - p1)**2
+print(math.ceil(n), round(16 * pbar * (1 - pbar) / (p2 - p1)**2))</code></pre>
+<pre><code>6745 6876</code></pre>
+<p>Halve the effect you want to detect and the sample size roughly quadruples, because δ is squared in the bottom of the formula. That is why small shops can only test bold changes: they do not have the traffic to detect small ones.</p>
+<div class="box trap"><b>Trap: peeking and stopping early</b><p>Checking results every day and stopping the moment B looks significant dramatically inflates false wins, because random swings cross the line along the way. Fix the sample size in advance and analyse once at the end, or use a method designed for continuous monitoring (sequential testing). The same goes for "it was not significant, let's run it another week": that is also peeking.</p></div>
+<h2>When not to A/B test</h2>
+<ul><li>Too little traffic to detect any effect you care about: use judgement, user interviews, or test bigger changes.</li><li>Changes that cannot be shown to some people and not others, such as a price change that customers will compare and resent.</li><li>Effects that take months to show, such as long-term loyalty, unless you can wait.</li><li>Ethically questionable treatments. "We can measure it" is not a reason to do it.</li></ul>
+<div class="box connect"><b>Connection → analysing the result</b><p>Once the data is in, <a href="#m31-2">Analysing an A/B test</a> walks through the two-proportion test and confidence interval by hand. The underlying test is <a href="#m19-11">Difference in two proportions</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why is random assignment the key ingredient?</summary><p>It makes the two groups alike in every way except the change, on average, so a difference beyond chance can be attributed to the change.</p></details>
+<details><summary>Using the rule of thumb, roughly how many visitors per group are needed to detect a rise from 10% to 12%?</summary><p>p̄ = 0.11, δ = 0.02: 16 × 0.11 × 0.89 / 0.0004 ≈ 3,916 per group.</p></details>
+<details><summary>Your test reaches p = 0.04 on day 3 of a planned 14. Should you stop?</summary><p>No. Early stopping on a significant result inflates false positives. Run to the planned sample size, unless a guardrail shows harm.</p></details>
+</div>
+</article>

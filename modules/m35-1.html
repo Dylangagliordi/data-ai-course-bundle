@@ -1,0 +1,43 @@
+<article class="module" id="m35-1" data-ch="35" data-t="Git from zero: saving versions of your work">
+<p class="crumb">Chapter 35 · Notebooks, git and AI coding assistants</p><h1>Git from zero: saving versions of your work</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what git does: snapshots (commits), history and branches.</li><li>Run the daily loop: status, add, commit, push, pull, and know what each piece of each command does.</li><li>Use git safely with notebooks and AI assistants, and never commit a secret.</li></ul></div>
+<p class="needs">Needs: <a href="#m25-1">Your first lines of Python</a> or any project files. Helpful: <a href="#m2-5">Google Colab basics</a>.</p>
+<h2>The plain idea</h2>
+<p><b>Git</b> keeps a history of your project as a series of snapshots called <b>commits</b>. Each commit records exactly what changed, when, by whom, and why (a short message you write). You can see any past version, undo a mistake, and try an idea on a separate <b>branch</b> without touching the working version. <b>GitHub</b> is a website that stores a copy of your git history online, so it is backed up, shareable and can be worked on by several people.</p>
+<div class="box analogy"><b>Analogy: save points in a game</b><p>Before the hard level you save. If it goes badly you reload, instead of starting over. A commit is a named save point; a branch is a second save file where you can try something risky.</p></div>
+<h2>The daily loop, one command at a time</h2>
+<p>These commands were run for real in a fresh folder; the outputs below are what git printed.</p>
+<pre class="nr"><code>git init -b main</code></pre>
+<p><code>git</code> runs the program; <code>init</code> turns the current folder into a repository (it creates a hidden <code>.git</code> folder that holds the history); <code>-b main</code> names the first branch "main". Do this once per project. Check it worked: <code>git status</code> now answers instead of saying "not a git repository".</p>
+<pre class="nr"><code>git status --short</code></pre>
+<pre class="nr"><code>?? analysis.py</code></pre>
+<p><code>status</code> shows what has changed since the last commit; <code>--short</code> gives one line per file. <code>??</code> means git sees the file but is not tracking it yet.</p>
+<pre class="nr"><code>git add analysis.py
+git commit -m "Start analysis script"</code></pre>
+<p><code>add</code> puts a file on the "stage": the list of changes to include in the next snapshot. <code>commit</code> takes the snapshot; <code>-m</code> supplies the message in quotes. Write messages that say what and why ("Load orders from CSV"), not "update". Check it worked: <code>git log --oneline</code> lists the commit.</p>
+<pre class="nr"><code>git diff</code></pre>
+<pre class="nr"><code>@@ -1 +1,2 @@
+ import pandas as pd
++orders = pd.read_csv("orders.csv")</code></pre>
+<p><code>diff</code> shows exactly what changed since the last commit: a <code>+</code> line was added, a <code>-</code> line removed. Reading the diff before committing is the habit that catches accidents.</p>
+<pre class="nr"><code>git log --oneline</code></pre>
+<pre class="nr"><code>b2e31d1 Load orders
+be3d662 Start analysis script</code></pre>
+<p>Newest first. The code at the start (b2e31d1) is the commit's ID; yours will differ.</p>
+<pre class="nr"><code>git switch -c try-chart</code></pre>
+<p><code>switch</code> moves to a branch; <code>-c</code> creates it first. Changes you commit now stay on <code>try-chart</code>. If the idea works, you <b>merge</b> it into main; if not, switch back with <code>git switch main</code> and main is untouched.</p>
+<h2>Working with GitHub</h2>
+<pre class="nr"><code>git remote add origin https://github.com/your-name/your-repo.git
+git push -u origin main
+git pull</code></pre>
+<p><code>remote add origin URL</code> tells git where the online copy lives, under the nickname "origin". <code>push</code> uploads your commits; <code>-u</code> remembers the pairing so later you can type just <code>git push</code>. <code>pull</code> downloads commits made elsewhere (by a teammate, or by you on another computer) and merges them in. Check it worked: refresh the GitHub page and your files and commit messages appear.</p>
+<h2>Notebooks and AI assistants</h2>
+<ul><li><b>Notebooks</b> (.ipynb files) store outputs and images inside the file, so diffs are noisy. Clear outputs before committing, or keep important logic in .py files that notebooks import.</li><li><b>AI assistants</b> can change many files at once. Commit before asking for a big change; then <code>git diff</code> shows exactly what the assistant did, and you can undo it in one step.</li></ul>
+<div class="box trap"><b>Trap: committing a secret</b><p>API keys, passwords and personal data must never be committed: once pushed, they stay in the history even if you delete the file later, and public repositories are scanned by bots within minutes. Put secrets in a file such as <code>.env</code>, list that file in <code>.gitignore</code> (a list of files git should never track), and if a key does leak, revoke it at the provider immediately. See <a href="#m23-9">Credentials and safety</a>.</p></div>
+<div class="box connect"><b>Connection → this course itself</b><p>This course's website is built from a git repository: each change is a commit, and an automated job rebuilds the site whenever a commit is pushed. That is the same loop at the heart of every software team.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the difference between <code>git add</code> and <code>git commit</code>?</summary><p><code>add</code> chooses which changes go into the next snapshot; <code>commit</code> records the snapshot with a message.</p></details>
+<details><summary>You pushed a file containing an API key, then deleted it in the next commit. Are you safe?</summary><p>No. The key is still in the history. Revoke it at the provider and create a new one.</p></details>
+<details><summary>Why make a branch before trying a risky change?</summary><p>So the working version on main stays untouched. If the change fails, you switch back; if it works, you merge it.</p></details>
+</div>
+</article>

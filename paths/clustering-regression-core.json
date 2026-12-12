@@ -1,18 +1,113 @@
 {
  "id": "clustering-regression-core",
- "title": "Clustering and regression from zero",
- "tagline": "The original core: data as a table, lines, k-means, hierarchies, text, the capstone.",
- "kind": "topic",
+ "title": "Clustering and regression, designed",
+ "tagline": "Lines, groups and text clustering, in a deliberate order with only what each step needs.",
+ "kind": "journey",
  "accent": "#34d399",
- "chapters": [
-  0,
-  1,
-  2,
-  3,
-  4,
-  5,
-  6,
-  7,
-  8
+ "phases": [
+  {
+   "title": "Foundations",
+   "steps": [
+    {
+     "id": "m1-1"
+    },
+    {
+     "id": "m1-2"
+    },
+    {
+     "id": "m1-3"
+    },
+    {
+     "id": "m1-4"
+    },
+    {
+     "id": "m1-5"
+    },
+    {
+     "id": "m1-6"
+    }
+   ]
+  },
+  {
+   "title": "Regression",
+   "steps": [
+    {
+     "id": "m3-1"
+    },
+    {
+     "id": "m3-2"
+    },
+    {
+     "id": "m3-3"
+    },
+    {
+     "id": "m3-4"
+    },
+    {
+     "id": "m3-5"
+    },
+    {
+     "id": "m3-6"
+    },
+    {
+     "id": "m3-8"
+    }
+   ]
+  },
+  {
+   "title": "Clustering",
+   "steps": [
+    {
+     "id": "m4-1"
+    },
+    {
+     "id": "m4-2"
+    },
+    {
+     "id": "m4-3"
+    },
+    {
+     "id": "m4-4"
+    },
+    {
+     "id": "m4-6"
+    },
+    {
+     "id": "m5-1"
+    },
+    {
+     "id": "m5-3"
+    },
+    {
+     "id": "m6-1"
+    },
+    {
+     "id": "m6-2"
+    }
+   ]
+  },
+  {
+   "title": "Text clustering",
+   "steps": [
+    {
+     "id": "m7-1"
+    },
+    {
+     "id": "m7-2"
+    },
+    {
+     "id": "m7-3"
+    },
+    {
+     "id": "m7-4"
+    },
+    {
+     "id": "m8-1"
+    },
+    {
+     "id": "m8-2"
+    }
+   ]
+  }
  ]
 }

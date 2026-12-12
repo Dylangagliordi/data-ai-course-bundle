@@ -1,4 +1,4 @@
-<article class="module" id="m2-5" data-ch="2" data-t="Google Colab Basics">
+<article class="module" data-ch="2" data-t="Google Colab Basics" id="m2-5">
 <p class="crumb">Chapter 2 · Python toolkit</p><h1>Google Colab Basics</h1>
 <p class="needs">Needs: <a href="#m2-1">pandas essentials</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Create, run and save a Colab notebook and explain what a runtime is</li><li>Explain why variables vanish when a session ends and how to prove a notebook runs top to bottom</li></ul></div>
@@ -42,7 +42,7 @@ import pandas as pd
 df = pd.read_csv('/content/drive/My Drive/data/AI_Jobs.csv')</code></pre>
 <div class="box analogy"><b>ℹ Info — Colab Pro</b>
 
-  The free tier is sufficient for all AN306 projects. Colab Pro offers more RAM and longer runtimes, but nothing in P1–P4 requires it.
+  The free tier is enough for everything in this course. Colab Pro offers more RAM and longer runtimes, but nothing here requires it.
 </div>
 <h3>Installing Packages</h3>
 <pre><code># Install a package not in the default runtime
@@ -100,6 +100,6 @@ print("Libraries loaded ✓")</code></pre>
 <tr><td><code>Shift+Tab</code></td><td>Show function docstring (hover help)</td></tr>
 </tbody>
 </table></div>
-<div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Every code cell in the capstone (Chapter 8) runs in a notebook like this one, so the habit of restart-and-run-all is what makes your Presentation 4 pipeline reproducible.</p></div>
+
 <div class="check"><b>Check yourself</b><details><summary>What is lost when a Colab runtime disconnects, and what survives?</summary><p>Everything held in memory (variables, loaded data, installed packages) is lost. The notebook file itself, with its code and saved outputs, survives in Drive. Re-run the cells from the top to rebuild the state.</p></details><details><summary>A notebook worked yesterday and raises NameError today. What are the two likeliest causes and the fix?</summary><p>The runtime was reset, or cells were run out of order so a variable was never defined in this session. Use Runtime → Restart and run all; if it runs top to bottom, the notebook is reproducible.</p></details></div>
 </article>

@@ -23,7 +23,7 @@
 <div class="box analogy"><b>Classification leaf</b>The majority class of all training points in that box.<br/>E.g., "8 out of 10 training points here were 'Default' → predict Default"</div>
 <div class="box analogy"><b>Regression leaf</b>The mean (average) of all training values in that box.<br/>E.g., "Training prices in this box: $410k, $430k, $420k → predict $420k"</div>
 
-<div class="box trap"><b>Exam trap</b><p>This is WHY Random Forest can't extrapolate. The prediction is always the average of training values that landed in the same leaf box. If no training point ever had a price above $500k, no leaf box contains prices above $500k, so the model can never output a prediction above $500k.</p></div>
+<div class="box trap"><b>Common trap</b><p>This is WHY Random Forest can't extrapolate. The prediction is always the average of training values that landed in the same leaf box. If no training point ever had a price above $500k, no leaf box contains prices above $500k, so the model can never output a prediction above $500k.</p></div>
 <div class="box p4"><b>Connection → <a href="#m3-6">Testing and diagnostics</a></b><p>Overfitting here is the same train/test gap from regression diagnostics.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Name two ways to stop a tree growing.</summary><p>Maximum depth, minimum samples per leaf or split, or a minimum impurity decrease.</p></details><details><summary>What happens with no stopping rule?</summary><p>Each leaf holds one point, so the tree memorises the training data and overfits.</p></details></div>
 </article>

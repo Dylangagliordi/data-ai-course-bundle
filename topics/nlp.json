@@ -1,0 +1,205 @@
+{
+ "id": "nlp",
+ "title": "Text and NLP",
+ "part": "D",
+ "aliases": [
+  "nlp",
+  "text",
+  "text mining",
+  "tf-idf",
+  "tfidf",
+  "sentiment",
+  "topic modeling",
+  "lda",
+  "spacy",
+  "embeddings",
+  "entities"
+ ],
+ "tagline": "Turn words into numbers, then find topics, sentiment and entities.",
+ "intro": "Cleaning text, tokens, TF-IDF, cosine similarity, clustering documents, topic models, sentiment, then entities, embeddings and modern NLP.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Tokens, cleaning and TF-IDF."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Similarity, topics, sentiment and a full pipeline."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Tagging, entities, embeddings and transformers."
+  }
+ },
+ "foundations": [
+  {
+   "id": "why",
+   "title": "Why text analytics",
+   "know": "You know what text analysis can answer.",
+   "why": "Most business data is text.",
+   "levels": {
+    "basics": [
+     "m7-6"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "clean",
+   "title": "Tokens and cleaning",
+   "know": "You can tokenize and remove stopwords.",
+   "why": "Raw text is noisy.",
+   "levels": {
+    "basics": [
+     "m7-1",
+     "m7-7"
+    ],
+    "working": [
+     "m7-8",
+     "m7-9"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "tfidf",
+   "title": "TF-IDF and similarity",
+   "know": "You can weight words and compare documents.",
+   "why": "The classic text representation.",
+   "levels": {
+    "basics": [
+     "m7-2",
+     "m7-3"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "group",
+   "title": "Topics and clusters",
+   "know": "You can cluster documents and run LDA.",
+   "why": "Find themes without reading everything.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m7-4",
+     "m7-5",
+     "m7-10",
+     "m7-11"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "cap",
+   "title": "A full project",
+   "know": "You can run a text-clustering pipeline end to end.",
+   "why": "Putting it together.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m8-1",
+     "m8-2"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "deep",
+   "title": "Modern NLP",
+   "know": "You know tagging, entities and embeddings.",
+   "why": "How text tools work today.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m18-1",
+     "m18-2",
+     "m18-3",
+     "m18-4",
+     "m18-7",
+     "m18-10"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Making sense of reviews, tickets, emails and documents at a scale nobody can read.",
+  "use_when": [
+   "Thousands of free-text records need grouping or scoring.",
+   "You need transparent, cheap, repeatable methods."
+  ],
+  "avoid_when": [
+   "A few hundred texts: reading a sample may be faster.",
+   "Nuanced understanding is needed and an LLM with evaluation is affordable."
+  ],
+  "real_work": "Cluster 5,000 support tickets with TF-IDF, read ten from each cluster to name it, track cluster sizes weekly, and alert when one grows.",
+  "choose_over": [
+   {
+    "vs": "LLMs",
+    "pick": "Classic NLP for cheap, transparent, high-volume tasks; LLMs for nuance, with evaluation."
+   }
+  ],
+  "first_task": {
+   "text": "Edit documents and watch TF-IDF weights change.",
+   "module": "m7-2"
+  }
+ },
+ "history": {
+  "problem": "Libraries and governments had more documents than people to read and index them.",
+  "timeline": [
+   {
+    "y": "1954",
+    "t": "Georgetown-IBM machine translation demo."
+   },
+   {
+    "y": "1958",
+    "t": "Luhn's automatic abstracts from word frequencies."
+   },
+   {
+    "y": "1972",
+    "t": "Spärck Jones introduces inverse document frequency."
+   },
+   {
+    "y": "2003",
+    "t": "Latent Dirichlet Allocation for topics."
+   },
+   {
+    "y": "2013",
+    "t": "word2vec embeddings."
+   },
+   {
+    "y": "2018",
+    "t": "BERT brings transformers to NLP."
+   }
+  ],
+  "today": "LLMs now do many NLP tasks from a prompt, but TF-IDF and clustering remain the cheap, explainable baseline."
+ },
+ "stands_on": [
+  "python-pandas",
+  "clustering"
+ ],
+ "leads_to": [
+  "llm-agents"
+ ],
+ "related": [
+  "ml-models"
+ ],
+ "resources": [
+  {
+   "title": "Advanced NLP with spaCy (free course)",
+   "url": "https://course.spacy.io/",
+   "note": "Official interactive course",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "scikit-learn: text feature extraction",
+   "url": "https://scikit-learn.org/stable/modules/feature_extraction.html",
+   "note": "CountVectorizer and TF-IDF",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

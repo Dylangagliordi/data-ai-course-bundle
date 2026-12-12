@@ -1,0 +1,43 @@
+<article class="module" id="m31-2" data-ch="31" data-t="Analysing an A/B test">
+<p class="crumb">Chapter 31 · Experiments and A/B testing</p><h1>Analysing an A/B test</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Compute each group's conversion rate, the lift, a z-test and a p-value by hand.</li><li>Report a confidence interval for the difference, not just "significant".</li><li>Run the pre-launch checks that catch broken tests.</li></ul></div>
+<p class="needs">Needs: <a href="#m31-1">Designing an A/B test</a> and <a href="#m19-7">Z-scores and the standard normal table</a>.</p>
+<h2>The plain idea</h2>
+<p>B converted better than A. The question is whether the gap is bigger than the random wobble you would see even if B were identical to A. A <b>two-proportion z-test</b> measures the gap in units of that wobble. If the gap is many wobbles wide, chance is an unlikely explanation.</p>
+<div class="box analogy"><b>Analogy: two jars of marbles</b><p>Draw 5,000 marbles from each of two jars and count the red ones. Even if the jars are mixed identically, the counts will differ a bit. The test asks: is the difference you saw the kind of difference identical jars produce routinely, or only rarely?</p></div>
+<h2>The data</h2>
+<div class="tbl"><table><tr><th>Version</th><th class="n">Visitors</th><th class="n">Purchases</th><th class="n">Conversion</th></tr><tr><td>A (control)</td><td class="n">5,000</td><td class="n">200</td><td class="n">4.0%</td></tr><tr><td>B (delivery dates)</td><td class="n">5,000</td><td class="n">250</td><td class="n">5.0%</td></tr></table></div>
+<p>The difference is 1 percentage point. The relative <b>lift</b> is 1 / 4 = 25%. Both are worth reporting, labelled clearly.</p>
+<h2>The test, by hand</h2>
+<div class="math">Step 1  Pooled rate (assuming no real difference):  p = (200 + 250) / 10,000 = 0.045
+Step 2  Standard error of the difference:
+        SE = √( p(1 − p) × (1/5,000 + 1/5,000) ) = √(0.045 × 0.955 × 0.0004) ≈ 0.004146
+Step 3  z = (0.050 − 0.040) / 0.004146 ≈ 2.41
+Step 4  Two-sided p-value: the chance of |z| ≥ 2.41 by luck ≈ 0.016</div>
+<p>A gap of 2.41 standard errors would happen about 1.6% of the time if B made no difference. That is below the 5% threshold set in the plan, so the result is statistically significant.</p>
+<h2>The confidence interval: how big is the effect?</h2>
+<div class="math">SE (unpooled) = √( 0.04 × 0.96 / 5,000 + 0.05 × 0.95 / 5,000 ) ≈ 0.004145
+95% CI = 0.010 ± 1.96 × 0.004145 = 0.010 ± 0.0081 → from 0.19 to 1.81 percentage points</div>
+<p>The true improvement is plausibly anywhere from tiny (0.2 points) to large (1.8 points). That range is more useful to a decision-maker than "p = 0.016": if the change costs money, a 0.2-point lift might not pay for itself.</p>
+<pre><code>import math
+from scipy.stats import norm
+a_n, a_x, b_n, b_x = 5000, 200, 5000, 250
+pa, pb = a_x / a_n, b_x / b_n
+p = (a_x + b_x) / (a_n + b_n)
+se = math.sqrt(p * (1 - p) * (1 / a_n + 1 / b_n))
+z = (pb - pa) / se
+pval = 2 * (1 - norm.cdf(z))
+se_u = math.sqrt(pa * (1 - pa) / a_n + pb * (1 - pb) / b_n)
+lo, hi = (pb - pa) - 1.96 * se_u, (pb - pa) + 1.96 * se_u
+print(round(z, 2), round(pval, 3), round(lo, 4), round(hi, 4))</code></pre>
+<pre><code>2.41 0.016 0.0019 0.0181</code></pre>
+<h2>Checks before you believe it</h2>
+<ul><li><b>Sample ratio check.</b> With a 50/50 split you expect roughly equal visitors. 5,000 and 5,000 is fine. If you planned 50/50 and got 5,400 and 4,600, something in the assignment is broken, and the result cannot be trusted however significant it looks.</li><li><b>Guardrails.</b> Did refunds, page speed or average order value get worse?</li><li><b>Segments, carefully.</b> Looking at mobile versus desktop is fine for understanding, but a "win only on Tuesdays on Android" found after the fact is almost certainly noise.</li><li><b>Novelty.</b> A new design can win for a week just for being new. If possible, check whether the gap holds in the second week.</li></ul>
+<div class="box trap"><b>Trap: "not significant" does not mean "no effect"</b><p>If p had been 0.20, the honest conclusion is "we could not detect a difference with this sample", not "B makes no difference". The confidence interval shows what is still possible: it would include zero and also effects you might care about.</p></div>
+<div class="box connect"><b>Connection → marketing decisions</b><p>Testing ad creatives, landing pages and email subject lines uses exactly this calculation. Ad platforms' built-in "lift tests" are the same idea run at scale. See <a href="#m33-1">Funnels and ad metrics</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A: 300 of 6,000 convert. B: 330 of 6,000. What are the rates, the difference and the relative lift?</summary><p>A 5.0%, B 5.5%. Difference 0.5 percentage points; lift 10%.</p></details>
+<details><summary>Roughly what z-value corresponds to a two-sided p of 0.05?</summary><p>1.96.</p></details>
+<details><summary>The test planned a 50/50 split but got 5,400 versus 4,600 visitors. What do you do?</summary><p>Treat the result as unreliable and investigate the assignment (a sample ratio mismatch), whatever the p-value.</p></details>
+</div>
+</article>

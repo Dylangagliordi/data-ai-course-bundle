@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Trend &amp; Seasonality with Regression</h1>
 <p class="needs">Needs: <a href="#m3-5">Multiple regression</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Encode trend and seasonal dummies as regression predictors</li><li>Interpret a seasonal dummy coefficient</li></ul></div>
-<p>AN300 Module 1 covers using OLS regression to model trend and seasonality explicitly. Rather than letting an algorithm adaptively estimate them, you encode them as predictors and let regression estimate their size. This approach is fully interpretable.</p>
+<p>A standard approach is OLS regression to model trend and seasonality explicitly. Rather than letting an algorithm adaptively estimate them, you encode them as predictors and let regression estimate their size. This approach is fully interpretable.</p>
 <h3>Modeling Trend</h3>
 <p>Trend is modeled by including the time index t as a predictor:</p>
 <div class="math">ŷ_t = b₀ + b₁ × t</div>

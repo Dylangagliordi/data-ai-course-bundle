@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 2 · Python toolkit</p>
 <h1>pandas essentials for modeling</h1>
 <p class="needs">Needs: <a href="#m1-1">1.1</a>. Assumes you can open a Colab notebook and run a cell.</p>
-<div class="objectives"><b>Objectives</b><ul><li>Load, inspect, filter and summarize a dataset.</li><li>Build a subset with keyword and regex filters like Presentation 4 asks.</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Load, inspect, filter and summarize a dataset.</li><li>Build a subset with keyword and regex filters.</li></ul></div>
 <p>pandas holds tables in a <b>DataFrame</b> (usually named <code>df</code>). Each column is a <b>Series</b>. These are the moves you'll use constantly:</p>
 <pre><code>import pandas as pd
 from google.colab import drive
@@ -21,7 +21,7 @@ df['state'].value_counts()   <span class="c"># how many postings per state</span
 df[df['is_remote'] == True]                    <span class="c"># rows where a condition holds</span>
 df[(df['state'] == 'KY') &amp; (df['salary_min'] &gt; 70000)]   <span class="c"># combine with &amp; (and), | (or); wrap each in ()</span></code></pre>
 <h2>Keyword and regex filters</h2>
-<p><b>Regex</b> (regular expressions) is a mini-language for text patterns. Your professor calls it out as important for Presentation 4. <code>str.contains</code> accepts one:</p>
+<p><b>Regex</b> (regular expressions) is a mini-language for text patterns. It is the main tool for pulling facts out of free text. <code>str.contains</code> accepts one:</p>
 <pre><code>pattern = r'\b(data analyst|bi analyst|business intelligence)\b'
 mask = df['title'].str.contains(pattern, case=False, regex=True, na=False)
 sub = df[mask].copy()
@@ -37,7 +37,7 @@ print(len(sub))     <span class="c"># aim for ~300-1,500; under ~150, clustering
     .str.extract(r'(\d+)\+?\s*(?:years|yrs)', expand=False)
     .astype(float))</code></pre>
 <p><code>\d+</code> is one or more digits, the parentheses <em>capture</em> them, <code>\+?</code> is an optional plus sign, <code>\s*</code> is optional spaces, and <code>(?:years|yrs)</code> groups without capturing.</p>
-<div class="box trap"><b>Trap in a professor's reading</b><p>The Analytics Vidhya preprocessing article (Oct 26) splits text with <code>re.split('W+', text)</code>. Without the backslash and raw string, that splits on the capital letter W. The intended pattern is <code>re.split(r'\W+', text)</code>. Its stemming code also has an indentation error and references a column (<code>no_sw_msg</code>) it never created. Use the ideas, fix the code.</p></div>
+<div class="box trap"><b>Trap in a popular article</b><p>The Analytics Vidhya preprocessing article splits text with <code>re.split('W+', text)</code>. Without the backslash and raw string, that splits on the capital letter W. The intended pattern is <code>re.split(r'\W+', text)</code>. Its stemming code also has an indentation error and references a column (<code>no_sw_msg</code>) it never created. Use the ideas, fix the code.</p></div>
 <h2>Grouping</h2>
 <pre><code>sub.groupby('state')['salary_min'].median().sort_values(ascending=False).head(10)</code></pre>
 <p>This is "split by state, take the median salary of each, sort, show top 10." You'll use the same pattern to profile clusters: <code>groupby('cluster')</code>.</p>

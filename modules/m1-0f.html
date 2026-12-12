@@ -1,5 +1,5 @@
-<article class="module" id="m1-0f" data-ch="1" data-t="Rows versus columns: how a file lays out a table">
-<p class="crumb">Chapter 1 &middot; Math foundations</p>
+<article class="module" data-ch="1" data-t="Rows versus columns: how a file lays out a table" id="m1-0f">
+<p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Rows versus columns: how a file lays out a table, and the four families of data formats</h1>
 <p class="needs">Needs: <a href="#m1-0e">1.0e (ETL and data roles)</a></p>
 <div class="objectives"><b>Objectives</b><ul>
@@ -9,7 +9,6 @@
 <li>Pick a format for a given job, and spot two claims in a popular explanation that are wrong or overstated.</li>
 </ul></div>
 <p>Module <a href="#m1-0e">1.0e</a> described the Load step of a pipeline as "put the data somewhere." This module opens up the "somewhere." The file format you save to decides how much disk it takes, how fast a query runs, and whether the data keeps its types, so it is a real design choice and not a detail.</p>
-
 <h2>A table has two dimensions; a disk has one</h2>
 <p>A spreadsheet is a grid, but a hard drive or cloud bucket stores one long line of bytes. Saving a table means choosing an order to flatten it. There are only two natural choices: go across each row, or go down each column.</p>
 <div class="box analogy"><b>Analogy: customer folders versus attribute binders</b>
@@ -23,7 +22,6 @@ Order_ID  Name   State  Amount     [101, Alice, KY, 50] [102, Bob, KY, 25] [103,
                                    State:    [KY, KY, OH]
                                    Amount:   [50, 25, 50]</div>
 <p>In the sideways layout the columns have literally become the rows of the file. Same data, same cells, different order on disk.</p>
-
 <h2>What each layout is good at: count the cells</h2>
 <div class="math">Query 1: average Amount (an analytical query: one column, many rows)
   Row layout:     must walk past Order_ID, Name and State to reach each Amount  -&gt; reads 12 cells (3 rows x 4)
@@ -37,7 +35,6 @@ Query 2: fetch everything about Order 102 (a lookup: one row, all columns)
   Row layout:     one contiguous chunk                               -&gt; 1 place
   Column layout:  one cell from each column's line                   -&gt; 4 places (50 places on the wide table)</div>
 <p>Neither layout wins. Row layout is built for <b>lookups and writes</b>: one customer, one new order. Column layout is built for <b>scans and math</b>: a sum, an average, a filter across millions of rows. A second benefit of columns, same-type values sitting next to each other compress extremely well, gets its own module (<a href="#m1-0g">1.0g</a>).</p>
-
 <h2>The four families, and the bottleneck behind each</h2>
 <p>Formats were not invented at random. Each family appeared because the one before it hit a wall.</p>
 <div class="tbl"><table>
@@ -49,7 +46,6 @@ Query 2: fetch everything about Order 102 (a lookup: one row, all columns)
 </table></div>
 <div class="box trap"><b>Trap: two claims in a popular write-up of this table</b>
 <p><b>(1) "LinkedIn created Avro."</b> Avro was created by Doug Cutting, the creator of Hadoop, as a language-neutral serialization format for the Hadoop project in 2009; LinkedIn is better known for Kafka, which made row-oriented event streaming popular. <b>(2) "Data scientists waste 70 to 80 percent of their time converting data."</b> The figure traces back to the Arrow project's own launch announcement, which said that <em>in many workloads</em> 70 to 80 percent of <em>CPU cycles</em> go to serializing and deserializing data. That is a claim about computer time in some workloads, made by the people selling the fix, not a measurement of how analysts spend their day. Also, "the bottleneck that broke them" is a tidy story: in practice all four families still coexist, each used where its strength matters.</p></div>
-
 <h2>Typing: what a format remembers</h2>
 <p>A CSV is only text, so the reader has to guess each column's type. A column of zip codes shows why that matters:</p>
 <pre><code>import pandas as pd, io
@@ -62,7 +58,6 @@ df = pd.read_csv(io.StringIO(csv), dtype={"zip": "string"})
 df.to_parquet("z.parquet")                                          # needs the pyarrow package
 pd.read_parquet("z.parquet").zip.tolist()                           # ['00123', '40220']  type remembered</code></pre>
 <p>Parquet and Avro store the schema with the data, so the type survives the round trip. This is the same cleaning problem as Phase 1 of the pipeline in Module <a href="#m1-0e">1.0e</a>: if you clean once and save as CSV, the next reader has to re-guess every type, and may guess differently.</p>
-
 <h2>Choosing a format</h2>
 <div class="tbl"><table>
 <tr><th>The job</th><th>Reach for</th></tr>
@@ -72,9 +67,6 @@ pd.read_parquet("z.parquet").zip.tolist()                           # ['00123', 
 <tr><td>Last year's finished sales, to be summed and charted</td><td>Parquet</td></tr>
 <tr><td>Passing a table between a Python step and a SQL engine inside one workflow</td><td>Arrow</td></tr>
 </table></div>
-
-<div class="box p4"><b>Connection &rarr; Presentation 4 and the pipeline from 1.0e</b>
-<p>Your job-postings data most likely arrives as a CSV. After Phase 1 cleaning (numeric salary, a state column, a skills list), saving the cleaned table as Parquet keeps those types so Phases 2 and 3 do not redo the cleaning. And the live side of an agent system is the opposite case: in <a href="#m10-15">10.15</a> a worker appends one ledger line at a time, which is row-format work; you would convert that ledger to a columnar file later, when you want to analyze it.</p></div>
 
 <div class="check"><b>Check yourself</b>
 <details><summary>What does it mean to "turn a columnar file sideways," and why does a column layout read less data for an average?</summary><p>Each column's values are stored together as one line on disk, so the columns become the rows of the file. To average one column the reader goes straight to that line and skips every other column, whereas a row layout must read past all the other cells in every row.</p></details>

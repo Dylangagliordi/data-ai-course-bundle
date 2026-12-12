@@ -52,5 +52,8 @@ ORDER BY install_year ASC;</code></pre>
 </tbody>
 </table></div>
 <div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Same filtering and sorting as df[df.cost&gt;1000].sort_values.</p></div>
+<h2>Try it</h2>
+<p class="mmeta">The playground runs real SQLite on the course shop: orders, customers and products.</p>
+<div class="sim" data-sim="sql" data-tasks="sql-select,sql-where,sql-order"></div>
 <div class="check"><b>Check yourself</b><details><summary>Write a query for cost over 1000 from maintenance, highest first.</summary><p>SELECT * FROM maintenance WHERE cost &gt; 1000 ORDER BY cost DESC;</p></details><details><summary>Why is SELECT * risky in production?</summary><p>It returns every column, wastes bandwidth and breaks when columns change.</p></details></div>
 </article>

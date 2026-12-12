@@ -1,4 +1,4 @@
-<article class="module" id="m1-5h" data-ch="1" data-t="Applying scalers without leakage">
+<article class="module" data-ch="1" data-t="Applying scalers without leakage" id="m1-5h">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Applying scalers without leakage: scikit-learn, pandas, SciPy and one pipeline</h1>
 <p class="needs">Needs: <a href="#m1-5g">1.5g</a>, <a href="#m1-5e">1.5e</a>, <a href="#m2-3">2.3</a></p>
@@ -9,7 +9,6 @@
 <li>Build a leak-free pipeline that applies a different scaler to each column group, and report cluster centers back in real units.</li>
 </ul></div>
 <p>Modules <a href="#m1-5f">1.5f</a> and <a href="#m1-5g">1.5g</a> were about the math. People use different Python libraries for scaling not because the math differs, but because they sit at different stages of the workflow: quick exploration, leak-proof modeling, statistical reporting, or very large data. This module is about the stage that goes wrong most often in real projects: <b>fit versus transform</b>.</p>
-
 <h2>A fitted scaler is a handful of numbers</h2>
 <p>Scaling has the same two parts every time: <b>learn</b> some statistics, then <b>apply</b> a formula. scikit-learn makes the split explicit with two methods, and keeps what it learned on the object:</p>
 <div class="tbl"><table>
@@ -23,7 +22,6 @@
 <tr><td><code>Normalizer</code> (row-wise)</td><td>nothing (each row uses only itself)</td><td>no stored numbers</td></tr>
 </table></div>
 <p><code>.transform()</code> then applies those stored numbers to <em>any</em> data. That is the whole trick, and it is the same <code>fit</code>/<code>transform</code> pattern from Module <a href="#m2-3">2.3</a>.</p>
-
 <h2>Why the split matters: a worked leak</h2>
 <p>Train rows are [10, 20, 30]. One test row is 40.</p>
 <div class="math">Honest: fit on TRAIN only         min = 10, max = 30
@@ -37,7 +35,6 @@ Z-score version: test 40 → (40 − 20) / 8.165 = 2.45 using TRAIN's mean and S
 <p>In the leaked version the test row has already shaped the numbers the model trains on, so a test score is no longer an honest estimate of how the model handles unseen data. Module <a href="#m1-5e">1.5e</a> named this as data leakage; Module <a href="#m1-0e">1.0e</a> explained why scaling is a Phase 3 step done <em>after</em> the split. This is the arithmetic behind that rule.</p>
 <div class="box analogy"><b>Analogy: grading on a curve</b><p>A teacher sets the curve (the mean and SD) from last year's class, then applies that same curve to this year's students. If instead the teacher builds the curve from this year's exam <em>including the students being graded</em>, the grading ruler already knows the answers. Fit on the past, apply to the future.</p></div>
 <p>Out-of-range values like 1.5 are not a bug. If you want to bound them, scikit-learn's <code>MinMaxScaler(clip=True)</code> will, but think first about whether the extreme value is information you want to keep.</p>
-
 <h2>Which library, and why people use different ones</h2>
 <div class="tbl"><table>
 <tr><th>Library</th><th>Best for</th><th>Defaults and gotchas</th></tr>
@@ -48,7 +45,6 @@ Z-score version: test 40 → (40 − 20) / 8.165 = 2.45 using TRAIN's mean and S
 </table></div>
 <div class="box trap"><b>Trap: the manual pandas formula recomputes on whatever you hand it</b><p><code>(x - x.min()) / (x.max() - x.min())</code> is clear for exploration, but it recomputes min and max on the data in front of it. Apply it to a one-row test set and the min equals the max, so you get 0 / 0 = NaN; apply it to the full table before splitting and you have leaked. Once you split, switch to <code>fit</code> on train and <code>transform</code> on test so the numbers are remembered, not recomputed.</p></div>
 <p><b>Golden rule:</b> pandas and NumPy while you are looking at the data; scikit-learn <code>Pipeline</code> plus <code>ColumnTransformer</code> the moment you split it.</p>
-
 <h2>One pipeline, different scalers per column</h2>
 <p>Real tables mix column types. <code>ColumnTransformer</code> sends each group of columns through its own recipe, and <code>Pipeline</code> glues the recipe to the model so everything is learned from the training rows only:</p>
 <pre><code>import numpy as np, pandas as pd
@@ -79,9 +75,8 @@ print(model.score(X_test, y_test))   <span class="c"># test rows use TRAIN's sto
 <span class="c"># Cross-validation with the scaler INSIDE the pipeline: each fold re-learns its own numbers</span>
 print(cross_val_score(model, X_train, y_train, cv=5).mean())</code></pre>
 <p>That last line is the part people miss. If you scale the whole training set first and <em>then</em> cross-validate, every fold's validation rows have already helped set the scale. Putting the scaler inside the pipeline makes each fold learn its own numbers.</p>
-
 <h3>Clustering has no y: when does leakage matter?</h3>
-<p>For purely exploratory clustering (Chapters 4 to 6, Presentation 4) you are not scoring unseen data, so fitting the scaler on all rows is fine. Leakage matters the moment you will <em>place new rows</em> or <em>evaluate on held-out rows</em>. Even then, keep the fitted scaler: it is also how you turn cluster centers back into numbers a hiring manager can read.</p>
+<p>For purely exploratory clustering (Chapters 4 to 6) you are not scoring unseen data, so fitting the scaler on all rows is fine. Leakage matters the moment you will <em>place new rows</em> or <em>evaluate on held-out rows</em>. Even then, keep the fitted scaler: it is also how you turn cluster centers back into numbers a hiring manager can read.</p>
 <pre><code>from sklearn.cluster import KMeans
 
 num = ["salary_max", "years_exp", "num_skills"]
@@ -95,7 +90,6 @@ print(pd.DataFrame(centers, columns=num).round(0))
 
 <span class="c"># A new posting is scaled with the SAME stored numbers before it gets a label:</span>
 new_label = km.predict(scaler.transform(new_posting[num]))</code></pre>
-
 <h2>All the scalers side by side</h2>
 <p>This script runs every method on the same column so you can check the hand calculations from Module <a href="#m1-5g">1.5g</a>:</p>
 <pre><code>import numpy as np
@@ -129,9 +123,8 @@ log10         [ 1.00,  1.30,  1.48,  2.00]
 yeo-johnson   [−1.35, −0.30,  0.22,  1.43]
 quantile      [ 0.00,  0.33,  0.67,  1.00]</div>
 <p>Read down the column of the outlier (100): min-max gives it 1.00 and crushes the rest; robust gives it 2.5 and keeps the rest spread; quantile calls it simply "4th place"; log10 makes it 2.00 against 1.00 for the smallest.</p>
-
 <div class="box trap"><b>Trap: reporting results in scaled units</b><p>A cluster center of "+0.8 on salary" means nothing to a stakeholder. Always <code>inverse_transform</code> before presenting. And never <code>fit_transform</code> a second time on test data to "make the numbers line up"; that silently recomputes the statistics and breaks the match with the training scale.</p></div>
-<div class="box p4"><b>Connection → Presentation 4 and the leakage rule from 1.0e</b><p>Your job-postings pipeline is Phase 1 (clean salary strings and locations), Phase 2 (explore), then Phase 3 (scale, vectorize, cluster). In Phase 3 the scaler belongs <em>inside</em> the code that sees only the rows you are fitting on, the same discipline Module <a href="#m1-0e">1.0e</a> argued in words. For k-means (Module <a href="#m4-7">4.7</a>), keep the fitted scaler so you can inverse-transform the centers into the "typical salary, years, skills" table your audience will read.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>What does <code>StandardScaler().fit(train)</code> actually store, and what does <code>.transform(test)</code> do with it?</summary><p>It stores the training mean (<code>mean_</code>) and SD (<code>scale_</code>) for each column. <code>.transform(test)</code> subtracts those training numbers from the test values and divides by them; it does not look at the test data's own mean or SD.</p></details>
 <details><summary>Train = [10, 20, 30], test = [40]. What is the min-max value of the test row, and is it a bug?</summary><p>(40 − 10) / (30 − 10) = 1.5. It is not a bug: the scaler was fit on training data only, and 40 is larger than anything the model has seen. Refitting on the test row would be the actual error.</p></details>

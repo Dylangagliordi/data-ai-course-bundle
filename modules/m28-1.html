@@ -1,0 +1,58 @@
+<article class="module" id="m28-1" data-ch="17" data-t="Subqueries and CTEs: a query inside a query">
+<p class="crumb">Chapter 17 · SQL from zero to confident</p><h1>Subqueries and CTEs: a query inside a query</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Use a subquery to compare each row with a summary, such as the average.</li><li>Rewrite a nested query as a CTE with <code>WITH</code>, so it reads top to bottom.</li><li>Build a two-step answer (summarise, then filter the summary) and check it by hand.</li></ul></div>
+<p class="needs">Needs: <a href="#m17-4">GROUP BY and HAVING</a> and <a href="#m17-3">JOINs</a>.</p>
+<h2>The plain idea</h2>
+<p>Many questions need two steps. "Which orders are above average?" needs the average first, then a comparison. "Which customers spent more than the typical customer?" needs a total per customer first, then an average of those totals, then a filter. SQL lets you put one query inside another (a <b>subquery</b>), or name a step and use it like a table (a <b>common table expression</b>, or CTE).</p>
+<div class="box analogy"><b>Analogy: scratch work in the margin</b><p>On paper you would work out the average in the margin, then use it. A subquery is margin work written inside the sentence. A CTE is margin work written above the sentence, with a label, so the main line stays readable.</p></div>
+<p>All examples use the course's shop: 8 orders (revenue 25, 10, 18, 30, 30, 60, 50, 36), 6 customers and 4 products. You can run every query in the playground at the end.</p>
+<h2>A subquery that returns one number</h2>
+<pre><code>SELECT order_id, revenue
+FROM orders
+WHERE revenue &gt; (SELECT AVG(revenue) FROM orders);</code></pre>
+<p>The part in brackets runs first and returns a single value: 259 / 8 = 32.375. The outer query then keeps rows with revenue above it.</p>
+<div class="tbl"><table><tr><th>order_id</th><th class="n">revenue</th></tr><tr><td>1006</td><td class="n">60</td></tr><tr><td>1007</td><td class="n">50</td></tr><tr><td>1008</td><td class="n">36</td></tr></table></div>
+<p>You cannot write <code>WHERE revenue &gt; AVG(revenue)</code> directly: <code>WHERE</code> looks at one row at a time, and an average needs all rows. The subquery is how you hand the row-level filter a whole-table number.</p>
+<h2>A subquery that returns a list</h2>
+<pre><code>SELECT name
+FROM customers
+WHERE customer_id IN (SELECT customer_id FROM orders WHERE product = 'Bag');</code></pre>
+<p>The inner query lists the customers who bought a Bag (orders 1005 and 1006, customers 2 and 4). <code>IN</code> keeps customers whose id is on that list: Ben and Dee.</p>
+<h2>The same idea as a CTE</h2>
+<p>A CTE starts with <code>WITH name AS ( ... )</code>. Inside the brackets is an ordinary query. After it, the main query can use <code>name</code> as if it were a table.</p>
+<pre><code>WITH monthly AS (
+  SELECT substr(order_date, 1, 7) AS month,
+         SUM(revenue) AS revenue,
+         COUNT(*) AS orders
+  FROM orders
+  GROUP BY month
+)
+SELECT * FROM monthly;</code></pre>
+<div class="tbl"><table><tr><th>month</th><th class="n">revenue</th><th class="n">orders</th></tr><tr><td>2026-01</td><td class="n">53</td><td class="n">3</td></tr><tr><td>2026-02</td><td class="n">120</td><td class="n">3</td></tr><tr><td>2026-03</td><td class="n">86</td><td class="n">2</td></tr></table></div>
+<p>By hand: January is 25 + 10 + 18 = 53, February 30 + 30 + 60 = 120, March 50 + 36 = 86. <code>substr(order_date, 1, 7)</code> keeps the first seven characters of <code>2026-01-05</code>, which is <code>2026-01</code>.</p>
+<h2>A real two-step question</h2>
+<p>"Which customers spent more than the average customer?" Step one: total per customer. Step two: compare each total with the average of the totals.</p>
+<pre><code>WITH cust AS (
+  SELECT customer_id, SUM(revenue) AS total
+  FROM orders
+  GROUP BY customer_id
+)
+SELECT c.name, cust.total
+FROM cust
+JOIN customers AS c ON c.customer_id = cust.customer_id
+WHERE cust.total &gt; (SELECT AVG(total) FROM cust)
+ORDER BY cust.total DESC;</code></pre>
+<div class="tbl"><table><tr><th>name</th><th class="n">total</th></tr><tr><td>Chen</td><td class="n">80</td></tr><tr><td>Dee</td><td class="n">60</td></tr></table></div>
+<p>Check: the totals are Ana 43, Ben 40, Chen 80, Dee 60, Eli 36. Their average is 259 / 5 = 51.8. Only Chen and Dee are above it. Notice this is a different question from "above the average <i>order</i>" (32.375): the average of customer totals and the average of orders are not the same number, and confusing them is a classic mistake.</p>
+<h2>When to use which</h2>
+<ul><li><b>Subquery</b> for a single value or a short list used once, such as the average in a <code>WHERE</code>.</li><li><b>CTE</b> whenever there are two or more steps, or a step is used twice. CTEs read top to bottom, can be tested one at a time (run just the inner query), and can be chained: <code>WITH a AS (...), b AS (SELECT ... FROM a) SELECT ... FROM b</code>.</li></ul>
+<div class="box trap"><b>Trap: a subquery that returns several values where one is expected</b><p><code>WHERE revenue &gt; (SELECT revenue FROM orders WHERE region = 'North')</code> fails or misbehaves, because the inner query returns three values, not one. Use an aggregate (<code>MAX</code>, <code>AVG</code>) to make it one value, or <code>IN</code> for a list. When a nested query surprises you, run the inner part on its own and look at what it returns.</p></div>
+<h2>Try it</h2>
+<div class="sim" data-sim="sql" data-tasks="sql-subq,sql-cte"></div>
+<div class="box connect"><b>Connection → pandas and Excel</b><p>In pandas the two steps are two lines: <code>cust = orders.groupby("customer_id")["revenue"].sum()</code>, then <code>cust[cust &gt; cust.mean()]</code>. In Excel, you would build a summary table first, then filter it. The structure of the thinking is the same; only the spelling changes.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why does <code>WHERE revenue &gt; AVG(revenue)</code> fail?</summary><p><code>WHERE</code> checks one row at a time, before any grouping, so there is no average to compare with yet. Compute the average in a subquery, or use a window function (next module).</p></details>
+<details><summary>Using the monthly CTE, write the main query that shows only months with more than 2 orders.</summary><p><code>SELECT month, orders FROM monthly WHERE orders &gt; 2;</code> returns 2026-01 and 2026-02.</p></details>
+<details><summary>Which customers bought a Notebook? Work it out from the data before writing the query.</summary><p>Notebook orders are 1003 (customer 1), 1004 (customer 3) and 1008 (customer 5): Ana, Chen and Eli. Query: <code>SELECT name FROM customers WHERE customer_id IN (SELECT customer_id FROM orders WHERE product = 'Notebook');</code></p></details>
+</div>
+</article>

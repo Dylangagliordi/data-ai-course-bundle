@@ -1,29 +1,39 @@
 {
  "id": "excel",
- "title": "Excel from zero",
- "accent": "#21a366",
- "tagline": "Formulas, lookups, pivots and charts, plus when Excel is the wrong tool.",
- "intro": "Excel is where most people first work with data. This guide starts at what a cell is, builds up to lookups and PivotTables, and teaches you to tell when another tool (SQL, Python, a BI tool, automation) is the better choice. It runs on one small sales table, so every number can be checked by hand.",
+ "title": "Excel and spreadsheets",
+ "part": "B",
+ "aliases": [
+  "excel",
+  "spreadsheet",
+  "spreadsheets",
+  "google sheets",
+  "formulas",
+  "pivot",
+  "xlookup",
+  "vlookup"
+ ],
+ "tagline": "The tool most data work starts in, from first formula to Power Query.",
+ "intro": "Formulas, references, lookups, pivots and charts, then modern dynamic arrays and repeatable clean-up. Every exercise runs in a real spreadsheet grid on the course's sample shop.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Build formulas, a pivot and a clean chart, and know the main traps."
+   "title": "Just enough to use it",
+   "blurb": "Formulas, references, conditions and lookups."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Add lookups, text cleanup and conditional logic, and know when to switch tools."
+   "blurb": "Pivots, charts, text, errors and modern functions."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Connect Excel to SQL, pandas, dashboards and automation."
+   "blurb": "Validation, names, Power Query, and when to leave Excel."
   }
  },
  "foundations": [
   {
    "id": "cells",
    "title": "Cells, ranges and formulas",
-   "know": "You can write =SUM(G2:G9) and say what it does.",
-   "why": "Everything else is a formula.",
+   "know": "You can write =SUM(G2:G9) and check it by hand.",
+   "why": "Everything else is built from this.",
    "levels": {
     "basics": [
      "m24-1"
@@ -34,9 +44,9 @@
   },
   {
    "id": "refs",
-   "title": "Copying formulas and $ references",
-   "know": "You know why a copied formula gives 0 and how F4 fixes it.",
-   "why": "The most common beginner bug.",
+   "title": "Relative and absolute references",
+   "know": "You know when to use $A$1.",
+   "why": "Copying formulas correctly depends on it.",
    "levels": {
     "basics": [
      "m24-2"
@@ -47,9 +57,9 @@
   },
   {
    "id": "tidy",
-   "title": "Tidy data and the text traps",
-   "know": "You can lay out a table so tools can read it and spot text-numbers and extra spaces.",
-   "why": "Most errors are data errors.",
+   "title": "Tidy data",
+   "know": "You can sort, filter and keep one row per record.",
+   "why": "Messy layouts break every formula.",
    "levels": {
     "basics": [
      "m24-3"
@@ -62,9 +72,9 @@
   },
   {
    "id": "cond",
-   "title": "IF, SUMIFS and COUNTIFS",
-   "know": "You can total or count only the rows that match.",
-   "why": "Real questions have conditions.",
+   "title": "Conditions",
+   "know": "You can use IF, SUMIFS and COUNTIFS.",
+   "why": "Most business questions are 'total where'.",
    "levels": {
     "basics": [
      "m24-4"
@@ -78,8 +88,8 @@
   {
    "id": "look",
    "title": "Lookups",
-   "know": "You can pull a value from another table and avoid the approximate-match trap.",
-   "why": "Tables are always linked.",
+   "know": "You can pull a value from another table with XLOOKUP.",
+   "why": "Joining tables is daily work.",
    "levels": {
     "basics": [
      "m24-5"
@@ -93,13 +103,12 @@
   {
    "id": "pivot",
    "title": "PivotTables",
-   "know": "You can summarise by two fields and check against a hand total.",
-   "why": "The fastest summary tool.",
+   "know": "You can summarise by group in seconds.",
+   "why": "The fastest way to answer 'by region, by month'.",
    "levels": {
-    "basics": [
-     "m24-6"
-    ],
+    "basics": [],
     "working": [
+     "m24-6",
      "m17-9"
     ],
     "deep": []
@@ -107,64 +116,164 @@
   },
   {
    "id": "show",
-   "title": "Charts and error checks",
-   "know": "You can pick a chart and verify a number that shows no error.",
-   "why": "Trusted results are the point.",
+   "title": "Charts and errors",
+   "know": "You can make an honest chart and fix #N/A.",
+   "why": "Results must be shown and trusted.",
    "levels": {
-    "basics": [
-     "m24-7"
-    ],
+    "basics": [],
     "working": [
-     "m17-10",
-     "m2-10"
+     "m24-7",
+     "m17-10"
+    ],
+    "deep": [
+     "m27-1"
+    ]
+   }
+  },
+  {
+   "id": "modern",
+   "title": "Modern Excel",
+   "know": "You can use FILTER, SORT, UNIQUE and LET.",
+   "why": "One formula replaces copy-paste routines.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m24-9"
     ],
     "deep": []
    }
   },
   {
-   "id": "when",
-   "title": "Excel versus other tools",
-   "know": "You can say when Excel is right and when to switch, with break-even arithmetic.",
-   "why": "Choosing the tool saves more time than any formula.",
+   "id": "safe",
+   "title": "Safer workbooks",
+   "know": "You use validation, Tables and named ranges.",
+   "why": "Workbooks others use must resist bad input.",
    "levels": {
-    "basics": [
-     "m24-8"
-    ],
+    "basics": [],
     "working": [],
     "deep": [
-     "m17-1",
-     "m2-1",
-     "m17-11",
-     "m23-6"
+     "m24-10"
+    ]
+   }
+  },
+  {
+   "id": "pq",
+   "title": "Power Query",
+   "know": "You can record a repeatable clean-up.",
+   "why": "Monthly cleaning becomes one click.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m24-11"
+    ]
+   }
+  },
+  {
+   "id": "when",
+   "title": "When Excel is the wrong tool",
+   "know": "You can say when to move to SQL, Python or BI.",
+   "why": "Choosing tools is part of the job.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m24-8"
     ]
    }
   }
  ],
- "resources": [
-  {
-   "title": "Excel specifications and limits",
-   "url": "https://support.microsoft.com/en-us/excel/excel-specifications-and-limits",
-   "note": "Current row, column and size limits"
-  },
-  {
-   "title": "What to do if a data set is too large for the Excel grid",
-   "url": "https://support.microsoft.com/en-us/office/what-to-do-if-a-data-set-is-too-large-for-the-excel-grid-976e6a34-9756-48f4-828c-ca80b3d0e15c",
-   "note": "Loading big files with Get Data"
-  },
-  {
-   "title": "Power Query specifications and limits",
-   "url": "https://support.microsoft.com/en-us/office/power-query-specifications-and-limits-in-excel-5fb2807c-1b16-4257-aa5b-6793f051a9f4",
-   "note": "Repeatable cleaning inside Excel"
-  },
-  {
-   "title": "Power BI documentation",
-   "url": "https://learn.microsoft.com/en-us/power-bi/",
-   "note": "When you outgrow a sheet"
+ "practical": {
+  "for": "Fast, visible analysis of small to medium data, and sharing results with people who do not code.",
+  "use_when": [
+   "The data fits on a screen or two (up to tens of thousands of rows).",
+   "Someone needs to see and tweak the numbers themselves.",
+   "You need an answer in minutes, once."
+  ],
+  "avoid_when": [
+   "The same clean-up repeats every week (use Power Query, SQL or Python).",
+   "Data is above a few hundred thousand rows, or lives in a database.",
+   "Several people edit the same file and need an audit trail."
+  ],
+  "real_work": "An analyst receives a sales export, builds a PivotTable by region and month, adds a lookup for product costs, charts margin by product, and sends a one-tab summary. Later the same job moves to Power Query, then to SQL, as it repeats and grows.",
+  "choose_over": [
+   {
+    "vs": "SQL",
+    "pick": "Excel for one-off exploration of a file; SQL when the data lives in a database or is large."
+   },
+   {
+    "vs": "Python",
+    "pick": "Excel for visible, hand-checkable work; Python for automation, big data and modelling."
+   },
+   {
+    "vs": "Power BI",
+    "pick": "Excel for analysis; Power BI when many people need the same refreshed dashboard."
+   }
+  ],
+  "first_task": {
+   "text": "Total North revenue with SUMIFS in the live grid.",
+   "module": "m24-4"
   }
+ },
+ "history": {
+  "problem": "Accountants recalculated paper ledgers by hand whenever one number changed. Dan Bricklin imagined a 'magic blackboard' that recalculated itself.",
+  "timeline": [
+   {
+    "y": "1979",
+    "t": "VisiCalc, the first PC spreadsheet, makes the Apple II a business machine."
+   },
+   {
+    "y": "1983",
+    "t": "Lotus 1-2-3 dominates on the IBM PC."
+   },
+   {
+    "y": "1985",
+    "t": "Microsoft Excel launches on the Mac (Windows in 1987)."
+   },
+   {
+    "y": "1994",
+    "t": "PivotTables arrive in Excel 5 (introduced as 'PivotTable' in 1993-94)."
+   },
+   {
+    "y": "2006",
+    "t": "Google Spreadsheets brings sharing in the browser."
+   },
+   {
+    "y": "2016",
+    "t": "Power Query becomes built in as Get & Transform."
+   },
+   {
+    "y": "2019-2021",
+    "t": "Dynamic arrays (FILTER, UNIQUE), XLOOKUP and LET arrive in Microsoft 365, then Excel 2021."
+   }
+  ],
+  "today": "The grid and A1 addresses are VisiCalc's. Modern functions have moved Excel towards database and programming ideas (filters, joins, named variables), which is why spreadsheet skills transfer so well to SQL and Python."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "sql",
+  "bi",
+  "cleaning"
  ],
  "related": [
-  "sql",
   "python-pandas",
-  "bi"
- ]
+  "charts"
+ ],
+ "resources": [
+  {
+   "title": "Microsoft Excel help and learning",
+   "url": "https://support.microsoft.com/en-us/excel",
+   "note": "Official function reference and tutorials",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Exceljet function guide",
+   "url": "https://exceljet.net/functions",
+   "note": "Clear examples for every common function",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
 }

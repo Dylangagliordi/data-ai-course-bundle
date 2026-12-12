@@ -1,0 +1,164 @@
+{
+ "id": "data-modelling",
+ "title": "Databases, storage and pipelines",
+ "part": "E",
+ "aliases": [
+  "data modeling",
+  "data modelling",
+  "warehouse",
+  "data warehouse",
+  "data lake",
+  "etl",
+  "elt",
+  "pipeline",
+  "star schema",
+  "parquet",
+  "database design"
+ ],
+ "tagline": "How companies store data, and how it moves to where analysts use it.",
+ "intro": "Keys and normalisation, ER diagrams, warehouses versus lakes, star schemas, ETL versus ELT, and columnar storage.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Tables, keys and why data is split."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Warehouses, star schemas and pipelines."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "File formats and compression."
+  }
+ },
+ "foundations": [
+  {
+   "id": "keys",
+   "title": "Keys and models",
+   "know": "You know primary and foreign keys.",
+   "why": "Safe joins depend on them.",
+   "levels": {
+    "basics": [
+     "m30-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "wh",
+   "title": "Warehouses and star schemas",
+   "know": "You can sketch a fact table.",
+   "why": "How analytics data is arranged.",
+   "levels": {
+    "basics": [
+     "m30-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "etl",
+   "title": "Pipelines",
+   "know": "You can explain ETL versus ELT.",
+   "why": "How data gets there.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m1-0e"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "fmt",
+   "title": "Storage formats",
+   "know": "You know row versus column storage.",
+   "why": "Why analytics is fast.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m1-0f",
+     "m1-0g"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Knowing where data lives and how it got there, so you can trust it and query it well.",
+  "use_when": [
+   "You join tables and need to know which joins are safe.",
+   "You set up reporting for a growing business."
+  ],
+  "avoid_when": [
+   "A single file answers the question."
+  ],
+  "real_work": "Move a shop's orders from its database to a warehouse each night, model a sales fact table with date, product and customer dimensions, and point the dashboard at it.",
+  "choose_over": [
+   {
+    "vs": "Spreadsheets as a database",
+    "pick": "A real database once several people or systems write data, or rules must be enforced."
+   }
+  ],
+  "first_task": {
+   "text": "See a database refuse bad data.",
+   "module": "m30-1"
+  }
+ },
+ "history": {
+  "problem": "Programs depended on how files were stored; reports slowed down the systems that ran the business.",
+  "timeline": [
+   {
+    "y": "1970",
+    "t": "Codd's relational model."
+   },
+   {
+    "y": "1976",
+    "t": "Chen's entity-relationship diagrams."
+   },
+   {
+    "y": "1990s",
+    "t": "Inmon and Kimball define the data warehouse and star schema."
+   },
+   {
+    "y": "2006",
+    "t": "Hadoop and cheap distributed storage: the data lake."
+   },
+   {
+    "y": "2013",
+    "t": "Apache Parquet columnar format."
+   },
+   {
+    "y": "2020s",
+    "t": "Lakehouses combine lake storage with warehouse features."
+   }
+  ],
+  "today": "Cheap cloud storage flipped ETL to ELT: load everything raw, transform with SQL, keep the history."
+ },
+ "stands_on": [
+  "sql"
+ ],
+ "leads_to": [
+  "bi"
+ ],
+ "related": [
+  "n8n",
+  "cleaning"
+ ],
+ "resources": [
+  {
+   "title": "Kimball dimensional modeling techniques",
+   "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/",
+   "note": "The star-schema reference"
+  },
+  {
+   "title": "dbt documentation",
+   "url": "https://docs.getdbt.com/",
+   "note": "SQL transformations as tested code",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

@@ -1,0 +1,46 @@
+{
+ "py-print": {
+  "solution": "print(\"Hello, data\")",
+  "out": "Hello, data\n"
+ },
+ "py-vars": {
+  "solution": "units = 10\nprice = 2.5\nrevenue = units * price\nprint(revenue)",
+  "out": "25.0\n"
+ },
+ "py-list": {
+  "solution": "revenues = [25, 10, 18, 30, 30, 60, 50, 36]\ntotal = sum(revenues)\nprint(total)",
+  "out": "259\n"
+ },
+ "py-loop": {
+  "solution": "revenues = [25, 10, 18, 30, 30, 60, 50, 36]\nbig = 0\nfor r in revenues:\n    if r >= 30:\n        big = big + 1\nprint(big)",
+  "out": "5\n"
+ },
+ "py-func": {
+  "solution": "def revenue(units, price):\n    return units * price\n\nprint(revenue(4, 2.5))",
+  "out": "10.0\n"
+ },
+ "py-dict": {
+  "solution": "prices = {\"Pen\": 2.5, \"Notebook\": 6.0, \"Bag\": 30.0}\nprint(prices[\"Bag\"])\nprices[\"Mug\"] = 8.0",
+  "out": "30.0\n"
+ },
+ "py-pd-sum": {
+  "solution": "total = orders[\"revenue\"].sum()\nprint(total)",
+  "out": "259\n"
+ },
+ "py-pd-filter": {
+  "solution": "north = orders[orders[\"region\"] == \"North\"]\nprint(north)",
+  "out": "   order_id  order_date  customer_id region   product  units  price  revenue\n0      1001  2026-01-05            1  North       Pen     10    2.5       25\n2      1003  2026-01-12            1  North  Notebook      3    6.0       18\n5      1006  2026-02-15            4  North       Bag      2   30.0       60\n"
+ },
+ "py-pd-group": {
+  "solution": "by_region = orders.groupby(\"region\")[\"revenue\"].sum()\nprint(by_region)",
+  "out": "region\nEast      80\nNorth    103\nSouth     76\nName: revenue, dtype: int64\n"
+ },
+ "py-pd-new": {
+  "solution": "orders[\"big\"] = orders[\"revenue\"] >= 30\nprint(orders[\"big\"].sum())",
+  "out": "5\n"
+ },
+ "py-pd-merge": {
+  "solution": "merged = orders.merge(customers, on=\"customer_id\")\nprint(merged[[\"order_id\", \"name\"]])",
+  "out": "   order_id  name\n0      1001   Ana\n1      1002   Ben\n2      1003   Ana\n3      1004  Chen\n4      1005   Ben\n5      1006   Dee\n6      1007  Chen\n7      1008   Eli\n"
+ }
+}

@@ -1,0 +1,166 @@
+{
+ "id": "charts",
+ "title": "Charts and data stories",
+ "part": "A",
+ "aliases": [
+  "charts",
+  "chart",
+  "visualization",
+  "visualisation",
+  "dataviz",
+  "graphs",
+  "storytelling",
+  "presentation"
+ ],
+ "tagline": "Show the finding honestly and make it obvious.",
+ "intro": "Read any chart critically, pick the right chart for the question, avoid distortions, and title charts with findings.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Read, choose and keep charts honest."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Chart selection and slide best practice."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Plotting for models."
+  }
+ },
+ "foundations": [
+  {
+   "id": "read",
+   "title": "Reading and honesty",
+   "know": "You can spot a truncated axis.",
+   "why": "Most chart lies are simple.",
+   "levels": {
+    "basics": [
+     "m27-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "choose",
+   "title": "Choosing a chart",
+   "know": "You can match chart to question.",
+   "why": "The wrong chart hides the answer.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m2-9"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "present",
+   "title": "Presenting",
+   "know": "You can design a clean slide chart.",
+   "why": "Decisions are made from slides.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m2-10",
+     "m24-7"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "model",
+   "title": "Plotting models",
+   "know": "You can plot residuals and clusters.",
+   "why": "Models need visual checks.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m2-4"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Turning analysis into decisions: the chart is often the only part a decision-maker sees.",
+  "use_when": [
+   "Comparing a few groups, showing a trend, or revealing a distribution.",
+   "Presenting a recommendation."
+  ],
+  "avoid_when": [
+   "People need exact values to look up (use a table).",
+   "There is no finding yet: chart after you know the story."
+  ],
+  "real_work": "Three slides: the finding as a title, one chart that proves it, and the decision it supports. Everything else goes to an appendix.",
+  "choose_over": [
+   {
+    "vs": "Tables",
+    "pick": "Charts for patterns and comparisons; tables for exact lookups."
+   },
+   {
+    "vs": "Dashboards",
+    "pick": "A single chart for one decision; a dashboard for monitoring many."
+   }
+  ],
+  "first_task": {
+   "text": "See how one axis choice changes the story.",
+   "module": "m27-1"
+  }
+ },
+ "history": {
+  "problem": "Long tables of trade and mortality figures hid patterns that a picture made obvious.",
+  "timeline": [
+   {
+    "y": "1786",
+    "t": "William Playfair publishes the first line and bar charts."
+   },
+   {
+    "y": "1854",
+    "t": "John Snow maps cholera deaths around a water pump."
+   },
+   {
+    "y": "1858",
+    "t": "Florence Nightingale's diagrams argue for hospital reform."
+   },
+   {
+    "y": "1977",
+    "t": "Tukey introduces the box plot."
+   },
+   {
+    "y": "1983",
+    "t": "Tufte's The Visual Display of Quantitative Information."
+   },
+   {
+    "y": "2003-2015",
+    "t": "Tableau and Power BI make interactive charts mainstream."
+   }
+  ],
+  "today": "The core chart types are over 200 years old; tools changed how fast we make them, not what makes them honest."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "bi"
+ ],
+ "related": [
+  "excel",
+  "statistics"
+ ],
+ "resources": [
+  {
+   "title": "Data Visualization: A Practical Introduction (Healy)",
+   "url": "https://socviz.co/",
+   "note": "Free online book",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Financial Times Visual Vocabulary",
+   "url": "https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary",
+   "note": "Which chart for which relationship"
+  }
+ ],
+ "accent": "#111110"
+}

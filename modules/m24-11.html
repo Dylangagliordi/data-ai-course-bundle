@@ -1,0 +1,49 @@
+<article class="module" id="m24-11" data-ch="24" data-t="Power Query: clean once, refresh forever">
+<p class="crumb">Chapter 24 · Excel from zero to confident</p><h1>Power Query: clean once, refresh forever</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what Power Query does that formulas do not: recorded, repeatable cleaning steps.</li><li>Walk through a realistic clean-up: headers, types, trimming, splitting, unpivoting and merging.</li><li>Decide when Power Query is the right tool and when to move to SQL or Python.</li></ul></div>
+<p class="needs">Needs: <a href="#m24-3">Clean, tidy data</a>. Helpful: <a href="#m17-3">JOINs</a> for the merge step.</p>
+<h2>The plain idea</h2>
+<p>Every month the same messy export arrives: extra header rows, numbers stored as text, " north " with stray spaces, months spread across columns. Fixing it by hand takes an hour, every month, and the fixes are invisible to anyone checking your work. <b>Power Query</b> records each cleaning step as you click. Next month you drop in the new file and press Refresh: all the steps run again in seconds, in order, the same way.</p>
+<div class="box analogy"><b>Analogy: a recorded recipe instead of cooking from memory</b><p>Cooking from memory, you forget a step now and then and nobody can check what you did. A written recipe can be followed by anyone, any number of times, and you can see exactly where the salt went in. Power Query's list of Applied Steps is that recipe.</p></div>
+<p><b>Where it is:</b> Data tab → Get &amp; Transform (or Get Data). It is in Excel 2016 and later for Windows and in Microsoft 365, including Excel for Mac for Microsoft 365 subscribers; it is not available in the Excel apps for iPhone, iPad or Android (checked against Microsoft's support pages, December 2026). Power BI uses the same Power Query engine, so this skill carries straight over to <a href="#m17-11">building a Power BI model</a>.</p>
+<h2>A realistic clean-up, step by step</h2>
+<p>Say the monthly export looks like this: a title row, then headers, regions with stray spaces and mixed capitals, units stored as text, and one column per month.</p>
+<div class="tbl"><table><tr><th>Region</th><th>Product</th><th>Jan</th><th>Feb</th><th>Mar</th></tr><tr><td>" north"</td><td>Pen</td><td>"10"</td><td>""</td><td>"0"</td></tr><tr><td>"South "</td><td>Pen</td><td>"4"</td><td>""</td><td>""</td></tr><tr><td>"EAST"</td><td>Notebook</td><td>""</td><td>"5"</td><td>""</td></tr></table></div>
+<ol><li><b>Get the data.</b> Data → Get Data → From File → From Text/CSV, then Transform Data. The Power Query Editor opens with a preview and an empty Applied Steps list on the right.</li><li><b>Remove the title row and promote headers.</b> Home → Remove Rows → Remove Top Rows (1), then Use First Row as Headers.</li><li><b>Clean the text.</b> Select Region → Transform → Format → Trim, then Capitalize Each Word. " north", "South " and "EAST" become North, South, East.</li><li><b>Unpivot the months.</b> Select Region and Product → Transform → Unpivot Other Columns. The three month columns become two columns, Attribute (the month) and Value (the units), one row per region, product and month. This "wide to long" reshape is what PivotTables, charts and databases all want (<a href="#m1-1">Data as a table</a>).</li><li><b>Fix types and drop blanks.</b> Rename Attribute to Month and Value to Units, set Units to Whole Number, then filter out blanks and zeros.</li><li><b>Merge in prices.</b> Home → Merge Queries with a Products query on Product, then expand the Price column. This is a join: the same idea as <code>JOIN products ON product</code>.</li><li><b>Close &amp; Load</b> to a sheet or straight to the Data Model.</li></ol>
+<p>Each click added a line to Applied Steps. Click any step to see the data as it was at that point; that is how you audit someone else's query or find where a problem started.</p>
+<h2>What is underneath: the M language</h2>
+<p>Every step is written in a formula language called M, visible in Home → Advanced Editor. You rarely need to type it, but reading it helps. A typical start looks like this (shown for reading; it is not run in this course, because M only runs inside Excel or Power BI):</p>
+<pre><code>let
+    Source = Csv.Document(File.Contents("C:\data\orders.csv"), [Delimiter=",", Encoding=65001]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Trimmed = Table.TransformColumns(Promoted, {{"Region", Text.Trim, type text}}),
+    Typed = Table.TransformColumnTypes(Trimmed, {{"Units", Int64.Type}})
+in
+    Typed</code></pre>
+<p>Each line takes the previous step's table and returns a new one. The last name after <code>in</code> is the result.</p>
+<h2>The same clean-up in pandas</h2>
+<p>For comparison, here is the reshape in Python, on the three rows above:</p>
+<pre><code>import pandas as pd
+wide = pd.DataFrame({"Region": [" north", "South ", "EAST"], "Product": ["Pen", "Pen", "Notebook"],
+                     "Jan": ["10", "4", ""], "Feb": ["", "", "5"], "Mar": ["0", "", ""]})
+wide["Region"] = wide["Region"].str.strip().str.title()
+long = wide.melt(id_vars=["Region", "Product"], var_name="Month", value_name="Units")
+long = long[long["Units"] != ""]
+long["Units"] = long["Units"].astype(int)
+long = long[long["Units"] &gt; 0]
+print(long.to_string(index=False))</code></pre>
+<pre><code>Region  Product Month  Units
+ North      Pen   Jan     10
+ South      Pen   Jan      4
+  East Notebook   Feb      5</code></pre>
+<p>Three rows survive: North Pen 10 in January, South Pen 4 in January, East Notebook 5 in February. The blanks and the zero were dropped. Same recipe, different kitchen.</p>
+<div class="box trap"><b>Trap: steps that depend on column names or positions</b><p>Power Query records "remove the column called Mar" or "the third column". If next month's file has an extra column or a renamed header, a step can fail or, worse, silently act on the wrong column. After each refresh, glance at the row count and one known total. Prefer steps like Unpivot Other Columns, which adapt to new month columns, over steps that name every column.</p></div>
+<h2>When to use it, and when to move on</h2>
+<ul><li><b>Use Power Query</b> for repeating clean-ups of files up to a few hundred thousand rows, inside Excel or Power BI, especially for people who do not code.</li><li><b>Move to SQL</b> when the data already lives in a database: clean it where it lives.</li><li><b>Move to Python</b> when the logic gets complicated (fuzzy matching, text mining, models), when files are large, or when the job must run on a schedule without anyone opening Excel. See <a href="#m24-8">Excel versus other data tools</a>.</li></ul>
+<div class="box connect"><b>Connection → ETL and automation</b><p>Power Query is a small ETL tool: Extract (Get Data), Transform (the steps), Load (Close &amp; Load). The same three stages, at company scale, are covered in <a href="#m1-0e">ETL, data pipelines and the three data stages</a>, and on a schedule in <a href="#m23-1">automation</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the main advantage of Power Query over cleaning the same data with formulas and manual edits?</summary><p>The steps are recorded and repeatable. Refresh re-runs them on new data, and anyone can inspect each step.</p></details>
+<details><summary>A sheet has columns Region, Jan, Feb, Mar. After Unpivot Other Columns on Region, how many rows does each region become?</summary><p>Three: one row per month, with the month in one column and the value in another.</p></details>
+<details><summary>Name a situation where Python is a better choice than Power Query.</summary><p>Complex logic such as fuzzy matching or modelling, very large files, or a job that must run on a schedule without anyone opening Excel.</p></details>
+</div>
+</article>

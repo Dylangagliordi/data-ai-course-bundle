@@ -1,4 +1,4 @@
-<article class="module" id="m1-6b" data-ch="1" data-t="Dimensionality reduction: PCA, factor analysis, and t-SNE">
+<article class="module" data-ch="1" data-t="Dimensionality reduction: PCA, factor analysis, and t-SNE" id="m1-6b">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Dimensionality reduction: PCA, factor analysis, and t-SNE</h1>
 <p class="needs">Needs: <a href="#m1-4">1.4</a> (vectors), <a href="#m1-5a">1.5a</a></p>
@@ -116,7 +116,7 @@ Python:
   from sklearn.manifold import TSNE
   X_tsne = TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(X_scaled)
   plt.scatter(X_tsne[:, 0], X_tsne[:, 1], c=labels, cmap='tab10')</div>
-<div class="box p4"><b>Connection → Ch 6 (DBSCAN, PCA) and Ch 7 (TF-IDF clusters)</b><p>When you cluster job postings by TF-IDF in your Presentation 4, you'll have hundreds of TF-IDF columns. Running k-means directly on 500 dimensions gives poor results because of the curse of dimensionality. Standard workflow: TF-IDF matrix → TruncatedSVD (the sparse-data version of PCA) → reduce to 50–100 components → k-means → then visualize clusters with t-SNE in 2D. The 2D t-SNE plot is the visualization you show stakeholders. The 50-component SVD space is what you actually cluster in.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>Your PCA on a 200-feature dataset shows PC1 explains 65% of variance. Good or bad?</summary><p>Depends on context, but 65% in a single component suggests the features are highly correlated — they're mostly measuring the same underlying thing. This is common with TF-IDF (many words co-occur). It means PCA will compress well. But check: are the remaining components adding useful information for your downstream task? If cumulative variance hits 90% at component 10, you've reduced 200 dimensions to 10 while keeping 90% of the information.</p></details>
 <details><summary>You run t-SNE on your job postings and see 4 clear clusters in the plot. Can you use t-SNE components as features in a logistic regression?</summary><p>No. t-SNE is for visualization only. Its coordinates are not stable across runs, don't preserve global distances, and are not interpretable as features. If you want to use the cluster structure, run k-means or DBSCAN on the PCA/SVD-reduced features, then use the cluster labels as a feature. t-SNE tells you there's structure; other methods quantify it.</p></details>

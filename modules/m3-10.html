@@ -1,8 +1,8 @@
-<article class="module" id="m3-10" data-ch="3" data-t="Exam Trap Register — Regression">
-<p class="crumb">Chapter 3 · Regression</p><h1>Exam Trap Register — Regression</h1>
+<article class="module" id="m3-10" data-ch="3" data-t="Trap register — Regression">
+<p class="crumb">Chapter 3 · Regression</p><h1>Trap register — Regression</h1>
 <p class="needs">Needs: <a href="#m3-6">Testing and diagnostics</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Recall the regression facts that are most often tested wrongly</li><li>Explain the reasoning behind each one rather than memorising it</li></ul></div>
-<p>AN300 Module 2 specifically flags several questions that students consistently miss on exams. Every trap below has been pulled from the AN300 course materials.</p>
+<p>These are the questions people most often get wrong, with the reasoning for each.</p>
 <div class="box trap"><b>Trap 1 — RMSE / Sₑ range is NOT 0 to 1</b><p>RMSE and Sₑ range from <strong>0 to ∞</strong>. They are in the same units as the dependent variable. The metric that ranges from 0 to 1 is R². Do not confuse them.</p></div>
 <div class="box trap"><b>Trap 2 — MAPE is the ONLY unitless error metric</b><p>SSE, MSE, RMSE, and MAE all carry units. MAPE is the only one that is dimensionless because it divides error by actual value, canceling units. MAPE is expressed as a percentage and is the only metric valid for cross-scale model comparison.</p></div>
 <div class="box trap"><b>Trap 3 — R² when to use vs. Adjusted R²</b><p><strong>Use R²</strong> when comparing two models with the <em>same number of predictor variables</em>.</p><p><strong>Use Adjusted R²</strong> when comparing models with a <em>different number of predictor variables</em>.</p><p>Why? Adding any predictor — even a random noise column — will <em>never decrease</em> R². Adjusted R² penalizes for adding predictors that don't improve the model proportionally, making it the fair comparison metric when model complexity differs.</p></div>

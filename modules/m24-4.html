@@ -28,6 +28,9 @@ df = pd.DataFrame({"Region": ["North","South","North","East","South","North","Ea
 print(df.loc[df.Region == "North", "Revenue"].sum())                                  # 103
 print(((df.Region == "North") &amp; (df.Revenue &gt;= 25)).sum())                             # 2
 print(df.loc[df.Product == "Pen", "Revenue"].mean().round(2))                          # 28.33</code></pre><div class="box trap"><b>Trap: three silent mistakes</b><p>(1) The sum range and the criteria ranges must be the same size and start on the same row. If one starts at row 2 and another at row 3, the answers are shifted and Excel does not warn you. (2) The old SUMIF puts the sum range <em>last</em>, but SUMIFS puts it <em>first</em>. Mixing them gives wrong numbers. (3) A criterion that looks right but does not match (a stray space, text numbers) returns 0 or a short total with no error. Always compare one total to a hand check.</p></div><div class="box p4"><b>Connection → SQL</b><p><code>SUMIFS</code> with one criterion is a <code>WHERE</code> plus a <code>SUM</code>, and a table of SUMIFS (one per region) is a <code>GROUP BY</code> (<a href="#m17-4">GROUP BY</a>). A PivotTable (<a href="#m24-6">module 24.6</a>) does the whole table in one step. For more patterns see <a href="#m17-7">SUMIFS, COUNTIFS and nested IF</a>.</p></div>
+<h2>Try it</h2>
+<p class="mmeta">The grid holds the Orders sheet from module 24.1. Data cells are locked; answer in the highlighted cell.</p>
+<div class="sim" data-sim="sheet" data-tasks="sh-if,sh-sumifs,sh-countifs,sh-avgifs"></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>What does =COUNTIFS(C2:C9,"East") return on our table?</summary><p>2 (orders 1004 and 1007).</p></details>
 <details><summary>Write the formula for total revenue of Bag orders.</summary><p>=SUMIFS(G2:G9, D2:D9, "Bag"), which is 30 + 60 = 90.</p></details>

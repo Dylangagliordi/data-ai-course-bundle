@@ -1,8 +1,8 @@
-<article class="module" id="m2-10" data-ch="2" data-t="Visualization Best Practices">
+<article class="module" data-ch="2" data-t="Visualization Best Practices" id="m2-10">
 <p class="crumb">Chapter 2 · Python toolkit</p><h1>Visualization Best Practices</h1>
 <p class="needs">Needs: <a href="#m8-2">Presenting it</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Apply the core rules for honest, readable charts</li><li>Fix a chart that exaggerates or hides a difference</li></ul></div>
-<p>The DataCamp and HBS sources in the docx both cover data visualization principles. This module distills the rules that apply directly to AN306 presentation slides.</p>
+<p>The DataCamp and HBS sources in the docx both cover data visualization principles. This module distills the rules that apply directly to presentation slides.</p>
 <h3>The Three Layers of a Good Chart</h3>
 <ol>
 <li><strong>Data layer</strong> — the marks (bars, points, lines) that represent your data</li>
@@ -70,6 +70,6 @@ ax.annotate('Highest-paying cluster',
 ax.axhline(y=100000, color='gray', lw=1.5, linestyle='--',
            label='$100K Benchmark')
 ax.legend()</code></pre>
-<div class="box p4"><b>Connection → <a href="#m8-2">Presenting it</a></b><p>Presentation 4 slides are judged partly on chart clarity; these rules are the checklist.</p></div>
+
 <div class="check"><b>Check yourself</b><details><summary>Why must a bar chart's y-axis start at zero?</summary><p>Bar length encodes the value, so a truncated axis makes small differences look large.</p></details><details><summary>A chart separates two groups only by red versus green. What is the risk and the fix?</summary><p>Many readers cannot tell red from green. Add labels or markers, or use a colour-blind-safe palette.</p></details></div>
 </article>

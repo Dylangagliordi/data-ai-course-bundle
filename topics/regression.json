@@ -1,29 +1,38 @@
 {
  "id": "regression",
  "title": "Regression",
- "accent": "#ff8a4c",
- "tagline": "Fit a line, judge it, and avoid the classic mistakes.",
- "intro": "Regression predicts a number from other numbers. Learn the line and its error first, then how to judge it and how to use many inputs.",
+ "part": "C",
+ "aliases": [
+  "regression",
+  "linear regression",
+  "logistic regression",
+  "least squares",
+  "predict",
+  "r squared",
+  "r2"
+ ],
+ "tagline": "Draw the best line through data, then predict and explain with it.",
+ "intro": "Lines and squared error, least squares by hand, fit measures, multiple and logistic regression, diagnostics and code.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Fit and read a simple regression."
+   "title": "Just enough to use it",
+   "blurb": "Fit and read a simple line."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Use multiple regression, check diagnostics and compare models."
+   "blurb": "Multiple regression, diagnostics and code."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Go beyond lines: logistic, random forests and causality."
+   "blurb": "Logistic regression, model comparison and beyond lines."
   }
  },
  "foundations": [
   {
    "id": "pts",
-   "title": "Points, mean and spread",
-   "know": "You can plot rows as points and compute a mean.",
-   "why": "The line is drawn through points.",
+   "title": "Data and averages",
+   "know": "You know a table and a mean.",
+   "why": "Regression predicts a column from others.",
    "levels": {
     "basics": [
      "m1-1",
@@ -36,8 +45,8 @@
   {
    "id": "line",
    "title": "Lines and squared error",
-   "know": "You know why we square errors.",
-   "why": "This is the idea behind least squares.",
+   "know": "You can compute squared error for a line.",
+   "why": "What 'best line' means.",
    "levels": {
     "basics": [
      "m1-6",
@@ -51,24 +60,35 @@
   {
    "id": "fit",
    "title": "How good is the fit",
-   "know": "You can read R-squared and error metrics.",
-   "why": "A line always fits something.",
+   "know": "You can read R² and RMSE.",
+   "why": "A line always exists; is it any good?",
    "levels": {
     "basics": [
      "m3-3",
-     "m3-4"
-    ],
-    "working": [
      "m3-9"
     ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "cause",
+   "title": "Correlation and causation",
+   "know": "You know a slope is not a cause.",
+   "why": "The most misread result in analytics.",
+   "levels": {
+    "basics": [
+     "m3-4"
+    ],
+    "working": [],
     "deep": []
    }
   },
   {
    "id": "multi",
-   "title": "Multiple regression and testing",
-   "know": "You can add inputs and check p-values.",
-   "why": "Real data has many inputs.",
+   "title": "Multiple regression",
+   "know": "You can read a coefficient holding others fixed.",
+   "why": "Real outcomes have several drivers.",
    "levels": {
     "basics": [],
     "working": [
@@ -81,14 +101,13 @@
   },
   {
    "id": "code",
-   "title": "In Python",
-   "know": "You can fit with scikit-learn or statsmodels.",
-   "why": "Practice.",
+   "title": "Regression in Python",
+   "know": "You can fit and read statsmodels output.",
+   "why": "Doing it for real.",
    "levels": {
-    "basics": [
-     "m3-8"
-    ],
+    "basics": [],
     "working": [
+     "m3-8",
      "m2-3"
     ],
     "deep": []
@@ -96,37 +115,97 @@
   },
   {
    "id": "more",
-   "title": "Beyond linear",
-   "know": "You know logistic and forest models.",
-   "why": "Choosing the right tool.",
+   "title": "Beyond the straight line",
+   "know": "You know logistic regression and when to use trees.",
+   "why": "Not everything is linear.",
    "levels": {
     "basics": [],
-    "working": [
-     "m3-7"
-    ],
+    "working": [],
     "deep": [
+     "m3-7",
      "m14-1",
-     "m14-9",
-     "m14-13",
-     "m1-6f"
+     "m3-10",
+     "m1-5d"
     ]
    }
   }
  ],
- "resources": [
-  {
-   "title": "scikit-learn user guide",
-   "url": "https://scikit-learn.org/stable/user_guide.html",
-   "note": "Linear and logistic models"
-  },
-  {
-   "title": "OpenIntro Statistics (free book)",
-   "url": "https://www.openintro.org/book/os/",
-   "note": "Regression chapters"
+ "practical": {
+  "for": "Explaining how an outcome changes with its drivers, and predicting a number, transparently.",
+  "use_when": [
+   "You need to explain the effect of each factor, not just predict.",
+   "Relationships are roughly linear, or can be made so.",
+   "Stakeholders need a model they can read."
+  ],
+  "avoid_when": [
+   "Relationships are strongly non-linear with many interactions (try trees or forests).",
+   "You want to claim causation from observational data without a design."
+  ],
+  "real_work": "Estimate how price, ad spend and season relate to weekly sales, check residuals, report coefficients with intervals, and state plainly what the model cannot say about causes.",
+  "choose_over": [
+   {
+    "vs": "Random forests",
+    "pick": "Regression for explanation and small data; forests for prediction with complex patterns."
+   },
+   {
+    "vs": "Correlation alone",
+    "pick": "Regression to control for several factors at once."
+   }
+  ],
+  "first_task": {
+   "text": "Drag points and watch the least-squares line move.",
+   "module": "m3-2"
   }
+ },
+ "history": {
+  "problem": "Astronomers had more observations than unknowns, all slightly wrong; they needed the single best compromise.",
+  "timeline": [
+   {
+    "y": "1805",
+    "t": "Legendre publishes least squares."
+   },
+   {
+    "y": "1809",
+    "t": "Gauss links it to normally distributed errors."
+   },
+   {
+    "y": "1886",
+    "t": "Galton describes 'regression towards mediocrity' in heights."
+   },
+   {
+    "y": "1958",
+    "t": "Cox develops logistic regression."
+   },
+   {
+    "y": "1996",
+    "t": "Tibshirani's lasso adds automatic variable selection."
+   }
+  ],
+  "today": "Regression is still the workhorse because it is transparent; much of machine learning is regression generalised."
+ },
+ "stands_on": [
+  "data-start",
+  "statistics"
+ ],
+ "leads_to": [
+  "ml-models",
+  "time-series"
  ],
  "related": [
-  "statistics",
+  "probability",
   "clustering"
- ]
+ ],
+ "resources": [
+  {
+   "title": "An Introduction to Statistical Learning (free PDF)",
+   "url": "https://www.statlearning.com/",
+   "note": "The standard accessible textbook"
+  },
+  {
+   "title": "statsmodels: linear regression",
+   "url": "https://www.statsmodels.org/stable/regression.html",
+   "note": "Official documentation"
+  }
+ ],
+ "accent": "#111110"
 }

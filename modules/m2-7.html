@@ -13,7 +13,7 @@ df['title'].str.len()             # length of each string
 df['title'].str.startswith('Sr')  # boolean mask
 df['title'].str.split(' ')        # split into list</code></pre>
 <h3><code>str.extract</code> — Pull Numbers from Text</h3>
-<p><code>str.extract</code> applies a regex with a capture group and returns the matched value as a new Series (or DataFrame if multiple groups). This is used in AN306 P2 to extract years of experience from job description text.</p>
+<p><code>str.extract</code> applies a regex with a capture group and returns the matched value as a new Series (or DataFrame if multiple groups). A typical use is extracting years of experience from job description text.</p>
 <pre><code>import re
 
 # Extract the first number from strings like "5+ years", "3 yrs", "10 years experience"

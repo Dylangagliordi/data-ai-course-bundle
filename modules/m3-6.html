@@ -7,7 +7,7 @@
 <p>A model that's too flexible memorizes the noise in its training rows. It scores beautifully on data it has seen and poorly on new data. The fix is to hold some rows back:</p>
 <pre><code>from sklearn.model_selection import train_test_split
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)</code></pre>
-<p>Fit on train, score on test. If train R² is 0.80 and test R² is 0.35, you've overfit. For time series (Presentation 3) you split by time instead: train on the past, test on the future, never shuffle.</p>
+<p>Fit on train, score on test. If train R² is 0.80 and test R² is 0.35, you've overfit. For time series you split by time instead: train on the past, test on the future, never shuffle.</p>
 <h2>The four assumptions (LINE)</h2>
 <ul>
 <li><b>L</b>inearity: the relationship is roughly a straight line.</li>

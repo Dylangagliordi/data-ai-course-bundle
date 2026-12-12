@@ -1,5 +1,5 @@
 <article class="module" id="m20-6" data-ch="20" data-t="Clustering: Method Comparison &amp; Similarity Measures">
-<p class="crumb">Chapter 20 · AN 300 and JMP companion</p><h1>Clustering: Method Comparison &amp; Similarity Measures</h1>
+<p class="crumb">Chapter 20 · Statistics software companion (JMP)</p><h1>Clustering: Method Comparison &amp; Similarity Measures</h1>
 <p class="needs">Needs: <a href="#m6-3">Choosing a method</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Compare hierarchical and k-means clustering</li><li>Name similarity measures for mixed data</li></ul></div>
 <p> When to Use Which, and How Similarity Is Measured</p>
@@ -25,7 +25,7 @@ Range: 0 (no matches) to 1 (perfect match)</div>
 <p>Higher matching coefficient = more similar. Euclidean distance is meaningless for categorical variables. This is why K-Means (which uses Euclidean distance) can't handle categorical data, while hierarchical clustering can.</p>
 
 <h3>Confirmed Exam Facts (from Graded Exams)</h3>
-<div class="box trap"><b>Exam trap</b><p>These specific conclusions were confirmed WRONG on a graded exam — do not select them: <br/>"Inclusion of categorical variable makes a difference" (without explicit evidence) <br/>"Both methods agree on membership except one" (cluster membership often differs more than it appears)</p></div>
+<div class="box trap"><b>Common trap</b><p>These specific conclusions were confirmed WRONG on a graded exam — do not select them: <br/>"Inclusion of categorical variable makes a difference" (without explicit evidence) <br/>"Both methods agree on membership except one" (cluster membership often differs more than it appears)</p></div>
 <div class="box analogy"><b>Confirmed correct:</b> "Average is NOT the default linkage method in JMP." A sudden slope change in the distance graph can determine cluster count. The biplot shows whether clusters are distinct. 3 was the correct k in the documented exercise.</div>
 <div class="box p4"><b>Connection → <a href="#m6-3">Choosing a method</a></b><p>Applies the same decision to JMP.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Which method handles categorical data and which needs numeric?</summary><p>Hierarchical can use measures for both; k-means needs numeric data.</p></details><details><summary>Why use Gower-style similarity for mixed data?</summary><p>It combines numeric and categorical differences into one dissimilarity.</p></details></div>

@@ -1,29 +1,42 @@
 {
  "id": "n8n",
- "title": "n8n and workflow automation",
- "accent": "#ff6d5a",
- "tagline": "What n8n is, and every idea you need to build and run real automations.",
- "intro": "n8n is a visual tool that connects apps and runs steps for you. To use it well you need a few ideas underneath it: automation thinking, JSON, how apps talk over the web, how a workflow starts, and how to keep it safe. AI steps come last. They are listed below. Tick the ones you already know.",
+ "title": "Automation and n8n",
+ "part": "E",
+ "aliases": [
+  "n8n",
+  "automation",
+  "automate",
+  "zapier",
+  "make",
+  "workflow",
+  "api",
+  "apis",
+  "webhook",
+  "webhooks",
+  "json"
+ ],
+ "tagline": "Make apps talk to each other and do repetitive work for you.",
+ "intro": "Automation thinking, JSON, APIs, webhooks, then n8n from first workflow to credentials, error handling and AI inside workflows.",
  "levels": {
   "basics": {
-   "title": "Just enough",
-   "blurb": "Understand n8n and build your first working flow."
+   "title": "Just enough to use it",
+   "blurb": "JSON, APIs and a first workflow."
   },
   "working": {
    "title": "Working knowledge",
-   "blurb": "Build reliable workflows with expressions, errors and AI steps, and know the business case."
+   "blurb": "Expressions, credentials, errors and AI nodes."
   },
   "deep": {
    "title": "Deep understanding",
-   "blurb": "Self-host, secure, and understand the AI and agent ideas well enough to design systems."
+   "blurb": "Self-hosting, agency patterns and production."
   }
  },
  "foundations": [
   {
    "id": "auto",
-   "title": "Automation thinking",
-   "know": "You can name the trigger, data, steps and result of a task and judge if it is worth automating.",
-   "why": "Without this you automate the wrong things.",
+   "title": "What automation is",
+   "know": "You can describe trigger, logic and action.",
+   "why": "The shape of every workflow.",
    "levels": {
     "basics": [
      "m23-1"
@@ -31,62 +44,56 @@
     "working": [
      "m10-1"
     ],
-    "deep": [
-     "m10-3"
-    ]
+    "deep": []
    }
   },
   {
    "id": "json",
-   "title": "JSON and data shapes",
-   "know": "You can read a JSON object, an array, and a path like lead.address.city.",
-   "why": "Every step in n8n passes data as JSON.",
+   "title": "JSON",
+   "know": "You can read nested JSON.",
+   "why": "Every API speaks it.",
    "levels": {
     "basics": [
      "m23-2"
     ],
     "working": [
-     "m1-1"
+     "m25-3"
     ],
     "deep": []
    }
   },
   {
    "id": "http",
-   "title": "Requests, APIs and keys",
-   "know": "You know what GET and POST are, what a 401 or 429 means, and what an API key is.",
-   "why": "The HTTP Request node and every integration use these ideas.",
+   "title": "APIs and requests",
+   "know": "You can explain a request and response.",
+   "why": "How apps talk.",
    "levels": {
     "basics": [
      "m23-3",
      "m23-4"
     ],
     "working": [],
-    "deep": [
-     "m1-0e"
-    ]
+    "deep": []
    }
   },
   {
    "id": "trigger",
-   "title": "Webhooks, polling and schedules",
-   "know": "You can say how an app tells your workflow something happened.",
-   "why": "The trigger decides when and how fast things run.",
+   "title": "Triggers",
+   "know": "You know webhooks, polling and schedules.",
+   "why": "What starts a workflow.",
    "levels": {
     "basics": [
      "m23-5"
     ],
     "working": [],
-    "deep": [
-     "m10-15"
-    ]
+    "deep": []
    }
   },
   {
    "id": "n8n",
    "title": "n8n itself",
-   "know": "You can name nodes, items and executions and map a form to a sheet with expressions.",
-   "why": "This is the tool.",
+   "know": "You can build and test a workflow.",
+   "why": "The tool.",
    "levels": {
     "basics": [
      "m23-6",
@@ -104,14 +111,13 @@
   },
   {
    "id": "safe",
-   "title": "Safety and reliability",
-   "know": "You store keys properly, test with bad data, and know what happens when a step fails.",
-   "why": "Unattended automations need checks.",
+   "title": "Safety and errors",
+   "know": "You store keys safely and handle failures.",
+   "why": "Automations fail silently otherwise.",
    "levels": {
-    "basics": [
-     "m23-9"
-    ],
+    "basics": [],
     "working": [
+     "m23-9",
      "m23-10"
     ],
     "deep": [
@@ -121,86 +127,107 @@
   },
   {
    "id": "ai",
-   "title": "AI inside workflows",
-   "know": "You can tell a model call from an agent and add guardrails.",
-   "why": "AI steps are the most powerful and the riskiest nodes.",
+   "title": "AI in workflows",
+   "know": "You can call a model and validate its output.",
+   "why": "Where automation gets smart.",
    "levels": {
     "basics": [],
     "working": [
-     "m23-11"
+     "m23-11",
+     "m32-1"
     ],
     "deep": [
-     "m15-10",
-     "m16-11",
-     "m16-12"
+     "m16-11"
     ]
    }
   }
  ],
- "resources": [
-  {
-   "title": "n8n documentation home",
-   "url": "https://docs.n8n.io/",
-   "note": "Official docs"
-  },
-  {
-   "title": "n8n key concept glossary",
-   "url": "https://docs.n8n.io/key-concept-glossary",
-   "note": "Every n8n term in one page"
-  },
-  {
-   "title": "n8n Level One course",
-   "url": "https://docs.n8n.io/courses/level-one/",
-   "note": "Official beginner course"
-  },
-  {
-   "title": "n8n Level Two course",
-   "url": "https://docs.n8n.io/courses/level-two/",
-   "note": "Official intermediate course, includes error workflows"
-  },
-  {
-   "title": "Webhook node",
-   "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook",
-   "note": "Test versus production URLs"
-  },
-  {
-   "title": "Expression reference",
-   "url": "https://docs.n8n.io/build/work-with-data/transform-data/expression-reference",
-   "note": "All expression helpers"
-  },
-  {
-   "title": "Handle errors gracefully",
-   "url": "https://docs.n8n.io/build/flow-logic/handle-errors-gracefully",
-   "note": "Error workflows and the Error Trigger"
-  },
-  {
-   "title": "Handle rate limits",
-   "url": "https://docs.n8n.io/integrations/builtin/handle-rate-limits",
-   "note": "Retry On Fail, Loop Over Items and Wait"
-  },
-  {
-   "title": "Tutorial: build an AI chat agent",
-   "url": "https://docs.n8n.io/advanced-ai/intro-tutorial/",
-   "note": "Agent node, memory, chat model"
-  },
-  {
-   "title": "Workflow templates",
-   "url": "https://n8n.io/workflows/",
-   "note": "Copy a community workflow and take it apart"
-  },
-  {
-   "title": "n8n community forum",
-   "url": "https://community.n8n.io/",
-   "note": "Ask questions, search solved problems"
-  },
-  {
-   "title": "MDN: HTTP overview",
-   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
-   "note": "The web request model in depth"
+ "practical": {
+  "for": "Removing repetitive copy-paste work between apps, and acting on data automatically.",
+  "use_when": [
+   "A task repeats on a trigger (new form, new order, every morning).",
+   "Several apps must be kept in sync."
+  ],
+  "avoid_when": [
+   "The task happens rarely and changes every time.",
+   "Heavy data processing (use a script or SQL, triggered by the workflow)."
+  ],
+  "real_work": "When a lead form is submitted, enrich it, score it with a model, add it to the CRM, alert sales in chat if it scores high, and log failures for retry.",
+  "choose_over": [
+   {
+    "vs": "Zapier",
+    "pick": "n8n when you want self-hosting, code steps and low cost at volume; Zapier for the simplest hosted setup."
+   },
+   {
+    "vs": "Python scripts",
+    "pick": "n8n for visible, editable app-to-app flows; scripts for heavy logic."
+   }
+  ],
+  "first_task": {
+   "text": "Read your first JSON.",
+   "module": "m23-2"
   }
+ },
+ "history": {
+  "problem": "Every business app kept its own data; people copied between them by hand.",
+  "timeline": [
+   {
+    "y": "2000",
+    "t": "Fielding describes REST."
+   },
+   {
+    "y": "2001",
+    "t": "JSON emerges as a lightweight data format."
+   },
+   {
+    "y": "2007",
+    "t": "Webhooks are named."
+   },
+   {
+    "y": "2011",
+    "t": "Zapier launches."
+   },
+   {
+    "y": "2019",
+    "t": "n8n launches as a fair-code, self-hostable alternative."
+   },
+   {
+    "y": "2023-today",
+    "t": "AI nodes and agents arrive inside workflow tools."
+   }
+  ],
+  "today": "Nearly every app now has an API, so linking them became a configuration job rather than a programming project."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "llm-agents",
+  "marketing"
  ],
  "related": [
-  "llm-agents",
-  "python-pandas"
- ]
+  "data-modelling",
+  "local-ai"
+ ],
+ "resources": [
+  {
+   "title": "n8n documentation",
+   "url": "https://docs.n8n.io/",
+   "note": "Official docs and courses",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Introducing JSON",
+   "url": "https://www.json.org/json-en.html",
+   "note": "The format, on one page",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "MDN: An overview of HTTP",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+   "note": "How requests and responses work",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
 }

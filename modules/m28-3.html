@@ -1,0 +1,41 @@
+<article class="module" id="m28-3" data-ch="17" data-t="Designing a query, and reading someone else's">
+<p class="crumb">Chapter 17 · SQL from zero to confident</p><h1>Designing a query, and reading someone else's</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Know the order SQL actually runs a query in, and why it differs from the order you write it.</li><li>Use a five-step method to build a query you can trust, including row-count checks.</li><li>Read an unfamiliar query from the inside out and spot a join that multiplies rows.</li></ul></div>
+<p class="needs">Needs: <a href="#m17-3">JOINs</a>, <a href="#m17-4">GROUP BY and HAVING</a>, <a href="#m28-1">Subqueries and CTEs</a>.</p>
+<h2>The plain idea</h2>
+<p>Most wrong SQL answers come from queries that run fine. Nothing errors; the number is just wrong, usually because a join duplicated rows or a filter sat in the wrong place. The cure is a method: decide what one row of the answer means, build the query in small steps, and check row counts and totals as you go.</p>
+<div class="box analogy"><b>Analogy: building with a spirit level</b><p>A builder checks each course of bricks is level before adding the next. Checking only at the roof means tearing the wall down. Checking row counts after each join is your spirit level.</p></div>
+<h2>Written order versus run order</h2>
+<p>You write <code>SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT</code>. The database runs it in a different order:</p>
+<div class="tbl"><table><tr><th class="n">Step</th><th>Clause</th><th>What happens</th></tr><tr><td class="n">1</td><td>FROM and JOIN</td><td>Build one wide table from the sources</td></tr><tr><td class="n">2</td><td>WHERE</td><td>Drop rows that fail the test</td></tr><tr><td class="n">3</td><td>GROUP BY</td><td>Squash rows into groups</td></tr><tr><td class="n">4</td><td>HAVING</td><td>Drop groups that fail the test</td></tr><tr><td class="n">5</td><td>SELECT (and window functions)</td><td>Compute the output columns and their aliases</td></tr><tr><td class="n">6</td><td>ORDER BY</td><td>Sort</td></tr><tr><td class="n">7</td><td>LIMIT</td><td>Keep the first few</td></tr></table></div>
+<p>This one table explains many confusing errors. An alias made in <code>SELECT</code> may not be usable in <code>WHERE</code> (step 2 runs before step 5; some databases, including SQLite, are lenient here, most are not). Aggregates cannot go in <code>WHERE</code> (no groups exist yet). Window functions cannot be filtered in the same query.</p>
+<h2>A five-step method</h2>
+<ol><li><b>Say the grain.</b> Write the question as "one row per ___, showing ___". For "revenue per customer", the grain is one row per customer.</li><li><b>Find the tables and the keys.</b> Revenue is in <code>orders</code>; names are in <code>customers</code>; they share <code>customer_id</code>.</li><li><b>Join, then count.</b> Run <code>SELECT COUNT(*)</code> after each join. Joining each order to its one customer must still give 8 rows. More rows means duplication.</li><li><b>Filter, group, compute.</b> Add one clause at a time and look at the result each time.</li><li><b>Reconcile.</b> The parts should add back to a total you know. Per-customer revenue must sum to 259.</li></ol>
+<h2>What a bad join looks like</h2>
+<p>Here is a mistake that runs without error. Someone joins orders to customers on <code>region</code> instead of <code>customer_id</code>:</p>
+<pre><code>SELECT COUNT(*), SUM(o.revenue)
+FROM orders AS o
+JOIN customers AS c ON o.region = c.region;</code></pre>
+<p>It returns 14 rows and revenue of 438, against the true 8 rows and 259. Work out why by hand. Each North order matches both North customers (Ana and Dee), so 3 orders become 6 rows. South is the same: 3 orders × 2 customers = 6. East has 2 orders and one customer: 2 rows. 6 + 6 + 2 = 14. North and South revenue is counted twice: 103 × 2 + 76 × 2 + 80 = 438. A join on a column that is not unique on at least one side multiplies rows. Step 3 of the method catches this in seconds.</p>
+<h2>Labels with CASE</h2>
+<p>Often the grain is a category you have to create. <code>CASE</code> is SQL's IF:</p>
+<pre><code>SELECT CASE WHEN revenue &gt;= 30 THEN 'big' ELSE 'small' END AS size,
+       COUNT(*) AS n,
+       SUM(revenue) AS rev
+FROM orders
+GROUP BY size;</code></pre>
+<p>Result: big has 5 orders and 206 revenue; small has 3 orders and 53. Reconcile: 5 + 3 = 8 orders, 206 + 53 = 259.</p>
+<h2>Reading someone else's query</h2>
+<p>Do not read top to bottom. Read in run order:</p>
+<ol><li>Start at <b>FROM</b>: which tables, and what does one row of each mean?</li><li>Each <b>JOIN</b>: on which key? Is that key unique on one side? If not, expect more rows.</li><li><b>WHERE</b>: which rows are thrown away? Watch for a filter on the right-hand table of a <code>LEFT JOIN</code>, which silently turns it into an inner join.</li><li><b>GROUP BY</b>: this tells you the grain of the answer.</li><li><b>SELECT</b> last: now each column makes sense.</li></ol>
+<p>For a CTE chain, read each CTE as its own small query and say in one sentence what it produces before moving on. If you can run it, run each step on its own.</p>
+<div class="box trap"><b>Trap: a WHERE that undoes your LEFT JOIN</b><p><code>FROM customers c LEFT JOIN orders o ON … WHERE o.product = 'Pen'</code> drops every customer with no orders, because their <code>o.product</code> is NULL and NULL never equals 'Pen'. If you want to keep them, move the condition into the join: <code>LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.product = 'Pen'</code>.</p></div>
+<h2>Try it</h2>
+<div class="sim" data-sim="sql" data-tasks="sql-case,sql-join-agg,sql-profit"></div>
+<div class="box connect"><b>Connection → interviews and stakeholders</b><p>Interviewers love "talk me through this query" and "why is this number too high?". The run order and the join-count check are the answers they are looking for. See <a href="#m17-5">Answering a business question</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why can you not use <code>SUM(revenue) &gt; 50</code> in a WHERE clause?</summary><p>WHERE runs before GROUP BY, so no sums exist yet. Use HAVING, which runs after grouping.</p></details>
+<details><summary>Joining orders (8 rows) to products on product gives how many rows, and why?</summary><p>8. Each product name appears once in the products table, so each order matches exactly one product row.</p></details>
+<details><summary>A per-region revenue query returns totals that add to 438, not 259. What is your first suspicion?</summary><p>A join on a non-unique key duplicated rows. Count rows after each join to find which one.</p></details>
+</div>
+</article>

@@ -31,7 +31,7 @@ s(i) = ( b(i) − a(i) ) / max( a(i), b(i) )</div>
 <div class="readout" id="elOut"></div>
 </div></div>
 <h2>When elbow and silhouette disagree</h2>
-<p>Your professor warns they may. That's fine. Pick a short list of candidates (say k = 4 and 6), fit both, read the clusters, and choose the one a hiring manager or job seeker could actually use. Then say exactly that in your slide: "Silhouette peaked at k = 4, the elbow suggested 6; we chose 5 because it separated cloud data engineering from BI reporting, which k = 4 merged." That's a justified k.</p>
+<p>They often do. That's fine. Pick a short list of candidates (say k = 4 and 6), fit both, read the clusters, and choose the one a hiring manager or job seeker could actually use. Then say exactly that in your slide: "Silhouette peaked at k = 4, the elbow suggested 6; we chose 5 because it separated cloud data engineering from BI reporting, which k = 4 merged." That's a justified k.</p>
 <pre><code>from sklearn.metrics import silhouette_score
 rows = []
 for k in range(3, 11):

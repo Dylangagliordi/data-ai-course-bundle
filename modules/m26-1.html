@@ -1,0 +1,40 @@
+<article class="module" id="m26-1" data-ch="26" data-t="Probability from zero">
+<p class="crumb">Chapter 26 · Probability and causal thinking</p><h1>Probability from zero</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Compute a probability by counting, and use the complement, AND and OR rules.</li><li>Explain expected value and why it equals the average.</li><li>Check a probability by simulation in Python.</li></ul></div>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a> and <a href="#m1-2">Center and spread</a>.</p>
+<h2>The plain idea</h2>
+<p>A <b>probability</b> is a number from 0 to 1 that says how often something happens in the long run. 0 means never, 1 means always, 0.25 means one time in four. When every outcome is equally likely, you find it by counting: the number of outcomes you care about divided by the number of possible outcomes. Statistics, A/B tests and machine learning all rest on this one idea.</p>
+<div class="box analogy"><b>Analogy: drawing a receipt from a box</b><p>Put the shop's 8 order receipts in a box and draw one without looking. Three of them are from North. If you did this thousands of times, putting the receipt back each time, about 3 draws in 8 would be North. That long-run share is the probability.</p></div>
+<h2>Counting</h2>
+<p>From the shop's orders (North: 1001, 1003, 1006; South: 1002, 1005, 1008; East: 1004, 1007):</p>
+<div class="math">P(North)          = 3 / 8 = 0.375
+P(Pen)            = 3 / 8 = 0.375      (orders 1001, 1002, 1007)
+P(revenue ≥ 30)   = 5 / 8 = 0.625      (30, 30, 60, 50, 36)</div>
+<h2>Three rules</h2>
+<p><b>Complement.</b> The chance something does <i>not</i> happen is 1 minus the chance it does. P(not North) = 1 − 0.375 = 0.625. Often the "not" is easier to count.</p>
+<p><b>OR (either one).</b> Add the probabilities, then subtract the overlap so it is not counted twice:</p>
+<div class="math">P(North or Pen) = P(North) + P(Pen) − P(North and Pen)
+                = 3/8 + 3/8 − 1/8 = 5/8</div>
+<p>Only order 1001 is both North and Pen, so it would be counted twice without the subtraction. Check by listing: North or Pen gives 1001, 1003, 1006, 1002, 1007, which is 5 orders.</p>
+<p><b>AND for independent events.</b> If one event tells you nothing about the other, multiply. Two fair dice are independent: P(both sixes) = 1/6 × 1/6 = 1/36 ≈ 0.028. Do not multiply when events are linked: whether an order is a Bag and whether its revenue is at least 30 are linked (every Bag order is at least 30), so multiplying would be wrong. Linked events are the subject of <a href="#m26-2">conditional probability</a>.</p>
+<h2>Expected value</h2>
+<p>The <b>expected value</b> is the long-run average outcome: each possible value times its probability, added up. For a random order's revenue, each of the 8 orders has probability 1/8:</p>
+<div class="math">E[revenue] = (25 + 10 + 18 + 30 + 30 + 60 + 50 + 36) × 1/8 = 259 / 8 = 32.375</div>
+<p>That is exactly the mean. For a fair die, E = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5: a value you can never roll, but the average of many rolls. Expected value is how businesses compare uncertain choices, such as "a 10% chance of a $5,000 contract is worth $500 in expectation".</p>
+<h2>Check it by simulation</h2>
+<p>When counting gets hard, simulate: let the computer repeat the random process many times and count. Two dice add to 7 in 6 of the 36 equally likely combinations (1+6, 2+5, 3+4, 4+3, 5+2, 6+1), so P = 6/36 ≈ 0.1667.</p>
+<pre><code>import random
+random.seed(1)
+rolls = [random.randint(1, 6) + random.randint(1, 6) for _ in range(100000)]
+share = sum(r == 7 for r in rolls) / len(rolls)
+print(round(share, 4), round(6 / 36, 4))</code></pre>
+<pre><code>0.1662 0.1667</code></pre>
+<p>100,000 simulated throws give 0.1662, very close to the exact 0.1667. The small gap is randomness; more throws shrink it. <code>random.seed(1)</code> makes the "random" numbers repeat exactly each run, so you get the same result as shown here.</p>
+<div class="box trap"><b>Trap: the gambler's fallacy</b><p>After five reds in a row on a roulette wheel, black is not "due". Independent events have no memory: the chance on the next spin is the same as on the first. The same mistake appears in business as "we have had three bad months, so a good one is coming". Only if the months are linked by something real does history change the odds.</p></div>
+<div class="box connect"><b>Connection → statistics and experiments</b><p>A p-value is a probability: how often you would see a result this extreme by chance alone. Sampling, confidence intervals and A/B tests all build on the rules above. Next: <a href="#m26-2">conditional probability and base rates</a>, then <a href="#m19-3">sampling distributions</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is P(South or Notebook) for the shop's orders?</summary><p>South: 3 orders. Notebook: 3 orders (1003, 1004, 1008). Both: 1008. So 3/8 + 3/8 − 1/8 = 5/8.</p></details>
+<details><summary>What is the probability of rolling at least one six with two dice?</summary><p>Use the complement. P(no six on one die) = 5/6, on both = 25/36. So P(at least one six) = 1 − 25/36 = 11/36 ≈ 0.306.</p></details>
+<details><summary>A raffle sells 200 tickets at $5 for one $400 prize. What is the expected value of one ticket, after paying for it?</summary><p>1/200 × $400 = $2 expected winnings, minus the $5 cost, gives −$3.</p></details>
+</div>
+</article>

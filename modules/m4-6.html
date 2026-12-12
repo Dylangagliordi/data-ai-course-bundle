@@ -1,4 +1,4 @@
-<article class="module" id="m4-6" data-ch="4" data-t="Interpreting clusters">
+<article class="module" data-ch="4" data-t="Interpreting clusters" id="m4-6">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>Interpreting and naming clusters</h1>
 <p class="needs">Needs: <a href="#m4-4">4.4</a>, <a href="#m2-1">2.1</a></p>
@@ -27,5 +27,5 @@ profile</code></pre>
 <pre><code>from sklearn.metrics import adjusted_rand_score
 km2 = KMeans(n_clusters=5, n_init=10, random_state=7).fit(X)
 adjusted_rand_score(km.labels_, km2.labels_)</code></pre>
-<div class="box p4"><b>Presentation 4</b><p>"Justify your final k with both the metrics and how interpretable the clusters are for a business audience." Steps 1 to 5 are the interpretability half of that sentence.</p></div>
+
 </article>

@@ -1,4 +1,4 @@
-<article class="module" id="m1-5g" data-ch="1" data-t="The scaler family: every method by hand">
+<article class="module" data-ch="1" data-t="The scaler family: every method by hand" id="m1-5g">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>The scaler family: every method worked by hand, and how to choose</h1>
 <p class="needs">Needs: <a href="#m1-5f">1.5f</a>, <a href="#m1-5">1.5</a>, <a href="#m1-0b">1.0b</a>, <a href="#m1-4">1.4</a></p>
@@ -9,7 +9,6 @@
 <li>Chain a skew fix and a scaler in the right order, and say when no scaling is needed at all.</li>
 </ul></div>
 <p>Module <a href="#m1-5f">1.5f</a> showed that z-scoring is two jobs: re-center, then re-unit. Every other scaler is the same two-part rhythm with different ingredients: <b>(1) learn a few summary numbers from the data, (2) plug every value into a formula that uses them</b>. Once you see that rhythm, the whole menu stops looking like fifteen unrelated tricks.</p>
-
 <h2>Four families, one rhythm</h2>
 <div class="tbl"><table>
 <tr><th>Family</th><th>Methods</th><th>Learns from the data</th><th>Changes the shape?</th></tr>
@@ -19,7 +18,6 @@
 <tr><td><b>4. Row-wise normalization</b></td><td>L1 and L2 unit-vector normalization</td><td>each row's own length</td><td>Rescales each row, not each column</td></tr>
 </table></div>
 <p>Families 1–3 work <b>down a column</b> (one feature, all rows). Family 4 works <b>across a row</b> (one sample, all features). That one difference decides almost everything about when each is allowed, and we will return to it.</p>
-
 <h2>Family 1: linear rescaling</h2>
 <p>These shift and stretch the axis. The relative spacing between points never changes, so histograms keep their shape.</p>
 <h3>Min-max scaling: squash into [0, 1]</h3>
@@ -44,7 +42,6 @@ Same formula with an outlier, [10, 20, 30, 100]:
 [10, 20, 30]:            mean 20, range 20  →  −0.5, 0.0, +0.5
 [10, 20, 30, 100]:       mean 40, range 90  →  −0.33, −0.22, −0.11, +0.67</div>
 <p>It borrows Job 1 from z-scoring (center at the mean) and the denominator from min-max (the range). It is mostly seen in textbooks and hand-coded gradient descent; scikit-learn has no class for it, and in practice z-score is the usual choice.</p>
-
 <h2>Family 2: outlier-resistant scaling</h2>
 <p>Mean, SD, min and max are all dragged by extreme values (the SD squares them). The robust scaler swaps them for the <b>median</b> and the <b>IQR</b> (75th minus 25th percentile), which only care about the middle 50% of the data.</p>
 <div class="math">x_scaled = (x − median) / IQR
@@ -63,7 +60,6 @@ The same column z-scored (mean 220, SD 390):
   The four normal points are squeezed into a band 0.08 wide.</div>
 <p>The robust scaler keeps the four ordinary values cleanly spread (0.5 apart) and still shows the outlier clearly, as 48.5 steps from the middle. It does <em>not</em> remove the outlier; it just stops it from distorting the ruler.</p>
 <div class="box trap"><b>Trap: "the" IQR is a convention, especially on tiny columns</b><p>Quartiles have no single definition. For [10, 20, 30, 100], linear interpolation (the NumPy and scikit-learn default) gives Q1 = 17.5 and Q3 = 47.5, so IQR = 30; the median-of-halves method gives 15 and 65, so IQR = 50. Neither convention gives 32.5, a figure that appears in one popular worked example. The robust scores for that column are therefore [−0.5, −0.17, +0.17, +2.5] in scikit-learn. On real datasets with hundreds of rows the conventions agree closely; on four rows, always say which one you used.</p></div>
-
 <h2>Family 3: reshaping the distribution</h2>
 <p>Stretching an axis cannot fix a column whose <em>shape</em> is the problem. A right-skewed salary or page-view column (Module <a href="#m1-0b">1.0b</a>) needs a curve that compresses the long tail.</p>
 <h3>Log transformation: multiplication becomes addition</h3>
@@ -95,7 +91,6 @@ The 900 is treated exactly like a "4th place" value. The gaps 10→12 (2), 12→
 and 15→900 (885) all become 0.33.</div>
 <p>It neutralizes outliers completely and can map to a uniform or a bell-shaped (normal) output. The price is that real distances are thrown away. Use it for wild, multimodal or outlier-riddled columns where only order matters; be cautious with linear models and anything distance-based on the transformed values.</p>
 <div class="box analogy"><b>Analogy: a race result sheet</b><p>Quantile transformation replaces finishing <em>times</em> with finishing <em>places</em>. Whether the winner beat second place by 0.1 seconds or by an hour, they are both "1st" and "2nd." Great for ranking, useless if you wanted to know how big the margin was.</p></div>
-
 <h2>Family 4: row-wise (unit-vector) normalization</h2>
 <p>Everything above scales a column. L2 normalization scales each <b>row</b> so its arrow has length 1:</p>
 <div class="math">Row [3, 4]:    length = √(3² + 4²) = 5     →  [3/5, 4/5] = [0.6, 0.8]
@@ -112,7 +107,6 @@ cosine similarity D1–D2 (from Module 1.4)  = 0.316
 Check: 2 × (1 − 0.316) = 1.368,  √1.368 = 1.169   ✓   (for unit vectors, distance² = 2(1 − cosine))</div>
 <p>So after L2 normalization, plain Euclidean distance and cosine similarity give the <em>same ranking</em>. That is why scikit-learn's <code>TfidfVectorizer</code> normalizes rows by default (Module <a href="#m7-2">7.2</a>) and why high-dimensional text distances behave as they do in Module <a href="#m7-4">7.4</a>.</p>
 <div class="box trap"><b>Trap: row-wise and column-wise answer different questions</b><p>Z-scoring a <em>column</em> asks "is this posting unusual for this feature?" L2-normalizing a <em>row</em> asks "what is this posting's mix of features, ignoring its overall size?" Applying the wrong one silently changes the question. Also note: because a row is normalized using only its own numbers, nothing is learned from other rows, so there is no train/test leakage risk with this one (Module <a href="#m1-5h">1.5h</a>).</p></div>
-
 <h2>Choosing: match the problem, then the algorithm</h2>
 <div class="tbl"><table>
 <tr><th>What the data looks like</th><th>Typical examples</th><th>Reach for</th></tr>
@@ -136,7 +130,6 @@ then z-score:         [−0.90, −0.59, −0.37, −0.06, +1.92]   (spacing res
 <h3>When you do not scale at all</h3>
 <p>Tree-based models (decision trees, random forests, XGBoost, LightGBM) split on thresholds, and any order-preserving transform leaves every row on the same side of every threshold. Salary &gt; $90,000 is the same split as log₁₀(salary) &gt; 4.954. This is the reason trees ignore skew (Module <a href="#m1-0d">1.0d</a>) and do not need scaling. Plain OLS also does not need it for its predictions (Module <a href="#m1-5f">1.5f</a>), though it helps coefficient comparison.</p>
 
-<div class="box p4"><b>Connection → Presentation 4: TF-IDF next to numeric columns</b><p>TF-IDF rows already have length 1 (L2 normalized, Module <a href="#m7-2">7.2</a>), so the whole text block contributes about 1 unit of squared distance. A single z-scored numeric column such as salary also contributes about 1 on average (mean of z² is 1). So if you glue three z-scored numeric columns beside 1,200 TF-IDF columns before k-means, the three numbers can outweigh all the text. Decide the balance on purpose, for example by multiplying the numeric block by a weight below 1. And the same logic explains why <code>TruncatedSVD</code> (Module <a href="#m6-2">6.2</a>) works on sparse text without centering: it avoids the mean subtraction for the same reason MaxAbs does.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>For each method, name the statistic(s) it learns from the data: z-score, min-max, MaxAbs, robust, quantile transform, L2 row normalization.</summary><p>Z-score: mean and SD. Min-max: min and max. MaxAbs: the largest absolute value. Robust: median and IQR. Quantile: the ranks (percentiles) of the values. L2 row normalization: nothing from other rows; each row's own length.</p></details>
 <details><summary>Scale [2, 4, 6, 8, 100] with the robust scaler (use median 6, Q1 4, Q3 8). What happens to the 100?</summary><p>IQR = 8 − 4 = 4. Scores: (2−6)/4 = −1, (4−6)/4 = −0.5, 0, (8−6)/4 = +0.5, (100−6)/4 = +23.5. The ordinary values stay evenly spaced and the outlier still stands out as 23.5.</p></details>

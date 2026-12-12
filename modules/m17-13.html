@@ -1,4 +1,4 @@
-<article class="module" id="m17-13" data-ch="17" data-t="Basic DAX Measures">
+<article class="module" data-ch="17" data-t="Basic DAX Measures" id="m17-13">
 <p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Basic DAX Measures</h1>
 <p class="needs">Needs: <a href="#m17-7">SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Write a basic DAX measure</li><li>Explain measure versus calculated column</li></ul></div>
@@ -56,9 +56,7 @@ IF:
   Open app.powerbi.com → find your report under "My workspace"
   Schedule refresh (requires a gateway for on-premises data sources):
     Dataset settings → Scheduled refresh → set frequency</code></pre>
-<div class="box src"><b>Southern Star angle</b>
-A realistic first Power BI project at Southern Star: Import a CSV or SQL query result of maintenance orders → build a model connecting it to a segment reference table → create a one-page dashboard with: (1) a card showing total YTD cost, (2) a bar chart of cost by region, (3) a line chart of monthly order counts, (4) a region slicer. That's the full Power BI skill loop in one deliverable.
-</div>
+
 <hr/>
 <div class="box p4"><b>Connection → <a href="#m17-7">SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF</a></b><p>DAX measures replace conditional sums.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Write the DAX for total cost.</summary><p>Total Cost = SUM(Maintenance[Cost])</p></details><details><summary>How is a measure different from a calculated column?</summary><p>A measure is computed at query time for the current filter; a column is computed once per row and stored.</p></details></div>

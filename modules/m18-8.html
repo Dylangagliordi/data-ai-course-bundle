@@ -1,26 +1,21 @@
-<article class="module" id="m18-8" data-ch="18" data-t="NLP Challenges — Why Language Is Hard for Machines">
+<article class="module" data-ch="18" data-t="NLP Challenges — Why Language Is Hard for Machines" id="m18-8">
 <p class="crumb">Chapter 18 · NLP deep dive</p><h1>NLP Challenges — Why Language Is Hard for Machines</h1>
-<p class="needs">Needs: <a href="#m7-12">Exam Traps and Source Errors — Full NLP Register</a></p>
+<p class="needs">Needs: <a href="#m7-12">Traps and source errors — Full NLP Register</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>List the documented challenges of NLP</li><li>Link each to a modelling consequence</li></ul></div>
 <div class="box analogy"></div>
 <p>Understanding where NLP fails is as important as understanding where it succeeds. These are the documented challenges from your course's reading list — each one explains a category of real production failures.</p>
-
 <h3>⚠ Bias in Training Data</h3>
 <p>NLP models learn from human-generated text, and human language reflects human biases. If resumes from the past 50 years associate software engineering roles with male pronouns, a word embedding will encode "programmer" as closer to "he" than "she." These biases propagate into hiring tools, credit scoring, content moderation.</p>
 <p><strong>Example:</strong> Word2Vec trained on Google News: "man is to doctor as woman is to nurse" — the model learned this from the data, not because it's true. Amazon's internal recruiting AI was scrapped after it learned to downrank resumes from women's colleges.</p>
-
 <h3>🔄 Evolving Language</h3>
 <p>Language changes constantly. Words acquire new meanings ("sick," "fire," "ghost"), new words emerge ("doomscrolling," "vibe check," "deinfluencing"), and old words fall out of use. A model trained in 2020 may not understand slang from 2024.</p>
 <p><strong>Technical response:</strong> Regular re-training on fresh corpora; domain-specific fine-tuning after major vocabulary shifts; monitoring model confidence scores on new inputs to detect distribution shift.</p>
-
 <h3>🎭 Sarcasm &amp; Tone</h3>
 <p>Sentiment analysis fails badly on sarcasm. "Oh great, the pipeline is leaking again" — the words "great" should be positive, but the sentence is clearly negative. Irony, sarcasm, and indirect expression require pragmatic understanding that goes beyond surface-level word meanings.</p>
 <p><strong>VADER handles some sarcasm</strong> via punctuation (!!!), capitalization (GREAT), and contrast words ("but"). Transformer models handle it much better by modeling broader context.</p>
-
 <h3>🗣 Accents, Dialects, Code-Switching</h3>
 <p>NLP models trained primarily on formal written English degrade on regional dialects, non-native speaker patterns, and code-switching (mixing languages in one sentence). African American Vernacular English (AAVE) is systematically misclassified by sentiment analyzers trained on standard English.</p>
 <p><strong>Practical implication:</strong> If your training data doesn't represent the population your model serves, your model's performance is not what your benchmark says it is.</p>
-
 <h3>❓ Ambiguity at Every Level</h3>
 <p>Language is ambiguous at every linguistic level:
     <ul>
@@ -29,11 +24,9 @@
 <li><em>Semantic:</em> "Every child loves some movie" — does every child love the same movie, or each child loves some different movie? Quantifier scope ambiguity</li>
 <li><em>Pragmatic:</em> "Can you pass the salt?" is a question syntactically but a request pragmatically</li>
 </ul></p>
-
 <h3>🧠 World Knowledge Gaps</h3>
 <p>Resolving "The city council refused the demonstrators a permit because <strong>they</strong> feared violence" requires knowing who typically fears whom in that kind of confrontation. This requires world knowledge and common sense — not just pattern matching over text.</p>
 <p><strong>Current state:</strong> Large language models are surprisingly good at this but still fail on adversarial examples. They can't be reliably tested to exhaustion because there are infinite such examples.</p>
-
 <h3>Domain Vocabulary — The Challenge for Specialized Applications</h3>
 <pre><code># Problem: pipeline industry vocabulary is completely absent from general NLP models
 # "MMBtu", "compression ratio", "MAOP", "cathodic protection", "pigging",
@@ -59,9 +52,7 @@ nlp_lg = spacy.load("en_core_web_lg")  # 684,000 word vectors
 
 # 3. Train domain-specific Word2Vec on internal documents
 # (best long-term solution for a specialized domain like natural gas infrastructure)</code></pre>
-<div class="box src"><b>Southern Star angle</b>
-<strong>Southern Star Practical Note:</strong> Any NLP work at a natural gas pipeline company will immediately hit domain vocabulary challenges. Standard pre-trained models have never seen "blowdown," "compressor knock," "MAOP violations," or "EFM data." Your first task on any NLP project would be: gather a corpus of internal documents (work orders, incident reports, maintenance logs) and train domain-adapted word vectors, or fine-tune a base transformer model on that corpus. This is where the real analytics value creation happens.
-</div>
-<div class="box p4"><b>Connection → <a href="#m7-12">Exam Traps and Source Errors — Full NLP Register</a></b><p>The two lists overlap; this one is about language, that one about pipelines.</p></div>
+
+<div class="box p4"><b>Connection → <a href="#m7-12">Traps and source errors — Full NLP Register</a></b><p>The two lists overlap; this one is about language, that one about pipelines.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Give two reasons language is hard for machines.</summary><p>Ambiguity, context dependence, sarcasm, idioms, and variation across domains and languages.</p></details><details><summary>What consequence follows for evaluation?</summary><p>Test on text from the target domain; accuracy on a benchmark may not transfer.</p></details></div>
 </article>

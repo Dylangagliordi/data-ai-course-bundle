@@ -1,0 +1,170 @@
+{
+ "id": "marketing",
+ "title": "Marketing analytics and AI for a small brand",
+ "part": "F",
+ "aliases": [
+  "marketing",
+  "ads",
+  "advertising",
+  "roas",
+  "cac",
+  "ltv",
+  "cohort",
+  "funnel",
+  "shopify",
+  "meta ads",
+  "ecommerce",
+  "agency",
+  "unit economics"
+ ],
+ "tagline": "Turn ad and store data into decisions that make money.",
+ "intro": "Funnels and ad metrics, break-even ROAS, cohorts, lifetime value and unit economics, then running an automation or AI agency offer.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Funnel and ad metrics, break-even ROAS."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Cohorts, LTV and testing."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Agency offers, pricing and delivery."
+  }
+ },
+ "foundations": [
+  {
+   "id": "funnel",
+   "title": "Funnels and ad metrics",
+   "know": "You can compute CPA and ROAS.",
+   "why": "Every ad decision uses them.",
+   "levels": {
+    "basics": [
+     "m33-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "cohort",
+   "title": "Cohorts and LTV",
+   "know": "You can read a cohort table.",
+   "why": "Shows whether customers come back.",
+   "levels": {
+    "basics": [
+     "m33-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "test",
+   "title": "Testing",
+   "know": "You can design and read an A/B test.",
+   "why": "Proves what works.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m31-1",
+     "m31-2"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "agency",
+   "title": "Agency offers",
+   "know": "You can scope and price an automation service.",
+   "why": "Turning skills into revenue.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m10-1",
+     "m10-2",
+     "m10-3"
+    ],
+    "deep": [
+     "m10-8",
+     "m10-12",
+     "m10-14"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Spending ad money where it returns profit, and knowing which customers are worth acquiring.",
+  "use_when": [
+   "You run paid ads or sell online.",
+   "You need to decide budgets, prices or offers."
+  ],
+  "avoid_when": [
+   "Platform-reported numbers are the only data you check: reconcile with store data."
+  ],
+  "real_work": "Pull a month of ad spend and store orders, compute CPA and ROAS per campaign against a break-even of 1.67, cut the losers, test a new product page, and track the new-customer cohort's repeat rate.",
+  "choose_over": [
+   {
+    "vs": "Platform dashboards alone",
+    "pick": "Your own store data plus tests, because platform attribution overlaps and over-claims."
+   }
+  ],
+  "first_task": {
+   "text": "Compute every ad metric from one campaign.",
+   "module": "m33-1"
+  }
+ },
+ "history": {
+  "problem": "Advertisers could not tell which half of their spend worked.",
+  "timeline": [
+   {
+    "y": "1960s",
+    "t": "Direct-response mail marketers measure every campaign."
+   },
+   {
+    "y": "1994",
+    "t": "The first clickable banner ad."
+   },
+   {
+    "y": "2000",
+    "t": "Google AdWords sells ads by the click."
+   },
+   {
+    "y": "2007",
+    "t": "Facebook launches self-serve ads."
+   },
+   {
+    "y": "2021",
+    "t": "Apple's App Tracking Transparency limits cross-app tracking."
+   }
+  ],
+  "today": "Ads became measurable, then less so as privacy rules tightened; experiments and first-party data matter again."
+ },
+ "stands_on": [
+  "excel",
+  "ab-testing"
+ ],
+ "leads_to": [
+  "careers"
+ ],
+ "related": [
+  "n8n",
+  "llm-agents"
+ ],
+ "resources": [
+  {
+   "title": "Google Analytics Help",
+   "url": "https://support.google.com/analytics",
+   "note": "Official documentation",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Meta Business Help Center",
+   "url": "https://www.facebook.com/business/help",
+   "note": "Official ads documentation",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

@@ -1,4 +1,4 @@
-<article class="module" id="m5-3" data-ch="5" data-t="Reading dendrograms">
+<article class="module" data-ch="5" data-t="Reading dendrograms" id="m5-3">
 <p class="crumb">Chapter 5 · Hierarchical clustering</p>
 <h1>Reading and cutting a dendrogram</h1>
 <p class="needs">Needs: <a href="#m5-2">5.2</a></p>
@@ -13,16 +13,16 @@
 <p>Draw a horizontal line across the tree. Every vertical line it crosses is one cluster. A good place to cut is across the <b>tallest gap</b>, where a long vertical stretch has no merges: groups below it merged easily, groups above it were forced together.</p>
 <div class="lab" id="lab-hc"><div class="lab-head"><b>Lab · dendrogram builder</b><span>Drag the cut line, or switch linkage. Drag points to move them.</span></div><div class="lab-body">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
-<svg id="hcPts" viewBox="0 0 300 260" role="img" aria-label="Points colored by cluster at the current cut"></svg>
-<svg id="hcTree" viewBox="0 0 300 260" role="img" aria-label="Dendrogram with draggable cut line"></svg>
+<svg aria-label="Points colored by cluster at the current cut" id="hcPts" role="img" viewbox="0 0 300 260"></svg>
+<svg aria-label="Dendrogram with draggable cut line" id="hcTree" role="img" viewbox="0 0 300 260"></svg>
 </div>
 <div class="controls">
-<label>linkage <select id="hcLink"><option value="ward" selected>Ward</option><option value="single">single</option><option value="complete">complete</option><option value="average">average</option></select></label>
-<label>cut height <input type="range" id="hcCut" min="0" max="100" step="0.5" value="50"></label>
+<label>linkage <select id="hcLink"><option selected="" value="ward">Ward</option><option value="single">single</option><option value="complete">complete</option><option value="average">average</option></select></label>
+<label>cut height <input id="hcCut" max="100" min="0" step="0.5" type="range" value="50"/></label>
 <button class="btn" id="hcNew" type="button">New points</button>
 </div>
 <div class="status" id="hcStatus"></div>
 </div></div>
 <p>Things to try: switch to single linkage and watch how one cluster swallows almost everything in a chain. With Ward, notice the big gap near the top of the tree, which makes the cut easy.</p>
-<div class="box p4"><b>Presentation 4</b><p>Hierarchical clustering isn't required, but a dendrogram on a sample of postings (say 60 to 150) is a strong supporting visual for your k choice. If a k = 5 cut falls in a big gap of the tree, that backs up your k-means k from a second method.</p></div>
+
 </article>

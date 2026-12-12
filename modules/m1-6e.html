@@ -1,4 +1,4 @@
-<article class="module" id="m1-6e" data-ch="1" data-t="Spatial statistics: when location breaks independence">
+<article class="module" data-ch="1" data-t="Spatial statistics: when location breaks independence" id="m1-6e">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Spatial statistics: when location breaks independence</h1>
 <p class="needs">Needs: <a href="#m1-5a">1.5a</a> (assumptions), <a href="#m1-5d">1.5d</a> (regression), <a href="#m1-5e">1.5e</a> (bias types)</p>
@@ -58,7 +58,7 @@ Python (using PySAL):
   w.transform = 'r'                      # row-standardize weights
   moran = Moran(gdf['income'], w)
   print(f"Moran's I = {moran.I:.4f}, p-value = {moran.p_sim:.4f}")
-  # e.g. I = 0.521, p = 0.001 -> significant positive spatial autocorrelation</div>
+  # e.g. I = 0.521, p = 0.001 -&gt; significant positive spatial autocorrelation</div>
 <h2>Types of spatial weights</h2>
 <div class="math">How you define "neighbors" profoundly affects your results:
 
@@ -108,7 +108,7 @@ Step 3: Run the Lagrange Multiplier (LM) tests (included in spreg OLS output).
   LM-Lag significant, LM-Error not → use Spatial Lag Model
   LM-Error significant, LM-Lag not → use Spatial Error Model
   Both significant → use the one with the larger test statistic, or run both and compare</div>
-<div class="box p4"><b>Connection → Presentation 4 (geospatial job market analysis)</b><p>Your Presentation 4 job postings dataset has latitude/longitude. If you're analyzing salary_max or job count per county or metro area, those values are almost certainly spatially autocorrelated — tech hubs cluster in coastal metros, and neighboring cities share labor markets. A choropleth map of job counts per county + a Moran's I test would immediately show whether the spatial pattern is real or random. This is exactly the kind of analysis that impresses a data team because most analysts forget about spatial dependence entirely.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>You run OLS regressing county-level median household income on education level and unemployment rate. Moran's I on the residuals = 0.44, p = 0.001. What do you do?</summary><p>Your OLS residuals are spatially autocorrelated, which means OLS standard errors are underestimated and your p-values are too optimistic. Run the Lagrange Multiplier tests to determine whether a Spatial Lag Model (income spillover between neighboring counties) or Spatial Error Model (unmeasured spatially-clustered variable) is more appropriate. Likely the Spatial Lag Model — neighboring counties share labor markets, amenities, and commuting patterns that make incomes similar.</p></details>
 </div>

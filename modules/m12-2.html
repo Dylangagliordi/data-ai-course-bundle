@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Loading Stock Data with yfinance</h1>
 <p class="needs">Needs: <a href="#m2-1">pandas essentials</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Download and inspect price data with yfinance</li><li>Prepare a clean, regularly indexed series for forecasting</li></ul></div>
-<p>AN306 P3 uses <strong>yfinance</strong>, a Python library that pulls historical stock and financial data from Yahoo Finance's API. This module walks through every step of loading, inspecting, and preparing data for forecasting.</p>
+<p>This chapter uses <strong>yfinance</strong>, a Python library that pulls historical stock and financial data from Yahoo Finance's API. This module walks through every step of loading, inspecting, and preparing data for forecasting.</p>
 <h3>Installation</h3>
 <pre><code># In Colab — run once per session
 !pip install yfinance --quiet</code></pre>
@@ -15,7 +15,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # ── Download stock data ──────────────────────────────────────────
-ticker = 'AAPL'       # Change to your P3 ticker
+ticker = 'AAPL'       # Change to any ticker
 start  = '2020-01-01'
 end    = '2024-12-31'
 
@@ -27,7 +27,7 @@ print(f"\nColumns: {list(df.columns)}")
 print(f"Date range: {df.index[0].date()} to {df.index[-1].date()}")</code></pre>
 <h3>Understanding the Output Columns</h3>
 <div class="tbl"><table>
-<thead><tr><th>Column</th><th>Meaning</th><th>Typical Use in P3</th></tr></thead>
+<thead><tr><th>Column</th><th>Meaning</th><th>Typical use</th></tr></thead>
 <tbody>
 <tr><td>Open</td><td>Price at market open</td><td>Rarely used for forecasting</td></tr>
 <tr><td>High</td><td>Intraday high</td><td>Volatility analysis</td></tr>

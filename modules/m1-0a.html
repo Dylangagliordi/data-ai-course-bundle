@@ -1,4 +1,4 @@
-<article class="module" id="m1-0a" data-ch="1" data-t="The 4 levels of measurement">
+<article class="module" data-ch="1" data-t="The 4 levels of measurement" id="m1-0a">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>The 4 levels of measurement: what kind of number is this?</h1>
 <p class="needs">Needs: nothing. Start here.</p>
@@ -13,13 +13,13 @@ Valid operations: count how many, find the most common (mode), compute percentag
 Invalid:  average ("KY + TX" / 2 = nonsense), rank, subtract</div>
 <p>Python test: could you sort this column in a way that reveals something meaningful? If no, it's nominal.</p>
 <h2>2. Ordinal — categories with meaningful rank, but unequal gaps</h2>
-<p>You know A > B, but you don't know by how much. The gap from 1-star to 2-star isn't guaranteed to equal the gap from 4-star to 5-star.</p>
+<p>You know A &gt; B, but you don't know by how much. The gap from 1-star to 2-star isn't guaranteed to equal the gap from 4-star to 5-star.</p>
 <div class="math">Examples: satisfaction rating (1–5 stars), education level (HS / some college / bachelor's / grad),
          subscription tier (Free / Pro / Enterprise)
 
 Valid:   rank, sort, find median or percentiles
 Invalid: mean, standard deviation (treating "5 stars" as "5 times" a 1-star is a shaky assumption)</div>
-<div class="box trap"><b>Trap: Likert-scale means</b><p>Researchers frequently compute means on 1–5 satisfaction scales anyway, calling it a "pragmatic approximation." This is common practice but technically shaky: it treats the gap between each rating as equal, which survey respondents don't experience that way. The safe choice is median and IQR. The pragmatic choice (which your professor may prefer) is mean — just know what assumption you're making.</p></div>
+<div class="box trap"><b>Trap: Likert-scale means</b><p>Researchers frequently compute means on 1–5 satisfaction scales anyway, calling it a "pragmatic approximation." This is common practice but technically shaky: it treats the gap between each rating as equal, which survey respondents don't experience that way. The safe choice is median and IQR. The pragmatic choice  is mean — just know what assumption you're making.</p></div>
 <h2>3. Interval — equal gaps, but no true zero</h2>
 <p>Now the gaps are meaningful and equal, so addition and subtraction work. But there's no absolute zero — zero doesn't mean "none of it."</p>
 <div class="math">Examples: temperature in °F or °C, calendar years, IQ scores
@@ -43,7 +43,7 @@ Note:    discrete (whole numbers: clicks, postings) vs. continuous (decimals: sa
 <tr><td><b>Interval</b></td><td>Yes</td><td>Yes</td><td>No</td><td>Mean, SD, IQR</td><td>°F, year, IQ</td></tr>
 <tr><td><b>Ratio</b></td><td>Yes</td><td>Yes</td><td>Yes</td><td>All — including geometric mean, CV</td><td>Salary, age, clicks</td></tr>
 </table></div>
-<div class="box p4"><b>Connection → your Presentation 4 dataset</b><p>Go column by column: <code>state</code> → Nominal. <code>is_remote</code> → Nominal (binary). <code>salary_min</code> / <code>salary_max</code> → Ratio (true zero). <code>years_exp</code> → Ratio. <code>title</code>, <code>skills</code> → Nominal (text that you'll convert to numbers in Ch 7). Knowing this upfront determines which summary stats you can honestly report and which columns need encoding before modeling.</p></div>
+
 <div class="check"><b>Check yourself</b>
 <details><summary>Is <code>years_exp</code> Interval or Ratio? Does it matter?</summary><p>Ratio — zero years means no experience. It matters because ratios are valid: someone with 10 years really does have twice the experience of someone with 5. You can legitimately use the mean and can apply log transformations (log(0) is undefined, but years_exp is always ≥ 0 in practice).</p></details>
 <details><summary>A researcher computes the "average zip code" of a dataset. What level-of-measurement error is this?</summary><p>Nominal error. Zip codes are labels — the digits don't represent quantities. The average zip code is a meaningless number. The correct summary is mode (most common zip code) or frequency table.</p></details>

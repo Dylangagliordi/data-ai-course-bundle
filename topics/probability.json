@@ -1,0 +1,178 @@
+{
+ "id": "probability",
+ "title": "Probability and causal thinking",
+ "part": "A",
+ "aliases": [
+  "probability",
+  "chance",
+  "bayes",
+  "causation",
+  "causal",
+  "correlation",
+  "game theory",
+  "base rate"
+ ],
+ "tagline": "Reason about chance, and tell causes from coincidences.",
+ "intro": "Counting, conditional probability and base rates, then correlation versus causation, experiments, matching and game theory.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Probability rules and expected value."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Conditional probability, Bayes and causation."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Causal inference methods and game theory."
+  }
+ },
+ "foundations": [
+  {
+   "id": "p",
+   "title": "Probability from zero",
+   "know": "You can compute P(A or B) and an expected value.",
+   "why": "The language of uncertainty.",
+   "levels": {
+    "basics": [
+     "m26-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "cond",
+   "title": "Conditional probability and base rates",
+   "know": "You can solve a positive-test problem.",
+   "why": "Prevents the most common reasoning error.",
+   "levels": {
+    "basics": [
+     "m26-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "corr",
+   "title": "Correlation and causation",
+   "know": "You can explain why correlation is not causation.",
+   "why": "Most wrong conclusions start here.",
+   "levels": {
+    "basics": [
+     "m3-4"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "causal",
+   "title": "Causal inference",
+   "know": "You know difference-in-differences and matching.",
+   "why": "How to estimate causes without an experiment.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m1-6f",
+     "m19-1"
+    ],
+    "deep": [
+     "m1-6i"
+    ]
+   }
+  },
+  {
+   "id": "game",
+   "title": "Game theory",
+   "know": "You can reason about strategic choices.",
+   "why": "Markets and negotiations are games.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m1-6j"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Making decisions under uncertainty, and not being fooled by coincidences or misleading statistics.",
+  "use_when": [
+   "Interpreting a test, a model score or a risk.",
+   "Someone claims X caused Y from observational data.",
+   "Weighing uncertain options by expected value."
+  ],
+  "avoid_when": [
+   "You only need to describe what happened, not why or how likely."
+  ],
+  "real_work": "A fraud model flags 2% of orders. With fraud at 0.1%, most flags are false alarms; you set a review process instead of auto-cancelling orders.",
+  "choose_over": [
+   {
+    "vs": "Intuition",
+    "pick": "Intuition is reliably bad at base rates and coincidences; a two-line calculation is not."
+   }
+  ],
+  "first_task": {
+   "text": "Compute P(North or Pen) from the shop's orders.",
+   "module": "m26-1"
+  }
+ },
+ "history": {
+  "problem": "Gamblers wanted to split the stakes of an unfinished game fairly; insurers needed to price risk.",
+  "timeline": [
+   {
+    "y": "1654",
+    "t": "Pascal and Fermat's letters found probability theory."
+   },
+   {
+    "y": "1763",
+    "t": "Bayes' essay on updating beliefs is published after his death."
+   },
+   {
+    "y": "1935",
+    "t": "Fisher's The Design of Experiments argues for randomisation."
+   },
+   {
+    "y": "1974",
+    "t": "Rubin formalises potential outcomes for causal effects."
+   },
+   {
+    "y": "2000",
+    "t": "Pearl's Causality gives a graphical language for causes."
+   },
+   {
+    "y": "2021",
+    "t": "A Nobel prize in economics honours natural experiments (Card, Angrist, Imbens)."
+   }
+  ],
+  "today": "Randomised experiments remain the gold standard; causal inference methods are how analysts get close when experiments are impossible."
+ },
+ "stands_on": [
+  "data-start"
+ ],
+ "leads_to": [
+  "statistics",
+  "ab-testing"
+ ],
+ "related": [
+  "regression"
+ ],
+ "resources": [
+  {
+   "title": "Seeing Theory: probability",
+   "url": "https://seeing-theory.brown.edu/basic-probability/index.html",
+   "note": "Interactive chapters on chance",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Causal Inference: The Mixtape",
+   "url": "https://mixtape.scunning.com/",
+   "note": "Free online book, accessible and practical",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 12 · Time-series forecasting</p><h1>SARIMA — Theory</h1>
 <p class="needs">Needs: <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Read the notation SARIMA(p,d,q)(P,D,Q)s</li><li>Explain what each of AR, I and MA contributes</li></ul></div>
-<p>SARIMA (Seasonal AutoRegressive Integrated Moving Average) is the most flexible classical time-series model. It combines three mechanisms — autoregression, differencing, and moving average — with a seasonal layer on top. AN306 Chapter 3 and the P3 guide both cover SARIMA as the capstone forecasting method.</p>
+<p>SARIMA (Seasonal AutoRegressive Integrated Moving Average) is the most flexible classical time-series model. It combines three mechanisms — autoregression, differencing, and moving average — with a seasonal layer on top. SARIMA is the standard capstone method for seasonal forecasting.</p>
 <h3>Building Up to SARIMA</h3>
 <p><strong>AR (AutoRegressive) — p</strong></p>
 <p>An AR(p) model predicts y_t as a linear combination of the p most recent values:</p>
@@ -55,7 +55,7 @@ This is powerful for capturing short bursts of unexpected movement — like a on
 <tr><td>m = 12</td><td>Seasonal period</td><td>The cycle repeats every 12 months (monthly data, annual seasonality)</td></tr>
 </table></div>
 <p><strong>In one sentence:</strong> "This model uses yesterday's value and last month's error to predict today, after removing both a linear upward trend AND a December-spike pattern." That's the story behind the seven numbers.</p>
-<p><strong>Starting point for most AN306 problems:</strong> ARIMA(1,1,1) with no seasonal layer is a sensible first guess; auto_arima will refine it. For monthly data with clear annual patterns, try (1,1,1)(0,1,1)[12].</p>
+<p><strong>Starting point for most problems:</strong> ARIMA(1,1,1) with no seasonal layer is a sensible first guess; auto_arima will refine it. For monthly data with clear annual patterns, try (1,1,1)(0,1,1)[12].</p>
 </div>
 <h3>How to Choose Parameters (p, d, q)</h3>
 

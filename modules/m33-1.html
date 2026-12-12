@@ -1,0 +1,42 @@
+<article class="module" id="m33-1" data-ch="33" data-t="Funnels and ad metrics: from impression to profit">
+<p class="crumb">Chapter 33 · Marketing analytics for a small brand</p><h1>Funnels and ad metrics: from impression to profit</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Compute CTR, CPC, CPM, conversion rate, CPA, AOV and ROAS from raw campaign numbers.</li><li>Work out break-even ROAS from your margin, and decide whether a campaign makes money.</li><li>Find the weakest step of a funnel, and know the limits of platform attribution.</li></ul></div>
+<p class="needs">Needs: <a href="#m26-1">Probability from zero</a> (for rates). Helpful: <a href="#m24-4">Conditions in Excel</a>.</p>
+<h2>The plain idea</h2>
+<p>An online sale is the end of a chain: someone sees an ad, clicks, looks at the product, adds it to the cart, and pays. Each step loses people. That chain is a <b>funnel</b>, and every ad metric is just a ratio between two of its steps, or between money and a step. Once you see the chain, the alphabet soup (CTR, CPA, ROAS) becomes simple division.</p>
+<div class="box analogy"><b>Analogy: a leaky pipe</b><p>Water (attention) goes in at the top and some comes out at the bottom (sales). Each joint leaks. You do not fix the pipe by pouring in more water; you find the leakiest joint first.</p></div>
+<h2>One campaign, every metric</h2>
+<p>A small brand's campaign (illustrative numbers): $500 spent, 100,000 impressions, 1,500 clicks, 45 purchases, $1,800 in revenue.</p>
+<div class="tbl"><table><tr><th>Metric</th><th>Formula</th><th>Worked</th><th class="n">Result</th></tr>
+<tr><td>CTR (click-through rate)</td><td>clicks ÷ impressions</td><td>1,500 ÷ 100,000</td><td class="n">1.5%</td></tr>
+<tr><td>CPM (cost per 1,000 impressions)</td><td>spend ÷ impressions × 1,000</td><td>500 ÷ 100,000 × 1,000</td><td class="n">$5.00</td></tr>
+<tr><td>CPC (cost per click)</td><td>spend ÷ clicks</td><td>500 ÷ 1,500</td><td class="n">$0.33</td></tr>
+<tr><td>Conversion rate</td><td>purchases ÷ clicks</td><td>45 ÷ 1,500</td><td class="n">3.0%</td></tr>
+<tr><td>CPA (cost per acquisition)</td><td>spend ÷ purchases</td><td>500 ÷ 45</td><td class="n">$11.11</td></tr>
+<tr><td>AOV (average order value)</td><td>revenue ÷ purchases</td><td>1,800 ÷ 45</td><td class="n">$40.00</td></tr>
+<tr><td>ROAS (return on ad spend)</td><td>revenue ÷ spend</td><td>1,800 ÷ 500</td><td class="n">3.6</td></tr></table></div>
+<p>The metrics chain together: CPA = CPC ÷ conversion rate ($0.333 ÷ 0.03 = $11.11), and ROAS = AOV ÷ CPA ($40 ÷ $11.11 = 3.6). So you can improve ROAS three ways: cheaper clicks, more of them converting, or bigger orders.</p>
+<h2>Is a ROAS of 3.6 good? Break-even ROAS</h2>
+<p>ROAS uses revenue, not profit. To know whether a campaign makes money you need your <b>gross margin</b>: the share of each sale left after product cost, shipping and payment fees. Suppose that is 60%.</p>
+<div class="math">Gross profit from the campaign  = 1,800 × 0.60       = $1,080
+Profit after ad spend           = 1,080 − 500         = $580
+Break-even ROAS                 = 1 ÷ gross margin    = 1 ÷ 0.60 ≈ 1.67</div>
+<p>Any ROAS above 1.67 makes money on the first purchase; below it, each sale loses money unless customers come back. A brand with a 30% margin needs a ROAS above 3.33 to break even, so "a ROAS of 3 is good" is meaningless without the margin.</p>
+<h2>Finding the leak</h2>
+<div class="tbl"><table><tr><th>Step</th><th class="n">People</th><th class="n">Kept from the step before</th></tr><tr><td>Clicked the ad</td><td class="n">1,500</td><td class="n">–</td></tr><tr><td>Viewed the product</td><td class="n">1,200</td><td class="n">80%</td></tr><tr><td>Added to cart</td><td class="n">180</td><td class="n">15%</td></tr><tr><td>Started checkout</td><td class="n">90</td><td class="n">50%</td></tr><tr><td>Purchased</td><td class="n">45</td><td class="n">50%</td></tr></table></div>
+<p>The biggest drop is from viewing the product to adding to cart: only 15% continue. That points at the product page (price, photos, reviews, delivery information) rather than the ads. A test of the product page (see <a href="#m31-1">Designing an A/B test</a>) is likely worth more than a new ad. Each later step loses half, which also deserves a look, such as surprise shipping costs at checkout.</p>
+<div class="box trap"><b>Trap: trusting platform attribution as truth</b><p>Ad platforms report the purchases they believe their ads caused, using their own rules (for example, a purchase within some days of a click or view). Two platforms can both claim the same sale, browser privacy limits mean some sales are modelled rather than observed, and some buyers would have bought anyway. Treat platform numbers as estimates. Compare with your store's own order data, watch total revenue against total spend over time, and use holdout or lift tests for the real causal answer.</p></div>
+<h2>Do it in a spreadsheet</h2>
+<pre class="nr"><code>B1 Spend 500    B2 Impressions 100000    B3 Clicks 1500    B4 Purchases 45    B5 Revenue 1800    B6 Margin 0.6
+CTR        =B3/B2           → 0.015
+CPA        =B1/B4           → 11.11
+ROAS       =B5/B1           → 3.6
+Breakeven  =1/B6            → 1.67
+Profit     =B5*B6-B1        → 580</code></pre>
+<div class="box connect"><b>Connection → cohorts and lifetime value</b><p>A campaign that loses money on the first order can still be worth it if customers return. Whether they do is the subject of <a href="#m33-2">Cohorts, retention and lifetime value</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Spend $300, 600 clicks, 12 purchases, revenue $720. What are CPC, conversion rate, CPA and ROAS?</summary><p>CPC $0.50; conversion 2%; CPA $25; ROAS 2.4.</p></details>
+<details><summary>Your margin is 40%. What ROAS do you need to break even?</summary><p>1 ÷ 0.40 = 2.5.</p></details>
+<details><summary>CTR is high but conversion is very low. Where would you look first?</summary><p>At what happens after the click: the landing or product page, price, trust signals, and whether the ad's promise matches the page.</p></details>
+</div>
+</article>

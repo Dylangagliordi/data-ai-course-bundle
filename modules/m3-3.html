@@ -17,7 +17,7 @@
 <div class="math">MAE  = (1/n) Σ |yᵢ − ŷᵢ|        average size of a miss
 RMSE = √[ (1/n) Σ (yᵢ − ŷᵢ)² ]  like MAE but punishes big misses more</div>
 <p>Worked example: MAE = (0.1 + 0.3 + 0.3 + 0.1) / 4 = 0.2, so $2K. RMSE = √(0.2 / 4) ≈ 0.22, so about $2.2K. Read: "our predictions are typically off by about $2K."</p>
-<p>RMSE ≥ MAE always. A big gap between them means a few large misses. You met <b>MAPE</b> (mean absolute <em>percentage</em> error) in Presentation 3; it's MAE expressed as a percent of the actual value, handy for comparing across scales but undefined when an actual is 0.</p>
+<p>RMSE ≥ MAE always. A big gap between them means a few large misses. <b>MAPE</b> (mean absolute <em>percentage</em> error) is MAE expressed as a percent of the actual value, handy for comparing across scales but undefined when an actual is 0.</p>
 <div class="check"><b>Check yourself</b>
 <details><summary>Model A: RMSE $9K, MAE $8K. Model B: RMSE $14K, MAE $7K. What's different about B's mistakes?</summary><p>B is usually closer (lower MAE) but occasionally misses badly (much higher RMSE). Which is better depends on whether big misses are costly.</p></details>
 </div>

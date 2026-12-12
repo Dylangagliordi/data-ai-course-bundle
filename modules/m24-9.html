@@ -1,0 +1,37 @@
+<article class="module" id="m24-9" data-ch="24" data-t="Modern Excel: FILTER, SORT, UNIQUE and LET">
+<p class="crumb">Chapter 24 · Excel from zero to confident</p><h1>Modern Excel: FILTER, SORT, UNIQUE and LET</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what a spilled (dynamic array) result is, and fix a #SPILL! error.</li><li>Use FILTER, SORT and UNIQUE alone and combined, and predict their output by hand.</li><li>Name the parts of a long formula with LET so others can read it.</li></ul></div>
+<p class="needs">Needs: <a href="#m24-4">Conditions: IF, SUMIFS and COUNTIFS</a> and <a href="#m24-5">Lookups</a>.</p>
+<h2>The plain idea</h2>
+<p>Classic formulas return one value into one cell. <b>Dynamic array</b> formulas can return a whole list or table, which <b>spills</b> into the cells below and to the right. One formula in one cell can now do what used to take a filtered copy, a sort, and a "remove duplicates": and it updates by itself when the data changes.</p>
+<div class="box analogy"><b>Analogy: a tap instead of a bucket</b><p>A classic formula fills one cup. A spilling formula is a tap: the water (the results) flows down into as many cells as it needs. If something is in the way, it cannot flow, and Excel shows #SPILL!.</p></div>
+<p><b>Which versions have this:</b> FILTER, SORT, UNIQUE and LET are in Excel for Microsoft 365, Excel 2024, Excel 2021 and Excel for the web (checked against Microsoft's function pages, December 2026). They are not in Excel 2019 or earlier. Google Sheets has its own FILTER, SORT and UNIQUE, which behave similarly.</p>
+<p>All examples use the Orders sheet from <a href="#m24-1">module 24.1</a>: orders 1001 to 1008 in A2:G9, with Region in column C and Revenue in column G.</p>
+<h2>FILTER: keep the rows that pass a test</h2>
+<pre><code>=FILTER(A2:A9, C2:C9="East")</code></pre>
+<p>The second argument is a test that is TRUE or FALSE for each row: for C2:C9 that is FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE. FILTER keeps the rows where it is TRUE, so 1004 and 1007 spill into two cells. To return whole rows, give it the whole table: <code>=FILTER(A2:G9, G2:G9&gt;=30)</code> spills five rows of seven columns (orders 1004, 1005, 1006, 1007, 1008).</p>
+<p>Two conditions: multiply the tests for AND, add them for OR. <code>=FILTER(A2:A9, (C2:C9="South")*(G2:G9&gt;20))</code> keeps South orders over 20: 1005 and 1008. If nothing matches, FILTER returns #CALC!, so give a third argument for that case: <code>=FILTER(A2:A9, C2:C9="West", "none")</code>.</p>
+<h2>SORT and UNIQUE</h2>
+<pre><code>=UNIQUE(C2:C9)            North, South, East
+=SORT(UNIQUE(C2:C9))      East, North, South
+=SORT(G2:G9, 1, -1)       60, 50, 36, 30, 30, 25, 18, 10</code></pre>
+<p>UNIQUE keeps the first time each value appears, in the order it appears. SORT's second argument is which column to sort by (1 for a single column) and the third is 1 for ascending or -1 for descending. Functions nest: the inner result feeds the outer one, so <code>SORT(UNIQUE(...))</code> gives a clean sorted list of regions, which is ideal for the labels of a summary table.</p>
+<h2>A live summary table from three formulas</h2>
+<div class="tbl"><table><tr><th>Cell</th><th>Formula</th><th>Spills</th></tr><tr><td>I2</td><td><code>=SORT(UNIQUE(C2:C9))</code></td><td>East, North, South</td></tr><tr><td>J2</td><td><code>=SUMIFS(G2:G9, C2:C9, I2#)</code></td><td>80, 103, 76</td></tr><tr><td>K2</td><td><code>=COUNTIFS(C2:C9, I2#)</code></td><td>2, 3, 3</td></tr></table></div>
+<p><code>I2#</code> means "the whole spilled range that starts in I2". Because SUMIFS receives three regions at once, it returns three totals. Check: 80 + 103 + 76 = 259, the grand total. Add a ninth order for a new region and all three columns grow by themselves. This is a PivotTable built from formulas.</p>
+<h2>LET: name the parts</h2>
+<pre><code>=LET(total, SUM(G2:G9), n, COUNT(G2:G9), total / n)</code></pre>
+<p>LET takes pairs of name and value, then a final calculation that uses the names. Here <code>total</code> is 259 and <code>n</code> is 8, so the result is 32.375. For a formula this short, LET is optional. For a long one that repeats a piece, it makes the formula readable and calculates the repeated piece once:</p>
+<pre><code>=LET(east, FILTER(G2:G9, C2:C9="East"), SUM(east) / COUNT(east))</code></pre>
+<p>That returns the average East revenue: (30 + 50) / 2 = 40.</p>
+<div class="box trap"><b>Trap: #SPILL! and sharing files</b><p>#SPILL! means a cell in the spill area is not empty (even a space counts) or is merged. Click the formula: Excel outlines where it wants to spill. Clear those cells. And if you send the file to someone on Excel 2019 or older, they will see errors, or a frozen copy of the values, instead of your live formulas. Check what your audience uses.</p></div>
+<h2>Try it</h2>
+<div class="sim" data-sim="sheet" data-tasks="sh-filter,sh-unique,sh-sort,sh-let,sh-sumproduct"></div>
+<div class="box connect"><b>Connection → SQL and pandas</b><p>FILTER is <code>WHERE</code> in SQL and <code>orders[orders["region"] == "East"]</code> in pandas. SORT is <code>ORDER BY</code>; UNIQUE is <code>SELECT DISTINCT</code>; LET is naming a step, like a CTE (<a href="#m28-1">Subqueries and CTEs</a>) or a Python variable.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does <code>=FILTER(D2:D9, E2:E9&gt;5)</code> return on the Orders sheet?</summary><p>The products of orders with more than 5 units: Pen (10 units), Pen (20) and Notebook (6).</p></details>
+<details><summary>What does <code>=SORT(UNIQUE(D2:D9), 1, -1)</code> return?</summary><p>The products once each, Z to A: Pen, Notebook, Bag.</p></details>
+<details><summary>A FILTER formula shows #SPILL!. Name two causes.</summary><p>A cell where the results need to go already holds something (even a space), or the area includes merged cells.</p></details>
+<details><summary>Why use LET when the formula already works?</summary><p>Readability and speed: named parts explain the logic, and a repeated piece is calculated once instead of several times.</p></details>
+</div>
+</article>

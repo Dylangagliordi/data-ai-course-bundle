@@ -1,0 +1,62 @@
+<article class="module" id="m32-1" data-ch="32" data-t="Using LLMs well: prompts, structured output, evaluation and cost">
+<p class="crumb">Chapter 32 · Using LLMs well: prompts, RAG and agents</p><h1>Using LLMs well: prompts, structured output, evaluation and cost</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Write a prompt with role, task, context, constraints and output format.</li><li>Ask for structured output (JSON) and validate it in code before trusting it.</li><li>Evaluate a prompt on a small test set and estimate what it costs to run.</li></ul></div>
+<p class="needs">Needs: <a href="#m15-10">What an LLM actually is</a> and <a href="#m25-3">Dictionaries and rows of data</a>.</p>
+<h2>The plain idea</h2>
+<p>A large language model predicts likely text. It does not look things up unless you give it the facts, it does not know your business unless you tell it, and it sounds equally confident when it is wrong. Using one well means three habits: give it everything it needs in the prompt, make it answer in a shape your code can check, and measure how often it is right before you rely on it.</p>
+<div class="box analogy"><b>Analogy: a brilliant new temp on day one</b><p>Fast, well-read, eager, and knows nothing about your company. A vague request gets a confident guess. A clear brief with examples, the relevant documents and the exact format you want gets excellent work, which you still spot-check.</p></div>
+<h2>A prompt that works</h2>
+<pre class="nr"><code>ROLE     You classify customer reviews for a small online shop.
+TASK     Read the review and return its sentiment and the main topic.
+CONTEXT  Topics are: delivery, product quality, price, customer service, other.
+RULES    If the review mentions several topics, pick the one it complains or praises most.
+         If you are unsure, use "other". Do not invent topics.
+FORMAT   Return only JSON: {"sentiment": "positive" | "negative" | "mixed", "topic": "..."}
+EXAMPLE  Review: "Arrived in two days, but the strap broke in a week."
+         {"sentiment": "mixed", "topic": "product quality"}
+REVIEW   {review_text}</code></pre>
+<p>Each line removes a way to go wrong: the allowed topics stop it inventing categories, the rule settles ties, the example shows the exact format, and "only JSON" stops chatty preambles that break your code.</p>
+<h2>Never trust the shape: validate it</h2>
+<p>Even with a clear format, models sometimes return extra text, a missing field or a topic not on the list. Check every reply in code before it reaches a spreadsheet or a customer:</p>
+<pre><code>import json
+ALLOWED = {"delivery", "product quality", "price", "customer service", "other"}
+
+def parse_reply(text):
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return None, "not valid JSON"
+    if data.get("sentiment") not in {"positive", "negative", "mixed"}:
+        return None, "bad sentiment"
+    if data.get("topic") not in ALLOWED:
+        return None, "topic not allowed"
+    return data, "ok"
+
+print(parse_reply('{"sentiment": "negative", "topic": "delivery"}'))
+print(parse_reply('Sure! Here is the JSON: {"sentiment": "negative"}'))
+print(parse_reply('{"sentiment": "positive", "topic": "shipping speed"}'))</code></pre>
+<pre><code>({'sentiment': 'negative', 'topic': 'delivery'}, 'ok')
+(None, 'not valid JSON')
+(None, 'topic not allowed')</code></pre>
+<p>Failed replies can be retried once, then sent to a person. Many model APIs now offer a structured-output or JSON-schema mode that enforces the format; validation is still cheap insurance, because the format being right does not make the content right.</p>
+<h2>Evaluate before you rely on it</h2>
+<p>Hand-label 20 to 50 real examples. Run the prompt on all of them and count:</p>
+<div class="math">20 labelled reviews → 17 topics correct → accuracy 17 / 20 = 85%
+Errors: 2 "price" read as "product quality", 1 sarcastic review read as positive</div>
+<p>Now change one thing in the prompt (add an example of sarcasm, say) and re-run the same 20. Keep the change only if the score improves. This test set is your safety net: without it, every prompt edit is a guess, and a fix for one case can quietly break three others.</p>
+<h2>What it costs</h2>
+<p>Models charge per <b>token</b> (roughly three-quarters of an English word), with different prices for input and output. Work it out before you build. With illustrative prices of $1 per million input tokens and $5 per million output tokens (check your provider's current page; prices vary widely and change often):</p>
+<div class="math">Per review: prompt + review ≈ 300 input tokens, reply ≈ 20 output tokens
+Cost per review = 300 × $1/1,000,000 + 20 × $5/1,000,000 = $0.0003 + $0.0001 = $0.0004
+10,000 reviews a month ≈ $4</div>
+<p>At that scale a person's time costs far more than the model. Costs matter when inputs are long (whole documents), when an agent makes many calls per task, or when volume is very high.</p>
+<h2>Prompt, RAG or fine-tune?</h2>
+<p>If the model needs <b>facts it does not have</b> (your product catalogue, your policies), retrieve the relevant documents and put them in the prompt: retrieval-augmented generation (RAG). If it needs a <b>consistent behaviour or style</b> that prompting cannot achieve, consider fine-tuning. Start with prompting; most problems end there. The full decision is in <a href="#m16-12">Prompt versus RAG versus fine-tune</a>, and when to hand a model tools and let it act is in <a href="#m16-11">Agents: the model is not the system</a>.</p>
+<div class="box trap"><b>Trap: fluent is not correct</b><p>LLMs produce confident, well-written answers whether or not they are true, and can invent sources, numbers and quotes. Use them where errors are cheap and checkable (drafts, classification with spot checks, code you test), keep a person in the loop where errors are costly, and never paste personal or confidential data into a tool your organisation has not approved. See <a href="#m23-9">Credentials and safety</a>.</p></div>
+<div class="box connect"><b>Connection → automation</b><p>In n8n, a model call is one node: send the prompt, receive JSON, validate, route. See <a href="#m23-11">AI inside a workflow</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why include the list of allowed topics in the prompt and also check it in code?</summary><p>The list makes correct answers likely; the code check catches the replies that still go wrong, before they reach anything downstream.</p></details>
+<details><summary>A prompt change raises accuracy on the example you were fixing but drops the test-set score from 85% to 75%. Keep it?</summary><p>No. The change broke more than it fixed. Try a different change and re-measure.</p></details>
+<details><summary>Using the illustrative prices, what do 1,000 calls with 2,000 input and 500 output tokens each cost?</summary><p>Input: 2,000,000 tokens × $1/M = $2. Output: 500,000 × $5/M = $2.50. Total $4.50.</p></details>
+</div>
+</article>

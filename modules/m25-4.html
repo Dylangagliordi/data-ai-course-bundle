@@ -1,0 +1,56 @@
+<article class="module" id="m25-4" data-ch="25" data-t="Functions: package a calculation once">
+<p class="crumb">Chapter 25 · Python from zero</p><h1>Functions: package a calculation once</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Write a function with <code>def</code>, inputs and <code>return</code>.</li><li>Tell printing a value from returning it.</li><li>Use a few built-in and library functions, and know what <code>import</code> does.</li></ul></div>
+<p class="needs">Needs: <a href="#m25-2">Lists, loops and decisions</a>.</p>
+<h2>The plain idea</h2>
+<p>A <b>function</b> is a named, reusable calculation. You give it inputs (called <b>arguments</b>), it does some steps, and it hands back one result with <code>return</code>. You have already used functions: <code>print</code>, <code>len</code>, <code>sum</code>. Writing your own means that a calculation you need ten times is written once, tested once, and fixed in one place.</p>
+<div class="box analogy"><b>Analogy: a vending machine</b><p>Put in inputs (money and a button press), get out one thing. You do not need to know how it works inside to use it, and if the inside is fixed, everyone who uses it gets the fix.</p></div>
+<h2>Writing one</h2>
+<pre><code>def revenue(units, price):
+    return units * price
+
+print(revenue(10, 2.5))
+print(revenue(4, 2.5) + revenue(1, 30))</code></pre>
+<pre><code>25.0
+40.0</code></pre>
+<p><code>def</code> starts the definition, then the name, then the inputs in brackets, then a colon. The indented lines are the body. Nothing happens when Python reads the <code>def</code>; the body runs each time you <b>call</b> the function by writing its name with brackets. The second line: 4 × 2.5 = 10, plus 1 × 30 = 30, gives 40.</p>
+<h2>Return is not print</h2>
+<pre><code>def margin_print(price, cost):
+    print(price - cost)
+
+def margin(price, cost):
+    return price - cost
+
+a = margin_print(30, 12)
+b = margin(30, 12)
+print(a, b)</code></pre>
+<pre><code>18
+None 18</code></pre>
+<p>Both functions show 18 at some point, but only <code>margin</code> hands the value back. <code>margin_print</code> displays it and returns nothing, which Python writes as <code>None</code>. If you want to use a result in another calculation, the function must <code>return</code> it. Use <code>print</code> to look; use <code>return</code> to pass on.</p>
+<h2>Defaults and a docstring</h2>
+<pre><code>def with_tax(amount, rate=0.06):
+    """Return amount plus sales tax at the given rate."""
+    return round(amount * (1 + rate), 2)
+
+print(with_tax(25))
+print(with_tax(25, rate=0.1))</code></pre>
+<pre><code>26.5
+27.5</code></pre>
+<p><code>rate=0.06</code> is a <b>default</b>: used unless you pass another value. The text in triple quotes is a <b>docstring</b>, a one-line explanation that tools show when you hover over the function. 25 × 1.06 = 26.5 and 25 × 1.1 = 27.5.</p>
+<h2>Borrowing functions: import</h2>
+<p>Python ships with a <b>standard library</b>, and thousands more packages can be installed. <code>import</code> loads one so you can use its functions.</p>
+<pre><code>import statistics
+revenues = [25, 10, 18, 30, 30, 60, 50, 36]
+print(statistics.mean(revenues), statistics.median(revenues))</code></pre>
+<pre><code>32.375 30.0</code></pre>
+<p>Mean: 259 / 8 = 32.375. Median: sort the values (10, 18, 25, 30, 30, 36, 50, 60); with eight values the median is the average of the 4th and 5th, (30 + 30) / 2 = 30. The same idea gives you pandas: <code>import pandas as pd</code> loads it and lets you call it <code>pd</code> for short.</p>
+<div class="box trap"><b>Trap: defining is not calling, and a function's variables stay inside</b><p>If nothing happens when you run your code, check that you called the function (<code>revenue(10, 2.5)</code>), not just defined it. And variables created inside a function, such as a temporary <code>total</code>, disappear when it returns. To get something out, return it.</p></div>
+<h2>Try it</h2>
+<div class="sim" data-sim="py" data-tasks="py-func"></div>
+<div class="box connect"><b>Connection → spreadsheet LET and LAMBDA</b><p>Excel's <code>LET</code> names the parts of a formula, and <code>LAMBDA</code> turns a formula into a reusable function: the same idea as <code>def</code>. See <a href="#m24-9">Modern Excel: FILTER, SORT, UNIQUE and LET</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does <code>def double(x): return x * 2</code> followed by <code>print(double(double(3)))</code> show?</summary><p>12. The inner call gives 6, the outer call doubles it again.</p></details>
+<details><summary>A function prints the right number, but <code>total = my_func(...)</code> gives <code>None</code>. What is missing?</summary><p>A <code>return</code> line. The function prints its result but does not hand it back.</p></details>
+<details><summary>What is the median of [7, 1, 4]? And of [7, 1, 4, 10]?</summary><p>Sort first. [1, 4, 7] has median 4. [1, 4, 7, 10] has median (4 + 7) / 2 = 5.5.</p></details>
+</div>
+</article>

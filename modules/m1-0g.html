@@ -1,5 +1,5 @@
-<article class="module" id="m1-0g" data-ch="1" data-t="How Parquet compresses, and the trade-offs">
-<p class="crumb">Chapter 1 &middot; Math foundations</p>
+<article class="module" data-ch="1" data-t="How Parquet compresses, and the trade-offs" id="m1-0g">
+<p class="crumb">Chapter 1 · Math foundations</p>
 <h1>How Parquet compresses data, why it resists editing, and why it suits analysis</h1>
 <p class="needs">Needs: <a href="#m1-0f">1.0f (rows versus columns)</a>, <a href="#m1-0e">1.0e (ETL and data roles)</a></p>
 <div class="objectives"><b>Objectives</b><ul>
@@ -9,7 +9,6 @@
 <li>Separate "small on disk" from "small in memory," and state the four real trade-offs of Parquet with a remedy for each.</li>
 </ul></div>
 <p>Module <a href="#m1-0f">1.0f</a> showed that a column layout puts same-type values side by side. That is the setup; this module is the payoff. When 1,000,000 values of one kind sit in a row, patterns are easy to spot and cheap to exploit. The same tricks are what make the file awkward to edit.</p>
-
 <h2>Three tricks on one column</h2>
 <p>Take a state column: <code>[KY, KY, KY, OH, OH]</code>, imagined as millions of rows.</p>
 <h3>1. Dictionary encoding: replace words with small numbers</h3>
@@ -26,7 +25,6 @@ Bits needed = ceil(log2(number of distinct values)):   4 values -&gt; 2 bits,   
 <p>After these three, a general-purpose compressor such as Snappy or ZSTD squeezes the packed bytes further. Real Parquet does not apply the steps blindly in sequence; it picks an encoding per column chunk and uses a combined run-length / bit-packing scheme, but the three ideas above are exactly what is going on.</p>
 <div class="box analogy"><b>Analogy: a shorthand roll call</b>
 <p>A teacher takes attendance for a class from Kentucky and Ohio. Instead of writing "Kentucky" 500 times, she writes a legend ("K = Kentucky, O = Ohio"), then "K x500, O x300." That is dictionary plus run-length. Bit-packing is then printing the legend letters in a smaller font so more fit on a line.</p></div>
-
 <h2>Worked size, then a real measurement</h2>
 <div class="math">1,000,000 rows, state column with 4 distinct values (KY, OH, IN, TN)
   As CSV text:                  2 letters + 1 separator = about 3 bytes/row    -&gt; about 3,000,000 bytes
@@ -41,7 +39,6 @@ Bits needed = ceil(log2(number of distinct values)):   4 values -&gt; 2 bits,   
 <tr><td>Parquet, Snappy, rows shuffled</td><td class="n">6.5 MB</td></tr>
 </table></div>
 <p>The shuffled row is the lesson in RLE: same values, but broken runs, so a bigger file. The order of the rows changes the size.</p>
-
 <h2>Why that makes it hard to read and edit</h2>
 <p>Open a Parquet file in Notepad and you see gibberish, since there are no readable words, only dictionaries, packed bits and footers. A program must read the footer, load the dictionary, unpack the bits and rebuild each word before it can show a row. Editing is worse. Change one row from KY to FL:</p>
 <div class="math">1. "FL" is not in the dictionary           -&gt; the dictionary must be rewritten
@@ -51,7 +48,6 @@ Bits needed = ceil(log2(number of distinct values)):   4 values -&gt; 2 bits,   
 
 So: decompress the block, edit, re-encode everything, write a new file.</div>
 <p>That is why Parquet is effectively write-once, read-many. In practice a one-value change in a large file means rewriting the file (copy-on-write). It is also why "just append one more row" is awkward: the last block's dictionary, runs and statistics all need recomputing.</p>
-
 <h2>Why that makes it great for analysis</h2>
 <ul>
 <li><b>Column pruning.</b> Ask for two columns and only those two are read, as in 1.0f.</li>
@@ -76,7 +72,6 @@ for i in range(rg.num_columns):
     print(c.path_in_schema, c.statistics.min, c.statistics.max, c.encodings, c.compression)
 # state  IN  TN  ('PLAIN', 'RLE', 'RLE_DICTIONARY')  SNAPPY</code></pre>
 <p>On the test table the filtered read returned 399,516 rows, identical to filtering after a full load, and the printed footer confirms the dictionary and run-length encodings and the min/max statistics described above.</p>
-
 <h2>"Saves memory": disk is not RAM</h2>
 <p>The question that started this module was about saving <em>memory</em>. Parquet shrinks the <em>file</em>. Once pandas loads it, the DataFrame holds ordinary decoded columns in RAM. Measured on the same 1,000,000-row table:</p>
 <div class="tbl"><table>
@@ -87,7 +82,6 @@ for i in range(rg.num_columns):
 <tr><td>Parquet, state converted to <code>category</code></td><td class="n">13.0 MB</td><td>Dictionary idea applied in RAM: store 4 labels plus small codes</td></tr>
 </table></div>
 <p>So the small file does not by itself make a small DataFrame. The memory wins come from reading fewer columns, keeping compact types, and using a dictionary-style (category) type for repeated text.</p>
-
 <h2>The four real trade-offs, and the remedy for each</h2>
 <div class="tbl"><table>
 <tr><th>Trade-off</th><th>What actually happens</th><th>Remedy</th></tr>
@@ -98,8 +92,6 @@ for i in range(rg.num_columns):
 </table></div>
 <div class="box trap"><b>Trap: "Parquet is just a smaller CSV"</b>
 <p>It is a different bargain. You lose human readability, easy edits and cheap single-row access; you gain types, small files and fast column scans. Using it for a shopping cart that changes every second, or reading an entire wide table to look at one customer, throws away what you paid for.</p></div>
-<div class="box p4"><b>Connection &rarr; sparse data, one-hot columns, and Presentation 4</b>
-<p>Compression-by-structure is a pattern you have met before. A sparse matrix (Module <a href="#m1-5g">1.5g</a>, MaxAbs) stores only the non-zero cells, because most cells repeat the same value. Run-length encoding does the same for repeated values in a column. A dictionary code is the storage-level cousin of the integer codes behind dummy variables (Module <a href="#m3-5">3.5</a>). For Presentation 4, a rule of thumb: keep the raw postings CSV as your untouched source, do your cleaning in pandas, then save the cleaned table once as Parquet and read only the columns each step needs.</p></div>
 
 <div class="check"><b>Check yourself</b>
 <details><summary>In your own words, what do dictionary encoding, run-length encoding and bit-packing each do to a column of repeated state names?</summary><p>Dictionary encoding swaps each name for a small integer id with a lookup table. Run-length encoding collapses consecutive equal ids into (id, count). Bit-packing stores each id in only as many bits as the largest id needs, instead of 32.</p></details>

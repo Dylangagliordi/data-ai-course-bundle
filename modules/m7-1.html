@@ -1,9 +1,9 @@
-<article class="module" id="m7-1" data-ch="7" data-t="Cleaning text, n-grams">
+<article class="module" data-ch="7" data-t="Cleaning text, n-grams" id="m7-1">
 <p class="crumb">Chapter 7 · Text into numbers</p>
 <h1>Cleaning text, stopwords and n-grams</h1>
 <p class="needs">Needs: <a href="#m2-1">2.1</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Build a cleaning function and justify each step.</li><li>Choose and defend custom stopwords.</li><li>Make an n-gram chart.</li></ul></div>
-<p>Your professor's NLP readings (Oct 26: IBM, TechTarget, Built In, Analytics Vidhya) all describe the same pipeline: clean the text, split it into tokens, drop low-value words, then turn it into numbers with bag-of-words or TF-IDF. This module is the first half.</p>
+<p> This module is the first half.</p>
 <h2>Cleaning</h2>
 <pre><code>import re
 def clean(t):
@@ -23,8 +23,8 @@ sub['clean'] = sub['description_text'].apply(clean)</code></pre>
 <li><b>Stemming / lemmatization:</b> reducing "analyzing," "analyzed," "analysis" toward one root. Stemming chops (crazy → crazi); lemmatization uses a dictionary (geese → goose). Optional for this project; TF-IDF works fine without it.</li>
 </ul>
 <h2>Custom stopwords: the part you must justify</h2>
-<p>Job postings are full of words that appear everywhere and separate nothing: "experience," "team," "work," "role," "opportunity," "company." Adding these as custom stopwords helps clusters form around real differences. But your professor warns that removing a word like "remote" or "years" could destroy meaning your question needs. The rule:</p>
-<div class="box p4"><b>Presentation 4 · stopword rationale</b><p>Remove a word only if it is (1) extremely common across your subset <em>and</em> (2) irrelevant to your research question. Show the evidence: list each custom stopword with the share of postings it appears in. If your question is about remote work, "remote" stays even if it's common.</p></div>
+<p>Job postings are full of words that appear everywhere and separate nothing: "experience," "team," "work," "role," "opportunity," "company." Adding these as custom stopwords helps clusters form around real differences. But removing a word like "remote" or "years" could destroy meaning your question needs. The rule:</p>
+
 <pre><code>from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 doc_share = {w: sub['clean'].str.contains(rf'\b{w}\b').mean()
              for w in ['experience', 'team', 'work', 'role', 'company', 'remote', 'years']}

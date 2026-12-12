@@ -1,12 +1,12 @@
 <article class="module" id="m20-3" data-ch="20" data-t="Dummy (Indicator) Variables">
-<p class="crumb">Chapter 20 · AN 300 and JMP companion</p><h1>Dummy (Indicator) Variables</h1>
+<p class="crumb">Chapter 20 · Statistics software companion (JMP)</p><h1>Dummy (Indicator) Variables</h1>
 <p class="needs">Needs: <a href="#m11-8">Encoding Categorical Variables</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Apply the k−1 dummy rule</li><li>Choose and interpret the reference category</li></ul></div>
 <p> The k−1 Rule and Reference Category</p>
 
 <h3>The Problem</h3>
 <p>Regression equations require numeric inputs. A variable like "Season" or "Neighborhood" is categorical and cannot be directly plugged in. The solution: convert it into dummy (indicator) variables — a set of binary (0/1) columns, one per category.</p>
-<div class="box trap"><b>Exam trap</b><p>If a categorical variable has k categories, create k−1 dummy variables — not k. The omitted category is the reference category. Including all k dummies creates the "dummy variable trap" (perfect multicollinearity) — JMP will throw an error or produce garbage results.</p></div>
+<div class="box trap"><b>Common trap</b><p>If a categorical variable has k categories, create k−1 dummy variables — not k. The omitted category is the reference category. Including all k dummies creates the "dummy variable trap" (perfect multicollinearity) — JMP will throw an error or produce garbage results.</p></div>
 
 <h3>The k−1 Rule in Action</h3>
 <p>Season has 4 categories → include 3 dummies (omit Winter as reference):</p>

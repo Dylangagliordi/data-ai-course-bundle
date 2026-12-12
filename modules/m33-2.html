@@ -1,0 +1,49 @@
+<article class="module" id="m33-2" data-ch="33" data-t="Cohorts, retention and lifetime value">
+<p class="crumb">Chapter 33 · Marketing analytics for a small brand</p><h1>Cohorts, retention and lifetime value</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Build and read a cohort retention table, and avoid the "zero that is really unknown" trap.</li><li>Estimate customer lifetime value (LTV) from order value, margin and repeat purchases.</li><li>Use LTV and acquisition cost together to decide how much you can afford to spend on ads.</li></ul></div>
+<p class="needs">Needs: <a href="#m33-1">Funnels and ad metrics</a> and <a href="#m25-6">your first pandas</a> (for the code).</p>
+<h2>The plain idea</h2>
+<p>Averages over all customers hide change. If January's new customers came back often and March's never did, a single "repeat rate" blends them into one misleading number. A <b>cohort</b> is a group of customers who started in the same period. Following each cohort separately shows whether the business is getting better or worse at keeping people.</p>
+<div class="box analogy"><b>Analogy: school year groups</b><p>A school does not judge itself by the average age of all pupils. It follows each year group: how many of this year's starters are still here a year later? A cohort table does the same for customers.</p></div>
+<h2>Building a cohort table</h2>
+<p>Thirteen purchases by eight customers (a to h), with the month of each purchase. Each customer's cohort is the month of their first purchase.</p>
+<pre><code>import pandas as pd
+purchases = pd.DataFrame({
+    "customer": ["a","a","a","b","b","c","d","d","e","f","f","g","h"],
+    "month":    ["2026-01","2026-02","2026-03","2026-01","2026-03","2026-01",
+                 "2026-02","2026-03","2026-02","2026-02","2026-03","2026-03","2026-03"],
+})
+first = purchases.groupby("customer")["month"].min().rename("cohort")
+p = purchases.join(first, on="customer")
+p["months_since"] = (pd.PeriodIndex(p["month"], freq="M") - pd.PeriodIndex(p["cohort"], freq="M")).map(lambda x: x.n)
+table = p.groupby(["cohort", "months_since"])["customer"].nunique().unstack(fill_value=0)
+print(table)</code></pre>
+<pre><code>months_since  0  1  2
+cohort
+2026-01       3  1  2
+2026-02       3  2  0
+2026-03       2  0  0</code></pre>
+<p>Read across a row. The January cohort has 3 customers (a, b, c). One of them (a) bought again in month 1 (February). Two (a, b) bought in month 2 (March). As percentages of the starting size: 100%, 33%, 67%. The February cohort (d, e, f) had 2 of 3 return in March: 67%.</p>
+<div class="box trap"><b>Trap: zeros that mean "not yet"</b><p>The February cohort shows 0 in month 2 and March shows 0 in months 1 and 2. Those are not failures: the data ends in March, so those months have not happened yet. Real cohort tables leave them blank. Mistaking "unknown" for "zero" makes recent cohorts look terrible and can trigger exactly the wrong decision. Mask any cell where the cohort month plus months-since passes the last month of data.</p></div>
+<h2>Lifetime value</h2>
+<p>A simple, honest LTV estimate multiplies what one customer is worth per order by how many orders they make:</p>
+<div class="math">LTV (gross profit) = average order value × gross margin × expected orders per customer
+
+Example: AOV $40, margin 60%, 2.5 orders on average over two years
+LTV = 40 × 0.60 × 2.5 = $60</div>
+<p>Expected orders should come from your cohorts (how many orders do customers who started a year or two ago actually average?), not from hope. Use gross profit, not revenue, or LTV will be inflated by the cost of the goods.</p>
+<h2>How much can you pay for a customer?</h2>
+<p>CAC (customer acquisition cost) is total marketing spend divided by new customers. Compare it with LTV:</p>
+<div class="math">LTV $60, CAC $25   →  LTV : CAC = 2.4
+Payback: first order earns 40 × 0.60 = $24 of gross profit, so CAC is recovered
+around the second order.</div>
+<p>A common rule of thumb in subscription businesses is an LTV:CAC of about 3 or more, but treat it as a conversation starter, not a law: it depends on how fast customers pay back, how reliable the LTV estimate is, and how much cash the business can tie up while it waits.</p>
+<h2>Unit economics in one line</h2>
+<p><b>Contribution per order</b> = price − product cost − shipping − payment fees − any per-order marketing. If that is negative, more sales make the problem bigger. Check it per product: the best-seller is not always the most profitable.</p>
+<div class="box connect"><b>Connection → SQL and forecasting</b><p>The cohort table is a GROUP BY with a window function for the first month (<a href="#m28-2">window functions</a>). Projecting next quarter's repeat orders from cohort curves is a forecasting problem (<a href="#m12-1">time series</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Cohort of 200 customers; 50 buy again in month 1 and 30 in month 2. What are the retention percentages?</summary><p>100%, 25%, 15%.</p></details>
+<details><summary>AOV $50, margin 50%, 3 orders expected. What is LTV, and what is the maximum sensible CAC at an LTV:CAC of 3?</summary><p>LTV = 50 × 0.5 × 3 = $75. CAC up to $25.</p></details>
+<details><summary>The newest cohort shows 0% retention in month 3. What should you check first?</summary><p>Whether month 3 has happened yet for that cohort. If not, the cell is unknown, not zero.</p></details>
+</div>
+</article>

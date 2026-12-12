@@ -1,24 +1,20 @@
-<article class="module" id="m10-10b" data-ch="10" data-t="The Agency Data Flywheel: Active Learning for LLM Specialists">
-<p class="crumb">Chapter 10 &middot; Local AI Stack</p>
+<article class="module" data-ch="10" data-t="The Agency Data Flywheel: Active Learning for LLM Specialists" id="m10-10b">
+<p class="crumb">Chapter 10 · Local AI Stack</p>
 <h1>The Agency Data Flywheel: Active Learning for LLM Specialists</h1>
 <div class="objectives"><b>Objectives</b><ul>
-  <li>Define active learning and explain how it differs from passive data collection</li>
-  <li>Trace the Phase 1 &rarr; Phase 3 &rarr; Phase 1 flywheel loop and identify the verifier at each stage</li>
-  <li>Explain diminishing returns in the context of model specialization and when to stop training</li>
-  <li>Connect the flywheel structure to Qualume's Loop E (gap analysis and retraining trigger)</li>
+<li>Define active learning and explain how it differs from passive data collection</li>
+<li>Trace the Phase 1 → Phase 3 → Phase 1 flywheel loop and identify the verifier at each stage</li>
+<li>Explain diminishing returns in the context of model specialization and when to stop training</li>
+<li>Connect the flywheel structure to a gap-analysis and retraining trigger</li>
 </ul></div>
-<p class="needs">Needs: <a href="#m10-10a">m10-10a (fine-tuning and LoRA)</a>, <a href="#m10-7a">m10-7a (build vs. buy agent landscape)</a>, <a href="#m10-9a">m10-9a (Qualume's production ML loop)</a></p>
-
+<p class="needs">Needs: <a href="#m10-10a">m10-10a (fine-tuning and LoRA)</a>, <a href="#m10-7a">m10-7a (build vs. buy agent landscape)</a>, <a href="#m10-9a"></a></p>
 <h2>What active learning is</h2>
 <p>Passive data collection means: gather everything, label it later, train when you have enough. Active learning means: the system identifies which new data points would be <em>most informative</em> to label next, prioritizes collecting or labeling those, and feeds them into training continuously. The model learns faster per labeled example because it's always seeing the most informative cases at the edge of its current competence.</p>
-
-<div class="box analogy"><b>Analogy &mdash; studying for an exam</b>
+<div class="box analogy"><b>Analogy — studying for an exam</b>
 <p>Passive learning: re-read the whole textbook. Active learning: take a practice test, identify the questions you got wrong, study only those topics, test again. Each iteration targets exactly the gap. You learn more per hour because you're not re-reviewing things you already know. The flywheel works the same way: the model's errors from the current deployment cycle become the training data for the next cycle.</p>
 </div>
-
-<h2>The agency flywheel: Phase 1 &rarr; Phase 3 &rarr; Phase 1</h2>
-<p>An agency using fine-tuned LLM specialists doesn't collect training data once and stop &mdash; it runs a continuous loop. Each phase generates verified data that feeds the next:</p>
-
+<h2>The agency flywheel: Phase 1 → Phase 3 → Phase 1</h2>
+<p>An agency using fine-tuned LLM specialists doesn't collect training data once and stop — it runs a continuous loop. Each phase generates verified data that feeds the next:</p>
 <div class="math">
 <pre>
 Phase 1: Deploy with current model
@@ -49,12 +45,9 @@ Phase 1 (next cycle): Deploy with updated model
   - Each cycle's training batch is harder than the last
 </pre>
 </div>
-
-<p>This is active learning: the deployment environment itself generates the training curriculum. The model's own failure modes on real tasks determine what it learns next. No human needs to design the curriculum &mdash; the loop surfaces it automatically.</p>
-
+<p>This is active learning: the deployment environment itself generates the training curriculum. The model's own failure modes on real tasks determine what it learns next. No human needs to design the curriculum — the loop surfaces it automatically.</p>
 <h2>What makes it a flywheel vs. a treadmill</h2>
 <p>A treadmill: you run, you stay in place. A flywheel: each rotation adds momentum, so future rotations cost less energy for the same output. The difference in an agency context:</p>
-
 <div class="math">
 <pre>
 Treadmill (no flywheel):
@@ -70,12 +63,9 @@ Flywheel (active learning loop):
   Cycle N: accuracy approaches ceiling; human effort plateaus near zero
 </pre>
 </div>
-
 <p>The flywheel effect comes from two compounding forces: (1) the model gets better at the common cases, so human effort concentrates on the genuinely hard edge cases, and (2) those edge cases become next cycle's training data, further reducing error on the new frontier. The hardest work rises to the top; routine work disappears.</p>
-
 <h2>Diminishing returns: when to stop spinning</h2>
-<p>You already know diminishing marginal returns from economics: each additional unit of input produces less additional output than the last. The same law governs fine-tuning. Early training passes produce large accuracy gains per GPU-hour. As the model converges on its training distribution, each additional pass produces smaller gains &mdash; and eventually none.</p>
-
+<p>You already know diminishing marginal returns from economics: each additional unit of input produces less additional output than the last. The same law governs fine-tuning. Early training passes produce large accuracy gains per GPU-hour. As the model converges on its training distribution, each additional pass produces smaller gains — and eventually none.</p>
 <div class="math">
 <pre>
 Approximate training curve for a niche specialist:
@@ -87,7 +77,7 @@ Training examples   Accuracy   Marginal gain
    1,500              88%          +5%
    3,000              91%          +3%
    5,000              92.5%        +1.5%
-  10,000              93%          +0.5%  &larr; ceiling approaching
+  10,000              93%          +0.5%  ← ceiling approaching
 
 Past ~3,000 verified examples, the ROI on additional training data
 drops sharply. The model has largely saturated the domain.
@@ -95,16 +85,12 @@ Remaining errors are either genuinely ambiguous cases or require
 a larger base model to solve.
 </pre>
 </div>
-
-<p>The implication: a small agency doesn't need millions of training examples. It needs ~300&ndash;800 high-quality, verified examples to build a useful specialist. The flywheel runs fast at first (big accuracy jumps per cycle), then slows as the model matures. <strong>When marginal accuracy gain per training cycle drops below your cost-of-training threshold, you shift investment: monthly model refresh instead of weekly, or start a new specialist for the next bottleneck task.</strong></p>
-
-<div class="box analogy"><b>Analogy &mdash; diminishing returns is the law of specialization ceilings</b>
-<p>Think of a new employee learning a job. The first week they learn everything fast &mdash; each day brings major capability gains. By month 6 they're good at the routine cases. By year 2 they're only encountering genuinely novel problems. Each additional year of experience produces smaller marginal skill gains. The only way to escape the ceiling is to give them a harder job (larger model) or a different domain (new specialist). Same logic applies to your fine-tuned model.</p>
+<p>The implication: a small agency doesn't need millions of training examples. It needs ~300–800 high-quality, verified examples to build a useful specialist. The flywheel runs fast at first (big accuracy jumps per cycle), then slows as the model matures. <strong>When marginal accuracy gain per training cycle drops below your cost-of-training threshold, you shift investment: monthly model refresh instead of weekly, or start a new specialist for the next bottleneck task.</strong></p>
+<div class="box analogy"><b>Analogy — diminishing returns is the law of specialization ceilings</b>
+<p>Think of a new employee learning a job. The first week they learn everything fast — each day brings major capability gains. By month 6 they're good at the routine cases. By year 2 they're only encountering genuinely novel problems. Each additional year of experience produces smaller marginal skill gains. The only way to escape the ceiling is to give them a harder job (larger model) or a different domain (new specialist). Same logic applies to your fine-tuned model.</p>
 </div>
-
 <h2>The verifier at each stage</h2>
-<p>The flywheel only holds together if each phase has a reliable verifier &mdash; an objective signal that tells the system whether the output was good or bad. Without one, Phase 3 trains on noise and the loop collapses (see m10-10a: model collapse).</p>
-
+<p>The flywheel only holds together if each phase has a reliable verifier — an objective signal that tells the system whether the output was good or bad. Without one, Phase 3 trains on noise and the loop collapses (see m10-10a: model collapse).</p>
 <div class="math">
 <pre>
 Phase 1 verifiers (real-world outcomes):
@@ -117,19 +103,13 @@ Phase 3 verifiers (training signal):
   - SFT signal: human-corrected outputs for flagged edge cases
   - RLVR signal: Phase 1 outcome data as score()
     (e.g. "this hook got 4.2% CTR" is a numerical score
-     for the hook that generated it &mdash; instant score function)
+     for the hook that generated it — instant score function)
 </pre>
 </div>
-
-<p>Notice: the Phase 1 outcome data is a naturally occurring score() function. Every ad platform returns ROAS, CTR, and conversion data. Every CRM tracks deal status. These are objective verifiers already embedded in your client's existing workflow &mdash; you don't need to build them. You need to wire them into your training pipeline.</p>
-
-<div class="box p4"><b>Connection &rarr; Qualume Loop E (m10-9a)</b>
-<p>Qualume's Loop E is gap analysis: it compares Loop C's predicted engagement to actual engagement from the platform API, identifies where the prediction was wrong, and queues those examples for retraining. That is the flywheel Phase 1 verifier wired into an automated retraining trigger. Loop E is the mechanism that closes the flywheel loop without human intervention. Each content piece Qualume publishes becomes a data point; each data point that diverges from prediction becomes a training example; each batch of training examples sharpens the ensemble in Loop C. The whole Qualume architecture is an implemented agency flywheel.</p>
-</div>
+<p>Notice: the Phase 1 outcome data is a naturally occurring score() function. Every ad platform returns ROAS, CTR, and conversion data. Every CRM tracks deal status. These are objective verifiers already embedded in your client's existing workflow — you don't need to build them. You need to wire them into your training pipeline.</p>
 
 <h2>The hot-swap fleet: operational design</h2>
 <p>Once you have multiple specialists (one per client niche, or one per task type), you need an operational model for running them. The LoRA architecture from m10-10a makes this tractable: one frozen base model, dozens of adapters, swap in &lt;100ms.</p>
-
 <div class="math">
 <pre>
 Fleet architecture:
@@ -142,7 +122,7 @@ Fleet architecture:
     ... N adapters for N client niches
 
 Request routing:
-  Incoming task &rarr; classify niche &rarr; load adapter &rarr; run inference
+  Incoming task → classify niche → load adapter → run inference
   Latency overhead for adapter swap: ~50-100ms (negligible vs. generation time)
 
 Monthly refresh cycle:
@@ -152,7 +132,6 @@ Monthly refresh cycle:
   Total monthly cost: GPU rental + labeled examples
 </pre>
 </div>
-
 <pre><code>from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -168,20 +147,19 @@ ADAPTER_REGISTRY = {
     "local_seo":   "./adapters/adapter_local_seo_content",
 }
 
-def run_specialist(niche: str, prompt: str) -> str:
+def run_specialist(niche: str, prompt: str) -&gt; str:
     # Hot-swap: load the right adapter for this niche
     model = PeftModel.from_pretrained(base, ADAPTER_REGISTRY[niche])
     inputs = tokenizer(prompt, return_tensors="pt")
     outputs = model.generate(**inputs, max_new_tokens=256)
     return tokenizer.decode(outputs[0], skip_special_tokens=True)
 </code></pre>
-
 <div class="check"><b>Check yourself</b>
 <details><summary>Explain why the agency flywheel is an active learning system rather than passive data collection. What specifically makes it "active"?</summary>
-<p>Passive collection would mean gathering all client data uniformly and training periodically. The flywheel is active because the selection of what to train on is driven by the model's current failure modes: edge cases, errors, and low-confidence outputs from Phase 1 are <em>specifically prioritized</em> as the next training batch. The system is directing its own curriculum &mdash; learning where it's weakest, not relearning what it already knows. This is the defining feature of active learning: data collection is targeted at the boundary of the model's current competence.</p>
+<p>Passive collection would mean gathering all client data uniformly and training periodically. The flywheel is active because the selection of what to train on is driven by the model's current failure modes: edge cases, errors, and low-confidence outputs from Phase 1 are <em>specifically prioritized</em> as the next training batch. The system is directing its own curriculum — learning where it's weakest, not relearning what it already knows. This is the defining feature of active learning: data collection is targeted at the boundary of the model's current competence.</p>
 </details>
 <details><summary>A client's flywheel loop has been running for 8 months. The model's accuracy on its niche has plateaued at 93% and marginal gains per training cycle are under 0.5%. What does the law of diminishing returns tell you to do next, and what are the two structural options for escaping the ceiling?</summary>
-<p>Diminishing returns means additional training data at the same difficulty level produces near-zero marginal gain &mdash; the model has saturated this distribution. The two structural options: (1) <strong>scale the base model</strong> &mdash; distill a larger teacher (e.g. 70B) into the specialist, giving the architecture more capacity to handle the remaining hard cases; (2) <strong>start a new specialist for the next bottleneck</strong> &mdash; the existing specialist handles its niche near-autonomously; redirect flywheel investment toward the next task type or client niche that still has headroom. The existing specialist goes to monthly refresh rather than weekly, freeing resources for the next flywheel.</p>
+<p>Diminishing returns means additional training data at the same difficulty level produces near-zero marginal gain — the model has saturated this distribution. The two structural options: (1) <strong>scale the base model</strong> — distill a larger teacher (e.g. 70B) into the specialist, giving the architecture more capacity to handle the remaining hard cases; (2) <strong>start a new specialist for the next bottleneck</strong> — the existing specialist handles its niche near-autonomously; redirect flywheel investment toward the next task type or client niche that still has headroom. The existing specialist goes to monthly refresh rather than weekly, freeing resources for the next flywheel.</p>
 </details>
 </div>
 </article>

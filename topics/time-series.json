@@ -1,0 +1,182 @@
+{
+ "id": "time-series",
+ "title": "Time series and forecasting",
+ "part": "C",
+ "aliases": [
+  "time series",
+  "forecast",
+  "forecasting",
+  "arima",
+  "sarima",
+  "stock",
+  "seasonality",
+  "demand forecast"
+ ],
+ "tagline": "Forecast what comes next and measure honestly how wrong you will be.",
+ "intro": "Trend and seasonality, naïve and moving-average baselines, exponential smoothing, regression on time, SARIMA and honest error measurement.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Baselines and error metrics."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Smoothing, seasonality and SARIMA."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Choosing models and stationarity theory."
+  }
+ },
+ "foundations": [
+  {
+   "id": "ts",
+   "title": "What a time series is",
+   "know": "You can describe trend and seasonality.",
+   "why": "Order matters.",
+   "levels": {
+    "basics": [
+     "m12-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "base",
+   "title": "Baselines",
+   "know": "You can make a naïve forecast and beat it.",
+   "why": "Every model must beat the naïve one.",
+   "levels": {
+    "basics": [
+     "m12-3",
+     "m12-4",
+     "m12-7"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "data",
+   "title": "Getting data",
+   "know": "You can load and index a price series.",
+   "why": "Preparation decides quality.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m12-2"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "smooth",
+   "title": "Smoothing and seasonality",
+   "know": "You can apply exponential smoothing and seasonal regression.",
+   "why": "Most business series are seasonal.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m12-5",
+     "m12-6"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "arima",
+   "title": "SARIMA",
+   "know": "You can fit and read a SARIMA model.",
+   "why": "The classic statistical forecaster.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m12-8",
+     "m12-9"
+    ],
+    "deep": [
+     "m1-6a"
+    ]
+   }
+  },
+  {
+   "id": "choose",
+   "title": "Choosing a model",
+   "know": "You can pick by out-of-sample error.",
+   "why": "Honest evaluation.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m12-10"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Planning stock, staff and cash, with an honest range rather than a single number.",
+  "use_when": [
+   "Decisions depend on next weeks' or months' values.",
+   "You have a regular history of at least a couple of seasonal cycles."
+  ],
+  "avoid_when": [
+   "The future depends on a change the past never saw (a new product, a policy shift).",
+   "You need to predict prices that markets already price in, such as stocks: models rarely beat naïve."
+  ],
+  "real_work": "Forecast weekly orders for the next quarter to plan inventory: compare naïve, seasonal naïve, smoothing and SARIMA on a hold-out period, choose by MAE, and report an interval.",
+  "choose_over": [
+   {
+    "vs": "Regression",
+    "pick": "Time-series methods when the past values themselves carry the signal."
+   }
+  ],
+  "first_task": {
+   "text": "Make a naïve forecast and measure its error.",
+   "module": "m12-3"
+  }
+ },
+ "history": {
+  "problem": "Inventory planners and economists needed to anticipate demand from past sales.",
+  "timeline": [
+   {
+    "y": "1927",
+    "t": "Yule introduces autoregressive models."
+   },
+   {
+    "y": "1957",
+    "t": "Holt's exponential smoothing for inventory."
+   },
+   {
+    "y": "1970",
+    "t": "Box and Jenkins publish the ARIMA method."
+   },
+   {
+    "y": "2008",
+    "t": "Hyndman's forecast package standardises honest evaluation."
+   },
+   {
+    "y": "2017",
+    "t": "Facebook releases Prophet."
+   }
+  ],
+  "today": "Large forecasting competitions repeatedly found simple methods hard to beat, which is why baselines and honest error measurement come first."
+ },
+ "stands_on": [
+  "statistics",
+  "regression"
+ ],
+ "leads_to": [],
+ "related": [
+  "marketing"
+ ],
+ "resources": [
+  {
+   "title": "Forecasting: Principles and Practice (3rd ed.)",
+   "url": "https://otexts.com/fpp3/",
+   "note": "Free textbook by Hyndman and Athanasopoulos",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

@@ -1,0 +1,171 @@
+{
+ "id": "ab-testing",
+ "title": "A/B testing and experiments",
+ "part": "C",
+ "aliases": [
+  "a/b test",
+  "ab test",
+  "ab testing",
+  "experiment",
+  "experiments",
+  "split test",
+  "conversion test"
+ ],
+ "tagline": "Find out what actually causes more sales, not what just coincides.",
+ "intro": "Design a test (hypothesis, metric, sample size, duration), then analyse it with a two-proportion test and a confidence interval.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Why randomise, and how to read a result."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Design, sample size and analysis by hand."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Pitfalls: peeking, multiple tests and sample ratio checks."
+  }
+ },
+ "foundations": [
+  {
+   "id": "prob",
+   "title": "Probability",
+   "know": "You can compute probabilities.",
+   "why": "Tests are probability statements.",
+   "levels": {
+    "basics": [
+     "m26-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "design",
+   "title": "Study design",
+   "know": "You know experiment versus observation.",
+   "why": "Only randomisation proves cause.",
+   "levels": {
+    "basics": [
+     "m19-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "plan",
+   "title": "Designing a test",
+   "know": "You can write a test plan and sample size.",
+   "why": "Most failed tests were badly planned.",
+   "levels": {
+    "basics": [
+     "m31-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "analyse",
+   "title": "Analysing a test",
+   "know": "You can compute z, p and an interval.",
+   "why": "The decision rests on it.",
+   "levels": {
+    "basics": [
+     "m31-2"
+    ],
+    "working": [
+     "m19-11"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "pit",
+   "title": "Pitfalls",
+   "know": "You know peeking and multiple testing.",
+   "why": "The ways tests lie.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m1-5b"
+    ],
+    "deep": [
+     "m1-5e",
+     "m19-9"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Deciding which version of a page, email or ad really performs better.",
+  "use_when": [
+   "You can show two versions to random users at the same time.",
+   "You have enough traffic to detect the effect you care about."
+  ],
+  "avoid_when": [
+   "Traffic is too low for any useful effect size.",
+   "The change cannot fairly be shown to only some customers."
+  ],
+  "real_work": "Test delivery dates on the product page: plan 7,000 visitors per arm, run two full weeks, check the split, report a 1-point lift with its interval, and roll out.",
+  "choose_over": [
+   {
+    "vs": "Before-and-after comparison",
+    "pick": "A/B tests remove seasonality and other changes; before-and-after cannot."
+   }
+  ],
+  "first_task": {
+   "text": "Work out how many visitors a test needs.",
+   "module": "m31-1"
+  }
+ },
+ "history": {
+  "problem": "Farmers and doctors needed to know whether a treatment worked, not just whether outcomes improved.",
+  "timeline": [
+   {
+    "y": "1747",
+    "t": "James Lind's scurvy trial compares treatments side by side."
+   },
+   {
+    "y": "1935",
+    "t": "Fisher's The Design of Experiments."
+   },
+   {
+    "y": "1948",
+    "t": "The streptomycin trial: a landmark randomised controlled trial."
+   },
+   {
+    "y": "2000s",
+    "t": "Web companies run thousands of online experiments a year."
+   }
+  ],
+  "today": "Online testing made experiments cheap; the classic errors (peeking, too many metrics) became common too."
+ },
+ "stands_on": [
+  "probability",
+  "statistics"
+ ],
+ "leads_to": [
+  "marketing"
+ ],
+ "related": [
+  "charts"
+ ],
+ "resources": [
+  {
+   "title": "Evan Miller: sample size calculator",
+   "url": "https://www.evanmiller.org/ab-testing/sample-size.html",
+   "note": "Quick, well-explained calculator",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "Trustworthy Online Controlled Experiments (book site)",
+   "url": "https://experimentguide.com/",
+   "note": "From the people who ran experiments at Microsoft, Google and LinkedIn",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}

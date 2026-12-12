@@ -1,0 +1,72 @@
+<article class="module" id="m25-2" data-ch="25" data-t="Lists, loops and decisions">
+<p class="crumb">Chapter 25 · Python from zero</p><h1>Lists, loops and decisions</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Store many values in a list and pull out one, several, or a summary.</li><li>Repeat a step for every item with a <code>for</code> loop.</li><li>Make a choice with <code>if</code>, <code>elif</code> and <code>else</code>, and trace the result by hand.</li></ul></div>
+<p class="needs">Needs: <a href="#m25-1">Your first lines of Python</a>.</p>
+<h2>The plain idea</h2>
+<p>Data is rarely one number. It is a column of numbers: eight order revenues, a thousand temperatures. A <b>list</b> holds many values in order under one name. A <b>loop</b> does the same step to each value. An <b>if</b> lets the step depend on the value. With those three, you can already compute most summaries by hand in code.</p>
+<div class="box analogy"><b>Analogy: a stack of receipts</b><p>The list is the stack. The loop is you picking up each receipt in turn. The if is you sorting it into a pile: "over 30 goes on the left". Python just does this faster and without losing count.</p></div>
+<h2>Lists</h2>
+<pre><code>revenues = [25, 10, 18, 30, 30, 60, 50, 36]
+print(len(revenues))     # how many items
+print(revenues[0])       # the first item
+print(revenues[-1])      # the last item
+print(revenues[1:3])     # items at positions 1 and 2
+print(sum(revenues), min(revenues), max(revenues))</code></pre>
+<pre><code>8
+25
+36
+[10, 18]
+259 10 60</code></pre>
+<p>Two things trip everyone up. Positions start at <b>0</b>, so the first item is <code>revenues[0]</code>. And a slice <code>[1:3]</code> includes the start position but stops <i>before</i> the end position, so it gives two items, not three. The <code>#</code> starts a <b>comment</b>: a note for humans that Python ignores.</p>
+<p>You can add to a list with <code>append</code>, and sort it:</p>
+<pre><code>revenues.append(12)
+print(len(revenues))
+print(sorted(revenues))</code></pre>
+<pre><code>9
+[10, 12, 18, 25, 30, 30, 36, 50, 60]</code></pre>
+<h2>Loops: do this for each item</h2>
+<pre><code>total = 0
+for r in [25, 10, 18]:
+    total = total + r
+    print(r, total)
+print("done", total)</code></pre>
+<p>Trace it by hand. <code>total</code> starts at 0. First pass: <code>r</code> is 25, total becomes 25. Second: <code>r</code> is 10, total 35. Third: 18, total 53. Then the loop ends and the last line runs once.</p>
+<pre><code>25 25
+10 35
+18 53
+done 53</code></pre>
+<p>The <b>indentation</b> (four spaces) is how Python knows which lines belong inside the loop. The final <code>print</code> is not indented, so it runs once, after the loop. In Python, indentation is not decoration; it is part of the meaning.</p>
+<h2>Decisions: if, elif, else</h2>
+<pre><code>for r in [25, 60, 30]:
+    if r >= 50:
+        print(r, "large")
+    elif r >= 30:
+        print(r, "medium")
+    else:
+        print(r, "small")</code></pre>
+<pre><code>25 small
+60 large
+30 medium</code></pre>
+<p>Python checks the conditions top to bottom and runs only the first one that is true. 60 is at least 50, so it is "large" and the <code>elif</code> is never asked. Comparisons are <code>==</code> (equal: two signs, because one sign means "assign"), <code>!=</code> (not equal), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>. Combine them with <code>and</code>, <code>or</code>, <code>not</code>.</p>
+<h2>Putting them together: count and average by hand</h2>
+<pre><code>revenues = [25, 10, 18, 30, 30, 60, 50, 36]
+count_big = 0
+big_total = 0
+for r in revenues:
+    if r >= 30:
+        count_big = count_big + 1
+        big_total = big_total + r
+print(count_big, big_total, big_total / count_big)</code></pre>
+<pre><code>5 206 41.2</code></pre>
+<p>Check it: the values of 30 or more are 30, 30, 60, 50 and 36. That is 5 values adding to 206, and 206 / 5 = 41.2. This is exactly what <code>=COUNTIF</code>, <code>=SUMIF</code> and <code>=AVERAGEIF</code> do in a spreadsheet, written out step by step.</p>
+<div class="box trap"><b>Trap: = versus ==, and missing indentation</b><p><code>if r = 30:</code> is a syntax error; comparing needs <code>==</code>. And if you forget to indent the line under <code>if</code> or <code>for</code>, Python raises <code>IndentationError: expected an indented block</code>. Most editors indent for you after a colon. When code "does nothing", check that the lines you expect inside the loop are actually indented.</p></div>
+<h2>Try it</h2>
+<div class="sim" data-sim="py" data-tasks="py-list,py-loop"></div>
+<div class="box connect"><b>Connection → pandas does the loop for you</b><p>You will rarely write loops over data columns in real work. pandas runs them for you in fast compiled code: <code>orders["revenue"].sum()</code>. But knowing what the loop does is what lets you trust, and debug, the one-line version. See <a href="#m25-6">From lists to a DataFrame</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>For <code>x = [4, 8, 15, 16, 23, 42]</code>, what are <code>x[2]</code>, <code>x[-2]</code> and <code>x[1:4]</code>?</summary><p>15 (the third item), 23 (second from the end) and <code>[8, 15, 16]</code> (positions 1, 2 and 3; stops before 4).</p></details>
+<details><summary>What does this print? <code>n = 0</code>, then <code>for v in [3, 7, 1]: if v &gt; 2: n = n + v</code>, then <code>print(n)</code></summary><p>10. Only 3 and 7 are greater than 2.</p></details>
+<details><summary>Why does <code>elif</code> exist instead of writing three separate <code>if</code> lines?</summary><p>With <code>elif</code>, only the first true branch runs. With separate <code>if</code>s, 60 would print both "large" and "medium", because both tests are true.</p></details>
+<details><summary>A loop prints the total only once, at the end, but you wanted it every time. What is the likely cause?</summary><p>The <code>print</code> line is not indented, so it sits outside the loop.</p></details>
+</div>
+</article>

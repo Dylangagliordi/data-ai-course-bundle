@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Feature Engineering — Techniques</h1>
 <p class="needs">Needs: <a href="#m3-5">Multiple regression</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Apply common feature techniques: bins, ratios, logs, date parts, aggregates</li><li>Compute group features without leaking the target</li></ul></div>
-<p>This module implements the most common feature-engineering techniques used in AN306 projects, drawing from the Databricks and Built In resources linked in the course announcements.</p>
+<p>This module implements the most common feature-engineering techniques used in real projects, drawing from the Databricks and Built In resources linked in the course announcements.</p>
 <h3>Technique 1 — Text Extraction with Regex</h3>
 <p>(Already covered in module 2.4 — repeated here for the feature engineering context.)</p>
 <pre><code># Extract seniority level from job title
@@ -84,7 +84,7 @@ print(sub.groupby('n_skills')['salary_min'].median().round(0))</code></pre>
 </div>
 <h3>Feature Engineering Pipeline — Full Example</h3>
 <pre><code>def engineer_features(df):
-    """Full feature engineering pipeline for AN306 AI Jobs dataset."""
+    """Full feature engineering pipeline for an AI jobs dataset."""
     out = df.copy()
 
     # 1. Seniority from title

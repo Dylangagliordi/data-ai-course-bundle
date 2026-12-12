@@ -1,0 +1,190 @@
+{
+ "id": "ml-models",
+ "title": "Model selection and machine learning",
+ "part": "C",
+ "aliases": [
+  "machine learning",
+  "ml",
+  "random forest",
+  "decision tree",
+  "cross validation",
+  "overfitting",
+  "association rules",
+  "market basket",
+  "apriori"
+ ],
+ "tagline": "Choose, train and honestly evaluate predictive models.",
+ "intro": "Linear versus non-linear data, random forests step by step, train/test and cross-validation, and association rules for baskets.",
+ "levels": {
+  "basics": {
+   "title": "Just enough to use it",
+   "blurb": "Linear vs non-linear and train/test."
+  },
+  "working": {
+   "title": "Working knowledge",
+   "blurb": "Random forests and out-of-bag scores."
+  },
+  "deep": {
+   "title": "Deep understanding",
+   "blurb": "Association rules and decision cheatsheets."
+  }
+ },
+ "foundations": [
+  {
+   "id": "shape",
+   "title": "Data shape",
+   "know": "You can tell linear from non-linear patterns.",
+   "why": "It decides the model family.",
+   "levels": {
+    "basics": [
+     "m14-1",
+     "m14-2"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "split",
+   "title": "Honest evaluation",
+   "know": "You know train/test splits and overfitting.",
+   "why": "A model that memorises is useless.",
+   "levels": {
+    "basics": [
+     "m14-9"
+    ],
+    "working": [
+     "m3-6"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "rf",
+   "title": "Random forests",
+   "know": "You can explain bagging and voting.",
+   "why": "A strong default for prediction.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m14-4",
+     "m14-5",
+     "m14-6",
+     "m14-7",
+     "m14-8",
+     "m14-10"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "code",
+   "title": "Comparing models in code",
+   "know": "You can compare regression and forests.",
+   "why": "Choose with evidence.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m14-11",
+     "m14-12",
+     "m14-13"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "assoc",
+   "title": "Association rules",
+   "know": "You can compute support, confidence and lift.",
+   "why": "Market-basket questions.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m13-1",
+     "m13-2",
+     "m13-3",
+     "m13-5",
+     "m13-9"
+    ]
+   }
+  }
+ ],
+ "practical": {
+  "for": "Predicting outcomes as accurately as possible, with an honest estimate of how well it will work on new data.",
+  "use_when": [
+   "Accuracy matters more than a simple explanation.",
+   "You have enough labelled examples."
+  ],
+  "avoid_when": [
+   "You need to explain effects to regulators or stakeholders (start with regression).",
+   "Data is tiny."
+  ],
+  "real_work": "Predict which orders will be returned: compare a logistic regression and a random forest with cross-validation, pick by a metric that matches the cost of mistakes, and monitor it after launch.",
+  "choose_over": [
+   {
+    "vs": "Regression",
+    "pick": "Forests for complex patterns; regression for transparency."
+   },
+   {
+    "vs": "Deep learning",
+    "pick": "Trees and forests usually win on tabular business data."
+   }
+  ],
+  "first_task": {
+   "text": "See how a random forest builds its first tree.",
+   "module": "m14-4"
+  }
+ },
+ "history": {
+  "problem": "Statisticians' models needed hand-picked forms; with more data, algorithms could learn the form.",
+  "timeline": [
+   {
+    "y": "1984",
+    "t": "CART decision trees (Breiman and colleagues)."
+   },
+   {
+    "y": "1994",
+    "t": "Apriori algorithm for association rules."
+   },
+   {
+    "y": "1996",
+    "t": "Bagging."
+   },
+   {
+    "y": "2001",
+    "t": "Random forests; Breiman's 'Two Cultures' paper."
+   },
+   {
+    "y": "2016",
+    "t": "XGBoost popularises gradient boosting."
+   }
+  ],
+  "today": "For tables of business data, tree ensembles remain hard to beat; honest validation matters more than the algorithm."
+ },
+ "stands_on": [
+  "regression",
+  "cleaning"
+ ],
+ "leads_to": [
+  "nlp"
+ ],
+ "related": [
+  "statistics"
+ ],
+ "resources": [
+  {
+   "title": "scikit-learn: ensemble methods",
+   "url": "https://scikit-learn.org/stable/modules/ensemble.html",
+   "note": "Forests and boosting",
+   "checked": "2026-12-11"
+  },
+  {
+   "title": "scikit-learn: cross-validation",
+   "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+   "note": "Evaluating models honestly",
+   "checked": "2026-12-11"
+  }
+ ],
+ "accent": "#111110"
+}
