@@ -1,7 +1,7 @@
 <article class="module" data-ch="9" data-t="Quantization, GGUF, and local deployment" id="m9-16">
 <p class="crumb">Chapter 9 · How AI training works</p>
 <h1>Quantization and local deployment: running large models on consumer hardware</h1>
-<p class="needs">Needs: <a href="#m16-2">9.10</a> See also, later: <a href="#m16-9">9.15</a>.</p>
+<p class="needs">Needs: <a href="#m16-2">Open weights, base and instruct models</a> See also, later: <a href="#m16-9">Fine-tuning and LoRA</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain what quantization does to model weights and why it reduces file size.</li><li>Calculate approximate VRAM requirements from parameter count and bit-width.</li><li>Name the hardware threshold for running a 27B model locally.</li></ul></div>
 <h2>What quantization does</h2>
 <p>Every weight in a neural network is a floating-point number. By default (bfloat16), each weight takes 16 bits (2 bytes) of memory. <b>Quantization</b> reduces the precision of these numbers — trading a small amount of accuracy for a large reduction in memory:</p>
@@ -37,7 +37,7 @@ huggingface-cli download bartowski/Qwen3-32B-GGUF \
 
 <span class="c"># The model is now queryable at http://localhost:11434/v1</span>
 <span class="c"># (same interface as the OpenAI API)</span></code></pre>
-<div class="box p4"><b>Connection → MoE makes this more powerful than the parameter count suggests</b><p>A 27B dense model at Q4 fits in 24 GB VRAM. But a 284B MoE model (DeepSeek V4 Flash) with only 13B active parameters per token has approximately the same inference cost as a 13B dense model — and also fits (with more complex configuration). The effective capability you can run locally is not bounded by the total parameter count but by the active parameter count per token. MoE architecture (Module 9.10) is what makes running frontier-breadth knowledge on consumer hardware possible.</p></div>
+<div class="box p4"><b>Connection → MoE makes this more powerful than the parameter count suggests</b><p>A 27B dense model at Q4 fits in 24 GB VRAM. But a 284B MoE model (DeepSeek V4 Flash) with only 13B active parameters per token has approximately the same inference cost as a 13B dense model — and also fits (with more complex configuration). The effective capability you can run locally is not bounded by the total parameter count but by the active parameter count per token. MoE architecture (<a href="#m16-2">Open weights, base and instruct models</a>) is what makes running frontier-breadth knowledge on consumer hardware possible.</p></div>
 <div class="box trap"><b>Trap: confusing parameter count with capability</b><p>A 32B Q4 quantized model is not necessarily better than a 7B Q4 model at every task. For narrow specialized tasks where a 7B model has been distilled or fine-tuned, the 7B specialist often wins. Parameter count is breadth of knowledge; fine-tuning and distillation are depth in a specific domain. Match the model to the task: a small specialist beats a large generalist on the generalist's weaknesses.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>Estimate the VRAM needed to run a 13B parameter model at Q4 quantization.</summary><p>13 × 0.6 ≈ 7.8 GB. This fits comfortably in an RTX 3080 (10 GB) or 3090 (24 GB), and even in some laptop GPUs with 8 GB VRAM depending on the specific quantization scheme.</p></details>

@@ -1,7 +1,7 @@
 <article class="module" data-ch="1" data-t="Choosing a statistical method: the map" id="m1-5a">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Choosing a statistical method: the map</h1>
-<p class="needs">Needs: <a href="#m1-0a">1.0a</a>, <a href="#m1-0c">1.0c</a>, <a href="#m1-0d">1.0d</a></p><p class="lede map">In this module, in order: The five-question decision framework; The six core assumptions — what breaks when you violate them; How sample size changes everything; Bias vs. variance: the two ways a method can fail you; The Complete Picture: Choosing the Right Method.</p>
+<p class="needs">Needs: <a href="#m1-0a">The 4 levels of measurement</a>, <a href="#m1-0c">Choosing the right summary statistics</a>, <a href="#m1-0d">Matching methods to data type</a></p><p class="lede map">In this module, in order: The five-question decision framework; The six core assumptions — what breaks when you violate them; How sample size changes everything; Bias vs. variance: the two ways a method can fail you; The Complete Picture: Choosing the Right Method.</p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Apply the five-question framework to select the right method for any dataset.</li>
 <li>Distinguish description, inference, and prediction — three goals that call for entirely different tools.</li>
@@ -64,7 +64,7 @@ Total Error = Bias² + Variance + Irreducible Noise
 
 Reducing bias (more complex model) often increases variance, and vice versa.
 This is the bias-variance trade-off, the most fundamental tension in all of data science.</div>
-<div class="box p4"><b>Connection → every method in this course</b><p>Every chapter from here on is an application of this framework. When you reach OLS (Ch 3), you'll check linearity and normality of residuals. When you reach k-means (Ch 4), you'll check whether your X features are all numeric and standardized. When you reach logistic regression (m3-7), you'll verify binary Y and no perfect separation. This module is the meta-framework; every downstream module is a cell in one of its tables.</p></div>
+<div class="box p4"><b>Connection → every method in this course</b><p>Every chapter from here on is an application of this framework. When you reach OLS (<a href="#m3-1">Regression</a>), you'll check linearity and normality of residuals. When you reach k-means (<a href="#m4-1">K-means clustering</a>), you'll check whether your X features are all numeric and standardized. When you reach logistic regression (<a href="#m3-7">Logistic and autoregression</a>), you'll verify binary Y and no perfect separation. This module is the meta-framework; every downstream module is a cell in one of its tables.</p></div>
 <h2>The Complete Picture: Choosing the Right Method</h2>
 <p>When facing any inference problem, work through this decision tree:</p>
 <h4>Step 1: What are you inferring about?</h4>

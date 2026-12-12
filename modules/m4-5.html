@@ -1,12 +1,12 @@
 <article class="module" data-ch="4" data-t="When k-means fails" id="m4-5">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>Assumptions and failure modes</h1>
-<p class="needs">Needs: <a href="#m4-4">4.4</a></p>
+<p class="needs">Needs: <a href="#m4-4">Choosing k</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>List what k-means quietly assumes.</li><li>Recognize data where it will fail.</li></ul></div>
 <p>K-means works best when clusters are roughly <b>round</b>, <b>similar in size and spread</b>, and features are on <b>comparable scales</b>. Every failure below comes from breaking one of those.</p>
 <div class="tbl"><table>
 <tr><th>Situation</th><th>What goes wrong</th><th>What to do</th></tr>
-<tr><td>Unscaled features</td><td>The big-unit column decides everything (Module 1.5)</td><td>StandardScaler first</td></tr>
+<tr><td>Unscaled features</td><td>The big-unit column decides everything (<a href="#m1-5">Scaling features: why, and every method by hand</a>)</td><td>StandardScaler first</td></tr>
 <tr><td>Non-round shapes (crescents, rings, long streaks)</td><td>Cuts shapes with straight boundaries</td><td>DBSCAN or hierarchical (single linkage)</td></tr>
 <tr><td>Very different cluster sizes</td><td>Steals points from the big cluster to balance</td><td>Check sizes; consider other methods</td></tr>
 <tr><td>Outliers</td><td>A single extreme point drags a centroid toward it, because means are sensitive</td><td>Investigate and cap or remove; or use DBSCAN, which labels noise</td></tr>

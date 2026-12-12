@@ -1,14 +1,14 @@
 <article class="module" data-ch="1" data-t="How Parquet compresses, and the trade-offs" id="m1-0g">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>How Parquet compresses data, why it resists editing, and why it suits analysis</h1>
-<p class="needs">Needs: <a href="#m1-0f">1.0f (rows versus columns)</a>, <a href="#m1-0e">1.0e (ETL and data roles)</a></p>
+<p class="needs">Needs: <a href="#m1-0f">Rows versus columns: how a file lays out a table</a>, <a href="#m1-0e">ETL, data pipelines, and the three data roles</a></p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Apply the three Parquet encodings (dictionary, run-length, bit-packing) to a small column by hand.</li>
 <li>Explain why editing one cell forces a block, and in practice a file, to be rewritten.</li>
 <li>Explain how column pruning, min/max skipping and filtering on encoded data speed up analysis.</li>
 <li>Separate "small on disk" from "small in memory," and state the four real trade-offs of Parquet with a remedy for each.</li>
 </ul></div>
-<p>Module <a href="#m1-0f">1.0f</a> showed that a column layout puts same-type values side by side. That is the setup; this module is the payoff. When 1,000,000 values of one kind sit in a row, patterns are easy to spot and cheap to exploit. The same tricks are what make the file awkward to edit.</p>
+<p><a href="#m1-0f">Rows versus columns: how a file lays out a table</a> showed that a column layout puts same-type values side by side. That is the setup; this module is the payoff. When 1,000,000 values of one kind sit in a row, patterns are easy to spot and cheap to exploit. The same tricks are what make the file awkward to edit.</p>
 <h2>Three tricks on one column</h2>
 <p>Take a state column: <code>[KY, KY, KY, OH, OH]</code>, imagined as millions of rows.</p>
 <h3>1. Dictionary encoding: replace words with small numbers</h3>

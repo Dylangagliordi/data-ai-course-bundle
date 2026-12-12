@@ -12,12 +12,9 @@
 <b>Key difference from classical NLP:</b> TF-IDF vectors are sparse (mostly zeros, one entry per unique word in the vocabulary). Embeddings are dense (every dimension has a meaningful value). This density is what lets models capture subtle similarities. "Joyful" and "happy" have high cosine similarity in embedding space even though they're different words.
 </div>
 <div class="box p4"><b>Connection → <a href="#m7-3">Cosine similarity on text</a></b><p>Same measure, now on learned dense vectors instead of TF-IDF.</p></div>
-<h2>Word Embeddings — From BoW to Semantic Vectors</h2>
-
-
-
+<h2>From word counts to meaning vectors</h2>
 <div class="box analogy"></div>
-<p>Chapter 7 covered Bag of Words (CountVectorizer) and TF-IDF — these represent documents as sparse, high-dimensional vectors where each dimension is one vocabulary word. They're effective and interpretable, but they have a critical flaw: <strong>they treat all words as equally unrelated</strong>.</p>
+<p>The <a href="#m7-6">Text into numbers</a> chapter covered Bag of Words (CountVectorizer) and TF-IDF — these represent documents as sparse, high-dimensional vectors where each dimension is one vocabulary word. They're effective and interpretable, but they have a critical flaw: <strong>they treat all words as equally unrelated</strong>.</p>
 <div class="box trap">
 <b>The BoW / TF-IDF limitation:</b> "happy" and "joyful" are completely different dimensions in a BoW model. Cosine similarity between a document containing "happy" and one containing "joyful" would be 0 — no overlap. But a human knows these words are semantically nearly identical. Word embeddings solve this.
 </div>
@@ -164,5 +161,5 @@ print(doc1.similarity(doc3))  # ~0.3 (different domain)</code></pre>
 </table></div>
 <div class="box p4"><b>Connection → <a href="#m15-3">Embeddings: Putting Words on a Map</a></b><p>Same idea, classical form.</p></div>
 
-<div class="check"><b>Check yourself</b><details><summary>What does it mean that "king" and "queen" are close in embedding space?</summary><p>Their vectors are similar, because they appear in similar contexts.</p></details><details><summary>Which measure from the course compares two embeddings?</summary><p>Cosine similarity.</p></details><></><></></div>
+<div class="check"><b>Check yourself</b><details><summary>What does it mean that "king" and "queen" are close in embedding space?</summary><p>Their vectors are similar, because they appear in similar contexts.</p></details><details><summary>Which measure from the course compares two embeddings?</summary><p>Cosine similarity.</p></details></div>
 </article>

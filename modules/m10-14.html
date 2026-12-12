@@ -1,14 +1,14 @@
 <article class="module" data-ch="10" data-t="Build, break, launch: speed-to-lead and voice agents" id="m10-14">
 <p class="crumb">Chapter 10 · Local AI Stack</p>
 <h1>Build, break, launch: speed-to-lead and voice agents</h1>
-<p class="needs">Needs: <a href="#m10-13">10.13 (the three pipes)</a>, <a href="#m1-5e">1.5e (train/test and leakage)</a> See also, later: <a href="#m10-12a">10.12a (verifiers and Best-of-N)</a>.</p>
+<p class="needs">Needs: <a href="#m10-13">Plugging an AI agent into a client's existing systems</a>, <a href="#m1-5e">Modern statistical considerations: power, bias, testing, and validity</a>.</p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Trace the two standard architectures, SMS speed-to-lead and the voice receptionist, step by step.</li>
 <li>Find the critical path of a launch and explain why the slowest approval step starts on day one.</li>
 <li>Run the three edge-case tests (grounding, the messy human, calendar sync) and say what each one catches.</li>
 <li>Explain a soft launch and why week-one transcript audits are also your next training data.</li>
 </ul></div>
-<p>Module <a href="#m10-13">10.13</a> connected the pipes. This module is what flows through them, how you try to break it before a customer does, and how you switch it on without a bad week.</p>
+<p><a href="#m10-13">Plugging an AI agent into a client's existing systems</a> connected the pipes. This module is what flows through them, how you try to break it before a customer does, and how you switch it on without a bad week.</p>
 <h2>Scenario A: speed-to-lead (a form becomes a conversation)</h2>
 <div class="math">1  TRIGGER      form or lead ad submitted    -&gt; webhook fires to the orchestrator instantly
 2  LOG          name, phone, service         -&gt; written to the client's CRM
@@ -16,7 +16,7 @@
 4  LOOP         lead replies                 -&gt; webhook -&gt; chat history + knowledge base to the LLM
                                               -&gt; LLM calls a calendar tool for open slots
                                               -&gt; offers slots, books the one chosen</div>
-<p>Step 2 comes before step 3 on purpose. If the text fails, the lead still exists in the CRM. Writing the record first is the same defensive habit as saving raw data before cleaning it (Module <a href="#m1-0e">1.0e</a>).</p>
+<p>Step 2 comes before step 3 on purpose. If the text fails, the lead still exists in the CRM. Writing the record first is the same defensive habit as saving raw data before cleaning it (<a href="#m1-0e">ETL, data pipelines, and the three data roles</a>).</p>
 <h2>Scenario B: the voice receptionist (a call becomes a booking)</h2>
 <div class="math">Caller speaks -&gt; speech-to-text -&gt; LLM decides -&gt; text-to-speech -&gt; caller hears
 Illustrative latency budget (the paste cites ~500-800 ms end to end; vendors vary):
@@ -43,7 +43,7 @@ Saved: 3 days, for free.</div>
 <p>This is the dependency idea this course is built on, seen from the other side: when steps are independent, you launch the longest wait first and fill the time with everything else. A compiler and a project manager do the same thing.</p>
 <h2>Break it before a customer does</h2>
 <h3>Test 1: the grounding ("hallucination") test</h3>
-<p>Ask for services the client does not offer, a discount that does not exist, a price that is not in the sheet. The correct reply is "I can't confirm that; I'll have someone call you." This is a verifier you can run cheaply: list 20 traps, check each answer against the knowledge base, and count failures. It is the same idea as the deterministic verifiers in Module <a href="#m10-12a">10.12a</a>, but for an agent that talks instead of one that writes code, and it belongs in your pre-launch checklist.</p>
+<p>Ask for services the client does not offer, a discount that does not exist, a price that is not in the sheet. The correct reply is "I can't confirm that; I'll have someone call you." This is a verifier you can run cheaply: list 20 traps, check each answer against the knowledge base, and count failures. It is the same idea as the deterministic verifiers that check generated code before it ships, but for an agent that talks instead of one that writes code, and it belongs in your pre-launch checklist.</p>
 <h3>Test 2: the messy human (the debounce)</h3>
 <p>People send three short texts, not one paragraph. Without a wait, the agent replies to the first and again to the second. A <b>debounce</b> waits for a quiet gap (the paste suggests 3 to 5 seconds) and answers the burst once.</p>
 <div class="math">Quiet window = 4 s.   Texts at t = 0 s and t = 2 s
@@ -70,7 +70,7 @@ debounce([(0, "hi"), (10, "are you there?")])
 # [(4.0, 'hi'), (14.0, 'are you there?')]</code></pre>
 <p>For voice, the matching test is interrupting the agent mid-sentence; it should stop talking and listen.</p>
 <h3>Test 3: calendar sync and the double-booking race</h3>
-<p>Book a fake slot by hand in the client's calendar and check that the agent stops offering it. Then go one step further: the agent checks availability at 2:00:00 and the customer says yes at 2:00:20. In those 20 seconds a staff member can take the slot. "Check, then book" is two separate steps, so the booking call must re-check, and the tool must be able to answer "slot gone" so the agent can re-offer. This is the same kind of gap as validating on one table and deploying on another (Module <a href="#m1-5e">1.5e</a>): what you checked is not necessarily what is true when you act.</p>
+<p>Book a fake slot by hand in the client's calendar and check that the agent stops offering it. Then go one step further: the agent checks availability at 2:00:00 and the customer says yes at 2:00:20. In those 20 seconds a staff member can take the slot. "Check, then book" is two separate steps, so the booking call must re-check, and the tool must be able to answer "slot gone" so the agent can re-offer. This is the same kind of gap as validating on one table and deploying on another (<a href="#m1-5e">Modern statistical considerations: power, bias, testing, and validity</a>): what you checked is not necessarily what is true when you act.</p>
 <h2>Soft launch: switch on a slice, then read everything</h2>
 <ul>
 <li><b>After-hours first.</b> Run the agent only 5 PM to 8 AM, or on missed calls only. The front desk is untouched, and every lead it catches is one the business used to lose, so the benefit is easy to see.</li>
@@ -81,9 +81,9 @@ Soft-launch week measures just those 30: contacted within 10 s, booked, escalate
 If 2 of 30 threads were mishandled, you found a 6.7% failure rate on a slice you chose,
 not on 100% of the client's business.</div>
 <div class="box trap"><b>Trap: auditing without a scoreboard</b>
-<p>Reading threads feels like diligence but, without a tally, it becomes a vibe. Before day one, decide the counts you will record: leads contacted in under a minute, bookings made, human escalations, wrong answers. Otherwise you cannot tell, a week later, whether the changes you made helped (Module <a href="#m1-6j">1.6j</a> warns what happens when a number you chase stops measuring what you meant).</p></div>
+<p>Reading threads feels like diligence but, without a tally, it becomes a vibe. Before day one, decide the counts you will record: leads contacted in under a minute, bookings made, human escalations, wrong answers. Otherwise you cannot tell, a week later, whether the changes you made helped (<a href="#m1-6j">Game theory and mechanism design for analysts</a> warns what happens when a number you chase stops measuring what you meant).</p></div>
 <div class="box p4"><b>Connection → Loop B and C from 10.11a, and the medspa specialist</b>
-<p>Each audited thread where you fix the agent's reply is a (prompt, correction) pair, exactly the data Loop C turns into the next fine-tuning run in 10.12b. So the soft-launch week is not only quality control; it is the first batch of training examples, collected under human supervision. A deployed agent with a log of corrected replies is the flywheel from Chapter 10 with a real customer at the end of it.</p></div>
+<p>Each audited thread where you fix the agent's reply is a (prompt, correction) pair, exactly the data Loop C turns into the next fine-tuning run in 10.12b. So the soft-launch week is not only quality control; it is the first batch of training examples, collected under human supervision. A deployed agent with a log of corrected replies is the flywheel from the <a href="#m10-1">Running an automation and AI agency</a> chapter with a real customer at the end of it.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>What is function calling, and why does giving an agent exactly three tools limit the damage a confused caller can cause?</summary><p>Function calling lets the model request a named action (check availability, book, transfer) that your system carries out through a webhook. The agent can only do what its tools allow, so with no cancel or delete tool, no wording from a caller can make it cancel or delete anything.</p></details>
 <details><summary>Build takes 4 days. Carrier SMS approval takes 3 to 10 business days. When must you submit the registration, and what is the earliest and latest go-live?</summary><p>Submit on day 1, in parallel with the build. Go-live is max(4, approval time): 4 days at best (approval 3) and 10 days at worst (approval 10). Submitting after the build would add 4 days to every case.</p></details>

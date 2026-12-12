@@ -121,7 +121,7 @@ SHOPDATA={'orders':shop['orders'],'customers':shop['customers'],'products':shop[
 WASM=base64.b64encode(open(os.path.join(R,'src','vendor','sql-wasm.wasm'),'rb').read()).decode()
 SQLJS=rd('src/vendor/sql-wasm.js').replace('</script','<\\/script')
 # ---------- public-build wording safety net (sources are already clean; this catches regressions) ----------
-LEAK=re.compile(r"(?i:AN ?30[06]|Presentation [0-9]|professor|Southern Star|Greenbabe|Qualume|Gagliordi|Valvoline|Gatton)|\bP[1-5]\b(?! *[=(])")
+LEAK=re.compile(r"(?i:AN ?30[06]|Presentation [0-9]|professor|Southern Star|Greenbabe|Qualume|Gagliordi|Valvoline|Gatton)|\bP[1-5]\b(?! *[=(])|\bLab [0-9]+\b|\bModule [0-9]+\.[0-9]|Chapter [0-9]+ of [0-9]+|<></>")
 def build(public):
     src={i:(t if public else OVR.get(i,t)) for i,t in MODH.items()}
     keep={i:t for i,t in src.items() if not(public and (i in PRIV or i in CLASS))}
@@ -134,6 +134,7 @@ def build(public):
     if public:
         for i,t in body.items():
             for m in LEAK.finditer(BeautifulSoup(t,'html.parser').get_text(' ')): errors.append(f'public leak in {i}: {m.group(0)}')
+            for m in re.finditer(r'claude\.ai/(?:artifact|chat|project|code)[^"\s]*|private to you',t): errors.append(f'public leak in {i}: personal link or wording {m.group(0)}')
     paths=[p for p in load_paths() if not(public and p.get('private'))]
     for p in paths:
         for ph in p['phases']:

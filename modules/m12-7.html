@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Error Metrics for Time-Series</h1>
 <p class="needs">Needs: <a href="#m3-9">The 5 Error Metrics</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Apply MAE, RMSE and MAPE to forecasts</li><li>Compare models on the same hold-out period</li></ul></div>
-<p>All five error metrics from Chapter 3 (Section 4.5) apply directly to time-series forecasting. The formulas are identical — the only difference is that your y_actual values are in time order and your y_predicted are forecasts at each time step.</p>
+<p>All five error metrics from the <a href="#m3-1">Regression</a> chapter (Section 4.5) apply directly to time-series forecasting. The formulas are identical — the only difference is that your y_actual values are in time order and your y_predicted are forecasts at each time step.</p>
 <h3>Applying the Metrics</h3>
 <pre><code>def ts_metrics(actual, forecast, model_name="Model"):
     """Compute all 5 error metrics for a time-series forecast."""

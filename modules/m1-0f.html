@@ -1,14 +1,14 @@
 <article class="module" data-ch="1" data-t="Rows versus columns: how a file lays out a table" id="m1-0f">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Rows versus columns: how a file lays out a table, and the four families of data formats</h1>
-<p class="needs">Needs: <a href="#m1-0e">1.0e (ETL and data roles)</a></p>
+<p class="needs">Needs: <a href="#m1-0e">ETL, data pipelines, and the three data roles</a></p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Explain why a table must be flattened to be stored, and what "row-based" and "column-based" mean on disk.</li>
 <li>Count how many cells a query must read under each layout, and say which kind of query each layout favors.</li>
 <li>Name the four families of data file formats, the bottleneck that produced each one, and what each is best for.</li>
 <li>Pick a format for a given job, and spot two claims in a popular explanation that are wrong or overstated.</li>
 </ul></div>
-<p>Module <a href="#m1-0e">1.0e</a> described the Load step of a pipeline as "put the data somewhere." This module opens up the "somewhere." The file format you save to decides how much disk it takes, how fast a query runs, and whether the data keeps its types, so it is a real design choice and not a detail.</p>
+<p><a href="#m1-0e">ETL, data pipelines, and the three data roles</a> described the Load step of a pipeline as "put the data somewhere." This module opens up the "somewhere." The file format you save to decides how much disk it takes, how fast a query runs, and whether the data keeps its types, so it is a real design choice and not a detail.</p>
 <h2>A table has two dimensions; a disk has one</h2>
 <p>A spreadsheet is a grid, but a hard drive or cloud bucket stores one long line of bytes. Saving a table means choosing an order to flatten it. There are only two natural choices: go across each row, or go down each column.</p>
 <div class="box analogy"><b>Analogy: customer folders versus attribute binders</b>
@@ -34,7 +34,7 @@ Scale it: 1,000,000 rows x 50 columns, still just the average of one column
 Query 2: fetch everything about Order 102 (a lookup: one row, all columns)
   Row layout:     one contiguous chunk                               -&gt; 1 place
   Column layout:  one cell from each column's line                   -&gt; 4 places (50 places on the wide table)</div>
-<p>Neither layout wins. Row layout is built for <b>lookups and writes</b>: one customer, one new order. Column layout is built for <b>scans and math</b>: a sum, an average, a filter across millions of rows. A second benefit of columns, same-type values sitting next to each other compress extremely well, gets its own module (<a href="#m1-0g">1.0g</a>).</p>
+<p>Neither layout wins. Row layout is built for <b>lookups and writes</b>: one customer, one new order. Column layout is built for <b>scans and math</b>: a sum, an average, a filter across millions of rows. A second benefit of columns, same-type values sitting next to each other compress extremely well, gets its own module (<a href="#m1-0g">How Parquet compresses, and the trade-offs</a>).</p>
 <h2>The four families, and the bottleneck behind each</h2>
 <p>Formats were not invented at random. Each family appeared because the one before it hit a wall.</p>
 <div class="tbl"><table>
@@ -57,12 +57,12 @@ pd.read_csv(io.StringIO(csv), dtype={"zip": "string"}).zip.tolist() # ['00123', 
 df = pd.read_csv(io.StringIO(csv), dtype={"zip": "string"})
 df.to_parquet("z.parquet")                                          # needs the pyarrow package
 pd.read_parquet("z.parquet").zip.tolist()                           # ['00123', '40220']  type remembered</code></pre>
-<p>Parquet and Avro store the schema with the data, so the type survives the round trip. This is the same cleaning problem as Phase 1 of the pipeline in Module <a href="#m1-0e">1.0e</a>: if you clean once and save as CSV, the next reader has to re-guess every type, and may guess differently.</p>
+<p>Parquet and Avro store the schema with the data, so the type survives the round trip. This is the same cleaning problem as Phase 1 of the pipeline in <a href="#m1-0e">ETL, data pipelines, and the three data roles</a>: if you clean once and save as CSV, the next reader has to re-guess every type, and may guess differently.</p>
 <h2>Choosing a format</h2>
 <div class="tbl"><table>
 <tr><th>The job</th><th>Reach for</th></tr>
 <tr><td>A 50 MB file a person will open in Excel</td><td>CSV</td></tr>
-<tr><td>A web service sending one lead's name and phone to another service (the webhook packets of <a href="#m10-13">10.13</a>)</td><td>JSON</td></tr>
+<tr><td>A web service sending one lead's name and phone to another service (the webhook packets of <a href="#m10-13">Plugging an AI agent into a client's existing systems</a>)</td><td>JSON</td></tr>
 <tr><td>A firehose of click or lead events, appended one row at a time</td><td>Avro or Protobuf</td></tr>
 <tr><td>Last year's finished sales, to be summed and charted</td><td>Parquet</td></tr>
 <tr><td>Passing a table between a Python step and a SQL engine inside one workflow</td><td>Arrow</td></tr>

@@ -1,88 +1,91 @@
 <article class="module" data-ch="14" data-t="How one tree grows: splits and stopping" id="m14-6">
 <p class="crumb">Chapter 14 · Model selection and random forests</p><h1>How one tree grows: splits and stopping</h1>
-<p class="needs">Needs: <a href="#m3-2">Least squares</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Compute Gini impurity and the best split by hand</li><li>Explain variance reduction for regression trees</li><li>List stopping rules for a tree</li><li>Explain how depth limits trade bias for variance</li></ul></div>
-<p>Gini Impurity and Variance Reduction from scratch</p>
-<h3>The Core Question at Every Split</h3>
-<p>The tree has a pool of data points and a subset of features. It needs to make a cut. It tests every possible threshold on every available feature and asks: <strong>"Which cut makes the resulting two groups most internally similar (most pure)?"</strong></p>
-<p>Purity is measured differently depending on the task.</p>
-<h3>For Classification: Gini Impurity</h3>
-<p>When you're predicting a category (Yes/No, Churn/Stay, Default/Pay), the algorithm uses Gini Impurity to measure how "mixed" a group is.</p>
-<div class="math">Gini Impurity = 1 − Σ(pᵢ)²
+<div class="objectives"><b>Objectives</b><ul><li>Compute Gini impurity, and the weighted Gini of a split, by hand.</li><li>Find the best split the way the algorithm does: try every cut, keep the purest.</li><li>Use variance (squared error) as the purity measure when the target is a number.</li><li>Choose stopping rules that keep a tree from memorising its training data.</li></ul></div>
+<p class="needs">Needs: <a href="#m14-1">Linear or not? Reading the shape of data</a>. Helpful: <a href="#m3-2">Least squares</a>.</p>
+<p class="lede map">On this page: 1. what a split is · 2. Gini impurity · 3. choosing the best split · 4. splits for numbers · 5. when to stop · 6. what a leaf predicts.</p>
+<h2>The plain idea</h2>
+<p>A decision tree is a list of yes/no questions. "Is credit score above 625? If not, predict default." To build one, the algorithm looks at all the data, tries every question it could ask, and keeps the one that sorts the rows into the cleanest groups. Then it does the same inside each group, and again, until a stopping rule says enough. A random forest (next page) is hundreds of these trees.</p>
+<div class="box analogy"><b>Analogy: twenty questions</b><p>A good player's first question splits the possibilities as cleanly as possible ("Is it alive?"), not one that rules out almost nothing ("Is it a red sock?"). A tree picks each question the same way, using a number that measures how mixed each group is.</p></div>
 
-Where pᵢ = proportion of class i in the group</div>
-<p><strong>Worked Example:</strong> A group has 10 items — 7 "Default" and 3 "Pay".</p>
-<div class="math">p_Default = 7/10 = 0.70
-p_Pay     = 3/10 = 0.30
-Gini = 1 − (0.70² + 0.30²) = 1 − (0.49 + 0.09) = 1 − 0.58 = 0.42</div>
-<p>Now imagine a cut produces a perfectly pure group (all 10 are "Default"):</p>
-<div class="math">p_Default = 10/10 = 1.0, p_Pay = 0
-Gini = 1 − (1.0²) = 1 − 1.0 = 0  ← Perfect purity!</div>
-<div class="box analogy">Gini = 0 → perfect purity (all items are the same class). Gini = 0.5 → maximally mixed (50/50 split between two classes). The algorithm picks the split with the greatest weighted Gini reduction across both resulting groups.</div>
-<div class="box analogy"><b>Comparing Two Candidate Splits: Weighted Gini in Action</b>
-<p>The algorithm tests every possible threshold and picks the one with the lowest <strong>weighted Gini</strong> — a weighted average of impurity across both resulting groups, weighted by group size. Here's two splits competing:</p>
-<p><strong>Dataset:</strong> 10 loans — 6 Default (D), 4 Pay (P).<br/>Starting node Gini = 1 − (0.6² + 0.4²) = <strong>0.48</strong> (fairly mixed).</p>
-<p><strong>Split A (income &gt; $50k):</strong><br/>
-    Left (≤ $50k, 6 items): 5D, 1P → Gini = 1 − (5/6)² − (1/6)² ≈ <strong>0.28</strong><br/>
-    Right (&gt; $50k, 4 items): 1D, 3P → Gini = 1 − (1/4)² − (3/4)² = <strong>0.375</strong><br/>
-    Weighted = (6/10)×0.28 + (4/10)×0.375 = 0.168 + 0.15 = <strong>0.318</strong></p>
-<p><strong>Split B (credit score &gt; 600):</strong><br/>
-    Left (≤ 600, 5 items): 5D, 0P → Gini = 0 (perfectly pure!)<br/>
-    Right (&gt; 600, 5 items): 1D, 4P → Gini = 1 − (1/5)² − (4/5)² = <strong>0.32</strong><br/>
-    Weighted = (5/10)×0 + (5/10)×0.32 = <strong>0.16</strong></p>
-<p><strong>Split B wins (0.16 &lt; 0.318).</strong> Credit score &gt; 600 is chosen because it perfectly isolates all 5 defaults on one side, nearly halving the weighted impurity vs. Split A.</p>
+<h2>1. What a split is</h2>
+<p>A split is one feature and one cut-off: rows at or below the cut-off go left, the rest go right. For a feature with values 520, 560, 580 and so on, the candidate cut-offs sit halfway between neighbouring values (540, 570, …). The algorithm tries every one, on every feature, and scores each.</p>
+
+<h2>2. Gini impurity</h2>
+<p>For predicting a category, the score is <b>Gini impurity</b>: the chance that two rows picked at random from the group (with replacement) have different labels.</p>
+<div class="math">Gini = 1 − Σ pᵢ²     where pᵢ is the share of the group in class i</div>
+<p>By hand, for 10 loans with 7 defaults and 3 paid: 1 − (0.7² + 0.3²) = 1 − (0.49 + 0.09) = <b>0.42</b>. A group that is all one class scores 0 (perfectly pure). A 50/50 group of two classes scores 1 − (0.25 + 0.25) = 0.5, the most mixed two classes can be.</p>
+<div class="box analogy"><b>Memory hook: why lower is better</b><p>Σ pᵢ² is the chance two random picks agree. In a pure group they always agree, so Σ pᵢ² = 1 and Gini = 0: nothing left to sort. In a 50/50 group they agree half the time, so Gini = 0.5.</p></div>
+
+<h2>3. Choosing the best split</h2>
+<p>A split makes two groups of different sizes, so it is scored by the <b>weighted Gini</b>: each group's Gini times its share of the rows. Take 10 loans, 6 defaults (D) and 4 paid (P). The starting Gini is 1 − (0.6² + 0.4²) = 0.48.</p>
+<div class="tbl"><table><tr><th>Split</th><th>Left group</th><th>Right group</th><th>Weighted Gini</th></tr>
+<tr><td>income ≤ $50k</td><td>6 rows: 5D, 1P → 1 − (5/6)² − (1/6)² ≈ 0.278</td><td>4 rows: 1D, 3P → 1 − (1/4)² − (3/4)² = 0.375</td><td>0.6 × 0.278 + 0.4 × 0.375 ≈ <b>0.317</b></td></tr>
+<tr><td>credit ≤ 625</td><td>5 rows: 5D, 0P → 0</td><td>5 rows: 1D, 4P → 1 − (1/5)² − (4/5)² = 0.32</td><td>0.5 × 0 + 0.5 × 0.32 = <b>0.16</b></td></tr></table></div>
+<p>Credit wins: it isolates five defaults in a perfectly pure group and halves the impurity. The code below tries every cut on both features and confirms that scikit-learn's tree picks the same one.</p>
+<pre><code>import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+
+# credit score, income ($k), defaulted (1) or paid (0)
+rows = [(520, 30, 1), (560, 42, 1), (580, 62, 1), (590, 38, 1), (600, 48, 1),
+        (690, 44, 1), (650, 47, 0), (680, 66, 0), (700, 58, 0), (720, 75, 0)]
+X = np.array([[c, i] for c, i, _ in rows])
+y = np.array([d for _, _, d in rows])
+
+def gini(labels):
+    if len(labels) == 0:
+        return 0.0
+    p = np.bincount(labels, minlength=2) / len(labels)
+    return 1 - (p ** 2).sum()
+
+def best_split(X, y, names):
+    best = None
+    for j, name in enumerate(names):
+        vals = np.unique(X[:, j])
+        for lo, hi in zip(vals[:-1], vals[1:]):
+            t = (lo + hi) / 2                      # cut halfway between two values
+            left, right = y[X[:, j] &lt;= t], y[X[:, j] &gt; t]
+            w = (len(left) * gini(left) + len(right) * gini(right)) / len(y)
+            if best is None or w &lt; best[0]:
+                best = (round(float(w), 3), name, float(t))
+    return best
+
+print(round(gini(y), 2))
+print(best_split(X, y, ['credit', 'income']))
+tree = DecisionTreeClassifier(max_depth=1).fit(X, y)
+print(['credit', 'income'][tree.tree_.feature[0]], tree.tree_.threshold[0])
+</code></pre>
+<pre><code>0.48
+(0.16, 'credit', 625.0)
+credit 625.0</code></pre>
+<p>The loop is the whole algorithm for one split. A full tree repeats it inside the left group and inside the right group, and so on down. It is "greedy": it takes the best split now, without looking ahead to whether a worse split now would allow better ones later.</p>
+
+<h2>4. Splits for numbers</h2>
+<p>When the target is a number (a price, a sales figure), purity means the values in a group are close together. The score is the group's <b>mean squared error</b> around its own average, the same squared-error idea as least squares; scikit-learn calls it <code>squared_error</code>.</p>
+<p>Six houses priced (in $k) 150, 200, 180, 400, 450 and 420. Together their mean is 300 and their squared error is about 15,633: a very mixed group. Split them by size into [150, 200, 180] and [400, 450, 420]. The first group's mean is 176.7, and its squared error is ((−26.7)² + 23.3² + 3.3²) ÷ 3 ≈ 422.2. The second group's deviations from its mean of 423.3 are the same sizes (−23.3, 26.7, −3.3), so it is also about 422.2. The weighted score falls from 15,633 to 422: the split has done nearly all the sorting.</p>
+
+<h2>5. When to stop</h2>
+<p>Left alone, a tree keeps splitting until every leaf is pure, which on real data often means one leaf per handful of rows. It then scores perfectly on the training data and worse on new data: it has memorised noise. Stopping rules cap the growth. A demo on 600 synthetic rows, 30% held back for testing:</p>
+<div class="tbl"><table><tr><th>Tree</th><th>Leaves</th><th>Train accuracy</th><th>Test accuracy</th></tr>
+<tr><td>no limits</td><td>49</td><td>1.000</td><td>0.828</td></tr>
+<tr><td><code>max_depth=3</code></td><td>7</td><td>0.860</td><td>0.839</td></tr>
+<tr><td><code>min_samples_leaf=20</code></td><td>14</td><td>0.893</td><td>0.850</td></tr></table></div>
+<p>(Data: <code>make_classification(n_samples=600, n_features=8, n_informative=4, flip_y=0.1, random_state=0)</code>, split with <code>random_state=0</code>.) The unlimited tree is perfect on training rows and the worst on test rows. The limited trees give up training accuracy and do better on rows they have not seen.</p>
+<div class="tbl"><table><tr><th>Setting</th><th>What it does</th><th>Turn it which way to fight overfitting</th></tr>
+<tr><td><code>max_depth</code></td><td>Most questions from the top to any leaf</td><td>Lower</td></tr>
+<tr><td><code>min_samples_leaf</code></td><td>Fewest training rows allowed in a leaf</td><td>Higher</td></tr>
+<tr><td><code>min_samples_split</code></td><td>Fewest rows a group needs before it may be split</td><td>Higher</td></tr>
+<tr><td><code>max_features</code></td><td>How many features each split may consider (key to forests, next page)</td><td>Lower</td></tr></table></div>
+<p>There is no best setting in general. Try a few values and compare them on data the tree did not train on (<a href="#m14-9">Honest evaluation</a>).</p>
+
+<h2>6. What a leaf predicts</h2>
+<p>When a group stops splitting it becomes a leaf, and every new row that lands there gets the same answer. For a category, the leaf predicts its majority class (8 of 10 training rows defaulted → predict default, with a probability of 0.8). For a number, it predicts the average of its training values ($410k, $430k and $420k → predict $420k).</p>
+<div class="box trap"><b>Common trap: trees cannot extrapolate</b><p>A leaf can only return an average of training values it has seen. If the biggest house in the training data cost $900k, no tree, and no forest of trees, will ever predict $1.2M, however large the new house. A linear regression would follow the trend past the data; a tree goes flat. Check whether new data falls outside the training range before trusting a tree-based prediction.</p></div>
+<div class="box connect"><b>Connection → overfitting everywhere</b><p>The gap between the unlimited tree's training and test accuracy is the same overfitting gap as in <a href="#m3-6">regression diagnostics</a>. A forest's answer to it is to grow many deep trees and average them, on the next page: <a href="#m14-4">How a forest votes</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the Gini impurity of a group with 50% class A and 50% class B?</summary><p>1 − (0.5² + 0.5²) = 0.5, the most mixed two classes can be.</p></details>
+<details><summary>A split gives a left group of 4 rows (Gini 0) and a right group of 6 rows (Gini 0.5). What is the weighted Gini?</summary><p>0.4 × 0 + 0.6 × 0.5 = 0.3.</p></details>
+<details><summary>Why is a tree called greedy?</summary><p>It takes the best split at each step without looking ahead to whether a different split would lead to better splits further down.</p></details>
+<details><summary>Your tree scores 1.00 on training data and 0.78 on test data. Name two settings to change and which way.</summary><p>Lower max_depth, or raise min_samples_leaf (or min_samples_split). All three stop the tree from carving out tiny leaves that fit noise.</p></details>
+<details><summary>The training data's prices run from $100k to $600k. What will a tree predict for a house far bigger than any it trained on?</summary><p>At most around the average of its most expensive leaf, near the top of the training range. Trees cannot predict beyond the values they saw.</p></details>
 </div>
-<div class="box analogy"><b>Memory Hook: Why Lower Gini = Better</b>
-<p>The formula <code>1 − Σ(pᵢ)²</code> feels backward at first — lower numbers mean "better." Here's the key to remembering it:</p>
-<p>Σ(pᵢ)² is the sum of squared probabilities. When a group is <strong>pure</strong> (all one class), one pᵢ = 1.0 and the rest = 0. So Σ(pᵢ)² = 1.0 — its maximum. Subtract from 1: Gini = 1 − 1 = <strong>0</strong>.</p>
-<p>When a group is <strong>perfectly mixed</strong> (50/50 between 2 classes), each pᵢ = 0.5. So Σ(pᵢ)² = 0.5² + 0.5² = 0.5. Gini = 1 − 0.5 = <strong>0.5</strong>.</p>
-<p>Think of it as: "How much is left after I account for the chance two random picks agree?" A pure group → two picks always agree → nothing left over → Gini = 0.</p>
-</div>
-<h3>For Regression: Variance Reduction (MSE)</h3>
-<p>When you're predicting a continuous number (price, revenue, temperature), purity means low variance — all the values in a group should be close to each other.</p>
-<div class="math">MSE = (1/n) × Σ(yᵢ − ȳ)²
-
-Where yᵢ = each actual value, ȳ = mean of the group</div>
-<p><strong>Worked Example:</strong> Group A has house prices [$150k, $200k, $180k]. Group B has [$400k, $450k, $420k].</p>
-<div class="math">Group A mean = $176.7k
-Group A MSE = [(150−176.7)² + (200−176.7)² + (180−176.7)²] / 3
-= [712.89 + 543.49 + 10.89] / 3 = 1267.27 / 3 ≈ 422.4
-
-Group B mean = $423.3k
-Group B MSE = [(400−423.3)² + (450−423.3)² + (420−423.3)²] / 3 ≈ 388.9</div>
-<p>Both groups have low internal variance — the split separated cheap houses from expensive ones cleanly. The algorithm computes the weighted MSE of both groups combined and picks the threshold that minimizes it most.</p>
-<h3>The Test-Every-Threshold Process</h3>
-<p>For a feature like "square footage" with values [800, 1200, 1800, 2500, 3200], the algorithm tests:</p>
-<ul>
-<li>Threshold = 1000: everything ≤ 1000 goes left, &gt; 1000 goes right → compute combined impurity</li>
-<li>Threshold = 1500: everything ≤ 1500 goes left, &gt; 1500 goes right → compute combined impurity</li>
-<li>Threshold = 2000: same</li>
-<li>…and so on for every unique value and every available feature</li>
-</ul>
-<p>The threshold that produces the lowest combined impurity (or highest impurity reduction) wins. That becomes the actual split point stored in the tree.</p>
-<div class="box p4"><b>Connection → <a href="#m3-2">Least squares</a></b><p>Variance reduction is the squared-error idea applied to splitting.</p></div>
-<h2>Random Forest Step 4: Tree Termination</h2>
-
-
-
-<p>When does a tree stop splitting?</p>
-<h4>The Problem</h4>
-<p>If a tree keeps splitting forever, it will eventually create a separate leaf box for every single training point — perfectly memorizing the training data with zero predictive ability on new data. This is called <strong>overfitting</strong>.</p>
-<p>Stopping rules prevent this. They tell the tree when to stop growing and return a prediction.</p>
-<h4>Common Stopping Conditions</h4>
-<div class="tbl"><table>
-<tr><th>Parameter</th><th>What It Controls</th><th>Effect</th></tr>
-<tr><td><code>max_depth</code></td><td>Maximum number of split levels (e.g., stop after 10 layers deep)</td><td>Prevents trees from getting too specific — higher depth = more complex, more overfitting risk</td></tr>
-<tr><td><code>min_samples_leaf</code></td><td>Minimum number of data points that must remain in a leaf box</td><td>If a split would produce a box with fewer than 5 points, don't make the split — prevents hyper-specific rules</td></tr>
-<tr><td><code>min_samples_split</code></td><td>Minimum points required in a node before it can be split further</td><td>Stops splitting when a region has too few samples to be statistically meaningful</td></tr>
-<tr><td><code>max_features</code></td><td>Number of features considered at each split (Step 2)</td><td>Also serves as regularization — fewer features per split = simpler, more generalizable trees</td></tr>
-</table></div>
-<h4>What a Leaf Node Contains</h4>
-<p>When a node hits a stopping condition, it becomes a leaf. Every data point that lands in that leaf at prediction time gets the same output:</p>
-<div class="box analogy"><b>Classification leaf</b>The majority class of all training points in that box.<br/>E.g., "8 out of 10 training points here were 'Default' → predict Default"</div>
-<div class="box analogy"><b>Regression leaf</b>The mean (average) of all training values in that box.<br/>E.g., "Training prices in this box: $410k, $430k, $420k → predict $420k"</div>
-<div class="box trap"><b>Common trap</b><p>This is WHY Random Forest can't extrapolate. The prediction is always the average of training values that landed in the same leaf box. If no training point ever had a price above $500k, no leaf box contains prices above $500k, so the model can never output a prediction above $500k.</p></div>
-<div class="box p4"><b>Connection → <a href="#m3-6">Testing and diagnostics</a></b><p>Overfitting here is the same train/test gap from regression diagnostics.</p></div>
-
-<div class="check"><b>Check yourself</b><details><summary>Gini for a node with 50% class A and 50% class B?</summary><p>1 − (0.5² + 0.5²) = 0.5, the maximum for two classes.</p></details><details><summary>What does the tree choose at each split?</summary><p>The feature and threshold that most reduce impurity (or variance) in the child nodes, weighted by size.</p></details><></><></></div>
 </article>

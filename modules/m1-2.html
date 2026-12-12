@@ -1,7 +1,7 @@
 <article class="module" id="m1-2" data-ch="1" data-t="Center and spread">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Center and spread: mean, median, variance, standard deviation</h1>
-<p class="needs">Needs: <a href="#m1-1">1.1</a></p>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute a mean and a standard deviation by hand.</li><li>Explain what standard deviation means in one sentence.</li><li>Know why squared differences show up everywhere.</li></ul></div>
 <h2>Center</h2>
 <p>The <b>mean</b> (average) adds everything and divides by how many. The symbol for "add up all of these" is the Greek letter Σ (sigma). The mean of a column <code>x</code> is written x̄ ("x-bar").</p>
@@ -30,13 +30,13 @@
 <p>Read it as: "a typical salary sits about $14K from the average."</p>
 <div class="box trap"><b>Trap: n or n − 1?</b><p>Dividing by <code>n</code> (200 here) is the <em>population</em> version. Dividing by <code>n − 1</code> (250, SD ≈ 15.8) is the <em>sample</em> version, which corrects a slight underestimate when your data is a sample. pandas <code>.std()</code> divides by n − 1 by default; scikit-learn's <code>StandardScaler</code> divides by n. The difference is tiny for big n, so don't panic if two tools disagree in the second decimal.</p></div>
 <h2>Why squares keep showing up</h2>
-<p>Hold onto step 2. Regression picks the line that makes the <em>sum of squared</em> misses smallest (Module 3.2). K-means picks centers that make the <em>sum of squared</em> distances smallest (Module 4.3). Ward's hierarchical clustering merges groups that add the least <em>squared</em> error (Module 5.2). Same idea, three times.</p>
+<p>Hold onto step 2. Regression picks the line that makes the <em>sum of squared</em> misses smallest (<a href="#m3-2">Least squares</a>). K-means picks centers that make the <em>sum of squared</em> distances smallest (<a href="#m4-3">Inertia and good starts</a>). Ward's hierarchical clustering merges groups that add the least <em>squared</em> error (<a href="#m5-2">Linkage methods</a>). Same idea, three times.</p>
 <h2>Try it</h2>
 <div class="sim" data-sim="sheet" data-tasks="st-median,st-stdev"></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>Compute the mean and population SD of 2, 4, 4, 4, 5, 5, 7, 9.</summary><p>Mean = 40 / 8 = 5. Squared deviations: 9, 1, 1, 1, 0, 0, 4, 16, sum 32. Variance = 32 / 8 = 4. SD = 2.</p></details>
 <details><summary>Salaries in a subset have mean $95K and median $82K. What does that suggest?</summary><p>The distribution is right-skewed: a few very high salaries are pulling the mean up. Report the median as "typical."</p></details>
 </div>
-<div class="box p4"><b>Connection → data types and distribution shape (m1-0a through m1-0d)</b><p>Mean and SD are the right choice when the distribution is <em>symmetric and roughly normal</em>. For right-skewed columns (like salary_max), use median + IQR instead — Module <a href="#m1-0b">1.0b</a> shows why, and Module <a href="#m1-0c">1.0c</a> gives the full decision tree. The worked example in this module uses a symmetric dataset, so mean and SD are legitimate here. Always look at the histogram first.</p>
+<div class="box p4"><b>Connection → data types and distribution shape (m1-0a through m1-0d)</b><p>Mean and SD are the right choice when the distribution is <em>symmetric and roughly normal</em>. For right-skewed columns (like salary_max), use median + IQR instead — <a href="#m1-0b">Distribution shapes</a> shows why, and <a href="#m1-0c">Choosing the right summary statistics</a> gives the full decision tree. The worked example in this module uses a symmetric dataset, so mean and SD are legitimate here. Always look at the histogram first.</p>
 </div>
 </article>

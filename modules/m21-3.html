@@ -1,6 +1,6 @@
 <article class="module" data-ch="21" data-t="Project 2 — Maintenance Cost Regression + SQL Analysis" id="m21-3">
 <p class="crumb">Chapter 21 · Capstone projects and interviews</p><h1>Project 2 — Maintenance Cost Regression + SQL Analysis</h1>
-<p class="needs">Needs: <a href="#m3-12">Salary Regression Model</a></p>
+<p class="needs">Needs: <a href="#m3-4">Multiple regression</a>, <a href="#m17-1">SQL from zero</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Frame a cost regression with SQL feature extraction</li><li>Explain results to a non-technical audience</li></ul></div>
 
 <h3>Step 1 — SQL: Pull and Aggregate the Data</h3>
@@ -210,6 +210,6 @@ print(high_risk[['segment_age_years', 'cathodic_protection_rating',
 <li>The ultimate output is actionable: a ranked list of segments to prioritize for preventive maintenance, with a dollar estimate of the unplanned costs avoided</li>
 </ul>
 </div>
-<div class="box p4"><b>Connection → <a href="#m3-12">Salary Regression Model</a></b><p>Same workflow on a new dataset.</p></div>
+
 <div class="check"><b>Check yourself</b><details><summary>What does a coefficient on pipe age mean in this model?</summary><p>The expected change in cost per extra year, holding other variables fixed.</p></details><details><summary>Why check residuals before presenting?</summary><p>To confirm assumptions and avoid presenting a poorly fitting model.</p></details></div>
 </article>

@@ -1,7 +1,7 @@
 <article class="module" data-ch="3" data-t="Correlation and causation" id="m3-4">
 <p class="crumb">Chapter 3 · Regression</p>
 <h1>Correlation, and why it isn't causation</h1>
-<p class="needs">Needs: <a href="#m3-9">3.3</a></p>
+<p class="needs">Needs: <a href="#m3-9">How good is the fit: R², RMSE, MAE and MAPE</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Interpret a correlation coefficient.</li><li>Name three reasons a correlation can mislead.</li></ul></div>
 <p>The <b>correlation coefficient</b> <i>r</i> measures how tightly two variables follow a straight line, from −1 (perfect downhill) through 0 (no linear pattern) to +1 (perfect uphill).</p><div class="box analogy"><b>Analogy: umbrellas and wet pavements</b><p>Umbrella sales and wet pavements rise together, but umbrellas do not wet pavements. Both are caused by rain. A third factor driving two things at once is the commonest reason a correlation is not a cause.</p></div>
 <div class="math">r = Σ (xᵢ − x̄)(yᵢ − ȳ)  /  √[ Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)² ]</div>
@@ -14,5 +14,5 @@
 <li><b>Nonlinear patterns:</b> r can be near 0 for a perfect U-shape. Always plot first.</li>
 </ul>
 <p>Postings are observational data. Regression on them describes associations. "Remote postings in my subset are associated with $6K higher salary_min, holding experience fixed" is defensible. "Going remote will raise your salary $6K" is not.</p>
-<p>The correlation heatmap from Module 2.4 (<code>df.corr()</code>) computes r for every pair of numeric columns at once.</p>
+<p>The correlation heatmap from <a href="#m2-4">Plotting what you model</a> (<code>df.corr()</code>) computes r for every pair of numeric columns at once.</p>
 <h2>Three ways a correlation misleads</h2><ul><li><b>A hidden common cause</b> (confounder): ice-cream sales and drownings both rise in summer heat.</li><li><b>Reverse direction</b>: cities with more police have more crime, partly because crime brings police.</li><li><b>Chance</b>: with enough variables, some pairs correlate by luck. Websites list pairs like cheese consumption and unrelated deaths.</li></ul><p>For the five points in <a href="#m3-2">least squares</a>, r = 0.775 and r² = 0.6, exactly the R² of the fitted line. That says how tightly the points follow a line, nothing about why.</p><div class="check"><b>Check yourself</b><details><summary>Customers who use the app spend more. Give one non-causal explanation.</summary><p>People who already spend a lot are more likely to install the app (reverse direction), or loyal customers do both (a common cause).</p></details><details><summary>What study design lets you claim the app causes higher spend?</summary><p>A randomised experiment: randomly offer the app to some customers and compare (see A/B testing).</p></details><details><summary>For simple regression, how are r and R² related?</summary><p>R² = r². With r = 0.775, R² = 0.6.</p></details></div></article>

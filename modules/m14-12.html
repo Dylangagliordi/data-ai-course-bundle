@@ -48,11 +48,7 @@ for x, lr, rf in zip([1,2,3,4], pred_lr, pred_rf):
 <p>Linear Regression applies its slope and predicts 133.3 — it has no concept of a ceiling. Random Forest has no training data at X=4, so it assigns X=4 to the highest-valued region it knows (the X=3 box) and predicts 75.0. It literally cannot output anything higher than it saw in training.</p>
 <div class="box trap">Neither model is "right" here — the best model depends entirely on what the true relationship is. If the data truly keeps rising past X=3, Linear Regression is better. If X=3 was an outlier and the relationship normally plateaus, Random Forest is better. <strong>Knowing your data's real underlying shape is what determines model selection.</strong></div>
 <div class="box p4"><b>Connection → <a href="#m14-1">Do All Models Start Linear Mathematically?</a></b><p>Shows the earlier claim in output.</p></div>
-<h2>Full Worked Example: House Price Prediction</h2>
-
-
-
-<p>Tracing one data point through every step of a Random Forest end-to-end</p>
+<h2>A second example: tracing one house through a forest</h2>
 <h4>Setup</h4>
 <p>Goal: predict house prices. Features: Square Footage and Has a Pool (Yes/No). We have 4 total houses.</p>
 <div class="tbl"><table>
@@ -106,5 +102,5 @@ The closer to 1.0, the better the model vs. just guessing the mean.</div>
 <p>With only one test point, R² here is illustrative — in practice you'd have many test points and the SSresiduals and SStotal would sum across all of them.</p>
 <div class="box p4"><b>Connection → <a href="#m14-4">Random Forest Step 5: Voting &amp; Averaging</a></b><p>Applies the combination rule to a concrete case.</p></div>
 
-<div class="check"><b>Check yourself</b><details><summary>Predict at X = 4 beyond training data X = 1..3: which model keeps trending?</summary><p>Linear regression extrapolates the line; the forest returns roughly the last leaf value.</p></details><details><summary>Which would you use for forecasting growth beyond past values?</summary><p>A model that can extrapolate (linear or a time-series model), not a plain forest.</p></details><></><></></div>
+<div class="check"><b>Check yourself</b><details><summary>Predict at X = 4 beyond training data X = 1..3: which model keeps trending?</summary><p>Linear regression extrapolates the line; the forest returns roughly the last leaf value.</p></details><details><summary>Which would you use for forecasting growth beyond past values?</summary><p>A model that can extrapolate (linear or a time-series model), not a plain forest.</p></details></div>
 </article>

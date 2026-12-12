@@ -1,7 +1,7 @@
 <article class="module" data-ch="7" data-t="LDA topics vs clusters" id="m7-5">
 <p class="crumb">Chapter 7 · Text into numbers</p>
 <h1>LDA topics vs k-means clusters</h1>
-<p class="needs">Needs: <a href="#m7-4">7.4</a></p>
+<p class="needs">Needs: <a href="#m7-4">K-means on text</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain the difference between a topic and a cluster.</li><li>Fit LDA and label topics.</li></ul></div>
 <p><b>Latent Dirichlet Allocation (LDA)</b> assumes each document is a <em>mixture</em> of topics and each topic is a mixture of words. A posting might be 70% "cloud engineering," 30% "ML." K-means gives each posting exactly one label (hard assignment); LDA gives proportions (soft assignment).</p><div class="box analogy"><b>Analogy: a playlist versus a mood</b><p>Clustering puts each song in one playlist. A topic model says each song is a mix of moods: 70% upbeat, 30% nostalgic. LDA treats every document as a blend of topics, not a member of one group.</p></div>
 <div class="tbl"><table>

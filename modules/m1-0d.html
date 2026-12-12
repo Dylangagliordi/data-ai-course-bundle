@@ -1,7 +1,7 @@
 <article class="module" id="m1-0d" data-ch="1" data-t="Matching methods to data type">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Matching statistical methods to data type: the full landscape</h1>
-<p class="needs">Needs: <a href="#m1-0c">1.0c</a></p>
+<p class="needs">Needs: <a href="#m1-0c">Choosing the right summary statistics</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Choose the correct statistical test based on data type and distribution shape.</li><li>Identify which regression family matches a given target variable.</li><li>Know where "it depends" enters — and what it depends on.</li></ul></div>
 <p>Summary statistics describe a single column. But most analysis asks questions about relationships: Does group A differ from group B? Does X predict Y? For those questions, data type and distribution shape drive a second decision: which <b>statistical test</b> or <b>model</b> to use.</p>
 <h2>Parametric vs. non-parametric</h2>
@@ -25,7 +25,7 @@
 <tr><th>Target Y</th><th>Method</th><th>Where you'll see it</th></tr>
 <tr><td>Continuous, symmetric (salary, price)</td><td>OLS Linear Regression</td><td><a href="#m3-1">Ch 3</a> — the main event</td></tr>
 <tr><td>Continuous, right-skewed (Y &gt; 0)</td><td>Log-linear regression — predict ln(Y), or GLM with Gamma distribution</td><td>Extension of Ch 3; apply log transform first</td></tr>
-<tr><td>Binary (remote / not remote, 0/1)</td><td>Logistic Regression — models probability (log-odds)</td><td><a href="#m3-7">Module 3.7</a></td></tr>
+<tr><td>Binary (remote / not remote, 0/1)</td><td>Logistic Regression — models probability (log-odds)</td><td><a href="#m3-7">Logistic and autoregression</a></td></tr>
 <tr><td>Ordinal (Low / Med / High)</td><td>Ordinal Logistic Regression</td><td>Beyond this course; know it exists</td></tr>
 <tr><td>Count (whole numbers ≥ 0)</td><td>Poisson or Negative Binomial Regression</td><td>Beyond this course; for ticket counts, clicks</td></tr>
 <tr><td>Multi-class nominal (A / B / C)</td><td>Multinomial Logistic Regression</td><td>Beyond this course</td></tr>
@@ -39,7 +39,7 @@
 <li><b>Decision objective.</b> Even on right-skewed salary data, mean vs. median is correct depending on the question. Median = typical experience. Mean = total forecast. The data doesn't decide — your question does.</li>
 <li><b>Interpretability vs. accuracy.</b> Linear regression gives exact coefficients you can explain to a business stakeholder ("$3K salary increase per year of experience"). XGBoost might be more accurate on messy data but can't give that clean number. Choose the tool that answers the stakeholder's actual question, not the one with the highest R².</li>
 </ol>
-<div class="box p4"><b>Connection → the whole course</b><p>Every model in this course is an application of this framework: OLS regression (Ch 3) requires a continuous, roughly symmetric target and normally distributed residuals. Logistic regression (Module 3.7) handles binary targets. K-means (Ch 4) is completely invariant to target type — there is no Y — but it's sensitive to the scale of your X features, which is why you standardize (Module 1.5) before clustering. The clustering methods in Chs 4–6 have no distributional assumptions, but their distance metrics implicitly treat all features as continuous and equally scaled. Text (Ch 7) uses cosine similarity instead of Euclidean distance precisely because raw word-count vectors are extremely right-skewed and sparse — cosine normalizes for that.</p></div>
+<div class="box p4"><b>Connection → the whole course</b><p>Every model in this course is an application of this framework: OLS regression (<a href="#m3-1">Regression</a>) requires a continuous, roughly symmetric target and normally distributed residuals. Logistic regression (<a href="#m3-7">Logistic and autoregression</a>) handles binary targets. K-means (<a href="#m4-1">K-means clustering</a>) is completely invariant to target type — there is no Y — but it's sensitive to the scale of your X features, which is why you standardize (<a href="#m1-5">Scaling features: why, and every method by hand</a>) before clustering. The clustering methods in Chs 4–6 have no distributional assumptions, but their distance metrics implicitly treat all features as continuous and equally scaled. Text (<a href="#m7-6">Text into numbers</a>) uses cosine similarity instead of Euclidean distance precisely because raw word-count vectors are extremely right-skewed and sparse — cosine normalizes for that.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>You want to test whether remote postings have significantly higher salary_max than in-person postings. The salary histogram is right-skewed. Which test?</summary><p>Non-parametric, two independent groups: Mann-Whitney U test. (Alternatively, with large n, an independent t-test is robust due to the CLT — but Mann-Whitney is the strict choice for skewed data.)</p></details>
 <details><summary>Your target Y is "number of support tickets filed per customer per month" (0, 1, 2, 3…). Which regression family?</summary><p>Count data (discrete, non-negative integers) → Poisson Regression, or Negative Binomial if the variance is much larger than the mean (overdispersion). OLS would predict non-integer and negative values, which don't make sense for counts.</p></details>

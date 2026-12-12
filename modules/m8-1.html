@@ -125,7 +125,7 @@ df = pd.DataFrame(jobs_data)
 print(f"Dataset: {len(df)} job postings")
 print(df.head())</code></pre>
 <h4>Cell 3 — Full Text Preprocessing Pipeline</h4>
-<pre><code># --- Preprocessing functions (paste from Module 8.11) ---
+<pre><code># --- Preprocessing functions (paste from the cleaning step earlier on this page) ---
 def clean_text(text):
     if pd.isna(text): return ''
     text = str(text).lower()
@@ -312,7 +312,7 @@ print("Example: Topic 0 (python, machine, learning) → 'ML Engineering'")
 print("         Topic 1 (sql, data, analyst) → 'Data Analysis'")
 print("         Topic 2 (nlp, language, model) → 'AI/NLP Research'")</code></pre>
 <div class="box analogy">
-<b>Lab 8 Checklist:</b>
+<b>Checklist:</b>
 <ul>
 <li>✓ All imports successful (vaderSentiment, pyLDAvis, contractions installed)</li>
 <li>✓ Pipeline uses raw string <code>r'\W+'</code> in any regex split (not <code>'W+'</code>)</li>
@@ -326,8 +326,4 @@ print("         Topic 2 (nlp, language, model) → 'AI/NLP Research'")</code></p
 <li>✓ All three visualizations: similarity heatmap, sentiment scores, topic distributions</li>
 </ul>
 </div>
-<p>
-Chapter 21 of 16
-Next: Advanced NLP Lab →
-</p>
 <div class="check"><b>Check yourself</b><details><summary>Name the main stages of the text-clustering pipeline in order.</summary><p>Load, clean, vectorise with TF-IDF, choose k, cluster, reduce to 2D for plotting, profile and name clusters.</p></details><details><summary>Why use TruncatedSVD rather than PCA on TF-IDF?</summary><p>TF-IDF matrices are sparse; TruncatedSVD works on sparse data directly.</p></details><details><summary>What should you report alongside a low silhouette for text?</summary><p>That low values are expected in high dimensions, plus evidence the clusters are interpretable (top terms, examples).</p></details></div></article>

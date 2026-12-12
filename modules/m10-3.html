@@ -6,7 +6,7 @@
 <li>Distinguish an API from a Webhook, and an Agent from an Automation</li>
 <li>Identify where each term sits in the Trigger → AI Logic → Action model</li>
 </ul></div>
-<p class="needs">Needs: <a href="#m10-1">Module 10.1</a></p>
+<p class="needs">Needs: <a href="#m10-1">The Agency Model: Trigger → AI Logic → Action</a></p>
 <h2>Why vocabulary comes before tools</h2>
 <p>Agency builders and clients use these 10 terms constantly. If you misunderstand API vs. Webhook, or Agent vs. Automation, you will mis-scope projects, build the wrong thing, and fail to explain your work. Learn these before touching n8n.</p>
 <div class="math">
@@ -25,7 +25,7 @@
 <p>Trigger = ticket prints. Condition = expediter routes to grill vs. salad vs. fry. Automation = rule: "burger orders always go to grill." Agent = chef who reads the ticket and uses judgment: "nut allergy — flag for manager, use allergen-free station." API = you calling the supplier. Webhook = supplier texting you unprompted: "shipment arrived." CRM = reservation book.</p></div>
 <div class="box trap"><b>Trap: calling everything an "automation"</b>
 <p>When pitching clients, say "AI agents" or "AI workflows" — not "automations." Clients have been told automations are fragile and break when forms change. Agents are positioned as intelligent. The technical distinction is real. The marketing distinction matters even more.</p></div>
-<div class="box p4"><b>Connection → Module 10.1</b>
+<div class="box p4"><b>Connection → <a href="#m10-1">The Agency Model: Trigger → AI Logic → Action</a></b>
 <p>Map all 10 terms onto the three-layer model: Trigger (4) → AI Logic — the distinction between Automation (8) and Agent (9) — → Action (6), with API (1), API Key (2), Webhook (3), Condition (5), Workflow (7), and CRM/GHL (10) as connective tissue between layers.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>A client has a Zapier zap that sends a welcome email when someone fills out their form. Is this an automation or an agent? What would you add?</summary><p>An automation — no AI Logic layer. To make it an agent: add an AI Agent node between the form trigger and the email action. The model reads form responses, classifies intent and service interest, and generates a personalized welcome email. Now the system decides instead of applying a rule.</p></details>

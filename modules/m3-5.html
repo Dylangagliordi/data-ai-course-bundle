@@ -1,7 +1,7 @@
 <article class="module" data-ch="3" data-t="Multiple regression" id="m3-5">
 <p class="crumb">Chapter 3 · Regression</p>
 <h1>Multiple regression and categorical features</h1>
-<p class="needs">Needs: <a href="#m3-2">3.2</a>, <a href="#m1-1">1.1</a></p>
+<p class="needs">Needs: <a href="#m3-2">Least squares</a>, <a href="#m1-1">Data as a table</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Interpret a coefficient "holding other features constant."</li><li>One-hot encode a categorical column and read dummy coefficients.</li></ul></div>
 <p>With more than one feature, the line becomes a flat surface (a plane, or a hyperplane in many dimensions), but the idea is identical: minimize SSE.</p><div class="box analogy"><b>Analogy: adjusting a recipe one ingredient at a time</b><p>A multiple regression coefficient answers: if I add one more spoon of sugar and keep every other ingredient the same, how does the taste change? Holding the others fixed is the whole point, and the source of most misreadings.</p></div>
 <div class="math">ŷ = b₀ + b₁x₁ + b₂x₂ + … + b_p x_p</div>

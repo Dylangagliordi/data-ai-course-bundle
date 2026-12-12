@@ -1,7 +1,7 @@
 <article class="module" data-ch="9" data-t="Backpropagation, optimizers and the unifying picture" id="m9-6">
 <p class="crumb">Chapter 9 · How AI training works</p>
 <h1>Backpropagation, optimizers and the unifying picture</h1>
-<p class="needs">Needs: <a href="#m9-4">9.5</a></p><p class="lede map">In this module, in order: The chain rule; Traced through the tiny example; SGD, Adam, and practical variants; The unifying picture.</p>
+<p class="needs">Needs: <a href="#m9-4">Derivatives and gradient descent</a></p><p class="lede map">In this module, in order: The chain rule; Traced through the tiny example; SGD, Adam, and practical variants; The unifying picture.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain what backpropagation is in plain English.</li><li>Apply the chain rule to find how a weight deep in the network affects the loss.</li><li>Explain what stochastic means in SGD.</li><li>Describe what Adam adds over plain gradient descent.</li><li>State one sentence that connects every model in this course.</li><li>Place any new model you encounter inside this framework.</li></ul></div>
 <p>Gradient descent needs dL/dw for every weight. With a neural network that has many layers, each weight is buried inside a chain of functions. <b>Backpropagation</b> is the algorithm for computing all those derivatives efficiently, by working backwards from the output toward the inputs.</p>
 <h2>The chain rule</h2>
@@ -9,7 +9,7 @@
 <div class="math">dy/dx = (dy/du) × (du/dx)</div>
 <p>That's it. Backprop applies the chain rule at each layer, moving from the loss backward through the network, multiplying derivatives as it goes. Each layer passes its local gradient back to the previous layer, like a relay baton.</p>
 <h2>Traced through the tiny example</h2>
-<p>Recall from Module 9.2: inputs x₁ = 3, x₂ = 1; weights w₁ = 0.5, w₂ = 0.2, w₃ = 1.0, b = 10; hidden h = 1.7; prediction ŷ = 11.7; true y = 9.5; loss = (ŷ − y)² = 4.84.</p>
+<p>Recall from <a href="#m9-1">A model, its parameters and the forward pass</a>: inputs x₁ = 3, x₂ = 1; weights w₁ = 0.5, w₂ = 0.2, w₃ = 1.0, b = 10; hidden h = 1.7; prediction ŷ = 11.7; true y = 9.5; loss = (ŷ − y)² = 4.84.</p>
 <div class="math">Output layer:
   dL/dŷ   = 2(ŷ − y) = 2(11.7 − 9.5) = 4.4
   dL/dw₃ = (dL/dŷ) × h          = 4.4 × 1.7 = 7.48
@@ -45,7 +45,7 @@ b  ← 10  − 0.01 × 4.4  = 9.956</div>
 <li>The <b>average squared gradient</b> so far (use a smaller step size for weights that have been getting large gradients, and a larger step size for weights that have been getting small gradients).</li>
 </ul>
 <p>In practice: Adam trains faster than SGD for most architectures, requires less learning-rate tuning, and is the default optimizer for transformers and most deep learning. Plain SGD (with momentum) is still preferred for some computer vision tasks.</p>
-<div class="box p4"><b>The same loop, in every model you've studied</b><p>K-means: pick random centroids (like a mini-batch start), assign points, move centroids to minimize inertia, repeat until nothing changes. That's iterative optimization on a loss function (inertia), without an explicit gradient because the update rule (move to the mean) has an exact closed form.<br/><br/>OLS regression: also minimizes a loss (SSE). It also has a closed-form solution — one step gets you to the global minimum — so gradient descent is unnecessary. The formula you derived in Module 3.2 IS the gradient of SSE set to zero and solved.<br/><br/>Neural networks (and logistic regression): loss function exists, no closed form, so we iterate with backprop + gradient descent until the loss plateaus.<br/><br/>The unifying picture: every trained model is an optimizer finding parameters that minimize a loss. The methods differ only in whether a closed form exists and how the gradient is computed.</p></div>
+<div class="box p4"><b>The same loop, in every model you've studied</b><p>K-means: pick random centroids (like a mini-batch start), assign points, move centroids to minimize inertia, repeat until nothing changes. That's iterative optimization on a loss function (inertia), without an explicit gradient because the update rule (move to the mean) has an exact closed form.<br/><br/>OLS regression: also minimizes a loss (SSE). It also has a closed-form solution — one step gets you to the global minimum — so gradient descent is unnecessary. The formula you derived in <a href="#m3-2">Least squares</a> IS the gradient of SSE set to zero and solved.<br/><br/>Neural networks (and logistic regression): loss function exists, no closed form, so we iterate with backprop + gradient descent until the loss plateaus.<br/><br/>The unifying picture: every trained model is an optimizer finding parameters that minimize a loss. The methods differ only in whether a closed form exists and how the gradient is computed.</p></div>
 <h2>The unifying picture</h2>
 <p>Everything this course has covered is a special case of the same process:</p>
 <div class="math">Find parameters that minimize a loss function.</div>

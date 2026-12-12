@@ -1,6 +1,6 @@
 <article class="module" data-ch="11" data-t="Handling Missing Values" id="m11-2">
 <p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Handling Missing Values</h1>
-<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m1-5h">Applying scalers without leakage</a>.</p>
+<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m1-5h">Applying scalers without leakage</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Distinguish MCAR, MAR and MNAR missingness</li><li>Choose a treatment and say what it costs</li></ul></div>
 <p>Missing values (NaN in pandas) must be handled before any algorithm runs — most sklearn estimators raise an error if they encounter NaN. The right strategy depends on <em>why</em> the value is missing and <em>how much</em> is missing.</p>
 <h3>Three Strategies</h3>

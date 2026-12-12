@@ -21,33 +21,33 @@
 <tr><td>LDA</td><td>Latent Dirichlet Allocation; documents as mixtures of topics</td><td>7.5</td></tr>
 <tr><td>Linkage</td><td>Rule for distance between clusters (single, complete, average, Ward)</td><td>5.2</td></tr>
 <tr><td>Local minimum</td><td>A stuck solution no single step improves</td><td>4.3</td></tr>
-<tr><td>Log transform (log1p)</td><td>Replaces x with log(x), or log(1 + x) when zeros exist, so each ×10 becomes a +1 step. Compresses right skew in positive, multi-order-of-magnitude data like income. A reshaper, so apply it before a linear scaler. <a href="#m1-5">1.5g</a></td></tr>
-<tr><td>MaxAbs scaling</td><td>Divides by the largest absolute value, so every value lands in [−1, 1] and zeros stay exactly zero. The scaler to use on sparse data, where subtracting a mean would destroy sparsity. <a href="#m1-5">1.5g</a></td></tr>
+<tr><td>Log transform (log1p)</td><td>Replaces x with log(x), or log(1 + x) when zeros exist, so each ×10 becomes a +1 step. Compresses right skew in positive, multi-order-of-magnitude data like income. A reshaper, so apply it before a linear scaler. <a href="#m1-5">Scaling features: why, and every method by hand</a></td></tr>
+<tr><td>MaxAbs scaling</td><td>Divides by the largest absolute value, so every value lands in [−1, 1] and zeros stay exactly zero. The scaler to use on sparse data, where subtracting a mean would destroy sparsity. <a href="#m1-5">Scaling features: why, and every method by hand</a></td></tr>
 <tr><td>MAE / RMSE</td><td>Average miss size / root mean squared miss</td><td>3.3</td></tr>
 <tr><td>Multicollinearity</td><td>Features so correlated their effects can't be separated</td><td>3.5</td></tr>
 <tr><td>N-gram</td><td>Sequence of n consecutive words</td><td>7.1</td></tr>
 <tr><td>OLS</td><td>Ordinary least squares: line minimizing SSE</td><td>3.2</td></tr>
 <tr><td>Overfitting</td><td>Fitting training noise; fails on new data</td><td>3.6</td></tr>
-<tr><td>Min-max scaling</td><td>(x − min) / (max − min), squashing a column into [0, 1]. Clean for hard-bounded data, but min and max are the most outlier-exposed statistics. <a href="#m1-5">1.5g</a></td></tr>
-<tr><td>Power transform (Box-Cox, Yeo-Johnson)</td><td>Bends a skewed column toward a bell shape using a power λ the data chooses. Box-Cox needs all values above 0; Yeo-Johnson also handles zeros and negatives. <a href="#m1-5">1.5g</a></td></tr>
-<tr><td>Unit-vector (L2) normalization</td><td>Divides each ROW by its own length so every row has length 1. Makes Euclidean distance rank neighbors the same as cosine similarity (distance² = 2(1 − cosine)). <a href="#m1-5">1.5g</a></td></tr>
+<tr><td>Min-max scaling</td><td>(x − min) / (max − min), squashing a column into [0, 1]. Clean for hard-bounded data, but min and max are the most outlier-exposed statistics. <a href="#m1-5">Scaling features: why, and every method by hand</a></td></tr>
+<tr><td>Power transform (Box-Cox, Yeo-Johnson)</td><td>Bends a skewed column toward a bell shape using a power λ the data chooses. Box-Cox needs all values above 0; Yeo-Johnson also handles zeros and negatives. <a href="#m1-5">Scaling features: why, and every method by hand</a></td></tr>
+<tr><td>Unit-vector (L2) normalization</td><td>Divides each ROW by its own length so every row has length 1. Makes Euclidean distance rank neighbors the same as cosine similarity (distance² = 2(1 − cosine)). <a href="#m1-5">Scaling features: why, and every method by hand</a></td></tr>
 <tr><td>PCA / SVD</td><td>Find the most informative low-dimensional view</td><td>6.2</td></tr>
 <tr><td>p-value</td><td>How surprising an estimate would be if the true effect were zero</td><td>3.8</td></tr>
 <tr><td>R²</td><td>Share of variation in y explained by the model</td><td>3.3</td></tr>
-<tr><td>Quantile transform</td><td>Replaces each value with its rank (percentile), giving a uniform or bell-shaped output. Neutralizes outliers completely but discards real distances. <a href="#m1-5">1.5g</a></td></tr>
-<tr><td>Robust scaling</td><td>(x − median) / IQR. Uses the middle 50% of the data, so one extreme value cannot distort the ruler. Does not remove the outlier. <a href="#m1-5">1.5g</a></td></tr>
-<tr><td>A2P 10DLC</td><td>The US carrier registration a business must complete before sending application-to-person texts from a local number. Slow (days to weeks), so it is the critical-path step to start on day one. <a href="#m10-14">10.14</a></td></tr>
-<tr><td>Debounce</td><td>Wait for a quiet gap (3 to 5 seconds) and treat a burst of messages as one before replying; each new message restarts the timer. <a href="#m10-14">10.14</a></td></tr>
-<tr><td>Function calling (tools)</td><td>Giving a model named actions (check availability, book, transfer) that your system runs for it; the agent can do only what its tools allow. <a href="#m10-14">10.14</a></td></tr>
-<tr><td>OAuth</td><td>A sign-in pop-up that gives a program limited, revocable access to an account without sharing the password. <a href="#m10-13">10.13</a></td></tr>
-<tr><td>Polling</td><td>Asking a source "anything new?" on a timer, as opposed to a webhook push. Cheap when a script does it and a model wakes only on change. <a href="#m10-15">10.15</a></td></tr>
-<tr><td>Tailnet (private overlay network)</td><td>A private network of devices you approved, reachable by stable private names with no inbound port open on your router. <a href="#m10-15">10.15</a></td></tr>
-<tr><td>Webhook</td><td>A URL that a system calls the instant an event happens (a form submit, a reply), pushing a small JSON packet to you. <a href="#m10-13">10.13</a></td></tr>
-<tr><td>Columnar file</td><td>A file that stores each column's values together instead of one row after another. Fast for scans and sums, slower for fetching one whole record. <a href="#m1-0f">1.0f</a></td></tr>
-<tr><td>Dictionary encoding</td><td>Replacing repeated values (like state names) with small integer ids plus a lookup table. <a href="#m1-0g">1.0g</a></td></tr>
-<tr><td>Parquet</td><td>A columnar, compressed, typed file format for analysis. Small on disk and fast to scan, but effectively write-once. Smaller file does not mean smaller DataFrame in RAM. <a href="#m1-0g">1.0g</a></td></tr>
-<tr><td>Predicate pushdown (min/max skipping)</td><td>Using each chunk's stored minimum and maximum to skip reading chunks that cannot match a filter. <a href="#m1-0g">1.0g</a></td></tr>
-<tr><td>Run-length encoding (RLE)</td><td>Storing a value and how many times it repeats instead of every repeat. Works best when rows are sorted. <a href="#m1-0g">1.0g</a></td></tr>
+<tr><td>Quantile transform</td><td>Replaces each value with its rank (percentile), giving a uniform or bell-shaped output. Neutralizes outliers completely but discards real distances. <a href="#m1-5">Scaling features: why, and every method by hand</a></td></tr>
+<tr><td>Robust scaling</td><td>(x − median) / IQR. Uses the middle 50% of the data, so one extreme value cannot distort the ruler. Does not remove the outlier. <a href="#m1-5">Scaling features: why, and every method by hand</a></td></tr>
+<tr><td>A2P 10DLC</td><td>The US carrier registration a business must complete before sending application-to-person texts from a local number. Slow (days to weeks), so it is the critical-path step to start on day one. <a href="#m10-14">Build, break, launch: speed-to-lead and voice agents</a></td></tr>
+<tr><td>Debounce</td><td>Wait for a quiet gap (3 to 5 seconds) and treat a burst of messages as one before replying; each new message restarts the timer. <a href="#m10-14">Build, break, launch: speed-to-lead and voice agents</a></td></tr>
+<tr><td>Function calling (tools)</td><td>Giving a model named actions (check availability, book, transfer) that your system runs for it; the agent can do only what its tools allow. <a href="#m10-14">Build, break, launch: speed-to-lead and voice agents</a></td></tr>
+<tr><td>OAuth</td><td>A sign-in pop-up that gives a program limited, revocable access to an account without sharing the password. <a href="#m10-13">Plugging an AI agent into a client's existing systems</a></td></tr>
+<tr><td>Polling</td><td>Asking a source "anything new?" on a timer, as opposed to a webhook push. Cheap when a script does it and a model wakes only on change. <a href="#m10-15">Reaching a local agent box: private networks, polling and the heartbeat</a></td></tr>
+<tr><td>Tailnet (private overlay network)</td><td>A private network of devices you approved, reachable by stable private names with no inbound port open on your router. <a href="#m10-15">Reaching a local agent box: private networks, polling and the heartbeat</a></td></tr>
+<tr><td>Webhook</td><td>A URL that a system calls the instant an event happens (a form submit, a reply), pushing a small JSON packet to you. <a href="#m10-13">Plugging an AI agent into a client's existing systems</a></td></tr>
+<tr><td>Columnar file</td><td>A file that stores each column's values together instead of one row after another. Fast for scans and sums, slower for fetching one whole record. <a href="#m1-0f">Rows versus columns: how a file lays out a table</a></td></tr>
+<tr><td>Dictionary encoding</td><td>Replacing repeated values (like state names) with small integer ids plus a lookup table. <a href="#m1-0g">How Parquet compresses, and the trade-offs</a></td></tr>
+<tr><td>Parquet</td><td>A columnar, compressed, typed file format for analysis. Small on disk and fast to scan, but effectively write-once. Smaller file does not mean smaller DataFrame in RAM. <a href="#m1-0g">How Parquet compresses, and the trade-offs</a></td></tr>
+<tr><td>Predicate pushdown (min/max skipping)</td><td>Using each chunk's stored minimum and maximum to skip reading chunks that cannot match a filter. <a href="#m1-0g">How Parquet compresses, and the trade-offs</a></td></tr>
+<tr><td>Run-length encoding (RLE)</td><td>Storing a value and how many times it repeats instead of every repeat. Works best when rows are sorted. <a href="#m1-0g">How Parquet compresses, and the trade-offs</a></td></tr>
 <tr><td>Residual</td><td>Actual minus predicted</td><td>1.6</td></tr>
 <tr><td>Silhouette</td><td>(b − a) / max(a, b); cohesion vs separation, −1 to 1</td><td>4.4</td></tr>
 <tr><td>Standard deviation</td><td>Typical distance of values from the mean</td><td>1.2</td></tr>

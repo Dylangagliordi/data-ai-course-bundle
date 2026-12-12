@@ -1,6 +1,6 @@
 <article class="module" data-ch="2" data-t="Pandas — String Methods &amp; Regex Extraction" id="m2-7">
 <p class="crumb">Chapter 2 · Python toolkit</p><h1>Pandas — String Methods &amp; Regex Extraction</h1>
-<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m7-1">Cleaning text, n-grams</a>.</p>
+<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m7-1">Cleaning text, n-grams</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Filter and clean text columns with the .str methods</li><li>Extract a number or pattern from messy strings with a regular expression</li></ul></div>
 <p>Many real-world columns are stored as unstructured text. Extracting numeric values from strings — years of experience, salary ranges, skill mentions — is a core data-cleaning skill in this course.</p>
 <h3>The <code>str</code> Accessor</h3>
@@ -87,6 +87,6 @@ salary = 120000 → "Mid"   (120000 is the right edge of Mid → included)
 salary = 120001 → "High"</code></pre>
 <p>To flip it so the left edge is included instead, pass <code>right=False</code>: intervals become <code>[left, right)</code>. The default <code>right=True</code> matches the most common convention.</p>
 </div>
-<div class="box p4"><b>Connection → <a href="#m7-1">Cleaning text, n-grams</a></b><p>The same string methods and regexes you meet here are the first step of every text pipeline in Chapter 7.</p></div>
+<div class="box p4"><b>Connection → <a href="#m7-1">Cleaning text, n-grams</a></b><p>The same string methods and regexes you meet here are the first step of every text pipeline in the <a href="#m7-6">Text into numbers</a> chapter.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>What does df["col"].str.contains("data", case=False, na=False) return, and why na=False?</summary><p>A boolean Series that is True where the text contains "data" in any case. na=False treats missing values as False so the mask can filter rows without raising an error.</p></details><details><summary>Which call pulls the first run of digits out of "120k–150k"?</summary><p>df["col"].str.extract(r"(\d+)") returns "120": the parentheses mark the group to keep and \d+ matches one or more digits.</p></details></div>
 </article>

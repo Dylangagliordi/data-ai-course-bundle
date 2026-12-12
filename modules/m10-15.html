@@ -1,14 +1,14 @@
 <article class="module" data-ch="10" data-t="Reaching a local agent box: private networks, polling and the heartbeat" id="m10-15">
 <p class="crumb">Chapter 10 · Local AI Stack</p>
 <h1>Reaching a local agent box: private networks, polling and the heartbeat</h1>
-<p class="needs">Needs: <a href="#m10-13">10.13 (webhooks and keys)</a> See also, later: <a href="#m10-12b">10.12b (the local stack you own)</a>, <a href="#m10-12a">10.12a (cheap checks before expensive ones)</a>.</p>
+<p class="needs">Needs: <a href="#m10-13">Plugging an AI agent into a client's existing systems</a>.</p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Explain why a computer at home cannot be reached from outside by default, and compare the five ways people get around that.</li>
 <li>Describe a private overlay network (a "tailnet") and why it exposes nothing to the public internet.</li>
 <li>Design a pull-based link between a remote planner and a local worker: health, ledger, queue and a STOP flag.</li>
 <li>Compute why polling with a script costs a fraction of waking a model on every check, and what the machine's uptime really is.</li>
 </ul></div>
-<p>Module <a href="#m10-12b">10.12b</a> gave you a local stack: a model on your own hardware, weights nobody can change. A local box has a catch, though: it sits behind a home router, and anything that wants to help it from outside, a planner model, a phone, a teammate, cannot just call it. This module is the bridge. The running example is a worker agent (called Hermes in the paste) on a dedicated PC and a planner elsewhere that sends it work and reads its results.</p>
+<p>A local stack means a model on your own hardware, weights nobody can change. A local box has a catch, though: it sits behind a home router, and anything that wants to help it from outside, a planner model, a phone, a teammate, cannot just call it. This module is the bridge. The running example is a worker agent (called Hermes in the paste) on a dedicated PC and a planner elsewhere that sends it work and reads its results.</p>
 <h2>Why you cannot just call your own PC</h2>
 <p>Your router does network address translation (NAT): many devices share one public address, and the router only lets in traffic that something inside asked for. A server on your PC is therefore invisible from outside, and that is a feature. The question is how to make exactly one outsider, and nobody else, able to reach it.</p>
 <div class="box analogy"><b>Analogy: an apartment building</b>
@@ -44,9 +44,9 @@
   GET  /ledger?since=41   -&gt; entries 42, 43, ...  (read only the new ones)
   PUT  /queue             -&gt; replace the work list
   POST /stop              -&gt; set STOP = true, which the worker checks before every step</div>
-<p>The append-only ledger is the same discipline as keeping raw data untouched in Module <a href="#m1-0e">1.0e</a>: you can always replay what happened. Bind the API to the private-network address only, not to every network interface, and require a token anyway; an approved device list is one lock, not the only lock.</p>
+<p>The append-only ledger is the same discipline as keeping raw data untouched in <a href="#m1-0e">ETL, data pipelines, and the three data roles</a>: you can always replay what happened. Bind the API to the private-network address only, not to every network interface, and require a token anyway; an approved device list is one lock, not the only lock.</p>
 <h2>Polling: let a cheap script watch, and wake the expensive part only on change</h2>
-<p>Because the link is one-way, the planner pulls. Pulling every minute is free if a short script does it and only a <em>change</em> wakes the language model. This is the funnel from Module <a href="#m10-12a">10.12a</a> again: the cheap deterministic check goes first, the costly model goes last.</p>
+<p>Because the link is one-way, the planner pulls. Pulling every minute is free if a short script does it and only a <em>change</em> wakes the language model. This is a cheap-first funnel: the cheap deterministic check goes first, the costly model goes last.</p>
 <div class="math">Illustrative: 3,000 tokens of context per model call; check every minute.
 Wake the model on every check:   1,440 checks/day x 3,000 = 4,320,000 tokens/day
 Script polls, model wakes on change only (6 changes/day):    6 x 3,000 =    18,000 tokens/day

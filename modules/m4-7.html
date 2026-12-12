@@ -1,8 +1,8 @@
 <article class="module" data-ch="4" data-t="K-means in Python" id="m4-7">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>K-means in Python, start to finish (numeric data)</h1>
-<p class="needs">Needs: Chapter 4, <a href="#m2-3">2.3</a></p>
-<p>A complete, numeric-feature example on the jobs file. (The text version is in Module 8.1.)</p><div class="box analogy"><b>Analogy: a recipe card</b><p>The steps never change: choose features, scale, try several k, fit, profile. Only the ingredients (your columns) differ from project to project.</p></div>
+<p class="needs">Needs: the <a href="#m4-1">K-means clustering</a> chapter, <a href="#m2-3">The scikit-learn pattern</a></p>
+<p>A complete, numeric-feature example on the jobs file. (The text version is in <a href="#m8-1">Build the text-clustering project</a>.)</p><div class="box analogy"><b>Analogy: a recipe card</b><p>The steps never change: choose features, scale, try several k, fit, profile. Only the ingredients (your columns) differ from project to project.</p></div>
 <pre><code>import pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans

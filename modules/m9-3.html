@@ -1,13 +1,13 @@
 <article class="module" data-ch="9" data-t="Loss functions" id="m9-3">
 <p class="crumb">Chapter 9 · How AI training works</p>
 <h1>Loss functions: measuring how wrong you are</h1>
-<p class="needs">Needs: <a href="#m9-1">9.2</a>, <a href="#m1-6">1.6</a></p>
+<p class="needs">Needs: <a href="#m9-1">A model, its parameters and the forward pass</a>, <a href="#m1-6">Lines and squared error</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute mean squared error and cross-entropy loss on a tiny example.</li><li>Explain why we square the error instead of just taking the absolute value.</li></ul></div>
 <p>After a forward pass, you have a prediction and a true answer. A <b>loss function</b> (also called a <b>cost function</b>) is a single number that measures how wrong the prediction is. Training is defined as: find the parameters that make the loss as small as possible.</p>
 <h2>Mean squared error (regression)</h2>
 <div class="math">MSE = (1/n) × Σ (yᵢ − ŷᵢ)²</div>
 <p>Squaring does two things: (1) makes all errors positive, so over- and under-predictions don't cancel; (2) punishes large errors much more than small ones. If the prediction is off by 2, the squared error is 4; off by 10, the squared error is 100.</p>
-<p>Continuing the example: true salary 9.5, prediction 11.7. Squared error = (9.5 − 11.7)² = (−2.2)² = <b>4.84</b>. With more training examples you'd average this across all of them. <em>MSE is the same thing as SSE divided by n</em> — you've been computing it since Chapter 3.</p>
+<p>Continuing the example: true salary 9.5, prediction 11.7. Squared error = (9.5 − 11.7)² = (−2.2)² = <b>4.84</b>. With more training examples you'd average this across all of them. <em>MSE is the same thing as SSE divided by n</em> — you've been computing it since the <a href="#m3-1">Regression</a> chapter.</p>
 <h2>Cross-entropy loss (classification)</h2>
 <p>When the output is a probability (like logistic regression predicting remote=1 with 70% confidence), squared error doesn't work well near 0 and 1. Instead, use cross-entropy:</p>
 <div class="math">L = −[ y × log(ŷ) + (1−y) × log(1−ŷ) ]

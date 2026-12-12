@@ -1,7 +1,7 @@
 <article class="module" data-ch="3" data-t="Testing and diagnostics" id="m3-6">
 <p class="crumb">Chapter 3 · Regression</p>
 <h1>Train/test splits, overfitting and diagnostics</h1>
-<p class="needs">Needs: <a href="#m3-9">3.3</a>, <a href="#m3-5">3.5</a></p>
+<p class="needs">Needs: <a href="#m3-9">How good is the fit: R², RMSE, MAE and MAPE</a>, <a href="#m3-5">Multiple regression</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain overfitting and how a test set catches it.</li><li>Read a residual plot and list the four assumptions.</li></ul></div>
 <h2>Overfitting</h2>
 <p>A model that's too flexible memorizes the noise in its training rows. It scores beautifully on data it has seen and poorly on new data. The fix is to hold some rows back:</p><div class="box analogy"><b>Analogy: a mechanic's checklist</b><p>A car that starts is not necessarily safe. Diagnostics are the checklist after the model "runs": are the residuals random, is the spread even, is the model scored on data it has not seen?</p></div>

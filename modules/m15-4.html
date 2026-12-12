@@ -1,12 +1,12 @@
 <article class="module" data-ch="15" data-t="The Core Task: Predict the Next Word" id="m15-4">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>The Core Task: Predict the Next Word</h1>
-<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m9-3">Loss functions</a>.</p>
+<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m9-3">Loss functions</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>State the training task of an LLM</li><li>Explain how one simple task yields many abilities</li></ul></div>
 <p>Here's the most surprising thing about LLMs: they're trained on one absurdly simple task.</p>
 <div class="box analogy"><b>The Core Training Task</b>
 <p>Given all the words so far, predict the next one.</p>
 </div>
-<p>That's it. The training data is just text — Wikipedia, books, Reddit, GitHub, news articles, scientific papers. For each position in that text, the model sees all the previous words and must predict the next one. It's scored by how well it guesses (using a loss function called cross-entropy, minimized via backpropagation from Chapter 9).</p>
+<p>That's it. The training data is just text — Wikipedia, books, Reddit, GitHub, news articles, scientific papers. For each position in that text, the model sees all the previous words and must predict the next one. It's scored by how well it guesses (using a loss function called cross-entropy, minimized via backpropagation from the <a href="#m9-1">How neural networks learn</a> chapter).</p>
 <div class="box analogy">
 <b>How the task creates a dataset automatically:</b><br/>
   Take one sentence: <code>"The cat sat on the mat."</code><br/>

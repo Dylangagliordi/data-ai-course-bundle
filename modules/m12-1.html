@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 12 · Time-series forecasting</p><h1>What a time series is: trend, seasonality, stationarity</h1>
 <p class="needs">Needs: <a href="#m12-1">Time series from zero: stationarity, ACF, and ARIMA</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain why time-ordered data breaks the independence assumption</li><li>Name trend, seasonality and noise in a series</li><li>Explain what makes time series data different from regular tabular data, and why that breaks standard methods.</li><li>Define stationarity and test for it using the ADF test.</li><li>Read an ACF and PACF plot to identify ARIMA orders.</li><li>Build, fit, and forecast with ARIMA and SARIMA in Python.</li></ul></div>
-<p>All of Chapter 3's regression assumed that observations are <em>independent</em> — the salary of one person gives no information about the salary of the next. Time-series data breaks that assumption fundamentally. In time-series data, observations are ordered in time, and tomorrow's value is closely related to today's.</p>
+<p>All of the <a href="#m3-1">Regression</a> chapter's regression assumed that observations are <em>independent</em> — the salary of one person gives no information about the salary of the next. Time-series data breaks that assumption fundamentally. In time-series data, observations are ordered in time, and tomorrow's value is closely related to today's.</p>
 <h3>Defining Characteristics</h3>
 <ul>
 <li><strong>Ordered index</strong> — the rows have a meaningful sequence (time stamps) that cannot be shuffled</li>
@@ -36,14 +36,10 @@ Quick test: plot your data. If the seasonal peaks look the same height across al
 </ul>
 <div class="box analogy"><b>ℹ Time-Series vs. Cross-Sectional</b>
 
-  Cross-sectional data (Chapter 3) predicts y from x measured at one point in time — different observations across people, companies, or products. Time-series data predicts y_t from y_{t−1}, y_{t−2}, time index, and external variables measured across time for the same entity. The same stock, the same company — just moving through time.
+  Cross-sectional data (<a href="#m3-1">Regression</a>) predicts y from x measured at one point in time — different observations across people, companies, or products. Time-series data predicts y_t from y_{t−1}, y_{t−2}, time index, and external variables measured across time for the same entity. The same stock, the same company — just moving through time.
 </div>
 <div class="box p4"><b>Connection → <a href="#m12-1">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>m1-6a gives the statistics (stationarity, ACF); this chapter builds the forecasting toolkit on top.</p></div>
-<h2>Time series from zero: stationarity, ACF, and ARIMA</h2>
-
-
-
-
+<h2>Stationarity, autocorrelation and ARIMA</h2>
 <p>Imagine you have 365 rows in a dataset, one per day, recording the closing price of a stock. At first glance it looks like any other spreadsheet: rows and columns. But this data has a hidden structure that breaks every method you've learned so far: <b>the rows are not independent of each other</b>. Yesterday's price directly influences today's price. The assumption of independence — the foundation of t-tests, regression, and chi-square — is violated by design.</p>
 <p>Time series analysis is the branch of statistics built specifically for data where order matters and the past predicts the future.</p>
 <h3>What makes time series different</h3>
@@ -182,5 +178,5 @@ Metrics:
 Baseline to beat: naïve forecast (predict tomorrow = today's value)
   If your ARIMA barely beats the naïve forecast, the data may not be predictable.</div>
 
-<div class="check"><b>Check yourself</b><details><summary>Why is ordinary regression a poor fit for raw time-series data?</summary><p>Observations are ordered and neighbours are correlated, so errors are not independent; standard errors and tests are then unreliable.</p></details><details><summary>Sales rise every December. Is that trend or seasonality?</summary><p>Seasonality: a pattern that repeats at a fixed period. Trend is a long-run rise or fall.</p></details><></><></></div>
+<div class="check"><b>Check yourself</b><details><summary>Why is ordinary regression a poor fit for raw time-series data?</summary><p>Observations are ordered and neighbours are correlated, so errors are not independent; standard errors and tests are then unreliable.</p></details><details><summary>Sales rise every December. Is that trend or seasonality?</summary><p>Seasonality: a pattern that repeats at a fixed period. Trend is a long-run rise or fall.</p></details></div>
 </article>

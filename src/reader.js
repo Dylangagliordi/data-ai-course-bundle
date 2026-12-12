@@ -73,8 +73,8 @@ var globalOrder = []; CH.forEach(function(c){ c.modules.forEach(function(id){ if
 /* ---------- per-module chrome ---------- */
 mods.forEach(function(m){
   var h1 = m.querySelector("h1"), c = chOf[m.id];
-  var cr = m.querySelector(".crumb"); if (cr && c) cr.textContent = (c.n === 22 ? "Reference" : "Chapter " + c.n) + " · " + c.title;
-  if (h1 && MOD[m.id]){ var t = document.createElement("p"); t.className = "mmeta"; t.textContent = "Module " + modNum(m.id) + " · about " + MOD[m.id].min + " min"; h1.insertAdjacentElement("afterend", t);
+  var cr = m.querySelector(".crumb"); if (cr && c){ var pp = null; PARTS.forEach(function(p){ if (p.chapters.indexOf(c.n) >= 0) pp = p; }); var tn = pp && /^T\d/.test(pp.id) ? "Track " + pp.id.slice(1) + " · " : ""; cr.textContent = tn + c.title; }
+  if (h1 && MOD[m.id]){ var t = document.createElement("p"); t.className = "mmeta"; t.textContent = (c ? "Page " + (c.modules.indexOf(m.id) + 1) + " of " + c.modules.length + " · " : "") + "about " + MOD[m.id].min + " min"; h1.insertAdjacentElement("afterend", t);
     var lb = document.createElement("div"); lb.className = "lensbar"; lb.setAttribute("role", "group"); lb.setAttribute("aria-label", "Lens");
     lb.innerHTML = '<button type="button" data-lens="practical" aria-pressed="false">Practical</button><button type="button" data-lens="fundamentals" aria-pressed="true">Fundamentals</button><button type="button" data-lens="history" aria-pressed="false">History</button>';
     var panel = document.createElement("div"); panel.className = "lenspanel"; panel.hidden = true;

@@ -42,10 +42,6 @@ y = β₀ + β₁x₁ + β₂x₂ + …     (multiple inputs)</div>
 <div class="box trap">The extrapolation ceiling is a hard mathematical limit — it's not an approximation or a quirk. A Random Forest literally cannot output a number higher than the maximum value in its training set for a regression task.</div>
 <div class="box p4"><b>Connection → <a href="#m3-6">Testing and diagnostics</a></b><p>Residual plots from m3-6 are how you detect the shape.</p></div>
 <h2>Real-World Examples by Data Pattern</h2>
-
-
-
-<p>Matching data patterns to the right model in practice</p>
 <h4>Pattern 1: Strictly Proportional → Linear Regression</h4>
 <p>When the relationship is governed by a fixed, proportional rule — double the input, double the output — your data is fundamentally linear.</p>
 <div class="box analogy">
@@ -81,10 +77,6 @@ y = β₀ + β₁x₁ + β₂x₂ + …     (multiple inputs)</div>
 <div class="box p4"><b>Connection → <a href="#m14-1">Linear vs Non-Linear Data Shape</a></b><p>Extends the shape idea to named real-world patterns.</p></div>
 
 <h2>Do All Models Start Linear Mathematically?</h2>
-
-
-
-<p>The mathematical foundation each model type is built on</p>
 <h4>The Short Answer: No</h4>
 <p>Models like Random Forest or Polynomial Regression are built on entirely different mathematical foundations. They don't start with a straight line and bend it — they think about data differently from the very first equation.</p>
 <h4>Linear Regression — Matrix Algebra &amp; Slopes</h4>
@@ -115,5 +107,5 @@ y = β₀ + β₁x₁ + β₂x₂ + …     (multiple inputs)</div>
 </table></div>
 <div class="box p4"><b>Connection → <a href="#m3-2">Least squares</a></b><p>Least squares fits a global formula; trees fit local averages.</p></div>
 
-<div class="check"><b>Check yourself</b><details><summary>What shape suggests linear regression first?</summary><p>A roughly straight trend where Y changes by a constant amount per unit of X.</p></details><details><summary>Residuals curve in a U shape. What does that suggest?</summary><p>The relationship is non-linear; add polynomial terms or use a tree-based model.</p></details><></><></><></><></></div>
+<div class="check"><b>Check yourself</b><details><summary>What shape suggests linear regression first?</summary><p>A roughly straight trend where Y changes by a constant amount per unit of X.</p></details><details><summary>Residuals curve in a U shape. What does that suggest?</summary><p>The relationship is non-linear; add polynomial terms or use a tree-based model.</p></details></div>
 </article>

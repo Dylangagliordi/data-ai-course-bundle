@@ -38,8 +38,8 @@ print(len(true_branch), len(false_branch))   # 2 1</code></pre><h2>Test runs and
 <p><b>Savings:</b> $250 (Zapier) vs $70 (n8n + Twilio) = $180/mo saved at 10 clients. At 50 clients: $900/mo in savings, every month, forever.</p>
 </div>
 <div class="box trap"><b>Trap: n8n Cloud is not the agency solution</b>
-<p>n8n offers a hosted cloud product at n8n.cloud. For agencies, this is the wrong choice: it has per-execution pricing, it cannot hold a Business Associate Agreement for HIPAA at the standard tier, and it destroys your margin advantage. The agency model requires self-hosted n8n on a VPS you control. See <a href="#m10-5">Module 10.5</a> for how Docker makes this trivially easy to deploy.</p></div>
-<div class="box p4"><b>Connection → Module 10.1 (Agency Model)</b>
+<p>n8n offers a hosted cloud product at n8n.cloud. For agencies, this is the wrong choice: it has per-execution pricing, it cannot hold a Business Associate Agreement for HIPAA at the standard tier, and it destroys your margin advantage. The agency model requires self-hosted n8n on a VPS you control. See <a href="#m10-5">Docker: How Agencies Deploy n8n in 60 Seconds</a> for how Docker makes this trivially easy to deploy.</p></div>
+<div class="box p4"><b>Connection → <a href="#m10-1">The Agency Model: Trigger → AI Logic → Action</a> (Agency Model)</b>
 <p>n8n is the execution engine for all three layers of the agency model simultaneously: it receives Triggers (webhooks hit your n8n URL), it hosts the AI Logic layer (AI Agent nodes), and it fires Actions (HTTP requests, Twilio, GHL, Google Sheets, etc.). When clients ask what software you use, the honest answer is: "A self-hosted automation engine with AI built in." That is n8n.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>What is the difference between a node and an item?</summary><p>A node is a step in the workflow. An item is one piece of data (one JSON object) flowing between nodes.</p></details>

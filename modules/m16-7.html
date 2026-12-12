@@ -1,12 +1,12 @@
 <article class="module" data-ch="16" data-t="Memory math: weights + KV cache" id="m16-7">
 <p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Memory math: weights + KV cache</h1>
-<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m9-16">Quantization, GGUF, and local deployment</a>.</p>
+<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m9-16">Quantization, GGUF, and local deployment</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute weight memory and KV-cache memory</li><li>Decide whether a model fits a GPU</li></ul></div>
 <p>To run fast, the model and its working memory must fit in GPU memory (VRAM). Two things take space.</p>
 <h3>1. Weights</h3>
 <p>Size = parameters × bits per weight ÷ 8. <strong>Quantization</strong> stores each weight in fewer bits (16 → 4.85 on average for the common Q4_K_M format). <strong>By hand:</strong> 8.03 billion × 4.85 ÷ 8 = 4.87 GB (4.53 GiB).</p>
 <h3>2. KV cache</h3>
-<p>For every token in the conversation, each layer stores a key and a value vector so attention (<a href="#m15-5">10b.5</a>) need not recompute them. Per token: 2 × layers × KV-heads × head-dim × bytes. For Llama-3.1-8B (32 layers, 8 KV heads, head-dim 128): 2·32·8·128 = 65,536 numbers = <strong>128 KiB per token at 16-bit</strong>. At 8,192 tokens that is <strong>1.0 GiB</strong>. Quantizing the cache to 8-bit (≈1.06 bytes/number with block scales) gives 0.53 GiB; 4-bit gives 0.28 GiB.</p>
+<p>For every token in the conversation, each layer stores a key and a value vector so attention (<a href="#m15-5">Attention: Looking Around for Context</a>) need not recompute them. Per token: 2 × layers × KV-heads × head-dim × bytes. For Llama-3.1-8B (32 layers, 8 KV heads, head-dim 128): 2·32·8·128 = 65,536 numbers = <strong>128 KiB per token at 16-bit</strong>. At 8,192 tokens that is <strong>1.0 GiB</strong>. Quantizing the cache to 8-bit (≈1.06 bytes/number with block scales) gives 0.53 GiB; 4-bit gives 0.28 GiB.</p>
 <h3>3. Worked fit test on a 6 GiB card</h3>
 <div class="tbl"><table><tr><th>Item</th><th>fp16 KV</th><th>q8_0 KV</th><th>q4_0 KV</th></tr>
 <tr><td>Weights (Q4_K_M)</td><td>4.53</td><td>4.53</td><td>4.53</td></tr>
@@ -43,7 +43,7 @@ ids.forEach(function(k){E[k].addEventListener("input",calc);E[k].addEventListene
 <tr><td>14B</td><td>Qwen2.5-14B</td><td>8.9 GB</td><td>12 GB</td></tr>
 <tr><td>32B</td><td>Qwen2.5-32B</td><td>19.7 GB</td><td>24 GB tight</td></tr>
 <tr><td>70B</td><td>Llama-3.3-70B</td><td>42.8 GB</td><td>2×24 GB or 48 GB+ unified memory</td></tr></table></div>
-<p>Parameter counts are approximate and the right-hand column adds the KV cache and overhead above. Spilling layers to system RAM keeps the model running but speed collapses (<a href="#m16-8">10c.8</a> shows why).</p>
+<p>Parameter counts are approximate and the right-hand column adds the KV cache and overhead above. Spilling layers to system RAM keeps the model running but speed collapses (<a href="#m16-8">Speed math: why bandwidth, not &quot;power&quot;, sets tokens per second</a> shows why).</p>
 <div class="box analogy"><b>Kernel and cache tricks shift you within a tier; they do not jump a tier.</b> A 14B model's weights alone (8.9 GB) exceed a 6 GB card no matter how the KV cache is compressed.</div>
 <div class="check"><b>Check yourself</b><details><summary>Compute the weights size of a 14.7B model at 4.85 bits.</summary><p>14.7e9 × 4.85 ÷ 8 ≈ 8.9 GB.</p></details><details><summary>You double context from 8k to 16k tokens. How does KV cache size change, and does the weights size change?</summary><p>KV cache doubles (it is linear in tokens): 1.0 → 2.0 GiB at fp16 for the 8B model. Weights stay the same, so on a small card the extra context is what pushes you over the edge.</p></details></div>
 <div class="box p4"><b>Connection → <a href="#m9-16">Quantization, GGUF, and local deployment</a></b><p>The bit-width in the memory formula is the quantisation level from m9-16.</p></div>

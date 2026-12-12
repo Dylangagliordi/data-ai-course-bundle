@@ -1,6 +1,6 @@
 <article class="module" data-ch="15" data-t="The Transformer Architecture" id="m15-6">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>The Transformer Architecture</h1>
-<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m9-1">The forward pass</a>.</p>
+<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m9-1">The forward pass</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>List the parts of a transformer block</li><li>Explain why transformers train in parallel</li></ul></div>
 <p>The transformer (introduced in the 2017 paper "Attention Is All You Need") is the architecture that all modern LLMs are built on. It solved the core problem of earlier RNN-based models: RNNs processed words one at a time sequentially, which was slow and lost long-range context. Transformers process all tokens simultaneously and can attend to any position directly.</p>
 <h3>A transformer block: the repeating unit</h3>

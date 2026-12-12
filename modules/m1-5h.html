@@ -1,14 +1,14 @@
 <article class="module" data-ch="1" data-t="Applying scalers without leakage" id="m1-5h">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Applying scalers without leakage: scikit-learn, pandas, SciPy and one pipeline</h1>
-<p class="needs">Needs: <a href="#m1-5">1.5g</a>, <a href="#m1-5e">1.5e</a>, <a href="#m2-3">2.3</a></p>
+<p class="needs">Needs: <a href="#m1-5">Scaling features: why, and every method by hand</a>, <a href="#m1-5e">Modern statistical considerations: power, bias, testing, and validity</a>, <a href="#m2-3">The scikit-learn pattern</a></p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Explain that a fitted scaler is just a small set of stored numbers, and name what each one stores.</li>
 <li>Show with numbers how scaling before the split leaks test information into training.</li>
 <li>Choose between pandas/NumPy, scikit-learn, SciPy and big-data tools for scaling, and know each one's default gotchas.</li>
 <li>Build a leak-free pipeline that applies a different scaler to each column group, and report cluster centers back in real units.</li>
 </ul></div>
-<p>Modules <a href="#m1-5">1.5f</a> and <a href="#m1-5">1.5g</a> were about the math. People use different Python libraries for scaling not because the math differs, but because they sit at different stages of the workflow: quick exploration, leak-proof modeling, statistical reporting, or very large data. This module is about the stage that goes wrong most often in real projects: <b>fit versus transform</b>.</p>
+<p><a href="#m1-5">Scaling features: why, and every method by hand</a> and <a href="#m1-5">Scaling features: why, and every method by hand</a> were about the math. People use different Python libraries for scaling not because the math differs, but because they sit at different stages of the workflow: quick exploration, leak-proof modeling, statistical reporting, or very large data. This module is about the stage that goes wrong most often in real projects: <b>fit versus transform</b>.</p>
 <h2>A fitted scaler is a handful of numbers</h2>
 <p>Scaling has the same two parts every time: <b>learn</b> some statistics, then <b>apply</b> a formula. scikit-learn makes the split explicit with two methods, and keeps what it learned on the object:</p>
 <div class="tbl"><table>
@@ -21,7 +21,7 @@
 <tr><td><code>QuantileTransformer</code></td><td>the quantile table</td><td><code>quantiles_</code></td></tr>
 <tr><td><code>Normalizer</code> (row-wise)</td><td>nothing (each row uses only itself)</td><td>no stored numbers</td></tr>
 </table></div>
-<p><code>.transform()</code> then applies those stored numbers to <em>any</em> data. That is the whole trick, and it is the same <code>fit</code>/<code>transform</code> pattern from Module <a href="#m2-3">2.3</a>.</p>
+<p><code>.transform()</code> then applies those stored numbers to <em>any</em> data. That is the whole trick, and it is the same <code>fit</code>/<code>transform</code> pattern from <a href="#m2-3">The scikit-learn pattern</a>.</p>
 <h2>Why the split matters: a worked leak</h2>
 <p>Train rows are [10, 20, 30]. One test row is 40.</p>
 <div class="math">Honest: fit on TRAIN only         min = 10, max = 30
@@ -32,7 +32,7 @@ Leaked: fit on train + test         min = 10, max = 40
   train → [0.00, 0.33, 0.67]           ← the train values changed because the test row exists
 
 Z-score version: test 40 → (40 − 20) / 8.165 = 2.45 using TRAIN's mean and SD.</div>
-<p>In the leaked version the test row has already shaped the numbers the model trains on, so a test score is no longer an honest estimate of how the model handles unseen data. Module <a href="#m1-5e">1.5e</a> named this as data leakage; Module <a href="#m1-0e">1.0e</a> explained why scaling is a Phase 3 step done <em>after</em> the split. This is the arithmetic behind that rule.</p>
+<p>In the leaked version the test row has already shaped the numbers the model trains on, so a test score is no longer an honest estimate of how the model handles unseen data. <a href="#m1-5e">Modern statistical considerations: power, bias, testing, and validity</a> named this as data leakage; <a href="#m1-0e">ETL, data pipelines, and the three data roles</a> explained why scaling is a Phase 3 step done <em>after</em> the split. This is the arithmetic behind that rule.</p>
 <div class="box analogy"><b>Analogy: grading on a curve</b><p>A teacher sets the curve (the mean and SD) from last year's class, then applies that same curve to this year's students. If instead the teacher builds the curve from this year's exam <em>including the students being graded</em>, the grading ruler already knows the answers. Fit on the past, apply to the future.</p></div>
 <p>Out-of-range values like 1.5 are not a bug. If you want to bound them, scikit-learn's <code>MinMaxScaler(clip=True)</code> will, but think first about whether the extreme value is information you want to keep.</p>
 <h2>Which library, and why people use different ones</h2>
@@ -91,7 +91,7 @@ print(pd.DataFrame(centers, columns=num).round(0))
 <span class="c"># A new posting is scaled with the SAME stored numbers before it gets a label:</span>
 new_label = km.predict(scaler.transform(new_posting[num]))</code></pre>
 <h2>All the scalers side by side</h2>
-<p>This script runs every method on the same column so you can check the hand calculations from Module <a href="#m1-5">1.5g</a>:</p>
+<p>This script runs every method on the same column so you can check the hand calculations from <a href="#m1-5">Scaling features: why, and every method by hand</a>:</p>
 <pre><code>import numpy as np
 from sklearn.preprocessing import (StandardScaler, MinMaxScaler, MaxAbsScaler,
                                    RobustScaler, PowerTransformer,

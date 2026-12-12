@@ -16,12 +16,8 @@ print(8.03e9*16/1e9)                     # ~128 GB full fine-tune (rule of thumb
 <ul><li><strong>Capacity ceiling:</strong> a small model has finite room. Training one adapter on many unrelated tasks dilutes each; pushing too hard causes <strong>catastrophic forgetting</strong> of general skills.</li>
 <li><strong>Multi-task mix:</strong> a blended dataset (say 40% Python, 30% SQL, 30% extraction) works if the model has room and the data is balanced.</li>
 <li><strong>Hot-swapping:</strong> keep one base model loaded and load different small adapters per task. Several runtimes support loading LoRA adapters; check your runner's current docs for the exact flag.</li></ul>
-<div class="box trap"><b>Common trap</b><p>"Fine-tuning teaches a model new facts." It mostly shapes style, format and task habits. For facts that change or live in your documents, retrieval (<a href="#m16-12">10c.12</a>) is cleaner and updateable.</p></div>
+<div class="box trap"><b>Common trap</b><p>"Fine-tuning teaches a model new facts." It mostly shapes style, format and task habits. For facts that change or live in your documents, retrieval (<a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a>) is cleaner and updateable.</p></div>
 <h2>LoRA and catastrophic forgetting</h2>
-
-
-
-
 <h3>Catastrophic forgetting: why fine-tuning breaks things</h3>
 <p>Neural networks encode capabilities in overlapping, shared weight values. The neuron that contributes to "understanding medical terminology" also contributes to "understanding legal terminology" — they're not siloed in separate neurons. When you fine-tune a model on a narrow domain (say, SQL generation), gradient descent nudges the weights toward SQL reward:</p>
 <div class="math">Full fine-tuning:
@@ -84,13 +80,9 @@ Runtime:
   Swap time: &lt;10ms
   Additional VRAM per adapter: ~300 MB</div>
 <div class="box trap"><b>Trap: LoRA rank is not a quality dial you turn up</b><p>Higher rank r means more trainable parameters, which means the adapter can capture more complex updates — but also that training takes longer, the adapter file is larger, and there's more risk of overfitting a small dataset. r=8 to r=16 is typical for behavioral adaptation (style, format, domain vocabulary). r=64 is used for significant capability shifts. r=128 is rarely needed. Setting r=256 on a small dataset is almost always overfitting, not improvement.</p></div>
-<div class="box p4"><b>Connection → field selection in SQL (<a href="#m0-4">0.4</a>) and training data curation</b><p>The field selection discipline from Module 0.4 — classify before including, never include by default — applies directly to LoRA training data. A LoRA adapter trained on poorly curated data overfits the quirks of that data rather than learning the target skill. The same failure mode as including correlated proxy variables in a regression: the model is very confident, very wrong, and you don't know it until you test out-of-distribution. Curate training data for a LoRA adapter the same way you curate features for a model: define the skill first, then classify each example as skill-signal or noise before including it.</p></div>
+<div class="box p4"><b>Connection → field selection in SQL (<a href="#m0-4">When AI replaces syntax</a>) and training data curation</b><p>The field selection discipline from <a href="#m0-4">When AI replaces syntax</a> — classify before including, never include by default — applies directly to LoRA training data. A LoRA adapter trained on poorly curated data overfits the quirks of that data rather than learning the target skill. The same failure mode as including correlated proxy variables in a regression: the model is very confident, very wrong, and you don't know it until you test out-of-distribution. Curate training data for a LoRA adapter the same way you curate features for a model: define the skill first, then classify each example as skill-signal or noise before including it.</p></div>
 
 <h2>Fine-Tuning LLMs: How Reward Functions Reshape Weights</h2>
-
-
-
-
 <h3>What fine-tuning actually is</h3>
 <p>A base LLM (like Qwen or DeepSeek) is a giant lookup table of probabilities — given the words so far, what word comes next? Those probabilities live in billions of numerical weights. Pre-training set those weights using trillions of tokens of internet text, which makes the model a decent generalist. Fine-tuning re-runs gradient descent on a much smaller, targeted dataset to shift those weights toward a narrower goal.</p>
 <p>You already know gradient descent from regression: start with weights, compute an error (loss), calculate how each weight contributed to that error, nudge each weight in the direction that reduces it. Fine-tuning is exactly that — the difference is what counts as the "error."</p>
@@ -192,6 +184,6 @@ model.print_trainable_parameters()
 # Trainable params: ~8M / 7B total = 0.11%
 </code></pre>
 
-<div class="check"><b>Check yourself</b><details><summary>For a 1024×4096 matrix with r = 8, how many LoRA numbers vs full?</summary><p>8·(1024+4096) = 40,960 vs 4,194,304 full → 0.98%.</p></details><details><summary>Why can LoRA make an 8B model fit on one rented GPU when full fine-tuning cannot?</summary><p>Optimizer state and gradients are needed only for the ~0.5% of parameters being trained; the frozen base can even be stored in 4 bits (QLoRA).</p></details><></><></><></><></></div>
+<div class="check"><b>Check yourself</b><details><summary>For a 1024×4096 matrix with r = 8, how many LoRA numbers vs full?</summary><p>8·(1024+4096) = 40,960 vs 4,194,304 full → 0.98%.</p></details><details><summary>Why can LoRA make an 8B model fit on one rented GPU when full fine-tuning cannot?</summary><p>Optimizer state and gradients are needed only for the ~0.5% of parameters being trained; the frozen base can even be stored in 4 bits (QLoRA).</p></details></div>
 <div class="box p4"><b>Connection → <a href="#m16-9">LoRA and catastrophic forgetting</a></b><p>This is the working detail behind m9-15.</p></div>
 </article>

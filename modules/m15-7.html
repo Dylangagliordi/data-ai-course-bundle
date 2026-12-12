@@ -1,12 +1,12 @@
 <article class="module" data-ch="15" data-t="Pre-Training vs Fine-Tuning" id="m15-7">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Pre-Training vs Fine-Tuning</h1>
-<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m16-9">LoRA and catastrophic forgetting</a>.</p>
+<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m16-9">LoRA and catastrophic forgetting</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Contrast pre-training and fine-tuning</li><li>Choose which phase changes a behaviour</li></ul></div>
 <p>Training an LLM happens in two distinct phases:</p>
 <ol><li>
 <strong>Pre-training:</strong> Train on massive text from the internet (Common Crawl, Wikipedia, books, code, etc.). The only task: predict the next token. This takes weeks to months on thousands of GPUs and costs millions of dollars. At the end, the model has learned language, facts, reasoning patterns, and world knowledge — all embedded in its weights. But it doesn't know how to follow instructions — it will just keep generating text in the style of whatever it was trained on.
   </li><li>
-<strong>Fine-tuning:</strong> Take the pre-trained model and continue training it on a smaller, curated dataset of (prompt, desired_response) pairs. This teaches the model <em>how to respond to instructions</em> rather than just completing text. The model already knows everything from pre-training — fine-tuning just teaches it the format and style of being a helpful assistant. (Chapter 16 opens this up: <a href="https://claude.ai/artifact/9ZQHNWs8yLjZCNWXvBGcuz" rel="noopener" target="_blank">how it works, what it costs, and how to do it yourself</a>.)
+<strong>Fine-tuning:</strong> Take the pre-trained model and continue training it on a smaller, curated dataset of (prompt, desired_response) pairs. This teaches the model <em>how to respond to instructions</em> rather than just completing text. The model already knows everything from pre-training — fine-tuning just teaches it the format and style of being a helpful assistant. (<a href="#m16-9">Fine-tuning and LoRA</a> shows how.)
   </li></ol>
 <div class="box analogy">
 <b>Analogy for pre-training vs fine-tuning:</b><br/>

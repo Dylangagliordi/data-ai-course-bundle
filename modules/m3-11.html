@@ -66,6 +66,6 @@ comparison = pd.DataFrame([{
 } for name, m in models.items()])
 
 print(comparison.to_string(index=False))</code></pre>
-<div class="box p4"><b>Connection → <a href="#m3-5">Multiple regression</a></b><p>Once you have several predictors (m3-5), adjusted R² is the first fair way to compare models.</p></div>
+<div class="box p4"><b>Connection → <a href="#m3-5">Multiple regression</a></b><p>Once you have several predictors (<a href="#m3-5">Multiple regression</a>), adjusted R² is the first fair way to compare models.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>Why can adding a useless predictor never lower R², and what does adjusted R² do about it?</summary><p>A larger model can always fit the training data at least as well, so SSE cannot rise. Adjusted R² penalises each added predictor, so it falls if the variable adds too little.</p></details><details><summary>Model A: R² 0.80, adjusted 0.79, 3 predictors. Model B: R² 0.81, adjusted 0.78, 9 predictors. Which do you prefer?</summary><p>Model A. B's extra six predictors raised R² slightly but lowered adjusted R², so they are not paying for themselves.</p></details></div>
 </article>

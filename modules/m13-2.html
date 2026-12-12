@@ -3,6 +3,45 @@
 <p class="needs">Needs: <a href="#m1-5b">Hypothesis testing from first principles</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute support, confidence and lift from counts</li><li>Say why lift is needed beyond confidence</li><li>State what association rule mining finds</li><li>Contrast it with clustering</li></ul></div>
 <p>Three numbers describe every association rule. You need all three — no single metric is sufficient.</p>
+<h2>Why association rules?</h2>
+<p>Clustering (Chapters 4–6) grouped similar <em>observations</em>. Association rule mining groups items that co-occur in the same <em>transaction</em>. The canonical application is <strong>market basket analysis</strong>: given millions of shopping receipts, find which products are bought together.</p>
+<h4>The Core Question</h4>
+<p>If a customer buys <strong>diapers</strong>, how likely are they also to buy <strong>beer</strong>? The legendary "diapers and beer" finding from Walmart's data in the 1990s is often cited as the first real win of association rule mining — parents stocking up on diapers apparently also bought beer for the weekend. That insight drove shelf placement decisions.</p>
+<p>More formally, an association rule has the form:</p>
+<div class="math">{Antecedent} → {Consequent}
+
+e.g., {diapers, formula} → {beer}</div>
+<p>The antecedent is the "if" side; the consequent is the "then" side. The rule does <em>not</em> imply causation — it means these items appear together in transactions more often than chance would predict.</p>
+<h4>Use Cases Beyond Retail</h4>
+<ul>
+<li><strong>Streaming platforms</strong> — "Users who watched X also watched Y"</li>
+<li><strong>Healthcare</strong> — "Patients with diagnosis A and B frequently also receive treatment C"</li>
+<li><strong>Web analytics</strong> — "Pages visited together in the same session"</li>
+<li><strong>Cybersecurity</strong> — "Events that co-occur in attack sequences"</li>
+<li><strong>Banking</strong> — "Clients who hold product A and B also open product C"</li>
+</ul>
+<h4>Transaction Data Format</h4>
+<p>The raw data is a list of transactions. Each transaction is a set of items (the basket). There is <strong>no numerical target variable y</strong> — this is unsupervised, like clustering.</p>
+<pre><code># Example transactions — each row is one receipt
+Transaction 1: {milk, bread, eggs}
+Transaction 2: {milk, diapers, beer, cereal}
+Transaction 3: {bread, diapers, beer, cereal}
+Transaction 4: {milk, bread, diapers, beer}
+Transaction 5: {bread, cereal}</code></pre>
+<div class="box analogy">
+<b>Key distinction from clustering:</b> In clustering, every observation has feature columns (height, weight, income…). In association rule mining, the "features" are binary item indicators — an item is either in the basket or not. The dataset is typically very sparse (most items are absent from any given transaction).
+</div>
+<h4>The Vocabulary</h4>
+<ul>
+<li><strong>Item</strong> — an individual product, page, event, etc.</li>
+<li><strong>Itemset</strong> — any subset of items (e.g., {milk, bread})</li>
+<li><strong>Transaction</strong> — one basket/receipt containing a set of items</li>
+<li><strong>k-itemset</strong> — an itemset of size k (a 2-itemset has two items)</li>
+<li><strong>Frequent itemset</strong> — an itemset whose support ≥ min_support threshold</li>
+</ul>
+<div class="box p4"><b>Connection → <a href="#m4-1">What a cluster is</a></b><p>Both are unsupervised, but the unit of analysis differs.</p></div>
+
+<h2>The three measures</h2>
 <h3>Support</h3>
 <p>Support measures <strong>how common an itemset is</strong>. It is the fraction of all transactions that contain the itemset.</p>
 <div class="math">support(A) = count(transactions containing A) / total transactions</div>
@@ -100,46 +139,5 @@
 <strong>Quick reference:</strong> conviction = 1 → independence (no predictive value); conviction &gt; 1 → rule beats random; conviction = ∞ → perfect rule (confidence = 1.0, never fails).
 </div>
 <div class="box p4"><b>Connection → <a href="#m1-5b">Hypothesis testing from first principles</a></b><p>Lift compares observed co-occurrence with the independence expectation, the same logic as a test.</p></div>
-<h2>Why Association Rules?</h2>
-
-
-
-<p>Clustering (Chapters 4–6) grouped similar <em>observations</em>. Association rule mining groups items that co-occur in the same <em>transaction</em>. The canonical application is <strong>market basket analysis</strong>: given millions of shopping receipts, find which products are bought together.</p>
-<h4>The Core Question</h4>
-<p>If a customer buys <strong>diapers</strong>, how likely are they also to buy <strong>beer</strong>? The legendary "diapers and beer" finding from Walmart's data in the 1990s is often cited as the first real win of association rule mining — parents stocking up on diapers apparently also bought beer for the weekend. That insight drove shelf placement decisions.</p>
-<p>More formally, an association rule has the form:</p>
-<div class="math">{Antecedent} → {Consequent}
-
-e.g., {diapers, formula} → {beer}</div>
-<p>The antecedent is the "if" side; the consequent is the "then" side. The rule does <em>not</em> imply causation — it means these items appear together in transactions more often than chance would predict.</p>
-<h4>Use Cases Beyond Retail</h4>
-<ul>
-<li><strong>Streaming platforms</strong> — "Users who watched X also watched Y"</li>
-<li><strong>Healthcare</strong> — "Patients with diagnosis A and B frequently also receive treatment C"</li>
-<li><strong>Web analytics</strong> — "Pages visited together in the same session"</li>
-<li><strong>Cybersecurity</strong> — "Events that co-occur in attack sequences"</li>
-<li><strong>Banking</strong> — "Clients who hold product A and B also open product C"</li>
-</ul>
-<h4>Transaction Data Format</h4>
-<p>The raw data is a list of transactions. Each transaction is a set of items (the basket). There is <strong>no numerical target variable y</strong> — this is unsupervised, like clustering.</p>
-<pre><code># Example transactions — each row is one receipt
-Transaction 1: {milk, bread, eggs}
-Transaction 2: {milk, diapers, beer, cereal}
-Transaction 3: {bread, diapers, beer, cereal}
-Transaction 4: {milk, bread, diapers, beer}
-Transaction 5: {bread, cereal}</code></pre>
-<div class="box analogy">
-<b>Key distinction from clustering:</b> In clustering, every observation has feature columns (height, weight, income…). In association rule mining, the "features" are binary item indicators — an item is either in the basket or not. The dataset is typically very sparse (most items are absent from any given transaction).
-</div>
-<h4>The Vocabulary</h4>
-<ul>
-<li><strong>Item</strong> — an individual product, page, event, etc.</li>
-<li><strong>Itemset</strong> — any subset of items (e.g., {milk, bread})</li>
-<li><strong>Transaction</strong> — one basket/receipt containing a set of items</li>
-<li><strong>k-itemset</strong> — an itemset of size k (a 2-itemset has two items)</li>
-<li><strong>Frequent itemset</strong> — an itemset whose support ≥ min_support threshold</li>
-</ul>
-<div class="box p4"><b>Connection → <a href="#m4-1">What a cluster is</a></b><p>Both are unsupervised, but the unit of analysis differs.</p></div>
-
-<div class="check"><b>Check yourself</b><details><summary>100 baskets: 20 have A, 40 have B, 15 have both. Compute support, confidence and lift for A → B.</summary><p>Support 15/100 = 0.15; confidence 15/20 = 0.75; lift = 0.75 / 0.40 = 1.875.</p></details><details><summary>Lift = 1 means what?</summary><p>A and B occur together exactly as often as if independent, so the rule carries no information.</p></details><></><></></div>
+<div class="check"><b>Check yourself</b><details><summary>100 baskets: 20 have A, 40 have B, 15 have both. Compute support, confidence and lift for A → B.</summary><p>Support 15/100 = 0.15; confidence 15/20 = 0.75; lift = 0.75 / 0.40 = 1.875.</p></details><details><summary>Lift = 1 means what?</summary><p>A and B occur together exactly as often as if independent, so the rule carries no information.</p></details></div>
 </article>

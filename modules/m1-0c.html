@@ -1,7 +1,7 @@
 <article class="module" id="m1-0c" data-ch="1" data-t="Choosing the right summary statistics">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Choosing the right summary statistics: a decision tree</h1>
-<p class="needs">Needs: <a href="#m1-0a">1.0a</a>, <a href="#m1-0b">1.0b</a></p>
+<p class="needs">Needs: <a href="#m1-0a">The 4 levels of measurement</a>, <a href="#m1-0b">Distribution shapes</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Use data type + distribution shape to pick the correct center and spread metric.</li><li>Explain the mean vs. median choice in business terms.</li></ul></div>
 <p>The two modules above give you a strict two-step decision tree. Use it every time you summarize a column.</p>
 <div class="math">Step 1: What is the data type?
@@ -35,7 +35,7 @@ Step 2 (numerical only): What is the distribution shape?
 Median tells you: what does a typical employee earn?
 Mean tells you:   what's the total payroll burden if I hire n people?</div>
 <p>Both questions are legitimate. The key is knowing which one you're answering, and not letting a skewed mean masquerade as a "typical" value.</p>
-<div class="box p4"><b>Connection → mean and SD in Module 1.2</b><p><a href="#m1-2">Module 1.2</a> derives mean and SD from scratch. Now you know the full picture: those formulas are correct and powerful — but only when the shape of your data justifies them. If you open a dataset and immediately compute the mean and SD on every column, you're assuming every column is symmetric. Check the histogram first.</p></div>
+<div class="box p4"><b>Connection → mean and SD in <a href="#m1-2">Center and spread</a></b><p><a href="#m1-2">Center and spread</a> derives mean and SD from scratch. Now you know the full picture: those formulas are correct and powerful — but only when the shape of your data justifies them. If you open a dataset and immediately compute the mean and SD on every column, you're assuming every column is symmetric. Check the histogram first.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>A column has values: 2, 3, 3, 4, 100. Which summary is more honest, mean or median?</summary><p>Median. Mean = 112/5 = 22.4 — no value in the dataset is near 22. The 100 is an outlier pulling the mean to a misleading place. Median = 3, which correctly describes where most values sit.</p></details>
 <details><summary>You want to report the "typical" salary AND forecast total payroll for 500 hires. Which metric do you use for each?</summary><p>Typical salary → median (outlier-resistant, represents a real person's salary). Total payroll → mean (mean × 500 = sum of all salaries). Report both and explain why each is the right tool for its question.</p></details>

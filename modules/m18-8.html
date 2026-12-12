@@ -1,6 +1,5 @@
 <article class="module" data-ch="18" data-t="NLP Challenges — Why Language Is Hard for Machines" id="m18-8">
 <p class="crumb">Chapter 18 · NLP deep dive</p><h1>NLP Challenges — Why Language Is Hard for Machines</h1>
-<p class="needs">Needs: <a href="#m7-12">Traps and source errors — Full NLP Register</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>List the documented challenges of NLP</li><li>Link each to a modelling consequence</li></ul></div>
 <div class="box analogy"></div>
 <p>Understanding where NLP fails is as important as understanding where it succeeds. These are the documented challenges from your course's reading list — each one explains a category of real production failures.</p>
@@ -51,8 +50,8 @@ nlp_sm.vocab["blowdown"].vector = nlp_sm.vocab["depressurization"].vector
 nlp_lg = spacy.load("en_core_web_lg")  # 684,000 word vectors
 
 # 3. Train domain-specific Word2Vec on internal documents
-# (best long-term solution for a specialized domain like natural gas infrastructure)</code></pre>
+# (best long-term solution for a specialized domain like medical billing)</code></pre>
 
-<div class="box p4"><b>Connection → <a href="#m7-12">Traps and source errors — Full NLP Register</a></b><p>The two lists overlap; this one is about language, that one about pipelines.</p></div>
+
 <div class="check"><b>Check yourself</b><details><summary>Give two reasons language is hard for machines.</summary><p>Ambiguity, context dependence, sarcasm, idioms, and variation across domains and languages.</p></details><details><summary>What consequence follows for evaluation?</summary><p>Test on text from the target domain; accuracy on a benchmark may not transfer.</p></details></div>
 </article>

@@ -1,7 +1,7 @@
 <article class="module" data-ch="4" data-t="Interpreting clusters" id="m4-6">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>Interpreting and naming clusters</h1>
-<p class="needs">Needs: <a href="#m4-4">4.4</a>, <a href="#m2-1">2.1</a></p>
+<p class="needs">Needs: <a href="#m4-4">Choosing k</a>, <a href="#m2-1">pandas essentials</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Profile clusters in original units.</li><li>Give clusters business names and check they're stable.</li></ul></div>
 <p>Cluster numbers (0, 1, 2…) mean nothing. Your job after fitting is to turn them into a story.</p><div class="box analogy"><b>Analogy: naming neighbourhoods</b><p>A city map divided into zones is useless until someone writes "old town", "student area" and "business district" on it. Profiling clusters is walking each zone and writing the name that fits what you see.</p></div>
 <h2>1. Size</h2>
@@ -21,7 +21,7 @@ profile</code></pre>
 <pre><code>for c in sorted(sub['cluster'].unique()):
     print(c, sub.loc[sub.cluster == c, 'title'].sample(5, random_state=1).tolist())</code></pre>
 <h2>4. Name them</h2>
-<p>Use what makes each cluster different from the others, not what they share. "Remote senior cloud engineers, $140K median" is a name. "Data jobs" isn't. For text clusters, the top TF-IDF terms per cluster do most of the naming work (Module 7.4).</p>
+<p>Use what makes each cluster different from the others, not what they share. "Remote senior cloud engineers, $140K median" is a name. "Data jobs" isn't. For text clusters, the top TF-IDF terms per cluster do most of the naming work (<a href="#m7-4">K-means on text</a>).</p>
 <h2>5. Check stability</h2>
 <p>Refit with a different <code>random_state</code>. If the clusters reshuffle completely, they weren't real structure. The <b>adjusted Rand index</b> compares two labelings (1 = identical, about 0 = random agreement):</p>
 <pre><code>from sklearn.metrics import adjusted_rand_score
