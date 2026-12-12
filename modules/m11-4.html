@@ -38,8 +38,8 @@ pd.to_datetime(dates, errors='coerce')
 # 1           NaT    ← "not-a-date" became NaT
 # 2    2024-03-20
 
-# errors='ignore': silently leaves bad values as strings (dangerous — mixed types)
-pd.to_datetime(dates, errors='ignore')</code></pre>
+# errors='ignore' (leave bad values as strings) was deprecated in pandas 2.2
+# and removed in pandas 3.0: it now raises an error. Use 'coerce', then inspect the NaT rows.</code></pre>
 <p><strong>NaT</strong> (Not a Time) is the datetime equivalent of NaN — it's a missing/invalid value marker for datetime columns. It behaves exactly like NaN for most operations: <code>isnull()</code> returns True, arithmetic treats it as missing, and you handle it the same way (dropna or fillna). Use <code>errors='coerce'</code> when your date column might have messy entries — it converts the whole column to datetime and flags the bad rows as NaT so you can inspect them separately rather than crashing your notebook.</p>
 </div>
 <h3>Datetime Feature Extraction</h3>

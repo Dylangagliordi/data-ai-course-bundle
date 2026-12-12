@@ -5,7 +5,7 @@
 <li>Define PHI and give three examples specific to a med spa context</li>
 <li>Explain the four HIPAA penalty tiers and what triggers each</li>
 <li>Identify which tools in the standard agency stack have a BAA and which do not</li>
-<li>Apply the 2026 AI training data rule to tool selection</li>
+<li>Check whether an AI provider can use your data for training, and choose tools accordingly</li>
 </ul></div>
 <p class="needs">Needs: <a href="#m10-5">Docker: How Agencies Deploy n8n in 60 Seconds</a>, <a href="#m10-10">Picking a niche: a worked med spa example</a></p>
 <h2>What PHI is</h2>
@@ -20,34 +20,36 @@
 </div>
 <h2>Penalty tiers: what happens when you get it wrong</h2>
 <div class="tbl"><table>
-<tr><th>Tier</th><th>Description</th><th>Per violation (2026)</th><th>Annual cap</th></tr>
-<tr><td>T1</td><td>Didn't know, couldn't have known</td><td>$145</td><td>$29,106</td></tr>
-<tr><td>T2</td><td>Reasonable cause, not willful neglect</td><td>$1,452</td><td>$73,011</td></tr>
-<tr><td>T3</td><td>Willful neglect, corrected</td><td>$14,564</td><td>$73,011</td></tr>
-<tr><td>T4</td><td>Willful neglect, not corrected</td><td>$73,011</td><td>$2.19M</td></tr>
+<tr><th>Tier</th><th>Description</th><th>Per violation (2026)</th><th>Calendar-year cap</th></tr>
+<tr><td>T1</td><td>Didn't know, and with reasonable diligence couldn't have known</td><td>$145 to $73,011</td><td>$2,190,294</td></tr>
+<tr><td>T2</td><td>Reasonable cause, not willful neglect</td><td>$1,461 to $73,011</td><td>$2,190,294</td></tr>
+<tr><td>T3</td><td>Willful neglect, corrected within 30 days</td><td>$14,602 to $73,011</td><td>$2,190,294</td></tr>
+<tr><td>T4</td><td>Willful neglect, not corrected within 30 days</td><td>$73,011 to $2,190,294</td><td>$2,190,294</td></tr>
 </table></div>
-<p>"Willful neglect" (Tiers 3 and 4) is what happens when you send PHI through Make.com or Zapier after being told they don't have a BAA, or when you use consumer ChatGPT to process patient appointment data. Ignorance is T1; knowing and not fixing is T3/T4.</p>
+<p>Source: 45 CFR 102.3, as adjusted by HHS on 28 January 2026; HHS announced in October 2026 that these amounts stay unchanged for the rest of 2026. The cap applies per identical provision per calendar year. OCR has also said, in a 2019 notice of enforcement discretion, that it applies lower annual caps for the less serious tiers. Amounts are adjusted for inflation most years, so check the current figures before quoting them.</p>
+<p>"Willful neglect" (Tiers 3 and 4) is the risk when you knowingly send PHI through Make.com or Zapier after being told they don't have a BAA, or when you use consumer ChatGPT to process patient appointment data. Ignorance is T1; knowing and not fixing is T3/T4.</p>
 <h2>The BAA chain: who has one and who doesn't</h2>
 <p>A <b>BAA (Business Associate Agreement)</b> is a contract required by HIPAA whenever you share PHI with a third-party vendor. If you use a tool to process PHI, that tool must sign a BAA with you (and they must maintain HIPAA-compliant infrastructure). Without a BAA, you are not legally permitted to send PHI to that tool.</p>
 <div class="tbl"><table>
 <tr><th>Tool</th><th>BAA available</th><th>Notes</th></tr>
 <tr><td>AWS / Azure</td><td>✅ Yes</td><td>Standard for HIPAA-covered entities</td></tr>
 <tr><td>Docker self-hosted</td><td>✅ Yes (you are the BA)</td><td>You own the infrastructure; no third-party PHI transmission</td></tr>
-<tr><td>Azure OpenAI</td><td>✅ Yes + PHI training opt-out</td><td>Use Azure OpenAI, not standard OpenAI API</td></tr>
+<tr><td>Azure OpenAI</td><td>✅ Yes</td><td>Covered by Microsoft's BAA for HIPAA-eligible Azure services</td></tr>
 <tr><td>Twilio</td><td>✅ Yes</td><td>HIPAA-eligible via Twilio's BAA program</td></tr>
 <tr><td>Make.com (Integromat)</td><td>❌ No BAA on standard plans</td><td>DO NOT send PHI through Make</td></tr>
 <tr><td>Zapier</td><td>❌ No BAA on standard plans</td><td>DO NOT send PHI through Zapier</td></tr>
-<tr><td>Standard OpenAI API</td><td>❌ No BAA</td><td>DO NOT send PHI to standard ChatGPT API</td></tr>
+<tr><td>OpenAI API</td><td>✅ Yes, on request or self-serve for eligible organisations</td><td>Sign the BAA and use only the endpoints it covers; consumer ChatGPT is not covered</td></tr>
 <tr><td>n8n self-hosted</td><td>✅ Yes (you are the BA)</td><td>You run it on your Docker VPS; PHI stays on your infrastructure</td></tr>
 </table></div>
-<h2>The 2026 AI training data rule</h2>
-<p>Beginning in 2026, regulators applied additional scrutiny to a new category of HIPAA risk: AI providers using PHI-containing data for model training. Even with a BAA, if the AI provider uses your API requests to improve their models, and those requests contain PHI, you have a potential HIPAA violation — because PHI is being used for a purpose (training) that your patients didn't consent to.</p>
+<h2>Training on your data, and rules that are changing</h2>
+<p>A BAA covers what a vendor may do with PHI. Separately, check whether the vendor can use your data to train its models. The main API providers say they do not by default: OpenAI, for example, has not used API data for training since March 2023 unless a customer opts in. Consumer chat apps can be different, which is one more reason to keep PHI out of them.</p>
 <div class="math">
-<p><b>The rule in practice:</b></p>
-<p>• <b>Standard OpenAI API:</b> Uses prompts for model improvement by default. No BAA. Double violation risk. Never use for PHI.</p>
-<p>• <b>Azure OpenAI:</b> Has a BAA, plus an opt-out from using your data for training. This is the correct choice for any AI Agent node that processes PHI in a med spa context.</p>
-<p>• <b>On-premise models (Ollama + Qwen/Llama on your VPS):</b> Data never leaves your server. Highest HIPAA protection. Use for the most sensitive PHI operations if Azure cost is a concern at scale.</p>
+<p><b>In practice:</b></p>
+<p>• <b>Cloud AI APIs (Azure OpenAI, the OpenAI API, others):</b> use them for PHI only after a BAA is signed, only for the endpoints the BAA covers, and with data retention set as short as the service allows.</p>
+<p>• <b>Consumer chat apps:</b> never for PHI, whatever the plan.</p>
+<p>• <b>On-premise models (Ollama with an open model on your own server):</b> the data never leaves your infrastructure, so there is no AI vendor to sign a BAA with. You are still responsible for the server's safeguards.</p>
 </div>
+<p>The rules are moving. HHS finalised changes to the HIPAA Privacy Rule in November 2026, effective 18 January 2027, with compliance required by 17 July 2027 and BAA updates due by 18 January 2028. A proposed update to the Security Rule (published December 2024) would make encryption and other safeguards mandatory, but as of mid-2026 it was still a proposal. Before advising a client, check HHS's current guidance or ask a healthcare lawyer: this page is general information, not legal advice.</p>
 <div class="box trap"><b>Trap: assuming a BAA makes any tool HIPAA-compliant</b>
 <p>A BAA is necessary but not sufficient. The tool must also meet HIPAA's technical safeguards: encryption in transit (TLS/HTTPS), encryption at rest, access controls, audit logs, and breach notification. Docker self-hosted on a VPS with HTTPS (via Traefik, as deployed in <a href="#m10-5">Docker: How Agencies Deploy n8n in 60 Seconds</a>) meets all of these if configured correctly. A BAA with a vendor who stores your PHI in an unencrypted database is a BAA that doesn't protect you in a breach. Know both the contractual requirement (BAA) and the technical requirement (safeguards).</p></div>
 <div class="box p4"><b>Connection → <a href="#m10-5">Docker: How Agencies Deploy n8n in 60 Seconds</a> (Docker isolation)</b>

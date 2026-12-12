@@ -38,16 +38,17 @@ DiD estimator:
       = ΔY_treatment - ΔY_control
 
 Worked example:
-  Minimum wage increase in Kentucky but not in Tennessee (2024).
+  Hypothetical numbers: a minimum wage increase in state A but not in neighbouring state B.
   Outcome: restaurant employment.
 
               Before (2023)   After (2025)   Change
-  Kentucky    100 jobs        98 jobs        -2 jobs
-  Tennessee   100 jobs        95 jobs        -5 jobs
+  State A     100 jobs        98 jobs        -2 jobs
+  State B     100 jobs        95 jobs        -5 jobs
 
   DiD = (-2) - (-5) = +3 jobs
-  Interpretation: the minimum wage increase CAUSED +3 jobs per restaurant on average.
-  Without DiD: you'd see -2 jobs in KY and wrongly conclude the wage law destroyed jobs.
+  Interpretation: if the parallel-trends assumption holds, the increase is estimated to have
+  changed employment by +3 jobs per restaurant on average.
+  Without DiD: you'd see -2 jobs in state A and might wrongly conclude the law cost jobs.
   DiD reveals that employment would have fallen by 5 anyway (macro trend), so the wage
   law actually helped.
 
@@ -62,7 +63,7 @@ Python:
   model = smf.ols('employment ~ treated + post + treated:post', data=df).fit()
   # Coefficient on treated:post is the DiD estimate
   print(model.summary())</div>
-<div class="box trap"><b>Trap: parallel trends must hold, and you can never prove it</b><p>DiD fails if the treatment and control groups were on different trajectories even before the intervention. Example: if Kentucky restaurants were already declining faster than Tennessee before the minimum wage change, DiD will attribute that pre-existing trend to the policy. Always plot both groups over time before the intervention. If the trends diverge before treatment, your control group is not credible.</p></div>
+<div class="box trap"><b>Trap: parallel trends must hold, and you can never prove it</b><p>DiD fails if the treatment and control groups were on different trajectories even before the intervention. Example: if restaurants in state A were already declining faster than in state B before the minimum wage change, DiD will attribute that pre-existing trend to the policy. Always plot both groups over time before the intervention. If the trends diverge before treatment, your control group is not credible.</p></div>
 <h2>Design 2: Instrumental Variables (IV)</h2>
 <div class="math">Problem: You want to estimate the causal effect of X on Y, but X is endogenous
   (correlated with the error term because of omitted variables or reverse causation).

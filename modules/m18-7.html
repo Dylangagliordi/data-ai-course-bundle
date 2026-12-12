@@ -79,8 +79,8 @@ pipeline.fit(X, y)
 <b>The explosion.ai framework in practice:</b> Use LLMs to <em>build</em> NLP systems, not only <em>as</em> NLP systems.
   <ul>
 <li><strong>Use an LLM to generate training data:</strong> "Here are 10 URGENT work orders and 10 ROUTINE ones. Generate 50 more examples of each in the same style." Label 200 examples in minutes, not days</li>
-<li><strong>Use an LLM to annotate examples:</strong> GPT-4 can label training data at 85–90% human accuracy. Use it to bootstrap a dataset, then train a cheap local classifier</li>
-<li><strong>Use a small trained model in production:</strong> A DistilBERT fine-tuned on 1,000 examples often matches GPT-4 accuracy at 1/1000th the cost and 100x the speed</li>
+<li><strong>Use an LLM to annotate examples:</strong> A strong LLM can label examples quickly. Check a sample of its labels against human ones before trusting them, then use them to bootstrap a dataset and train a cheap local classifier</li>
+<li><strong>Use a small trained model in production:</strong> On a narrow, fixed task, a small fine-tuned model such as DistilBERT can come close to a large LLM's accuracy at a small fraction of the cost and latency. Measure both on your own test set before switching</li>
 </ul>
 </div>
 <h3>The Six Qualities of Production NLP (Explosion.ai)</h3>

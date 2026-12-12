@@ -75,7 +75,7 @@ sentence = "The animal didn't cross the street because it was too tired"
 <ul>
 <li><strong>BERT (2018, Google):</strong> Bidirectional Encoder Representations from Transformers. Trained on two tasks: predict masked words, predict if sentence B follows sentence A. Result: a general-purpose language encoder. Fine-tune BERT for sentiment analysis, NER, QA with far fewer labeled examples than training from scratch</li>
 <li><strong>GPT family (OpenAI):</strong> Autoregressive — trained to predict the next token. Much better at generation. GPT-1 (2018), GPT-2 (2019, too dangerous to release, then released), GPT-3 (175B parameters, 2020), GPT-4 (2023), GPT-5 (2025)</li>
-<li><strong>Open models:</strong> Llama (Meta), Mistral, Claude (Anthropic) — same transformer architecture</li>
+<li><strong>Open-weights models:</strong> Llama (Meta), Mistral, Qwen, DeepSeek. Closed models such as Claude, GPT and Gemini use the same transformer idea but their weights are not published.</li>
 </ul>
 <div class="math">Attention Formula
 Attention(Q, K, V) = softmax(QKT / √dk) · V

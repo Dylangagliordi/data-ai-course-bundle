@@ -172,8 +172,12 @@
     "t": "Galton describes 'regression towards mediocrity' in heights."
    },
    {
+    "y": "1944",
+    "t": "Berkson introduces logistic regression and the term \"logit\"."
+   },
+   {
     "y": "1958",
-    "t": "Cox develops logistic regression."
+    "t": "Cox refines logistic regression for binary outcomes."
    },
    {
     "y": "1996",

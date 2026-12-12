@@ -273,7 +273,7 @@
     "m3-10",
     "m3-12"
    ],
-   "history": "Legendre published least squares in 1805. Francis Galton coined 'regression' in the 1880s after noticing that children of very tall parents tended to be less extreme ('regression to the mean'). Logistic regression was developed by David Cox in 1958."
+   "history": "Legendre published least squares in 1805. Francis Galton coined 'regression' in the 1880s after noticing that children of very tall parents tended to be less extreme ('regression to the mean'). Joseph Berkson introduced logistic regression (and the word \"logit\") in 1944, and David Cox refined it in 1958."
   },
   {
    "n": 14,
@@ -513,7 +513,7 @@
     "m10-5",
     "m10-15"
    ],
-   "history": "Roy Fielding described REST in his 2000 dissertation. Douglas Crockford popularised JSON in the early 2000s. Webhooks were named by Jeff Lindsay in 2007. Zapier launched in 2011 and n8n in 2019, as an open, self-hostable alternative."
+   "history": "Roy Fielding described REST in his 2000 dissertation. Douglas Crockford popularised JSON in the early 2000s. Webhooks were named by Jeff Lindsay in 2007. Zapier (founded 2011, launched 2012) and n8n (2019), as an open, self-hostable alternative."
   },
   {
    "n": 37,
