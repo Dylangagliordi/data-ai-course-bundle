@@ -1,0 +1,41 @@
+<article class="module" id="m34-5" data-ch="34" data-t="Distance and spatial joins: nearest store, in code">
+<p class="crumb">Chapter 34 · More methods</p><h1>Distance and spatial joins: nearest store, in code</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Compute the great-circle distance between two points with the haversine formula.</li><li>Match every customer to their nearest store (a nearest-neighbour spatial join).</li><li>Know when straight-line distance is not good enough.</li></ul></div>
+<p class="needs">Needs: <a href="#m25-6">your first pandas</a>, <a href="#m1-4">Distance and similarity</a>. Helpful: <a href="#m34-4">Maps that tell the truth</a>.</p>
+<h2>The plain idea</h2>
+<p>Latitude and longitude are angles on a sphere, not x and y on a flat grid, so ordinary distance formulas give wrong answers. The <b>haversine</b> formula gives the straight-line distance over the Earth's surface. With it you can answer the commonest location question in business: which store, warehouse or rep is nearest to each customer?</p>
+<div class="box analogy"><b>Analogy: a piece of string on a globe</b><p>Stretch a string tightly between two cities on a globe. Its length is the great-circle distance. Measuring the same two points on a flat map with a ruler gives a different, wrong number, more wrong the farther north you go.</p></div>
+<h2>Haversine in code</h2>
+<pre><code>import math
+def haversine_km(lat1, lon1, lat2, lon2):
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+    return 2 * r * math.asin(math.sqrt(a))
+print(round(haversine_km(38.2527, -85.7585, 38.0406, -84.5037), 1))</code></pre>
+<pre><code>112.2</code></pre>
+<p>That is the straight-line distance in kilometres between downtown Louisville and downtown Lexington, Kentucky. The road distance is longer: straight-line distance is a lower bound.</p>
+<h2>Nearest store for every customer</h2>
+<pre><code>import pandas as pd
+stores = pd.DataFrame({"store": ["Louisville", "Lexington"], "lat": [38.2527, 38.0406], "lon": [-85.7585, -84.5037]})
+customers = pd.DataFrame({"customer": ["Ana", "Ben", "Chen"], "lat": [38.20, 38.05, 37.99], "lon": [-85.70, -84.50, -84.18]})
+def nearest(row):
+    d = stores.apply(lambda s: haversine_km(row.lat, row.lon, s.lat, s.lon), axis=1)
+    return pd.Series({"nearest": stores.store[d.idxmin()], "km": round(d.min(), 1)})
+print(customers.join(customers.apply(nearest, axis=1)).to_string(index=False))</code></pre>
+<pre><code>customer   lat    lon    nearest   km
+     Ana 38.20 -85.70 Louisville  7.8
+     Ben 38.05 -84.50  Lexington  1.1
+    Chen 37.99 -84.18  Lexington 28.9</code></pre>
+<p>Each customer gets the store with the smallest distance. This loop compares every customer with every store, which is fine for thousands of rows; for millions, libraries such as GeoPandas or scikit-learn's BallTree (with haversine distance) do the same search much faster.</p>
+<div class="box trap"><b>Trap: latitude and longitude in the wrong order, or the wrong units</b><p>Some tools expect (latitude, longitude) and others (longitude, latitude). Swap them and Kentucky ends up in Antarctica, with no error message. Also, trigonometry functions need radians, not degrees. Sanity-check one distance you know, as above, before running the rest.</p></div>
+<h2>When straight-line distance is not enough</h2>
+<p>Rivers, mountains and road networks make travel time very different from straight-line distance. For delivery zones or service areas, use a routing service that returns drive time; use haversine for quick screening and clustering (DBSCAN with haversine in <a href="#m6-1">DBSCAN</a>).</p>
+<div class="box connect"><b>Connection → clustering locations</b><p>Grouping customers into delivery areas is clustering on coordinates; DBSCAN with haversine distance handles hubs and scattered outliers well (<a href="#m6-1">DBSCAN</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why convert degrees to radians in the formula?</summary><p>Python's trigonometric functions expect radians.</p></details>
+<details><summary>A customer is 30 km from store A and 45 km from store B by straight line. Can you be sure A is quicker to drive to?</summary><p>No: roads and barriers can make B quicker. Straight-line distance is a screening estimate.</p></details>
+<details><summary>Your distances come out as thousands of kilometres for customers in one city. What do you check first?</summary><p>Whether latitude and longitude were swapped, or degrees were used where radians were needed.</p></details>
+</div>
+</article>

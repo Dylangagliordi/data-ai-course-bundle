@@ -111,6 +111,19 @@
      "m6-4"
     ]
    }
+  },
+  {
+   "id": "geo",
+   "title": "Distance on a map",
+   "know": "You can compute haversine distance and nearest stores.",
+   "why": "Location problems in business.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m34-5"
+    ]
+   }
   }
  ],
  "practical": {

@@ -1,0 +1,37 @@
+<article class="module" id="m33-3" data-ch="33" data-t="Pricing and unit economics for a product business">
+<p class="crumb">Chapter 33 · Marketing analytics for a small brand</p><h1>Pricing and unit economics for a product business</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Compute contribution per unit, including payment fees, and the break-even volume.</li><li>See how a price change moves contribution, and how many sales a discount must win back.</li><li>Use a simple test before changing a price for everyone.</li></ul></div>
+<p class="needs">Needs: <a href="#m33-1">Funnels and ad metrics</a>. Helpful: <a href="#m31-1">Designing an A/B test</a>.</p>
+<h2>The plain idea</h2>
+<p>Price is the lever with the biggest effect on profit, because every extra dollar of price is an extra dollar of contribution, while every extra sale also brings its costs. <b>Unit economics</b> is the arithmetic of one sale: what is left after the costs that come with it, and how many sales cover the costs that do not.</p>
+<div class="box analogy"><b>Analogy: a bucket with a tap and a leak</b><p>Each sale pours a little water in (contribution). Rent, software and salaries leak out every month whatever you sell (fixed costs). You break even when the tap fills the bucket as fast as it leaks.</p></div>
+<h2>Contribution per unit</h2>
+<p>A product sells for $40. Product cost $9, shipping $6, card fees of 2.9% plus $0.30 (an illustrative fee structure; check your processor's).</p>
+<pre><code>import math
+price, cost, ship, fee_pct, fee_fixed = 40.0, 9.0, 6.0, 0.029, 0.30
+fees = price * fee_pct + fee_fixed
+contrib = price - cost - ship - fees
+print(round(fees, 2), round(contrib, 2), round(contrib / price, 3))
+fixed = 3000
+print("break-even units", math.ceil(fixed / contrib))
+for p in (34, 40, 46):
+    c = p - cost - ship - (p*fee_pct + fee_fixed)
+    print(p, round(c, 2))</code></pre>
+<pre><code>1.46 23.54 0.589
+break-even units 128
+34 17.71
+40 23.54
+46 29.37</code></pre>
+<p>Check by hand: fees are 40 × 0.029 + 0.30 = $1.46; contribution is 40 − 9 − 6 − 1.46 = $23.54, a 58.9% contribution margin. With $3,000 a month of fixed costs, break-even is 3,000 ÷ 23.54 ≈ 127.4, so 128 units a month.</p>
+<h2>What a discount really costs</h2>
+<p>Cutting the price from $40 to $34 (15% off) cuts contribution from $23.54 to $17.71, a 25% drop. To earn the same total contribution you need 23.54 ÷ 17.71 ≈ 1.33 times as many sales: a third more. A 15% price cut has to win 33% more orders just to stand still. Raising the price to $46 adds $5.83 per unit: you could lose about 20% of sales (23.54 ÷ 29.37 ≈ 0.80, so 80% of the orders earn the same total) and still break even on the change.</p>
+<h2>Testing a price</h2>
+<ul><li>Test on new visitors or a new product variant rather than changing the price for everyone at once.</li><li>Measure contribution per visitor, not conversion rate alone: a higher price can convert less and still earn more.</li><li>Run it long enough for a fair sample (<a href="#m31-1">sample size</a>), and watch refunds and repeat purchases.</li></ul>
+<div class="box trap"><b>Trap: judging a price by conversion rate</b><p>A lower price almost always converts better, so a test judged on conversion rate will always "prove" discounts work. Judge by contribution per visitor: conversion × contribution per order.</p></div>
+<div class="box connect"><b>Connection → lifetime value</b><p>If customers reorder, contribution per order feeds lifetime value and what you can afford to pay for a customer (<a href="#m33-2">Cohorts, retention and lifetime value</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Price $25, product cost $8, shipping $5, fees $1.03. Contribution and margin?</summary><p>25 − 8 − 5 − 1.03 = $10.97; 10.97 / 25 ≈ 43.9%.</p></details>
+<details><summary>With $2,000 fixed costs and $10.97 contribution, what is break-even volume?</summary><p>2,000 / 10.97 ≈ 182.3, so 183 units.</p></details>
+<details><summary>Version A converts 4% at $23.54 contribution; version B 3.5% at $29.37. Which earns more per visitor?</summary><p>A: 0.04 × 23.54 = $0.94. B: 0.035 × 29.37 = $1.03. B earns more despite converting less.</p></details>
+</div>
+</article>

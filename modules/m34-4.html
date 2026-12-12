@@ -1,0 +1,22 @@
+<article class="module" id="m34-4" data-ch="34" data-t="Maps that tell the truth">
+<p class="crumb">Chapter 34 · More methods</p><h1>Maps that tell the truth</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Choose between a dot map, a shaded (choropleth) map and a plain chart.</li><li>Normalise counts by population or customers before shading a map.</li><li>Spot the "map of where people live" trap.</li></ul></div>
+<p class="needs">Needs: <a href="#m27-1">Reading a chart and keeping it honest</a>. Helpful: <a href="#m1-6e">Spatial statistics</a>.</p>
+<h2>The plain idea</h2>
+<p>A map is a chart whose axes are latitude and longitude. It is the right chart when location itself is part of the answer: where customers cluster, how far they are from a store, which areas are under-served. It is the wrong chart when you only need to compare a few regions, where a sorted bar chart is easier to read.</p>
+<div class="box analogy"><b>Analogy: lights seen from space</b><p>A night photo of the Earth shows where the lights are, which is mostly where people live. Many business maps are that photo by accident: "customers by state" largely shows population. A useful map shows something beyond where people happen to be.</p></div>
+<h2>Three common map types</h2>
+<div class="tbl"><table><tr><th>Map</th><th>Shows</th><th>Use it for</th></tr><tr><td>Dot (point) map</td><td>One dot per customer, store or event</td><td>Clusters and gaps; distances</td></tr><tr><td>Choropleth (shaded areas)</td><td>Each region coloured by a value</td><td>Rates per region, such as sales per 1,000 people</td></tr><tr><td>Proportional symbols</td><td>Circles sized by a total</td><td>Totals by place, when area shading would mislead</td></tr></table></div>
+<h2>Normalise before you shade</h2>
+<p>Suppose a brand has 900 customers in a big state of 9 million people and 120 in a small state of 600,000. Shading by count makes the big state look dominant. Per 100,000 people:</p>
+<div class="math">Big state:   900 / 9,000,000 × 100,000 = 10 customers per 100,000
+Small state: 120 /   600,000 × 100,000 = 20 customers per 100,000</div>
+<p>The small state has twice the penetration. A shaded map should almost always show a rate (per person, per customer, per store), and the legend should say which.</p>
+<div class="box trap"><b>Trap: big areas look important</b><p>On a choropleth, large rural regions with few people take up most of the ink, so the eye over-weights them. Consider proportional circles for totals, or pair the map with a sorted bar chart of the same rates. And remember that a dramatic colour scale can make small differences look large, just like a cut-off axis.</p></div>
+<div class="box connect"><b>Connection → distance and joins</b><p>Turning addresses into distances and matching customers to their nearest store is in <a href="#m34-5">Distance and spatial joins</a>. Testing whether values cluster in space is <a href="#m1-6e">Spatial statistics</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A region has 50 orders and 250,000 people. Orders per 100,000 people?</summary><p>50 / 250,000 × 100,000 = 20.</p></details>
+<details><summary>You need to compare sales across four regions. Map or bar chart?</summary><p>A sorted bar chart, unless location itself matters to the decision.</p></details>
+<details><summary>Why can "customers by state" mislead?</summary><p>It mostly reflects population; without normalising, it shows where people live rather than where the business does well.</p></details>
+</div>
+</article>

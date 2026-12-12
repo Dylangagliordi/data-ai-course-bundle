@@ -1,7 +1,7 @@
 <article class="module" data-ch="9" data-t="Backpropagation, optimizers and the unifying picture" id="m9-6">
 <p class="crumb">Chapter 9 · How AI training works</p>
 <h1>Backpropagation, optimizers and the unifying picture</h1>
-<p class="needs">Needs: <a href="#m9-4">9.5</a></p>
+<p class="needs">Needs: <a href="#m9-4">9.5</a></p><p class="lede map">In this module, in order: The chain rule; Traced through the tiny example; SGD, Adam, and practical variants; The unifying picture.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain what backpropagation is in plain English.</li><li>Apply the chain rule to find how a weight deep in the network affects the loss.</li><li>Explain what stochastic means in SGD.</li><li>Describe what Adam adds over plain gradient descent.</li><li>State one sentence that connects every model in this course.</li><li>Place any new model you encounter inside this framework.</li></ul></div>
 <p>Gradient descent needs dL/dw for every weight. With a neural network that has many layers, each weight is buried inside a chain of functions. <b>Backpropagation</b> is the algorithm for computing all those derivatives efficiently, by working backwards from the output toward the inputs.</p>
 <h2>The chain rule</h2>

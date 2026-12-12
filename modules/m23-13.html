@@ -1,0 +1,34 @@
+<article class="module" id="m23-13" data-ch="23" data-t="Monitoring and logging workflows in production">
+<p class="crumb">Chapter 23 · Automation and n8n</p><h1>Monitoring and logging workflows in production</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Say what to log for every run and why.</li><li>Write alert rules that catch both loud failures and silent ones.</li><li>Set up a small error workflow and a weekly health check.</li></ul></div>
+<p class="needs">Needs: <a href="#m23-10">When things break</a>. Helpful: <a href="#m23-12">Reliable scheduled pipelines</a>.</p>
+<h2>The plain idea</h2>
+<p>A workflow you built and tested will keep running while you sleep, and sooner or later it will break where you cannot see: an API changes, a credential expires, a sheet is renamed. Monitoring means the workflow tells you when something is wrong, before a customer or your boss does. The dangerous failures are not the ones that crash; they are the ones that "succeed" while doing nothing.</p>
+<div class="box analogy"><b>Analogy: a smoke alarm and a fuel gauge</b><p>A smoke alarm shouts when something is obviously wrong: a run fails. A fuel gauge warns before trouble: a number drifting out of its normal range. You need both, because the car can run out of fuel without any smoke.</p></div>
+<h2>What to log for every run</h2>
+<div class="tbl"><table><tr><th>Field</th><th>Why</th></tr><tr><td>Start time and duration</td><td>Slow runs are an early warning</td></tr><tr><td>Status (success or error) and the error message</td><td>The loud failures</td></tr><tr><td>Rows or items in and out</td><td>The silent failures</td></tr><tr><td>The input window (which day or which file)</td><td>So you can re-run exactly that</td></tr></table></div>
+<p>n8n keeps an execution history you can open per run; for anything that matters, also append these fields to a log table or sheet, so you can see trends over weeks.</p>
+<h2>Alert rules that catch silent failures</h2>
+<p>A week of a nightly orders sync, with two rules: alert if a run failed, or if it succeeded with fewer than 10 rows (this shop normally sees about 40 a day).</p>
+<pre><code>runs = [("Mon", "success", 42), ("Tue", "success", 40), ("Wed", "error", 0), ("Thu", "success", 3), ("Fri", "success", 41)]
+for day, status, rows in runs:
+    alerts = []
+    if status != "success": alerts.append("run failed")
+    elif rows &lt; 10: alerts.append(f"only {rows} rows")
+    print(day, status, rows, "ALERT: " + ", ".join(alerts) if alerts else "ok")</code></pre>
+<pre><code>Mon success 42 ok
+Tue success 40 ok
+Wed error 0 ALERT: run failed
+Thu success 3 ALERT: only 3 rows
+Fri success 41 ok</code></pre>
+<p>Wednesday is the loud failure that any tool reports. Thursday is the one that matters: the run "succeeded", but 3 rows on a normal day of about 40 usually means a filter, a credential or an upstream export broke. Without the row-count rule, nobody would know until the report looked wrong.</p>
+<h2>An error workflow and a weekly check</h2>
+<ul><li><b>Error workflow:</b> n8n can call a separate workflow whenever another one fails. Make it send a short message to your phone or chat with the workflow name, the error and a link to the execution.</li><li><b>Heartbeat:</b> for a job that must run daily, alert if no successful run has been logged in 26 hours; that catches a schedule that silently stopped.</li><li><b>Weekly glance:</b> a chart of rows per run and duration per run. Drift shows up there first.</li></ul>
+<div class="box trap"><b>Trap: alert fatigue</b><p>Alerts that fire for every small hiccup get muted, and then the real one is missed. Retry temporary errors before alerting, set thresholds from normal ranges, and send each alert to one named person with what to do first.</p></div>
+<div class="box connect"><b>Connection → statistics and dashboards</b><p>"Normal range" is a statistical idea: a threshold a few standard deviations from the usual count is a simple control chart (<a href="#m19-6">The normal distribution</a>). A health dashboard is a small BI project (<a href="#m29-5">Build a dashboard end to end</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why log the number of rows, not just success or failure?</summary><p>A run can succeed while processing almost nothing; only the count reveals it.</p></details>
+<details><summary>Using the rules above, what would a run with status success and 9 rows print?</summary><p>"ALERT: only 9 rows".</p></details>
+<details><summary>What does a heartbeat check catch that an error workflow does not?</summary><p>A job that stopped running entirely, so it never fails and never triggers the error workflow.</p></details>
+</div>
+</article>

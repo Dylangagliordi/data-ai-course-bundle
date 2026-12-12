@@ -1,13 +1,124 @@
 [
- {"id":"py-print","prompt":"Print the text Hello, data.","starter":"print(\"\")","solution":"print(\"Hello, data\")","check":"'Hello, data' in __out","hint":"Put the text between the quotes.","why":"print shows a value. Text in quotes is called a string."},
- {"id":"py-vars","prompt":"Make variables units = 10 and price = 2.5, then a variable revenue that multiplies them. Print revenue.","starter":"units = 10\nprice = 2.5\n","solution":"units = 10\nprice = 2.5\nrevenue = units * price\nprint(revenue)","check":"revenue == 25","hint":"revenue = units * price","why":"A variable is a name for a value. 10 × 2.5 = 25.0 (Python shows the decimal because price had one)."},
- {"id":"py-list","prompt":"revenues holds the eight order revenues. Store their total in a variable called total and print it.","starter":"revenues = [25, 10, 18, 30, 30, 60, 50, 36]\n","solution":"revenues = [25, 10, 18, 30, 30, 60, 50, 36]\ntotal = sum(revenues)\nprint(total)","check":"total == 259","hint":"sum() adds up a list.","why":"sum adds every item: 259, the same as =SUM(G2:G9) in the spreadsheet."},
- {"id":"py-loop","prompt":"Using a for loop and an if, count how many revenues are 30 or more. Store the count in big.","starter":"revenues = [25, 10, 18, 30, 30, 60, 50, 36]\nbig = 0\nfor r in revenues:\n    ","solution":"revenues = [25, 10, 18, 30, 30, 60, 50, 36]\nbig = 0\nfor r in revenues:\n    if r >= 30:\n        big = big + 1\nprint(big)","check":"big == 5","hint":"Inside the loop: if r >= 30: then add 1 to big. Indent each level by 4 spaces.","why":"30, 30, 60, 50 and 36 pass the test, so big is 5."},
- {"id":"py-func","prompt":"Write a function revenue(units, price) that returns units times price.","starter":"def revenue(units, price):\n    ","solution":"def revenue(units, price):\n    return units * price\n\nprint(revenue(4, 2.5))","check":"revenue(4, 2.5) == 10 and revenue(1, 30) == 30","hint":"The body needs a return line, indented under def.","why":"A function packages a calculation so you can reuse it: revenue(4, 2.5) is 10."},
- {"id":"py-dict","prompt":"prices is a dictionary from product to price. Print the price of a Bag, then add a Mug at 8.0.","starter":"prices = {\"Pen\": 2.5, \"Notebook\": 6.0, \"Bag\": 30.0}\n","solution":"prices = {\"Pen\": 2.5, \"Notebook\": 6.0, \"Bag\": 30.0}\nprint(prices[\"Bag\"])\nprices[\"Mug\"] = 8.0","check":"'30' in __out and prices.get('Mug') == 8.0","hint":"Read with prices[\"Bag\"]. Add with prices[\"Mug\"] = 8.0","why":"A dictionary looks values up by key, like XLOOKUP does in a spreadsheet."},
- {"id":"py-pd-sum","pandas":true,"prompt":"orders is a pandas DataFrame of the 8 orders. Store total revenue in total and print it.","starter":"print(orders.head())\n","solution":"total = orders[\"revenue\"].sum()\nprint(total)","check":"total == 259","hint":"orders[\"revenue\"] is one column. .sum() adds it.","why":"A DataFrame column works like a spreadsheet column: 259 again."},
- {"id":"py-pd-filter","pandas":true,"prompt":"Store only the North orders in a DataFrame called north and print it.","starter":"","solution":"north = orders[orders[\"region\"] == \"North\"]\nprint(north)","check":"len(north) == 3 and set(north['order_id']) == {1001, 1003, 1006}","hint":"orders[ condition ] keeps the rows where the condition is True.","why":"The condition makes a True/False column; only True rows are kept. It is the pandas version of WHERE."},
- {"id":"py-pd-group","pandas":true,"prompt":"Store total revenue per region in by_region and print it.","starter":"","solution":"by_region = orders.groupby(\"region\")[\"revenue\"].sum()\nprint(by_region)","check":"by_region['East'] == 80 and by_region['North'] == 103","hint":"orders.groupby(\"region\")[\"revenue\"].sum()","why":"Same answer as GROUP BY in SQL and a PivotTable in Excel: East 80, North 103, South 76."},
- {"id":"py-pd-new","pandas":true,"prompt":"Add a column big to orders that is True when revenue is 30 or more. Then print how many orders are big.","starter":"","solution":"orders[\"big\"] = orders[\"revenue\"] >= 30\nprint(orders[\"big\"].sum())","check":"'big' in orders and int(orders['big'].sum()) == 5","hint":"A comparison on a whole column gives a True/False column. Summing it counts the Trues.","why":"True counts as 1 and False as 0, so the sum is a count: 5."},
- {"id":"py-pd-merge","pandas":true,"prompt":"Join orders to customers on customer_id and store the result in merged. Print each order_id with the customer name.","starter":"","solution":"merged = orders.merge(customers, on=\"customer_id\")\nprint(merged[[\"order_id\", \"name\"]])","check":"len(merged) == 8 and 'name' in merged.columns","hint":"orders.merge(customers, on=\"customer_id\")","why":"merge is pandas' JOIN. Fay has no orders, so she does not appear in an inner merge."}
+ {
+  "id": "py-print",
+  "prompt": "Print the text Hello, data.",
+  "starter": "print(\"\")",
+  "solution": "print(\"Hello, data\")",
+  "check": "'Hello, data' in __out",
+  "hint": "Put the text between the quotes.",
+  "why": "print shows a value. Text in quotes is called a string."
+ },
+ {
+  "id": "py-vars",
+  "prompt": "Make variables units = 10 and price = 2.5, then a variable revenue that multiplies them. Print revenue.",
+  "starter": "units = 10\nprice = 2.5\n",
+  "solution": "units = 10\nprice = 2.5\nrevenue = units * price\nprint(revenue)",
+  "check": "revenue == 25",
+  "hint": "revenue = units * price",
+  "why": "A variable is a name for a value. 10 × 2.5 = 25.0 (Python shows the decimal because price had one)."
+ },
+ {
+  "id": "py-list",
+  "prompt": "revenues holds the eight order revenues. Store their total in a variable called total and print it.",
+  "starter": "revenues = [25, 10, 18, 30, 30, 60, 50, 36]\n",
+  "solution": "revenues = [25, 10, 18, 30, 30, 60, 50, 36]\ntotal = sum(revenues)\nprint(total)",
+  "check": "total == 259",
+  "hint": "sum() adds up a list.",
+  "why": "sum adds every item: 259, the same as =SUM(G2:G9) in the spreadsheet."
+ },
+ {
+  "id": "py-loop",
+  "prompt": "Using a for loop and an if, count how many revenues are 30 or more. Store the count in big.",
+  "starter": "revenues = [25, 10, 18, 30, 30, 60, 50, 36]\nbig = 0\nfor r in revenues:\n    ",
+  "solution": "revenues = [25, 10, 18, 30, 30, 60, 50, 36]\nbig = 0\nfor r in revenues:\n    if r >= 30:\n        big = big + 1\nprint(big)",
+  "check": "big == 5",
+  "hint": "Inside the loop: if r >= 30: then add 1 to big. Indent each level by 4 spaces.",
+  "why": "30, 30, 60, 50 and 36 pass the test, so big is 5."
+ },
+ {
+  "id": "py-func",
+  "prompt": "Write a function revenue(units, price) that returns units times price.",
+  "starter": "def revenue(units, price):\n    ",
+  "solution": "def revenue(units, price):\n    return units * price\n\nprint(revenue(4, 2.5))",
+  "check": "revenue(4, 2.5) == 10 and revenue(1, 30) == 30",
+  "hint": "The body needs a return line, indented under def.",
+  "why": "A function packages a calculation so you can reuse it: revenue(4, 2.5) is 10."
+ },
+ {
+  "id": "py-dict",
+  "prompt": "prices is a dictionary from product to price. Print the price of a Bag, then add a Mug at 8.0.",
+  "starter": "prices = {\"Pen\": 2.5, \"Notebook\": 6.0, \"Bag\": 30.0}\n",
+  "solution": "prices = {\"Pen\": 2.5, \"Notebook\": 6.0, \"Bag\": 30.0}\nprint(prices[\"Bag\"])\nprices[\"Mug\"] = 8.0",
+  "check": "'30' in __out and prices.get('Mug') == 8.0",
+  "hint": "Read with prices[\"Bag\"]. Add with prices[\"Mug\"] = 8.0",
+  "why": "A dictionary looks values up by key, like XLOOKUP does in a spreadsheet."
+ },
+ {
+  "id": "py-pd-sum",
+  "pandas": true,
+  "prompt": "orders is a pandas DataFrame of the 8 orders. Store total revenue in total and print it.",
+  "starter": "print(orders.head())\n",
+  "solution": "total = orders[\"revenue\"].sum()\nprint(total)",
+  "check": "total == 259",
+  "hint": "orders[\"revenue\"] is one column. .sum() adds it.",
+  "why": "A DataFrame column works like a spreadsheet column: 259 again."
+ },
+ {
+  "id": "py-pd-filter",
+  "pandas": true,
+  "prompt": "Store only the North orders in a DataFrame called north and print it.",
+  "starter": "",
+  "solution": "north = orders[orders[\"region\"] == \"North\"]\nprint(north)",
+  "check": "len(north) == 3 and set(north['order_id']) == {1001, 1003, 1006}",
+  "hint": "orders[ condition ] keeps the rows where the condition is True.",
+  "why": "The condition makes a True/False column; only True rows are kept. It is the pandas version of WHERE."
+ },
+ {
+  "id": "py-pd-group",
+  "pandas": true,
+  "prompt": "Store total revenue per region in by_region and print it.",
+  "starter": "",
+  "solution": "by_region = orders.groupby(\"region\")[\"revenue\"].sum()\nprint(by_region)",
+  "check": "by_region['East'] == 80 and by_region['North'] == 103",
+  "hint": "orders.groupby(\"region\")[\"revenue\"].sum()",
+  "why": "Same answer as GROUP BY in SQL and a PivotTable in Excel: East 80, North 103, South 76."
+ },
+ {
+  "id": "py-pd-new",
+  "pandas": true,
+  "prompt": "Add a column big to orders that is True when revenue is 30 or more. Then print how many orders are big.",
+  "starter": "",
+  "solution": "orders[\"big\"] = orders[\"revenue\"] >= 30\nprint(orders[\"big\"].sum())",
+  "check": "'big' in orders and int(orders['big'].sum()) == 5",
+  "hint": "A comparison on a whole column gives a True/False column. Summing it counts the Trues.",
+  "why": "True counts as 1 and False as 0, so the sum is a count: 5."
+ },
+ {
+  "id": "py-pd-merge",
+  "pandas": true,
+  "prompt": "Join orders to customers on customer_id and store the result in merged. Print each order_id with the customer name.",
+  "starter": "",
+  "solution": "merged = orders.merge(customers, on=\"customer_id\")\nprint(merged[[\"order_id\", \"name\"]])",
+  "check": "len(merged) == 8 and 'name' in merged.columns",
+  "hint": "orders.merge(customers, on=\"customer_id\")",
+  "why": "merge is pandas' JOIN. Fay has no orders, so she does not appear in an inner merge."
+ },
+ {
+  "id": "py-stats",
+  "prompt": "Using the statistics module, store the mean and median of revenues in mean_r and median_r, and print both.",
+  "starter": "import statistics\nrevenues = [25, 10, 18, 30, 30, 60, 50, 36]\n",
+  "solution": "import statistics\nrevenues = [25, 10, 18, 30, 30, 60, 50, 36]\nmean_r = statistics.mean(revenues)\nmedian_r = statistics.median(revenues)\nprint(mean_r, median_r)",
+  "check": "abs(mean_r - 32.375) < 1e-9 and median_r == 30",
+  "hint": "statistics.mean(list) and statistics.median(list)",
+  "why": "Mean 32.375, median 30: the mean is pulled up by the two largest orders."
+ },
+ {
+  "id": "py-boot",
+  "prompt": "Bootstrap: with random.seed(0), draw 1,000 resamples (with replacement) of revenues, store each resample's mean in a list called means, and print the 2.5th and 97.5th percentiles of means.",
+  "starter": "import random, statistics\nrandom.seed(0)\nrevenues = [25, 10, 18, 30, 30, 60, 50, 36]\nmeans = []\n",
+  "solution": "import random, statistics\nrandom.seed(0)\nrevenues = [25, 10, 18, 30, 30, 60, 50, 36]\nmeans = []\nfor _ in range(1000):\n    sample = [random.choice(revenues) for _ in revenues]\n    means.append(statistics.mean(sample))\nmeans.sort()\nprint(means[24], means[974])",
+  "check": "len(means) == 1000 and 15 < sorted(means)[24] < 32 and 33 < sorted(means)[974] < 50",
+  "hint": "In a loop: sample = [random.choice(revenues) for _ in revenues], then append its mean.",
+  "why": "The middle 95% of resampled means is a bootstrap confidence interval for mean order value: wide, because there are only eight orders."
+ }
 ]

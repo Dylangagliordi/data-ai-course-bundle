@@ -1,0 +1,26 @@
+<article class="module" id="m33-5" data-ch="33" data-t="An AI-assisted content engine, part 1: research, scripts and creative">
+<p class="crumb">Chapter 33 · Marketing analytics for a small brand</p><h1>An AI-assisted content engine, part 1: research, scripts and creative</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Lay out the stages of a content engine and which ones AI should and should not do.</li><li>Turn customer research into angles, hooks and scripts with structured prompts.</li><li>Keep a library so every asset can be traced to an angle and a test.</li></ul></div>
+<p class="needs">Needs: <a href="#m32-1">Using LLMs well</a>, <a href="#m32-6">Generative AI for images, video and voice</a>. Helpful: <a href="#m23-11">AI inside a workflow</a>.</p>
+<h2>The plain idea</h2>
+<p>A content engine is a repeatable process that turns what customers say into ads and posts, tests them, and feeds the results back into the next batch. AI speeds up the middle (drafting angles, scripts and variations); people own the ends (understanding customers and deciding what is true and on-brand). The engine is the process and the records, not any one tool.</p>
+<div class="box analogy"><b>Analogy: a test kitchen</b><p>A restaurant's test kitchen collects what diners say, tries many small dishes, keeps notes on each, and only puts winners on the menu. AI is a very fast prep cook in that kitchen: it chops and tries variations, but the chef tastes everything.</p></div>
+<h2>Five stages</h2>
+<div class="tbl"><table><tr><th>Stage</th><th>What happens</th><th>AI's role</th></tr><tr><td>1 Research</td><td>Collect reviews, support emails, comments, survey answers</td><td>Summarise and cluster themes (<a href="#m7-4">K-means on text</a>), with people reading samples</td></tr><tr><td>2 Angles</td><td>Pick the problems and outcomes customers mention most</td><td>Propose angles from the themes; a person chooses</td></tr><tr><td>3 Scripts and copy</td><td>Hooks, short scripts, captions per angle</td><td>Draft many variations in a fixed format</td></tr><tr><td>4 Creative</td><td>Images, video, voice</td><td>Generate around real product footage (<a href="#m32-7">rights and checks</a>)</td></tr><tr><td>5 Test and learn</td><td>Run, measure, record</td><td>Help summarise results; decisions stay with people (part 2)</td></tr></table></div>
+<h2>A structured prompt for scripts</h2>
+<pre class="nr"><code>ROLE     You write short video ad scripts for a small direct-to-consumer brand.
+INPUT    Angle: {angle}. Customer phrases (verbatim): {quotes}. Product facts: {facts}.
+RULES    Use only the product facts given. No medical, financial or results claims beyond them.
+         Hook in the first 3 seconds, using a customer phrase where it fits.
+FORMAT   JSON list of 5 objects: {"hook": "...", "script": "...", "on_screen_text": "...", "angle": "{angle}"}</code></pre>
+<p>Fixed inputs (real customer phrases and an approved fact sheet) keep the drafts truthful; fixed output (JSON) lets an automation drop each script into a library row ready for review (<a href="#m32-1">validate it first</a>).</p>
+<h2>The library</h2>
+<p>One row per asset: ID, angle, hook, script, creative file, who approved it, where it ran, and its results. Without this, after three months nobody knows which angle worked, and the engine cannot learn.</p>
+<div class="box trap"><b>Trap: generating faster than you can learn</b><p>AI makes it easy to produce 200 variations a week, but a small budget can only test a handful properly. Generate widely, then pick a few that differ in one clear way (the angle or the hook), so a result teaches you something.</p></div>
+<div class="box connect"><b>Connection → part 2</b><p>How to test those few, measure them honestly and report what was learned is in <a href="#m33-6">part 2</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Which stages should a person own, and why?</summary><p>Research understanding and final approval: they decide what is true, on-brand and safe to claim.</p></details>
+<details><summary>Why feed verbatim customer phrases into the script prompt?</summary><p>They keep hooks grounded in real language customers use, rather than generic copy.</p></details>
+<details><summary>What does the library make possible after three months?</summary><p>Tracing results back to angles and hooks, so the next batch builds on what worked.</p></details>
+</div>
+</article>

@@ -81,6 +81,19 @@
      "m2-4"
     ]
    }
+  },
+  {
+   "id": "maps",
+   "title": "Maps",
+   "know": "You can choose and normalise a map honestly.",
+   "why": "Location data is everywhere.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m34-4"
+    ]
+   }
   }
  ],
  "practical": {

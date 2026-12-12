@@ -110,6 +110,20 @@
      "m17-14"
     ]
    }
+  },
+  {
+   "id": "build",
+   "title": "Build one end to end",
+   "know": "You can agree metrics, build, reconcile and publish a dashboard.",
+   "why": "The whole job, once.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m29-5",
+     "m29-6"
+    ],
+    "deep": []
+   }
   }
  ],
  "practical": {

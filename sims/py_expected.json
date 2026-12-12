@@ -42,5 +42,13 @@
  "py-pd-merge": {
   "solution": "merged = orders.merge(customers, on=\"customer_id\")\nprint(merged[[\"order_id\", \"name\"]])",
   "out": "   order_id  name\n0      1001   Ana\n1      1002   Ben\n2      1003   Ana\n3      1004  Chen\n4      1005   Ben\n5      1006   Dee\n6      1007  Chen\n7      1008   Eli\n"
+ },
+ "py-stats": {
+  "solution": "import statistics\nrevenues = [25, 10, 18, 30, 30, 60, 50, 36]\nmean_r = statistics.mean(revenues)\nmedian_r = statistics.median(revenues)\nprint(mean_r, median_r)",
+  "out": "32.375 30.0\n"
+ },
+ "py-boot": {
+  "solution": "import random, statistics\nrandom.seed(0)\nrevenues = [25, 10, 18, 30, 30, 60, 50, 36]\nmeans = []\nfor _ in range(1000):\n    sample = [random.choice(revenues) for _ in revenues]\n    means.append(statistics.mean(sample))\nmeans.sort()\nprint(means[24], means[974])",
+  "out": "22.5 42.75\n"
  }
 }

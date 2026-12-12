@@ -154,6 +154,19 @@
      "m20-11"
     ]
    }
+  },
+  {
+   "id": "tools",
+   "title": "Point-and-click tools",
+   "know": "You can find these methods in menu-driven software.",
+   "why": "Some classes and teams use them.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m19-14"
+    ]
+   }
   }
  ],
  "practical": {

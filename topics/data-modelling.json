@@ -84,6 +84,19 @@
      "m1-0g"
     ]
    }
+  },
+  {
+   "id": "reliable",
+   "title": "Reliable loads",
+   "know": "You can write an idempotent load and plan a backfill.",
+   "why": "Pipelines that survive failures.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m23-12"
+    ],
+    "deep": []
+   }
   }
  ],
  "practical": {

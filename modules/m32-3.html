@@ -1,0 +1,32 @@
+<article class="module" id="m32-3" data-ch="32" data-t="Evaluating LLM output: test sets, precision and regression checks">
+<p class="crumb">Chapter 32 · Using LLMs well</p><h1>Evaluating LLM output: test sets, precision and regression checks</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Build a labelled test set and score a prompt on it.</li><li>Compute accuracy, and precision and recall for one class, by hand and in code.</li><li>Use the test set to stop prompt changes from breaking things that worked.</li></ul></div>
+<p class="needs">Needs: <a href="#m32-1">Using LLMs well</a>. Helpful: <a href="#m26-2">Conditional probability and base rates</a>.</p>
+<h2>The plain idea</h2>
+<p>You cannot tell whether an LLM feature works by trying three examples you like. You need a fixed set of real examples with the right answer written down, run every version of your prompt on it, and compare scores. That set is your test set, and it turns prompt writing from guessing into engineering.</p>
+<div class="box analogy"><b>Analogy: a driving test route</b><p>Examiners use the same route for everyone, with the hard junctions on it, so results can be compared. Your test set is the route: same examples every time, including the tricky ones.</p></div>
+<h2>Scoring a review classifier</h2>
+<p>Ten reviews, labelled by a person (gold), and the model's predictions:</p>
+<pre><code>gold = ["delivery","price","product quality","delivery","customer service","other","price","delivery","product quality","delivery"]
+pred = ["delivery","price","price","delivery","customer service","delivery","price","delivery","product quality","other"]
+acc = sum(g == p for g, p in zip(gold, pred)) / len(gold)
+print("accuracy", acc)
+tp = sum(g == p == "delivery" for g, p in zip(gold, pred))
+fp = sum(p == "delivery" and g != "delivery" for g, p in zip(gold, pred))
+fn = sum(g == "delivery" and p != "delivery" for g, p in zip(gold, pred))
+print("delivery precision", round(tp/(tp+fp),2), "recall", round(tp/(tp+fn),2))</code></pre>
+<pre><code>accuracy 0.7
+delivery precision 0.75 recall 0.75</code></pre>
+<p>Check by hand. Seven of ten match: accuracy 0.7. For "delivery": the model said delivery four times and was right three times (precision 3/4 = 0.75); there were four real delivery reviews and it found three (recall 3/4 = 0.75). Precision answers "when it says delivery, how often is it right?"; recall answers "of all delivery complaints, how many did it catch?". Which matters more depends on the cost of each mistake.</p>
+<h2>Building a test set that means something</h2>
+<ul><li><b>Real examples</b>, not invented easy ones: pull 30 to 100 from actual data.</li><li><b>Hard cases on purpose</b>: sarcasm, two topics in one review, empty or off-topic text.</li><li><b>Labels written before you see the model's answers</b>, ideally by two people who agree on the rules.</li><li><b>Kept fixed</b>: add cases when you find new failures, but never edit labels to match the model.</li></ul>
+<h2>Regression checks: do not break what worked</h2>
+<p>Each time you change the prompt, the model or the settings, re-run the whole set and compare per-example results with the last version. A change that fixes two cases and breaks three is a step backwards, even if the case you were working on now passes. In software this is called regression testing.</p>
+<div class="box trap"><b>Trap: grading with the same model</b><p>Asking a model to judge its own answers is cheap and sometimes useful, but it shares the model's blind spots and tends to approve fluent text. Use exact checks where possible (a label matches, the JSON validates, the number is right), and spot-check any model-graded results by hand.</p></div>
+<div class="box connect"><b>Connection → classification metrics everywhere</b><p>Precision and recall are the same metrics used for fraud models and text classifiers (<a href="#m26-2">Bayes and base rates</a>, <a href="#m21-4">the classification project</a>), and the same idea scores retrieval in <a href="#m32-2">RAG</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A model labels 20 reviews "price"; 15 really are. There are 25 price reviews in total. Precision and recall for price?</summary><p>Precision 15/20 = 0.75; recall 15/25 = 0.6.</p></details>
+<details><summary>A prompt change raises accuracy from 70% to 72% but flips eight answers. What do you check?</summary><p>Which cases changed in each direction, and whether the new failures are worse (for example, important complaints missed).</p></details>
+<details><summary>Why write labels before seeing model answers?</summary><p>Otherwise the model's answers bias the labels and the test flatters the model.</p></details>
+</div>
+</article>

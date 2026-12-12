@@ -1,0 +1,26 @@
+<article class="module" id="m32-6" data-ch="32" data-t="Generative AI for images, video and voice: how it works and where it helps">
+<p class="crumb">Chapter 32 · Using LLMs well</p><h1>Generative AI for images, video and voice: how it works and where it helps</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain in plain words how image, video and voice generators produce output.</li><li>Match each to the content jobs it does well and badly.</li><li>Estimate the real cost of a generated asset, including the drafts you throw away.</li></ul></div>
+<p class="needs">Needs: <a href="#m15-10">What an LLM actually is</a>. Helpful: <a href="#m9-1">A model and its parameters</a>.</p>
+<p class="mmeta">Tools in this area change every few months. This module teaches the ideas and the evaluation habits, which last; check current capabilities and prices before you plan around a specific product.</p>
+<h2>The plain idea</h2>
+<p>Text models predict the next token. Image and video generators mostly work by <b>diffusion</b>: start from random noise and remove noise step by step, steered by your prompt, until a picture appears that matches it. Voice generators predict sound from text, often imitating a sample voice. All of them produce what is <i>likely</i> given their training, which makes them excellent at common, generic looks and unreliable at precise, specific details.</p>
+<div class="box analogy"><b>Analogy: a sculptor working from fog</b><p>Imagine a sculptor who starts with a cloud of fog and, at each step, clears away whatever looks least like "a bottle on a bathroom shelf in morning light". After many steps a convincing scene remains. Ask for your exact label and dosage text, and the sculptor has never seen it, so it improvises.</p></div>
+<h2>Where each one helps</h2>
+<div class="tbl"><table><tr><th>Medium</th><th>Good at</th><th>Unreliable at</th></tr><tr><td>Images</td><td>Mood boards, backgrounds, lifestyle scenes, variations of a concept, quick ad concepts to test</td><td>Exact products and logos, readable text, hands and counts, matching a real packaging design</td></tr><tr><td>Video</td><td>Short atmospheric clips, motion tests, storyboards</td><td>Long coherent scenes, the same character across shots, precise product handling</td></tr><tr><td>Voice</td><td>Narration drafts, multiple languages, consistent tone for explainer videos</td><td>Emotion that matches a scene exactly, unusual names, legally safe imitation of real people</td></tr></table></div>
+<h2>A content workflow that uses it well</h2>
+<ol><li><b>Real product, generated context:</b> photograph the real product; generate backgrounds and scenes around it, so the item customers receive is what they saw.</li><li><b>Volume for testing, people for winners:</b> generate many cheap concepts, test them (<a href="#m33-6">testing creative</a>), then invest real production in the few that win.</li><li><b>A human pass on every published asset:</b> check text, hands, product details and claims.</li></ol>
+<h2>The real cost of one usable asset</h2>
+<div class="math">Suppose each generation costs $0.10 and 1 in 8 attempts is usable.
+Cost per usable image = 8 × $0.10 = $0.80 in generation
+Plus review and touch-up: 10 minutes at $30/hour = $5.00
+Real cost ≈ $5.80 per published image</div>
+<p>The generation fee is usually the small part; people's time to select, fix and approve dominates. These prices are illustrative; plug in your own.</p>
+<div class="box trap"><b>Trap: generated product images that misrepresent the product</b><p>An image that shows the product larger, a different colour, or with features it lacks is misleading advertising, whoever made it. Keep the actual product real in the image, and read <a href="#m32-7">rights, disclosure and limits</a> before publishing generated media.</p></div>
+<div class="box connect"><b>Connection → the content engine</b><p>How generated assets fit into research, scripting, testing and reporting for a brand is in <a href="#m33-5">An AI-assisted content engine</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why do image generators struggle with exact label text?</summary><p>They produce what is likely from training patterns, not a copy of your specific text, so letters come out approximate.</p></details>
+<details><summary>At $0.20 per generation and 1 usable in 5, what is the generation cost per usable image?</summary><p>5 × $0.20 = $1.00.</p></details>
+<details><summary>Which part of an asset's cost usually dominates?</summary><p>People's time to select, fix and approve, not the generation fee.</p></details>
+</div>
+</article>

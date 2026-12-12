@@ -1,0 +1,39 @@
+<article class="module" id="m32-2" data-ch="32" data-t="Retrieval-augmented generation: build it, then watch it fail">
+<p class="crumb">Chapter 32 · Using LLMs well</p><h1>Retrieval-augmented generation: build it, then watch it fail</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain the three steps of RAG: split, retrieve, answer from what was retrieved.</li><li>Build a tiny retriever and see a real retrieval failure.</li><li>Know the fixes: better search, better chunks, and an instruction to say "I don't know".</li></ul></div>
+<p class="needs">Needs: <a href="#m32-1">Using LLMs well</a>, <a href="#m7-2">TF-IDF</a>, <a href="#m7-3">Cosine similarity on text</a>. Helpful: <a href="#m15-3">Embeddings</a>.</p>
+<h2>The plain idea</h2>
+<p>A language model knows nothing about your shop's returns policy. <b>Retrieval-augmented generation (RAG)</b> fixes that without retraining: when a question arrives, search your own documents for the most relevant passages, paste them into the prompt, and tell the model to answer only from them. The quality of the answer depends mostly on the quality of the search.</p>
+<div class="box analogy"><b>Analogy: an open-book exam</b><p>The student (the model) is clever but has not read your company handbook. RAG lets them bring the right pages into the exam. If you hand them the wrong pages, they will write a confident answer about the wrong thing.</p></div>
+<h2>The three steps</h2>
+<ol><li><b>Split</b> your documents into passages (chunks), small enough to be specific: a paragraph or a policy item.</li><li><b>Retrieve</b> the chunks most similar to the question.</li><li><b>Answer</b>: prompt the model with the question and the retrieved chunks, and the instruction "answer only from these passages; if they do not contain the answer, say so".</li></ol>
+<h2>A tiny retriever</h2>
+<p>Four policy passages, searched with TF-IDF and cosine similarity:</p>
+<pre><code>from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+docs = ["Returns are accepted within 30 days with a receipt.",
+        "Standard delivery takes 3 to 5 working days; express takes 1 day.",
+        "Bags carry a two-year warranty against broken straps.",
+        "We ship to the US and Canada only."]
+vec = TfidfVectorizer(stop_words="english").fit(docs)
+def retrieve(question, k=2):
+    sims = cosine_similarity(vec.transform([question]), vec.transform(docs))[0]
+    best = sims.argsort()[::-1][:k]
+    return [(round(float(sims[i]), 3), docs[i]) for i in best]
+for r in retrieve("How long does delivery take?"): print(r)
+for r in retrieve("My bag strap broke, is it covered?"): print(r)</code></pre>
+<pre><code>(0.322, 'Standard delivery takes 3 to 5 working days; express takes 1 day.')
+(0.0, 'We ship to the US and Canada only.')
+(0.0, 'We ship to the US and Canada only.')
+(0.0, 'Bags carry a two-year warranty against broken straps.')</code></pre>
+<p>The delivery question works: the word "delivery" matches, score 0.322. The warranty question fails completely: every score is 0. The question says "bag", "strap" and "broke"; the passage says "Bags", "straps" and "broken". To keyword matching those are different words, so the right passage ties with an irrelevant one at zero. A model given the shipping passage would either refuse or, worse, improvise.</p>
+<h2>The fixes</h2>
+<ul><li><b>Search by meaning.</b> <a href="#m15-3">Embeddings</a> place "bag strap broke" and "warranty against broken straps" close together, which is why most RAG systems use them, often combined with keyword search.</li><li><b>Normalise words.</b> Even keyword search improves with stemming or lemmatisation (<a href="#m7-8">Stemming and lemmatization</a>).</li><li><b>Set a minimum score.</b> If the best match is below a threshold, return "I could not find this in our policies" instead of passing irrelevant text to the model.</li><li><b>Test retrieval separately.</b> Write 20 questions with the passage that should answer each, and measure how often it is in the top results, before judging the generated answers.</li></ul>
+<div class="box trap"><b>Trap: blaming the model for a search failure</b><p>When a RAG answer is wrong, look at what was retrieved first. Most failures are retrieval failures like the one above: the model answered faithfully from the wrong passage. Fixing the prompt cannot fix missing context.</p></div>
+<div class="box connect"><b>Connection → evaluation and agents</b><p>Measuring retrieval and answers is the subject of <a href="#m32-3">Evaluating LLM output</a>. Choosing RAG over fine-tuning is covered in <a href="#m16-12">Prompt versus RAG versus fine-tune</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why did the warranty question score 0 against every passage?</summary><p>TF-IDF matches exact words; "bag", "strap", "broke" did not match "Bags", "straps", "broken".</p></details>
+<details><summary>What should a RAG system do when no passage scores above the threshold?</summary><p>Say it could not find the answer, rather than send irrelevant text to the model.</p></details>
+<details><summary>What is the first thing to inspect when a RAG answer is wrong?</summary><p>The retrieved passages.</p></details>
+</div>
+</article>

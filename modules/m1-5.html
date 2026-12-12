@@ -1,7 +1,7 @@
 <article class="module" data-ch="1" data-t="Scaling features: why, and every method by hand" id="m1-5">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Scaling features: why, and every method by hand</h1>
-<p class="needs">Needs: <a href="#m1-2">1.2</a>, <a href="#m1-4">1.4</a></p>
+<p class="needs">Needs: <a href="#m1-2">1.2</a>, <a href="#m1-4">1.4</a></p><p class="lede map">In this module, in order: The problem; The fix: put every column on the same scale; When to scale; Standardization from the ground up; The scaler family: every method by hand.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Show how one big-unit column can dominate distance.</li><li>Standardize a value with a z-score; min-max scale a value.</li><li>Know when to scale.</li><li>Say what subtracting the mean does and what dividing by the standard deviation does, as two separate jobs.</li><li>Run the full seven-step chain (five steps for the standard deviation, two for the z-score) on [10, 20, 30] by hand.</li><li>Show why a z-score puts bedrooms and square feet on one ruler.</li></ul></div>
 <h2>The problem</h2>
 <p>Three postings, described by salary (dollars) and years of experience:</p>
@@ -36,10 +36,6 @@
 </ul>
 <div class="box analogy"><b>Go deeper: why this formula works, and what else is on the menu</b><p>Three follow-up modules open this one up. <a href="#m1-5">1.5f</a> takes z = (x − mean) / SD apart into its two jobs and shows which model families care about units. <a href="#m1-5">1.5g</a> works min-max, robust, log, Box-Cox, quantile and L2 by hand and says when to pick each. <a href="#m1-5h">1.5h</a> shows how to apply them without leaking test data.</p></div>
 <h2>Standardization from the ground up</h2>
-
-
-
-
 <p>Module <a href="#m1-5">1.5</a> gave you the formula <code>z = (x − mean) / SD</code> and showed it flip a distance answer. This module opens the formula up. If you can say <em>why</em> each half is there, you can predict what every other scaler in <a href="#m1-5">Module 1.5g</a> does before you read it.</p>
 <h3>One formula, two separate jobs</h3>
 <div class="math">z = (x − mean) / SD
@@ -156,12 +152,7 @@ Pick η = 0.4 so A is fast (×0.2 per step):
 <p>When columns live on different scales, no single learning rate works for all of them. Standardizing makes every weight's "curvature" about the same, so one η fits all. This is the same gradient descent as Module <a href="#m9-4">9.5</a>; the only new ingredient is that the feature's size multiplies the slope.</p>
 <div class="box trap"><b>Trap: standardizing does not make data normal, and does not remove outliers</b><p>Subtracting and dividing are linear: they re-label the axis but keep the shape. A right-skewed salary column is still right-skewed after z-scoring (Module <a href="#m1-0b">1.0b</a>); it just now has mean 0 and SD 1. An extreme outlier also inflates the SD itself, which squashes everyone else toward 0. Both problems have their own tools in <a href="#m1-5">Module 1.5g</a>.</p></div>
 <div class="box p4"><b>Connection → Module 1.5 and the flip you saw there</b><p>In Module <a href="#m1-5">1.5</a>, posting A moved from "closest to B" to "closest to C" once salary and years were z-scored. You can now say exactly why: dividing by SD ($15K for salary, 3 for years) made one step of salary and one step of experience the same size, so the 1-year-versus-6-year gap stopped being drowned by a $5,000 gap. And because of the gradient-descent table above, the same z-scoring is also what lets a logistic regression in Chapter 3 or a network in Chapter 9 train in sane time.</p></div>
-
 <h2>The scaler family: every method by hand</h2>
-
-
-
-
 <p>Module <a href="#m1-5">1.5f</a> showed that z-scoring is two jobs: re-center, then re-unit. Every other scaler is the same two-part rhythm with different ingredients: <b>(1) learn a few summary numbers from the data, (2) plug every value into a formula that uses them</b>. Once you see that rhythm, the whole menu stops looking like fifteen unrelated tricks.</p>
 <h3>Four families, one rhythm</h3>
 <div class="tbl"><table>
@@ -283,9 +274,8 @@ then z-score:         [−0.90, −0.59, −0.37, −0.06, +1.92]   (spacing res
 <p>Log first, because a linear scaler can never fix skew. Standardize second, because the log output is in "log-dollars" and needs to share a ruler with columns like years of experience.</p>
 <h4>When you do not scale at all</h4>
 <p>Tree-based models (decision trees, random forests, XGBoost, LightGBM) split on thresholds, and any order-preserving transform leaves every row on the same side of every threshold. Salary &gt; $90,000 is the same split as log₁₀(salary) &gt; 4.954. This is the reason trees ignore skew (Module <a href="#m1-0d">1.0d</a>) and do not need scaling. Plain OLS also does not need it for its predictions (Module <a href="#m1-5">1.5f</a>), though it helps coefficient comparison.</p>
-
 <div class="check"><b>Check yourself</b>
 <details><summary>A salary of $120K when the mean is $90K and SD is $15K. z-score?</summary><p>(120 − 90) / 15 = 2.0. Two SDs above average.</p></details>
 <details><summary>You cluster postings on salary_max and number of skills listed without scaling. What happens?</summary><p>The clusters will basically be salary bands. Skill count, measured in single digits, will have almost no effect on distance.</p></details>
-<></><></><></><></><></><></><></><></><></></div>
+&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;</div>
 </article>

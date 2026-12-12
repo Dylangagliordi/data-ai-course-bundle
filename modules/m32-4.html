@@ -1,0 +1,44 @@
+<article class="module" id="m32-4" data-ch="32" data-t="Build a data agent, part 1: a router and an SQL analyst">
+<p class="crumb">Chapter 32 · Using LLMs well</p><h1>Build a data agent, part 1: a router and an SQL analyst</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Describe the design: a router that sends each request to an SQL analyst or an ETL analyst.</li><li>Build the router and a safety check for generated SQL, and test both.</li><li>Decide what the model does and what plain code does.</li></ul></div>
+<p class="needs">Needs: <a href="#m16-11">Agents: the model is not the system</a>, <a href="#m28-3">Designing a query</a>, <a href="#m32-1">Using LLMs well</a>.</p>
+<h2>The plain idea</h2>
+<p>A data agent lets someone ask "what was revenue by region last month?" in plain words and get a checked answer. A reliable design splits the job: a <b>router</b> decides what kind of request it is, an <b>SQL analyst</b> writes and runs read-only queries, and an <b>ETL analyst</b> (part 2) handles loading and cleaning files. Each part is small enough to test.</p>
+<div class="box analogy"><b>Analogy: a reception desk</b><p>The receptionist does not answer every question; they send you to the right department. The departments follow strict procedures. Keeping the receptionist's job simple and the departments' rules strict is what makes the whole office dependable.</p></div>
+<h2>The design</h2>
+<ol><li><b>Router:</b> classify the request as <i>sql</i> (a question about existing data), <i>etl</i> (load or clean data) or <i>clarify</i> (too vague).</li><li><b>SQL analyst:</b> given the table schema and the question, the model writes one query; code checks it is read-only; the database runs it; the model explains the result in a sentence, quoting the numbers.</li><li><b>Guardrails in code, not in the prompt:</b> read-only access, a row limit, a timeout, and a log of every query.</li></ol>
+<h2>The router and the SQL check, in code</h2>
+<p>Start the router as simple rules; replace it with a model call later and keep the same tests.</p>
+<pre><code>def route(question):
+    q = question.lower()
+    if any(w in q for w in ["load", "import", "clean", "csv", "file"]): return "etl"
+    if any(w in q for w in ["how many", "total", "average", "revenue", "top", "which"]): return "sql"
+    return "clarify"
+for q in ["What was total revenue by region?", "Load the new orders file", "Make it better"]:
+    print(route(q), "&lt;-", q)
+ALLOWED = ("select", "with")
+def safe_sql(sql):
+    s = sql.strip().lower()
+    return s.startswith(ALLOWED) and not any(w in s for w in [" drop ", " delete ", " update ", " insert ", ";--"])
+print(safe_sql("SELECT region, SUM(revenue) FROM orders GROUP BY region"), safe_sql("DELETE FROM orders"))</code></pre>
+<pre><code>sql &lt;- What was total revenue by region?
+etl &lt;- Load the new orders file
+clarify &lt;- Make it better
+True False</code></pre>
+<p>The vague request goes to <i>clarify</i>, so the agent asks a question instead of guessing. The safety check accepts the SELECT and refuses the DELETE. A string check like this is a second line of defence only: the first is a database user that has read-only permission, so even a query that slips past the check cannot change data.</p>
+<h2>The SQL analyst's prompt</h2>
+<pre class="nr"><code>You write one SQLite query to answer the question.
+Tables: orders(order_id, order_date, customer_id, region, product, units, price, revenue),
+        customers(customer_id, name, region, signup_date), products(product, category, price, unit_cost)
+Rules: SELECT or WITH only. Use only these tables and columns. Add LIMIT 200.
+If the question cannot be answered from these tables, return exactly: CANNOT_ANSWER
+Return only the SQL.</code></pre>
+<p>Then run the query, and ask the model to explain the result using only the returned rows. For "total revenue by region", the right numbers are North 103, South 76 and East 80, which you can check in the <a href="#m17-4">SQL playground</a>.</p>
+<div class="box trap"><b>Trap: letting the model invent columns, or trusting its arithmetic</b><p>Models sometimes write queries against columns that do not exist, or state totals they did not compute. Give the exact schema, let the database do every calculation, and have the explanation quote the query's numbers rather than produce new ones.</p></div>
+<div class="box connect"><b>Connection → part 2</b><p>The ETL analyst, the evaluation set for the whole agent, and how it fails are in <a href="#m32-5">part 2</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Where does "Delete last month's test orders" go, and what should happen?</summary><p>It mentions none of the router's sql or etl words, so it goes to clarify; and anything destructive should be refused or escalated to a person anyway.</p></details>
+<details><summary>Why use a read-only database user as well as the string check?</summary><p>String checks can be fooled; database permissions cannot be talked around.</p></details>
+<details><summary>Why should the database, not the model, compute totals?</summary><p>The database is exact; models can produce plausible but wrong numbers.</p></details>
+</div>
+</article>

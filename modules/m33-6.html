@@ -1,0 +1,24 @@
+<article class="module" id="m33-6" data-ch="33" data-t="An AI-assisted content engine, part 2: testing creative and reporting">
+<p class="crumb">Chapter 33 · Marketing analytics for a small brand</p><h1>An AI-assisted content engine, part 2: testing creative and reporting</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Design a creative test that teaches one thing.</li><li>Read results with the right metric and enough data before calling a winner.</li><li>Write a weekly one-page report that feeds the next batch.</li></ul></div>
+<p class="needs">Needs: <a href="#m33-5">part 1</a>, <a href="#m33-1">Funnels and ad metrics</a>, <a href="#m31-2">Analysing an A/B test</a>.</p>
+<h2>The plain idea</h2>
+<p>A creative test is an experiment: change one thing, keep the rest the same, measure the metric that matters, and wait for enough data. The output is not just "ad 7 won" but a lesson ("problem-first hooks beat product-first hooks") that shapes the next batch.</p>
+<div class="box analogy"><b>Analogy: adjusting one dial at a time</b><p>Turn three dials on a radio at once and the sound improves, but you will never know which dial did it. Change one at a time and each change teaches you how the radio works.</p></div>
+<h2>Design: one difference per test</h2>
+<p>Test two hooks on the same script, creative and audience. If the hooks win or lose, you know why. Testing two completely different ads tells you which ad won, but not what to do next.</p>
+<h2>Read with the right metric</h2>
+<div class="tbl"><table><tr><th>Ad</th><th class="n">Spend</th><th class="n">Clicks</th><th class="n">CTR</th><th class="n">Purchases</th><th class="n">CPA</th></tr><tr><td>Hook A: problem first</td><td class="n">$300</td><td class="n">450</td><td class="n">1.5%</td><td class="n">15</td><td class="n">$20.00</td></tr><tr><td>Hook B: product first</td><td class="n">$300</td><td class="n">600</td><td class="n">2.0%</td><td class="n">12</td><td class="n">$25.00</td></tr></table></div>
+<p>B gets more clicks (CTR 2.0% versus 1.5%) but fewer purchases, so its cost per purchase is higher: $300 ÷ 12 = $25 against $300 ÷ 15 = $20. Judged on CTR, B wins; judged on what the business pays for, A wins. Pick the metric before the test, usually CPA or contribution per dollar of spend (<a href="#m33-1">ROAS and break-even</a>).</p>
+<p><b>Is it enough data?</b> 15 against 12 purchases is a small difference on small numbers; the same test run again could easily flip. Treat it as a lead, not a verdict, and keep spending on both until the gap holds with more purchases, or use the two-proportion approach in <a href="#m31-2">Analysing an A/B test</a> on purchases per click.</p>
+<h2>The weekly one-page report</h2>
+<ol><li><b>What we learned</b> (one sentence): "Problem-first hooks cost less per purchase in both tests this week."</li><li><b>Results table</b>: tests run, spend, purchases, CPA, status (lead, confirmed, dropped).</li><li><b>Next batch</b>: which angles and hooks to generate more of, and which to stop.</li><li><b>Checks</b>: any assets pulled for accuracy or policy reasons.</li></ol>
+<p>This is the <a href="#m36-4">one-page recommendation</a> pattern applied every week.</p>
+<div class="box trap"><b>Trap: declaring winners from tiny numbers</b><p>With a handful of purchases per ad, random luck easily decides the "winner". Platforms may show confident-looking labels early; check the actual counts. Decide in advance how many purchases each variant needs before you call it.</p></div>
+<div class="box connect"><b>Connection → automation</b><p>Pulling yesterday's ad results into the library and drafting the weekly report can be an n8n workflow (<a href="#m23-12">Reliable scheduled pipelines</a>), with a person writing the "what we learned" line.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Ad C: $200 spend, 8 purchases. Ad D: $200, 10 purchases. CPA of each?</summary><p>C: $25. D: $20.</p></details>
+<details><summary>Why can a higher CTR come with a worse CPA?</summary><p>More people click, but fewer of them buy, so each purchase costs more.</p></details>
+<details><summary>What makes a creative test teach a lesson rather than just pick an ad?</summary><p>Changing only one element, so the result is attributable to it.</p></details>
+</div>
+</article>

@@ -1,0 +1,23 @@
+<article class="module" id="m29-5" data-ch="29" data-t="Build a dashboard end to end, part 1: agree the metrics">
+<p class="crumb">Chapter 29 · BI dashboards</p><h1>Build a dashboard end to end, part 1: agree the metrics</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Turn "we need a dashboard" into a short list of decisions and the metrics that serve them.</li><li>Write an exact definition for each metric and check it by hand on sample data.</li><li>Sketch the page before opening a BI tool.</li></ul></div>
+<p class="needs">Needs: <a href="#m36-3">Asking the right question</a>, <a href="#m27-1">Reading a chart and keeping it honest</a>.</p>
+<h2>The plain idea</h2>
+<p>Most dashboards fail before anyone opens Power BI: they show everything, define nothing, and answer no particular question. The work that makes a dashboard trusted is agreeing, in writing, which decisions it supports, which few numbers serve those decisions, and exactly how each number is calculated.</p>
+<div class="box analogy"><b>Analogy: a car dashboard</b><p>A car shows speed, fuel and a few warning lights, not the temperature of every bolt. Each gauge exists because the driver makes a decision with it. A business dashboard should be just as ruthless.</p></div>
+<h2>Step 1: decisions first</h2>
+<p>For the course's sample shop, the owner says the dashboard should help with two weekly decisions: <i>which region needs attention</i> and <i>whether stock of each product is moving</i>. Anything that does not serve those two is left off.</p>
+<h2>Step 2: a metric sheet</h2>
+<div class="tbl"><table><tr><th>Metric</th><th>Exact definition</th><th>Check on the sample (Jan to Mar)</th></tr><tr><td>Revenue</td><td>Sum of units × price for orders dated in the period, before refunds</td><td>259</td></tr><tr><td>Orders</td><td>Count of distinct order IDs in the period</td><td>8</td></tr><tr><td>Average order value</td><td>Revenue ÷ orders</td><td>259 ÷ 8 = 32.375</td></tr><tr><td>Revenue by region</td><td>Revenue grouped by the order's region</td><td>North 103, East 80, South 76</td></tr><tr><td>Units by product</td><td>Sum of units grouped by product</td><td>Pen 34, Notebook 14, Bag 3</td></tr></table></div>
+<p>Every definition answers the questions people will argue about later: before or after refunds? by order date or ship date? Computing each one by hand on a small sample gives you numbers to check the finished dashboard against.</p>
+<h2>Step 3: sketch the page</h2>
+<ol><li>Top row: three numbers (revenue, orders, average order value), each with the change from the previous period.</li><li>Middle: revenue by region as a sorted bar chart, for the "which region" decision.</li><li>Bottom: units by product over weeks as small lines, for the "is stock moving" decision.</li><li>One filter: the date range.</li></ol>
+<p>Show the sketch (on paper is fine) to the owner before building. Changing a sketch costs a minute; changing a published model costs an afternoon.</p>
+<div class="box trap"><b>Trap: two definitions of the same number</b><p>If finance counts revenue after refunds and the dashboard counts it before, the first meeting will be about why the numbers differ, and trust is lost. Name metrics precisely ("Gross revenue, before refunds"), and keep the metric sheet next to the dashboard.</p></div>
+<div class="box connect"><b>Connection → building it</b><p>Part 2 builds this design in Power BI, checks every number against the metric sheet, and publishes it: <a href="#m29-6">Build a dashboard end to end, part 2</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why start from decisions rather than from available data?</summary><p>Available data invites showing everything; decisions tell you which few numbers matter.</p></details>
+<details><summary>What is the average order value for North in the sample?</summary><p>North revenue 103 over 3 orders: about 34.33.</p></details>
+<details><summary>Name two questions a metric definition must settle.</summary><p>For example: before or after refunds; which date (order or ship) places it in a period; whether cancelled orders count.</p></details>
+</div>
+</article>

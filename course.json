@@ -83,7 +83,9 @@
     "m17-11",
     "m17-12",
     "m17-13",
-    "m17-14"
+    "m17-14",
+    "m29-5",
+    "m29-6"
    ],
    "history": "Business intelligence as a term was used by IBM researcher Hans Peter Luhn in 1958. Tableau grew out of Stanford research (Polaris) and launched in 2003. Microsoft released Power BI as a standalone product in 2015, building on Excel's Power Pivot."
   },
@@ -196,7 +198,8 @@
     "m19-11",
     "m1-5d",
     "m1-5e",
-    "m1-6d"
+    "m1-6d",
+    "m19-14"
    ],
    "history": "William Gosset published the t-test in 1908 under the pen name 'Student' while working for the Guinness brewery. Fisher popularised p-values in the 1920s; Neyman and Pearson added confidence intervals and power in the 1930s. Bradley Efron introduced the bootstrap in 1979, once computers made resampling cheap."
   },
@@ -363,6 +366,8 @@
    "title": "More methods: spatial, survival, multilevel",
    "topic": "statistics",
    "modules": [
+    "m34-4",
+    "m34-5",
     "m1-6e",
     "m1-6g",
     "m1-6h"
@@ -422,10 +427,16 @@
    "topic": "llm-agents",
    "modules": [
     "m32-1",
+    "m32-2",
+    "m32-3",
     "m16-12",
     "m16-11",
+    "m32-4",
+    "m32-5",
     "m10-13",
-    "m9-18"
+    "m9-18",
+    "m32-6",
+    "m32-7"
    ],
    "history": "Retrieval-augmented generation was named in a 2020 paper by Lewis and colleagues. The ReAct pattern (reason, then act with a tool) was published in 2022. Tool use and structured output became standard model features during 2023 and 2024."
   },
@@ -497,10 +508,23 @@
     "m23-9",
     "m23-10",
     "m23-11",
+    "m23-13",
+    "m23-12",
     "m10-5",
     "m10-15"
    ],
    "history": "Roy Fielding described REST in his 2000 dissertation. Douglas Crockford popularised JSON in the early 2000s. Webhooks were named by Jeff Lindsay in 2007. Zapier launched in 2011 and n8n in 2019, as an open, self-hostable alternative."
+  },
+  {
+   "n": 37,
+   "title": "Security, privacy and data rules",
+   "topic": "n8n",
+   "modules": [
+    "m37-1",
+    "m37-2",
+    "m10-11"
+   ],
+   "history": "Data protection laws began in the 1970s: the German state of Hesse passed one in 1970, and Sweden passed the first national law in 1973. The EU's GDPR took effect in May 2018, and California's CCPA in January 2020."
   },
   {
    "n": 33,
@@ -508,7 +532,11 @@
    "topic": "marketing",
    "modules": [
     "m33-1",
-    "m33-2"
+    "m33-2",
+    "m33-3",
+    "m33-4",
+    "m33-5",
+    "m33-6"
    ],
    "history": "John Wanamaker is credited with 'half the money I spend on advertising is wasted; the trouble is I don't know which half'. Direct-response marketers measured mail campaigns from the 1960s; click tracking (1990s), Google AdWords (2000) and Facebook ads (2007) made every ad measurable, and privacy changes such as Apple's 2021 App Tracking Transparency made it harder again."
   },
@@ -522,7 +550,6 @@
     "m10-3",
     "m10-8",
     "m10-10",
-    "m10-11",
     "m10-14",
     "m10-6",
     "m10-7",
@@ -544,12 +571,14 @@
    "title": "Careers, projects and interviews",
    "topic": "careers",
    "modules": [
+    "m21-9",
     "m21-1",
     "m21-2",
     "m21-3",
     "m21-4",
     "m21-5",
     "m21-6",
+    "m21-10",
     "m21-7",
     "m21-8"
    ],
@@ -730,7 +759,8 @@
    "id": "T7",
    "title": "7 · Automation",
    "chapters": [
-    23
+    23,
+    37
    ]
   },
   {

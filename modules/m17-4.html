@@ -63,6 +63,6 @@ ORDER BY total_cost_2026 DESC;</code></pre>
 <div class="box p4"><b>Connection → <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a></b><p>Same split-apply-combine in SQL form.</p></div>
 <h2>Try it</h2>
 <p class="mmeta">The playground runs real SQLite on the course shop: orders, customers and products.</p>
-<div class="sim" data-sim="sql" data-tasks="sql-group,sql-having"></div>
+<div class="sim" data-sim="sql" data-tasks="sql-group,sql-having,sql-avg"></div>
 <div class="check"><b>Check yourself</b><details><summary>What is the difference between WHERE and HAVING?</summary><p>WHERE filters rows before grouping; HAVING filters groups after aggregation.</p></details><details><summary>Why does SELECT region, cost ... GROUP BY region fail?</summary><p>cost is neither grouped nor aggregated; wrap it in SUM, AVG or add it to GROUP BY.</p></details></div>
 </article>

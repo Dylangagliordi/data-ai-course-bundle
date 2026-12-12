@@ -1,7 +1,7 @@
 <article class="module" data-ch="1" data-t="Choosing a statistical method: the map" id="m1-5a">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Choosing a statistical method: the map</h1>
-<p class="needs">Needs: <a href="#m1-0a">1.0a</a>, <a href="#m1-0c">1.0c</a>, <a href="#m1-0d">1.0d</a></p>
+<p class="needs">Needs: <a href="#m1-0a">1.0a</a>, <a href="#m1-0c">1.0c</a>, <a href="#m1-0d">1.0d</a></p><p class="lede map">In this module, in order: The five-question decision framework; The six core assumptions — what breaks when you violate them; How sample size changes everything; Bias vs. variance: the two ways a method can fail you; The Complete Picture: Choosing the Right Method.</p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Apply the five-question framework to select the right method for any dataset.</li>
 <li>Distinguish description, inference, and prediction — three goals that call for entirely different tools.</li>
@@ -66,9 +66,6 @@ Reducing bias (more complex model) often increases variance, and vice versa.
 This is the bias-variance trade-off, the most fundamental tension in all of data science.</div>
 <div class="box p4"><b>Connection → every method in this course</b><p>Every chapter from here on is an application of this framework. When you reach OLS (Ch 3), you'll check linearity and normality of residuals. When you reach k-means (Ch 4), you'll check whether your X features are all numeric and standardized. When you reach logistic regression (m3-7), you'll verify binary Y and no perfect separation. This module is the meta-framework; every downstream module is a cell in one of its tables.</p></div>
 <h2>The Complete Picture: Choosing the Right Method</h2>
-
-
-
 <p>When facing any inference problem, work through this decision tree:</p>
 <h4>Step 1: What are you inferring about?</h4>
 <div class="tbl"><table>
@@ -123,9 +120,8 @@ This is the bias-variance trade-off, the most fundamental tension in all of data
 </ul>
 </div>
 <div class="box p4"><b>Connection → <a href="#m1-5a">Choosing any statistical method: the full framework</a></b><p>This is the quick-reference version of that framework.</p></div>
-
 <div class="check"><b>Check yourself</b>
 <details><summary>Your boss asks: "Is our average deal size going up?" Is this a describe, infer, or predict question?</summary><p>Describe — she wants a summary of what already happened. Report mean and median deal size over time with a plot. No test needed unless she also wants to know if the change is statistically real (infer) or project it forward (predict).</p></details>
 <details><summary>You run a t-test on two groups but forget to check if observations are independent. It turns out the same customers appear in both groups (they bought in both periods). What went wrong?</summary><p>Violated the independence assumption. The right tool is a paired t-test (or Wilcoxon signed-rank if skewed), which explicitly accounts for the fact that each before/after pair comes from the same customer. Your unpaired t-test produced wrong standard errors and an unreliable p-value.</p></details>
-<></><></></div>
+&lt;&gt;&lt;&gt;</div>
 </article>

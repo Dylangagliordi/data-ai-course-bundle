@@ -1,0 +1,36 @@
+<article class="module" id="m23-12" data-ch="23" data-t="Reliable scheduled pipelines: retries, idempotency and backfills">
+<p class="crumb">Chapter 23 · Automation and n8n</p><h1>Reliable scheduled pipelines: retries, idempotency and backfills</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why a job that runs every night must be safe to run twice.</li><li>Write an idempotent load (an upsert) and check it by running it twice.</li><li>Plan retries and a backfill for the day a run is missed.</li></ul></div>
+<p class="needs">Needs: <a href="#m23-10">When things break</a> and <a href="#m17-2">SELECT</a>. Helpful: <a href="#m1-0e">ETL and data pipelines</a>.</p>
+<h2>The plain idea</h2>
+<p>A pipeline that copies yesterday's orders into a reporting table every night will, sooner or later, fail halfway, run twice, or skip a day. Reliable pipelines are designed for that from the start: running a job twice gives the same result as running it once (<b>idempotent</b>), a failure is retried a few times before anyone is woken, and a missed day can be re-run on purpose (a <b>backfill</b>).</p>
+<div class="box analogy"><b>Analogy: paying a bill online</b><p>If the page freezes and you press Pay again, a good bank recognises the same payment reference and charges you once. A bad one charges twice. An idempotent pipeline is the good bank: every row carries a key, and loading the same row again updates it instead of duplicating it.</p></div>
+<h2>Idempotent loading: the upsert</h2>
+<p>An <b>upsert</b> means "insert the row, or update it if a row with that key already exists". In SQLite and PostgreSQL it is written <code>INSERT … ON CONFLICT (key) DO UPDATE</code>.</p>
+<pre><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, revenue REAL)")
+batch = [(1001, 25), (1002, 10), (1003, 18)]
+def load(rows):
+    db.executemany("INSERT INTO orders VALUES (?, ?) ON CONFLICT(order_id) DO UPDATE SET revenue = excluded.revenue", rows)
+    return db.execute("SELECT COUNT(*), SUM(revenue) FROM orders").fetchone()
+print(load(batch))
+print(load(batch))
+print(load([(1003, 20), (1004, 30)]))</code></pre>
+<pre><code>(3, 53.0)
+(3, 53.0)
+(4, 85.0)</code></pre>
+<p>Check by hand. First load: three rows, 25 + 10 + 18 = 53. Loading the same batch again changes nothing: still three rows and 53. The third load corrects order 1003 from 18 to 20 and adds 1004: four rows, 25 + 10 + 20 + 30 = 85. A plain <code>INSERT</code> would have failed on the duplicate key or, without a key, silently doubled the revenue.</p>
+<h2>Retries, with a pause</h2>
+<p>Many failures are temporary: a network blip, an API that is briefly overloaded. Retry two or three times, waiting longer each time (for example 1, then 4, then 16 minutes, called <b>exponential backoff</b>), then alert a person. In n8n each node has retry settings; in code, wrap the call in a loop. Never retry an action that is not idempotent, such as sending an email or charging a card, without a key that stops duplicates.</p>
+<h2>Backfills: re-running the past on purpose</h2>
+<p>Design each run around a <b>date window</b> ("orders from 2026-03-04 00:00 to 23:59"), passed in as a setting, rather than "whatever is new since last time". Then a missed day is fixed by running the same job with that date. Because the load is idempotent, re-running a day that partly succeeded is safe too.</p>
+<div class="box trap"><b>Trap: "since the last run" windows</b><p>A job that loads "everything since I last ran" loses data when a run fails after recording its time but before loading, and cannot be re-run for a specific day. Use explicit date windows plus an upsert, and keep a small log table of which windows loaded successfully.</p></div>
+<div class="box connect"><b>Connection → monitoring and data systems</b><p>Retries handle temporary failures; <a href="#m23-13">monitoring</a> catches the silent ones (a run that "succeeds" with zero rows). The same keys that make loads idempotent are the primary keys of <a href="#m30-1">How companies store data</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does idempotent mean for a pipeline?</summary><p>Running it twice with the same input leaves the same result as running it once.</p></details>
+<details><summary>After the three loads above, what would loading [(1002, 12)] return?</summary><p>(4, 87.0): order 1002 changes from 10 to 12, adding 2 to 85.</p></details>
+<details><summary>Why should a nightly job take a date window as a setting?</summary><p>So any missed or broken day can be re-run exactly, which is a backfill.</p></details>
+<details><summary>Which step should not be retried blindly?</summary><p>One with side effects that are not idempotent, such as sending an email or taking a payment.</p></details>
+</div>
+</article>

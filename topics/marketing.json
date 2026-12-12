@@ -61,6 +61,36 @@
    }
   },
   {
+   "id": "econ",
+   "title": "Pricing and stock",
+   "know": "You can compute contribution, break-even and a reorder point.",
+   "why": "Profit, not just revenue.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m33-3",
+     "m33-4"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "engine",
+   "title": "A content engine",
+   "know": "You can run research, scripts, tests and weekly reports with AI help.",
+   "why": "Repeatable creative that learns.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m33-5",
+     "m33-6"
+    ],
+    "deep": [
+     "m32-7"
+    ]
+   }
+  },
+  {
    "id": "test",
    "title": "Testing",
    "know": "You can design and read an A/B test.",

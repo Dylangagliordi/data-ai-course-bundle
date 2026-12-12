@@ -34,6 +34,19 @@
  },
  "foundations": [
   {
+   "id": "roles",
+   "title": "Roles and postings",
+   "know": "You can decode a job posting and map gaps to tracks.",
+   "why": "Aim at the right job.",
+   "levels": {
+    "basics": [
+     "m21-9"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
    "id": "proc",
    "title": "The analytics process",
    "know": "You can run a project from question to recommendation.",
@@ -101,6 +114,19 @@
     "deep": [
      "m21-5"
     ]
+   }
+  },
+  {
+   "id": "portfolio",
+   "title": "A portfolio",
+   "know": "You have two or three finished, presented projects.",
+   "why": "Evidence beats claims.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m21-10"
+    ],
+    "deep": []
    }
   }
  ],

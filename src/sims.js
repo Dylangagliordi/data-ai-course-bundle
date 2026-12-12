@@ -150,6 +150,14 @@ var Sims = (function(){
     SORTBY:function(a){ var tb = a[0].map(function(r, i){ return {r:r, i:i}; }), by = flatten([a[1]]), ord = a.length > 2 ? num(a[2]) : 1; return tb.sort(function(x, y){ return cmp(by[x.i], by[y.i]) * ord; }).map(function(o){ return o.r; }); },
     UNIQUE:function(a){ var tb = Array.isArray(a[0]) ? a[0] : [[a[0]]], seen = {}, out = []; tb.forEach(function(r){ var k = r.map(function(x){ return typeof x + ":" + String(x).toLowerCase(); }).join("|"); if (!seen[k]){ seen[k] = 1; out.push(r); } }); return out; },
     TRANSPOSE:function(a){ var tb = a[0]; return tb[0].map(function(x, j){ return tb.map(function(r){ return r[j]; }); }); },
+    "STDEV.S":function(a){ var n = nums(a); if (n.length < 2) throw E.div; var m = n.reduce(function(s, x){ return s + x; }, 0) / n.length; return Math.sqrt(n.reduce(function(s, x){ return s + (x - m) * (x - m); }, 0) / (n.length - 1)); },
+    STDEV:function(a){ return FN["STDEV.S"](a); },
+    "VAR.S":function(a){ var s = FN["STDEV.S"](a); return s * s; },
+    CORREL:function(a){ var x = nums([a[0]]), y = nums([a[1]]); if (x.length !== y.length || x.length < 2) throw E.na; var mx = x.reduce(function(s, v){ return s + v; }, 0) / x.length, my = y.reduce(function(s, v){ return s + v; }, 0) / y.length, sxy = 0, sxx = 0, syy = 0; for (var i = 0; i < x.length; i++){ sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) * (x[i] - mx); syy += (y[i] - my) * (y[i] - my); } if (!sxx || !syy) throw E.div; return sxy / Math.sqrt(sxx * syy); },
+    SLOPE:function(a){ var y = nums([a[0]]), x = nums([a[1]]); if (x.length !== y.length || x.length < 2) throw E.na; var mx = x.reduce(function(s, v){ return s + v; }, 0) / x.length, my = y.reduce(function(s, v){ return s + v; }, 0) / y.length, sxy = 0, sxx = 0; for (var i = 0; i < x.length; i++){ sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) * (x[i] - mx); } if (!sxx) throw E.div; return sxy / sxx; },
+    INTERCEPT:function(a){ var y = nums([a[0]]), x = nums([a[1]]), b = FN.SLOPE(a); return y.reduce(function(s, v){ return s + v; }, 0) / y.length - b * x.reduce(function(s, v){ return s + v; }, 0) / x.length; },
+    RSQ:function(a){ var r = FN.CORREL([a[1], a[0]]); return r * r; },
+    POWER:function(a){ return Math.pow(num(a[0]), num(a[1])); },
     SEQUENCE:function(a){ var r = num(a[0]), c = a.length > 1 ? num(a[1]) : 1, s = a.length > 2 ? num(a[2]) : 1, st = a.length > 3 ? num(a[3]) : 1, out = []; for (var i = 0; i < r; i++){ var row = []; for (var j = 0; j < c; j++) row.push(s + (i * c + j) * st); out.push(row); } return out; }
   };
   E.num = new Err("#NUM!");
@@ -214,7 +222,9 @@ var Sims = (function(){
       value:function(){ return sh.get(task.cell); }, formula:function(){ return sh.raw[task.cell] || ""; },
       setFormula:function(f){ sel = task.cell; sh.set(task.cell, f); draw(); }, reset:function(){ sh = new Sheet(base); sel = task.cell; draw(); }
     };
-    draw(); return api;
+    draw();
+    requestAnimationFrame(function(){ var tc = grid.querySelector('td.tgt'); if (tc && grid.scrollWidth > grid.clientWidth) grid.scrollLeft = Math.max(0, tc.offsetLeft - 90); });
+    return api;
   }
   function checkSheet(task, api){
     var f = String(api.formula()), v = api.value();

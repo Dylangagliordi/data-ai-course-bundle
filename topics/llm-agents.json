@@ -142,6 +142,49 @@
     ],
     "deep": []
    }
+  },
+  {
+   "id": "rag",
+   "title": "Retrieval and evaluation",
+   "know": "You can build a retriever and score a prompt on a test set.",
+   "why": "Facts and quality you can measure.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m32-2",
+     "m32-3"
+    ],
+    "deep": []
+   }
+  },
+  {
+   "id": "agent",
+   "title": "Build a data agent",
+   "know": "You can route requests and keep an agent read-only and tested.",
+   "why": "A real system, end to end.",
+   "levels": {
+    "basics": [],
+    "working": [],
+    "deep": [
+     "m32-4",
+     "m32-5"
+    ]
+   }
+  },
+  {
+   "id": "media",
+   "title": "Generated images, video and voice",
+   "know": "You know where generated media helps and what to check before publishing.",
+   "why": "Content work uses it daily.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m32-6"
+    ],
+    "deep": [
+     "m32-7"
+    ]
+   }
   }
  ],
  "practical": {

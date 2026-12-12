@@ -1,0 +1,31 @@
+<article class="module" id="m33-4" data-ch="33" data-t="Forecasting demand and setting reorder points">
+<p class="crumb">Chapter 33 · Marketing analytics for a small brand</p><h1>Forecasting demand and setting reorder points</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Turn weekly sales into a demand forecast with an honest range.</li><li>Compute safety stock and a reorder point from demand variability and supplier lead time.</li><li>Know what breaks the method: promotions, launches, seasonality.</li></ul></div>
+<p class="needs">Needs: <a href="#m1-2">Center and spread</a>, <a href="#m12-3">Naïve forecasting</a>. Helpful: <a href="#m19-6">The normal distribution</a>.</p>
+<h2>The plain idea</h2>
+<p>Run out of stock and you lose sales and paid-for ad clicks; hold too much and cash sits on a shelf. The middle path: forecast typical weekly demand, measure how much it varies, and reorder early enough that the stock left when you order covers the wait for the supplier, plus a cushion for bad weeks (<b>safety stock</b>).</p>
+<div class="box analogy"><b>Analogy: leaving for the airport</b><p>You know the drive usually takes 40 minutes, but some days it takes 50. You leave with enough time for a normal drive plus a buffer for traffic. The usual drive is the forecast; the buffer is safety stock; the time you leave is the reorder point.</p></div>
+<h2>Worked example</h2>
+<p>Eight weeks of unit sales for one product, a supplier who takes 2 weeks to deliver, and a target of running out in no more than about 5% of reorder cycles (z = 1.65).</p>
+<pre><code>import math, statistics as st
+weekly = [42, 38, 45, 40, 44, 39, 47, 41]
+mean, sd = st.mean(weekly), st.stdev(weekly)
+lead_weeks = 2
+z = 1.65
+safety = z * sd * math.sqrt(lead_weeks)
+reorder = mean * lead_weeks + safety
+print(round(mean, 2), round(sd, 2), round(safety, 1), math.ceil(reorder))</code></pre>
+<pre><code>42 3.12 7.3 92</code></pre>
+<p>Check by hand: the eight weeks add to 336, so the mean is 42 a week. Over a 2-week lead time you expect to sell 84. Weekly variation of 3.12 units grows with the square root of the number of weeks, so the 2-week spread is 3.12 × √2 ≈ 4.41, and safety stock is 1.65 × 4.41 ≈ 7.3. Reorder when stock on hand falls to 92 units.</p>
+<h2>How much to order</h2>
+<p>A simple rule: order enough to cover demand until the next order arrives, for example four weeks' worth (168 units), adjusted for minimum order quantities and price breaks. More advanced methods balance ordering cost against holding cost, but the reorder point above is what prevents stock-outs.</p>
+<div class="box trap"><b>Trap: forecasting from weeks with promotions or stock-outs</b><p>A week with a big promotion inflates the average; a week where you ran out shows low sales that were not low demand. Remove or adjust those weeks before computing the mean and spread, and plan promotions as separate, extra demand.</p></div>
+<h2>When this method breaks</h2>
+<ul><li><b>Seasonality:</b> use last year's same weeks or a seasonal model (<a href="#m12-6">Trend and seasonality</a>).</li><li><b>Trend:</b> a growing brand under-forecasts with a flat average; use smoothing (<a href="#m12-5">Exponential smoothing</a>).</li><li><b>New products:</b> no history; borrow from a similar product and review weekly.</li></ul>
+<div class="box connect"><b>Connection → cash and pricing</b><p>Stock is cash: units on the shelf times unit cost. Combine reorder planning with <a href="#m33-3">unit economics</a> to see how much cash growth ties up.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Mean demand 30 a week, lead time 3 weeks, safety stock 10. Reorder point?</summary><p>30 × 3 + 10 = 100 units.</p></details>
+<details><summary>Why does safety stock grow with the square root of lead time, not in proportion to it?</summary><p>Good and bad weeks partly cancel out over several weeks, so total variation grows more slowly than the number of weeks.</p></details>
+<details><summary>A week shows 5 sales because you were out of stock for six days. What do you do with it?</summary><p>Exclude or adjust it: it measures missing stock, not low demand.</p></details>
+</div>
+</article>

@@ -147,6 +147,23 @@
    }
   },
   {
+   "id": "prod",
+   "title": "Running it in production",
+   "know": "You log, monitor, retry and backfill runs.",
+   "why": "Workflows break where you cannot see.",
+   "levels": {
+    "basics": [],
+    "working": [
+     "m23-13",
+     "m23-12"
+    ],
+    "deep": [
+     "m37-1",
+     "m37-2"
+    ]
+   }
+  },
+  {
    "id": "host",
    "title": "Self-hosting",
    "know": "You can run n8n in Docker and reach it privately.",

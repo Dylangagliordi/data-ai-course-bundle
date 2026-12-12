@@ -1,0 +1,19 @@
+<article class="module" id="m19-14" data-ch="19" data-t="Point-and-click statistics tools">
+<p class="crumb">Chapter 19 · Statistical inference from zero</p><h1>Point-and-click statistics tools</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Know what menu-driven statistics tools are and when a class or team uses them.</li><li>Map the course's methods to the menus you will find in any of them.</li><li>Read their output tables using what you learned by hand.</li></ul></div>
+<p class="needs">Needs: <a href="#m19-10">T-tests</a> and <a href="#m3-5">Multiple regression</a>.</p>
+<h2>The plain idea</h2>
+<p>Not all statistics is done in code. Tools such as JMP, SPSS, Minitab and Excel's Analysis ToolPak let you run the same methods from menus, and some classes and companies standardise on one. The methods are identical; only the buttons differ. If you can do a test by hand and in Python, you can find it in any menu and read its output.</p>
+<div class="box analogy"><b>Analogy: the same recipe in different kitchens</b><p>A cake is the same cake whether the oven has dials or a touch screen. Learn the recipe (the method) and you can cook in any kitchen after a minute of finding the switches.</p></div>
+<h2>Where the methods live</h2>
+<div class="tbl"><table><tr><th>Method in this course</th><th>Typically found under</th></tr><tr><td>Mean, median, histogram</td><td>Distribution, Descriptive statistics, Summary</td></tr><tr><td>t-test, two proportions</td><td>Compare means, Fit Y by X, Basic statistics</td></tr><tr><td>Regression</td><td>Fit model, Linear regression</td></tr><tr><td>Clustering</td><td>Clustering, Multivariate methods</td></tr><tr><td>Time series</td><td>Time series, Forecasting</td></tr></table></div>
+<h2>Reading the output</h2>
+<p>Every tool prints the same core numbers for a regression: coefficients (the slope and intercept you computed in <a href="#m3-2">least squares</a>), their standard errors and p-values, and R². For the five-point example (x = 1 to 5, y = 2, 4, 5, 4, 5) any tool will show intercept 2.2, slope 0.6 and R² 0.6. Running a small example whose answer you already know is the fastest way to learn a new tool's layout.</p>
+<div class="box trap"><b>Trap: clicking until something is significant</b><p>Menus make it effortless to run dozens of tests. That is the multiple-testing trap in a new form (<a href="#m1-5b">Hypothesis testing from first principles</a>): decide which test answers your question before you open the menu.</p></div>
+<div class="box connect"><b>Connection → code</b><p>Point-and-click work is hard to repeat exactly; most tools can save the steps as a script. For anything you will rerun, the Python versions in this course are easier to check and share (<a href="#m36-6">Choosing the tool</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the quickest way to learn where a new tool puts regression output?</summary><p>Run a tiny example with a known answer and find those numbers in its output.</p></details>
+<details><summary>Do point-and-click tools use different statistics from Python?</summary><p>No: the methods are the same; defaults (such as rounding or which variance formula) may differ, so check them.</p></details>
+<details><summary>Why can menus make p-hacking easier?</summary><p>Running many tests costs nothing, so it is easy to keep going until one is significant by chance.</p></details>
+</div>
+</article>

@@ -1,0 +1,29 @@
+<article class="module" id="m29-6" data-ch="29" data-t="Build a dashboard end to end, part 2: model, build, check, publish">
+<p class="crumb">Chapter 29 · BI dashboards</p><h1>Build a dashboard end to end, part 2: model, build, check, publish</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Model the data as a fact table with dimensions and write the core measures.</li><li>Build the page from the sketch and reconcile every number with the metric sheet.</li><li>Publish, schedule a refresh and plan who maintains it.</li></ul></div>
+<p class="needs">Needs: <a href="#m29-5">part 1</a>, <a href="#m17-11">Import data and build a model</a>, <a href="#m17-13">Basic DAX measures</a>, <a href="#m30-2">Star schemas</a>.</p>
+<h2>The plain idea</h2>
+<p>With agreed metrics and a sketch, building is mostly assembly: load the tables, relate them in a star, write a measure per metric, place the visuals, and check that every number matches the hand calculations. The last steps, refresh and ownership, decide whether it is still trusted in three months.</p>
+<div class="box analogy"><b>Analogy: building from a plan</b><p>A builder with a drawing and a materials list works quickly and is checked against the drawing. A builder without one improvises, and nobody can say whether it was built right.</p></div>
+<h2>Step 1: model</h2>
+<ul><li><b>Fact table:</b> orders (one row per order: date, customer key, product, units, price, revenue).</li><li><b>Dimensions:</b> a date table (date, week, month), customers (name, region), products (category, unit cost).</li><li><b>Relationships:</b> one-to-many from each dimension to the fact table, filtering in one direction, from dimension to fact.</li></ul>
+<h2>Step 2: measures, one per metric</h2>
+<pre class="nr"><code>Revenue = SUM ( Orders[revenue] )
+Order Count = DISTINCTCOUNT ( Orders[order_id] )
+Avg Order Value = DIVIDE ( [Revenue], [Order Count] )
+Revenue Prev Month = CALCULATE ( [Revenue], DATEADD ( 'Date'[Date], -1, MONTH ) )</code></pre>
+<p>Measures, not calculated columns, for anything that is summed or averaged: they recalculate correctly for whatever filter a visual applies. <code>DIVIDE</code> returns blank instead of an error when there are no orders. (DAX is shown for reading; it runs inside Power BI, not in this course.)</p>
+<h2>Step 3: build and reconcile</h2>
+<p>Place the visuals from the sketch. Then reconcile, with the date filter set to January to March:</p>
+<div class="tbl"><table><tr><th>Metric</th><th>Metric sheet</th><th>Dashboard</th></tr><tr><td>Revenue</td><td>259</td><td>must show 259</td></tr><tr><td>Orders</td><td>8</td><td>must show 8</td></tr><tr><td>Average order value</td><td>32.375</td><td>must show 32.38 (rounded)</td></tr><tr><td>North revenue</td><td>103</td><td>must show 103</td></tr></table></div>
+<p>A mismatch almost always means a relationship in the wrong direction, a missing date table link, or a measure that sums when it should count distinct.</p>
+<h2>Step 4: publish and maintain</h2>
+<ol><li>Publish to the shared workspace; give view access to the people who decide, not edit access.</li><li>Schedule a refresh that matches the decision rhythm (daily for a weekly review is plenty).</li><li>Add a "last refreshed" time and a link to the metric sheet on the page.</li><li>Name an owner who checks it after each refresh failure and reviews the metrics each quarter.</li></ol>
+<div class="box trap"><b>Trap: the silent stale dashboard</b><p>If a refresh fails, the dashboard keeps showing old numbers with no warning unless you add one. Show the last refresh time prominently and send refresh failures to the owner (<a href="#m23-13">Monitoring</a>).</p></div>
+<div class="box connect"><b>Connection → Tableau and Excel</b><p>The same steps work in Tableau (<a href="#m17-14">Tableau fundamentals</a>) and even in Excel with PivotTables and slicers (<a href="#m17-12">Visuals and slicers</a>): the metric sheet and reconciliation do not depend on the tool.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why use a measure rather than a calculated column for revenue?</summary><p>A measure recalculates for each visual's filters; a column is fixed per row and can be summed wrongly.</p></details>
+<details><summary>The dashboard shows 11 orders but the sheet says 8. Name a likely cause.</summary><p>A many-to-many or wrong-direction relationship duplicating rows, or counting rows instead of distinct order IDs.</p></details>
+<details><summary>What two things on the page tell a reader how far to trust it?</summary><p>The last refreshed time and a link to the metric definitions.</p></details>
+</div>
+</article>
