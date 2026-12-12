@@ -15,6 +15,7 @@
 <tr><td>West</td><td class="n">0</td><td class="n">1</td></tr>
 </table></div>
 <p>One category (South here) is dropped and becomes the <b>baseline</b>. Each dummy's coefficient is "difference from the baseline." A West coefficient of 12 means "West postings are $12K higher than comparable South postings." You drop one because the three columns would always add to 1, which duplicates the intercept (the "dummy variable trap").</p>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>X = pd.get_dummies(sub[['years_exp', 'is_remote', 'region']], drop_first=True)</code></pre>
 <h2>Transforming the target</h2>
 <p>Salaries are right-skewed. Modeling <code>log(salary)</code> often fits better, and coefficients become approximately percentage changes: a coefficient of 0.08 on remote ≈ "8% higher." The Built In reading shows the idea, though its code line <code>df[log_price] = np.log(df['Price'])</code> is missing quotes around the new column name; it should be <code>df['log_price']</code>.</p>

@@ -5,6 +5,7 @@
 <div class="objectives"><b>Objectives</b><ul><li>Find the postings most similar to a target posting.</li><li>Run the near-duplicate audit and decide what to do with pairs.</li></ul></div>
 <p>Because TF-IDF rows already have length 1, cosine similarity is just the dot product of two rows. In the worked example above, D1 vs D3 shares sql and tableau: cosine ≈ <b>0.60</b>. D1 vs D2 shares only python: ≈ <b>0.27</b>. D2 vs D3 share nothing: <b>0</b>.</p><div class="box analogy"><b>Analogy: comparing recipes by proportions, not size</b><p>A recipe for 4 and the same recipe for 40 use ten times the ingredients but are the same dish. Cosine similarity compares the direction of two word-count vectors, the proportions, not their length, so a long and a short document on the same subject still match.</p></div>
 <h2>"Find jobs like the one I want"</h2>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>from sklearn.metrics.pairwise import cosine_similarity
 target = sub.index.get_loc(my_favorite_row)          <span class="c"># or vectorize your own dream-job text with tfidf.transform([...])</span>
 sims = cosine_similarity(X[target], X).ravel()

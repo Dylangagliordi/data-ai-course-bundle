@@ -5,6 +5,7 @@
 <div class="objectives"><b>Objectives</b><ul><li>Build a cleaning function and justify each step.</li><li>Choose and defend custom stopwords.</li><li>Make an n-gram chart.</li></ul></div>
 <p> This module is the first half.</p><div class="box analogy"><b>Analogy: washing vegetables before cooking</b><p>Raw text has dirt: HTML, links, odd capitals, punctuation. Cleaning removes what would spoil every later step, but scrub too hard and you lose flavour, such as the + in C++.</p></div>
 <h2>Cleaning</h2>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>import re
 def clean(t):
     t = str(t)

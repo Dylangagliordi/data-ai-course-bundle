@@ -73,6 +73,7 @@ pd.crosstab(df['work_setting'], df['category'], normalize='index').round(2)
 <p>Strong insight (use this): <em>"Remote Data Analysts earn a median of $112K vs $89K on-site — a 26% premium — based on 4,200 postings in the filtered dataset."</em></p>
 <p>The pattern for strong insights: <strong>[finding] + [specific numbers] + [context]</strong></p>
 <h3>Pair Plot (Quick Multivariate Overview)</h3>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>import seaborn as sns
 
 # Scatter matrix: every numeric vs every numeric, with KDE on diagonal

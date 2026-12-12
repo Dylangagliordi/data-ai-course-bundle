@@ -34,6 +34,7 @@
   Pie charts are only appropriate when: (1) the values sum to a meaningful 100%, and (2) there are 5 or fewer slices. If you have 8 categories and use a pie chart, it becomes unreadable. Use a horizontal bar chart instead.
 </div>
 <h3>Heatmap for Correlation</h3>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>import seaborn as sns
 import matplotlib.pyplot as plt
 

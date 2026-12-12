@@ -3,6 +3,7 @@
 <h1>K-means in Python, start to finish (numeric data)</h1>
 <p class="needs">Needs: the <a href="#m4-1">K-means clustering</a> chapter, <a href="#m2-3">The scikit-learn pattern</a></p>
 <p>A complete, numeric-feature example on the jobs file. (The text version is in <a href="#m8-1">Build the text-clustering project</a>.)</p><div class="box analogy"><b>Analogy: a recipe card</b><p>The steps never change: choose features, scale, try several k, fit, profile. Only the ingredients (your columns) differ from project to project.</p></div>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>import pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans

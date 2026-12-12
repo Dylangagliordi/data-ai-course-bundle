@@ -4,6 +4,7 @@
 <p class="needs">Needs: <a href="#m1-1">Data as a table</a>. Assumes you can open a Colab notebook and run a cell.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Load, inspect, filter and summarize a dataset.</li><li>Build a subset with keyword and regex filters.</li></ul></div>
 <p>pandas holds tables in a <b>DataFrame</b> (usually named <code>df</code>). Each column is a <b>Series</b>. These are the moves you'll use constantly:</p>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>import pandas as pd
 
 df = pd.read_csv('jobs.csv')   # a job-postings file: one row per posting (in Colab, mount Drive first)

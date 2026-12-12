@@ -5,6 +5,7 @@
 <div class="objectives"><b>Objectives</b><ul><li>Fit, read and evaluate a salary regression on a job-postings dataset.</li><li>Read a statsmodels summary table.</li></ul></div>
 <p>Two libraries, two purposes. <b>statsmodels</b> gives you a full statistical report (good for explaining). <b>scikit-learn</b> slots into pipelines and train/test workflows (good for predicting).</p><div class="box analogy"><b>Analogy: a calculator check</b><p>You worked the line out by hand; the library is a calculator that does the same arithmetic on thousands of rows. Run it on the small example first and confirm it matches your hand answer before trusting it on real data.</p></div>
 <h2>Explain: statsmodels</h2>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>import numpy as np
 import statsmodels.formula.api as smf
 

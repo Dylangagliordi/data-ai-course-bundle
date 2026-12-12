@@ -3,6 +3,7 @@
 <h1>Build the text-clustering project</h1>
 <p class="needs">Needs: everything. This is the module to have open next to Colab.</p>
 <p>One notebook section, in order. Every step points back to the module that explains it.</p>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code><span class="c"># ---------- 0. Setup (2.1) ----------</span>
 import re, numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
 from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS

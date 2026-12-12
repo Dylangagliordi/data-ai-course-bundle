@@ -23,6 +23,7 @@
 </table></div>
 <h2>DBSCAN on a map</h2>
 <p>Latitude and longitude are angles on a sphere, so straight-line distance in degrees is wrong (a degree of longitude is about 85 km in Kentucky but shorter farther north). Use the <b>haversine</b> distance, which measures along the earth's surface. scikit-learn wants coordinates in radians and eps in radians too, so you divide kilometers by the earth's radius:</p>
+<p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code>import numpy as np
 from sklearn.cluster import DBSCAN
 
