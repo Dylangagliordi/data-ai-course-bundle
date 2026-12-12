@@ -40,10 +40,12 @@ MSE = (1/n) × Σ(yᵢ − ȳ)²     [for regression splits; lower = better]
 P(row not in bootstrap sample) ≈ 36.8%   [so ~36.8% of rows are OOB per tree]
 
 Feature subset per split (classification) = √M
-Feature subset per split (regression)     = M/3</div>
+Feature subset per split (regression)     = M/3  [a starting point; scikit-learn's regressor defaults to all features]</div>
 <h3>The One Critical Tradeoff to Remember</h3>
 <p><strong>✓ Linear Regression CAN extrapolate</strong>Predict beyond training data range. If the true relationship keeps going at the same rate, the model follows.</p>
-<p><strong>✗ Random Forest CANNOT extrapolate</strong>Hard ceiling at training max, hard floor at training min. Never predicts a value it hasn't seen before.</p>
+<p><strong>✗ Random Forest CANNOT extrapolate</strong>Hard ceiling at training max, hard floor at training min. Never predicts outside the range of the training targets.</p>
+<div class="box trap"><b>Common trap: a cheatsheet instead of a check</b><p>Tables like this give a first guess. The decision is made by comparing candidates on held-out data, as in Forest versus regression on the same data.</p></div>
 <div class="box p4"><b>Connection → <a href="#m6-3">Choosing a method</a></b><p>Same selection thinking, here for supervised models.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Need interpretable coefficients. Which model?</summary><p>Linear or logistic regression.</p></details><details><summary>Many interacting features, no need to extrapolate, accuracy matters most. Which?</summary><p>Random forest or a boosted tree model.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Need interpretable coefficients. Which model?</summary><p>Linear or logistic regression.</p></details><details><summary>Many interacting features, no need to extrapolate, accuracy matters most. Which?</summary><p>Random forest or a boosted tree model.</p></details><details><summary>You must predict prices above anything in the training data. Forest or linear regression?</summary><p>Linear regression, which can extrapolate; a forest cannot predict outside the training range.</p></details>
+</div>
 </article>

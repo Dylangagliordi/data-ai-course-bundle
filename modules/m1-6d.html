@@ -118,5 +118,6 @@ PyMC is the standard Python library for Bayesian modeling.
 <div class="check"><b>Check yourself</b>
 <details><summary>Your boss says: "Just give me the probability that variant B is better than A." Can a t-test answer that? Can Bayesian A/B testing?</summary><p>A t-test cannot. It gives you p(data | H₀), which is the probability of seeing data this extreme if there's no difference — not the probability that B is better. Bayesian A/B testing CAN: by sampling from both posteriors, you get P(B &gt; A) directly. That's the number your boss wants.</p></details>
 <details><summary>You run a Bayesian A/B test and get P(B &gt; A) = 0.72. What do you decide?</summary><p>It depends on the stakes and cost of being wrong. 72% is not very high — there's a 28% chance A is actually better. For a low-stakes UI tweak, you might ship B. For a major pricing change, you'd want P(B &gt; A) &gt; 0.95 or run more trials. This is the power of Bayesian inference: you can explicitly trade off decision risk against information cost, rather than relying on an arbitrary 0.05 threshold.</p></details>
+<details><summary>A prior of Beta(1, 1) is updated with 30 successes and 70 failures. What is the posterior?</summary><p>Beta(31, 71), with mean 31/102 ≈ 0.30.</p></details>
 </div>
 </article>

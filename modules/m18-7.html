@@ -101,5 +101,6 @@ pipeline.fit(X, y)
 <small>Don't debate whether an LLM or a classical model is better in the abstract. Build both. Measure them. The one with better F1 on your test set wins, regardless of its provenance.</small>
 </blockquote>
 <div class="box p4"><b>Connection → <a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a></b><p>Choosing the method follows the same reasoning.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>A task needs the same label set every time: classify tickets into 5 types. Which approach?</summary><p>Predictive NLP (a trained classifier): consistent, cheap and measurable.</p></details><details><summary>A task needs a drafted reply. Which approach?</summary><p>Generative AI, with human review.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>A task needs the same label set every time: classify tickets into 5 types. Which approach?</summary><p>Predictive NLP (a trained classifier): consistent, cheap and measurable.</p></details><details><summary>A task needs a drafted reply. Which approach?</summary><p>Generative AI, with human review.</p></details><details><summary>Which approach suits extracting the same five fields from 100,000 invoices every night?</summary><p>A predictive or extraction model (or a constrained LLM with validation): fixed outputs, high volume, consistent results.</p></details>
+</div>
 </article>

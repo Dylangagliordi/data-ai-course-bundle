@@ -50,6 +50,8 @@ plt.show()</code></pre>
 <p>A variant: predict using the same period from the previous cycle. For monthly data with annual seasonality, the forecast for January 2025 = January 2024's value:</p>
 <div class="math">ŷ_{t+1} = y_{t − m + 1}</div>
 <p>Where m = seasonal period (m=12 for monthly, m=5 for weekly trading days).</p>
+<div class="box trap"><b>Common trap: skipping the baseline</b><p>Without a naive forecast to compare against, a model's error has no meaning. Many sophisticated models fail to beat "same as last period".</p></div>
 <div class="box p4"><b>Connection → <a href="#m3-9">The 5 Error Metrics</a></b><p>Every later model in this chapter is scored against this baseline using those metrics.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>State the naive forecast.</summary><p>The forecast for the next period equals the last observed value.</p></details><details><summary>A model has RMSE 4.2 and the naive baseline has RMSE 4.0. What do you conclude?</summary><p>The model adds no value on this data; it is worse than predicting "no change".</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>State the naive forecast.</summary><p>The forecast for the next period equals the last observed value.</p></details><details><summary>A model has RMSE 4.2 and the naive baseline has RMSE 4.0. What do you conclude?</summary><p>The model adds no value on this data; it is worse than predicting "no change".</p></details><details><summary>Monthly sales with a strong yearly pattern. Which naive forecast is the fairer baseline?</summary><p>Seasonal naive: this month equals the same month last year.</p></details>
+</div>
 </article>

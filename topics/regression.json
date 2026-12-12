@@ -198,12 +198,14 @@
   {
    "title": "An Introduction to Statistical Learning (free PDF)",
    "url": "https://www.statlearning.com/",
-   "note": "The standard accessible textbook"
+   "note": "The standard accessible textbook",
+   "checked": "2026-12-11"
   },
   {
    "title": "statsmodels: linear regression",
    "url": "https://www.statsmodels.org/stable/regression.html",
-   "note": "Official documentation"
+   "note": "Official documentation",
+   "checked": "2026-12-11"
   }
  ],
  "accent": "#111110"

@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 12 · Time-series forecasting</p><h1>Error Metrics for Time-Series</h1>
 <p class="needs">Needs: <a href="#m3-9">The 5 Error Metrics</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Apply MAE, RMSE and MAPE to forecasts</li><li>Compare models on the same hold-out period</li></ul></div>
-<p>All five error metrics from the <a href="#m3-1">Regression</a> chapter (Section 4.5) apply directly to time-series forecasting. The formulas are identical — the only difference is that your y_actual values are in time order and your y_predicted are forecasts at each time step.</p>
+<p>All five error metrics from <a href="#m3-9">How good is the fit</a> apply directly to time-series forecasting. The formulas are identical — the only difference is that your y_actual values are in time order and your y_predicted are forecasts at each time step.</p>
 <h3>Applying the Metrics</h3>
 <pre><code>def ts_metrics(actual, forecast, model_name="Model"):
     """Compute all 5 error metrics for a time-series forecast."""
@@ -52,6 +52,24 @@ print("\nBest model by RMSE:", comparison['RMSE'].idxmin())
 print("Best model by MAPE:", comparison['MAPE'].idxmin())
 print("Best model by R²:  ", comparison['R2'].idxmax())</code></pre>
 <div class="box trap"><b>Common trap — RMSE Range (Repeated for Time-Series Context)</b><p>RMSE for a stock price forecast might be $14.73. That is not "14.73 out of 1" — it means your forecasts are off by roughly $14.73 per day on average. RMSE is 0 to ∞. If the stock trades at $150 and RMSE is $14.73, your MAPE would be roughly 10% — MAPE gives the scale-independent view.</p></div>
+<h2>A small comparison, by hand and in code</h2>
+<p>Eight weeks of sales; the last four are held out. Two simple forecasts: carry the last training value forward (naive), or use the mean of the last three training weeks.</p>
+<pre><code>import numpy as np
+
+sales = np.array([20, 22, 21, 25, 24, 26, 28, 27])     # weekly units; last 4 weeks held out
+train, test = sales[:4], sales[4:]
+naive = np.repeat(train[-1], 4)                        # last value carried forward: 25
+mean3 = np.repeat(train[-3:].mean(), 4)                # mean of the last 3 weeks: 22.67
+
+def mae(f):  return round(np.mean(np.abs(test - f)), 2)
+def rmse(f): return round(np.sqrt(np.mean((test - f) ** 2)), 2)
+print("naive ", mae(naive), rmse(naive))
+print("mean-3", mae(mean3), rmse(mean3))
+</code></pre>
+<pre><code>naive  1.75 1.94
+mean-3 3.58 3.88</code></pre>
+<p>By hand for naive: it predicts 25 every week; actual sales are 24, 26, 28 and 27; errors 1, 1, 3, 2; MAE = 7 ÷ 4 = 1.75. RMSE = √((1 + 1 + 9 + 4) ÷ 4) = √3.75 ≈ 1.94. The mean-of-three forecast (22.67) lags a rising series and loses on both measures. Any model you build should beat the naive forecast on the same hold-out weeks; if it does not, it is adding complexity for nothing.</p>
 <div class="box p4"><b>Connection → <a href="#m3-9">The 5 Error Metrics</a></b><p>Same formulas, now applied in time order.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why must error be measured on a hold-out period and not on the fitted period?</summary><p>In-sample fit rewards over-flexible models; only unseen future data shows forecasting skill.</p></details><details><summary>Why not shuffle a time series before splitting?</summary><p>Shuffling puts future observations in training. Split by time so training always precedes testing.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why must error be measured on a hold-out period and not on the fitted period?</summary><p>In-sample fit rewards over-flexible models; only unseen future data shows forecasting skill.</p></details><details><summary>Why not shuffle a time series before splitting?</summary><p>Shuffling puts future observations in training. Split by time so training always precedes testing.</p></details><details><summary>A forecast has MAE 4 and RMSE 9 on the same hold-out period. What does the gap suggest?</summary><p>A few large misses: RMSE weights big errors heavily, so it sits well above MAE when errors are uneven.</p></details>
+</div>
 </article>

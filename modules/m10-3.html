@@ -30,5 +30,6 @@
 <div class="check"><b>Check yourself</b>
 <details><summary>A client has a Zapier zap that sends a welcome email when someone fills out their form. Is this an automation or an agent? What would you add?</summary><p>An automation — no AI Logic layer. To make it an agent: add an AI Agent node between the form trigger and the email action. The model reads form responses, classifies intent and service interest, and generates a personalized welcome email. Now the system decides instead of applying a rule.</p></details>
 <details><summary>What is the difference between an API call and a Webhook? Which fires when a Facebook lead form is submitted?</summary><p>API call: you initiate, the other service responds. Webhook: the other service initiates, you receive. Facebook lead form submission uses a Webhook — Facebook fires a POST to your n8n URL instantly. No polling needed. This is why webhook-triggered workflows respond within seconds while polling-based automations can lag 5–15 minutes.</p></details>
+<details><summary>What is the difference between a trigger and an action?</summary><p>A trigger starts the workflow when something happens; an action is a step the workflow performs.</p></details>
 </div>
 </article>

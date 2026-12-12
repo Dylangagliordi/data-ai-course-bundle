@@ -115,8 +115,10 @@ Example: Did the same group of employers change their remote policy before vs. a
 Python: from statsmodels.stats.contingency_tables import mcnemar
         mcnemar(table, exact=True)</div>
 
+<div class="box trap"><b>Common trap: running many pairwise t-tests</b><p>Comparing five groups two at a time means ten tests, and the chance of at least one false positive climbs well above 5%. Use ANOVA (or its non-parametric version) first, then a corrected follow-up.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>You want to test whether salaries differ across 5 industries. Why not run 10 pairwise t-tests?</summary><p>Family-wise error rate. With 10 tests at α = 0.05, you expect 10 × 0.05 = 0.5 false positives on average — and P(at least one false positive) ≈ 40%. Use Kruskal-Wallis (since salary is skewed), and if significant, follow up with Dunn's post-hoc test with Bonferroni correction to find which specific pairs differ.</p></details>
 <details><summary>A 2x2 contingency table has expected cell counts of 2, 3, 15, and 20. Which test: chi-square or Fisher's exact?</summary><p>Fisher's exact — two of the expected cell counts are below 5. Chi-square's approximation breaks down with small expected counts, producing unreliable p-values. Fisher's exact computes the exact probability and has no minimum cell-count requirement.</p></details>
+<details><summary>Data are ranks from two independent groups. Which test?</summary><p>Mann–Whitney U (Wilcoxon rank-sum), the non-parametric comparison of two independent groups.</p></details>
 </div>
 </article>

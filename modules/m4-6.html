@@ -27,4 +27,22 @@ profile</code></pre>
 <pre><code>from sklearn.metrics import adjusted_rand_score
 km2 = KMeans(n_clusters=5, n_init=10, random_state=7).fit(X)
 adjusted_rand_score(km.labels_, km2.labels_)</code></pre>
-<div class="box trap"><b>Trap: names that describe the average, not the difference</b><p>"Customers who buy online" is a bad name if every cluster buys online. Name each cluster by what sets it apart from the others, and check a few real members actually fit the name.</p></div><div class="check"><b>Check yourself</b><details><summary>A cluster holds 6 of 700 customers. What should you check before naming it a segment?</summary><p>Whether it is a real group or outliers and duplicates: look at the six rows.</p></details><details><summary>Why profile clusters in original units rather than scaled ones?</summary><p>Scaled values (z-scores) are unreadable to stakeholders; "median spend $40" means something, "spend 0.7" does not.</p></details></div></article>
+<div class="box trap"><b>Trap: names that describe the average, not the difference</b><p>"Customers who buy online" is a bad name if every cluster buys online. Name each cluster by what sets it apart from the others, and check a few real members actually fit the name.</p></div><h2>Checking stability</h2>
+<p>A cluster worth naming should come back when you rerun the method. One check: fit k-means several times with different random starts and compare the labels with the adjusted Rand index (1 means the same grouping, whatever the cluster numbers are):</p>
+<pre><code>from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.metrics import adjusted_rand_score
+
+X, _ = make_blobs(n_samples=400, centers=3, cluster_std=1.0, random_state=1)
+runs = [KMeans(n_clusters=3, n_init=1, random_state=s).fit_predict(X) for s in range(5)]
+print([round(adjusted_rand_score(runs[0], r), 2) for r in runs])
+
+X2, _ = make_blobs(n_samples=400, centers=3, cluster_std=3.5, random_state=1)
+runs2 = [KMeans(n_clusters=6, n_init=1, random_state=s).fit_predict(X2) for s in range(5)]
+print([round(adjusted_rand_score(runs2[0], r), 2) for r in runs2])
+</code></pre>
+<pre><code>[1.0, 1.0, 1.0, 1.0, 1.0]
+[1.0, 0.45, 0.55, 0.51, 0.85]</code></pre>
+<p>Three well-separated groups with k = 3 come back identically every time. Overlapping groups forced into k = 6 come back differently on each start (agreement 0.45 to 0.85): those clusters are partly an artefact of where the algorithm started. Naming them as market segments would be telling a story about noise. Other checks: refit on a random 80% of the rows and see whether the profiles hold, and check that cluster sizes are not tiny.</p>
+<div class="check"><b>Check yourself</b><details><summary>A cluster holds 6 of 700 customers. What should you check before naming it a segment?</summary><p>Whether it is a real group or outliers and duplicates: look at the six rows.</p></details><details><summary>Why profile clusters in original units rather than scaled ones?</summary><p>Scaled values (z-scores) are unreadable to stakeholders; "median spend $40" means something, "spend 0.7" does not.</p></details><details><summary>Two runs with different seeds give cluster numbers in a different order but the same groups. What is their adjusted Rand index?</summary><p>1.0. The index ignores the numbering and compares only which rows are grouped together.</p></details>
+</div></article>

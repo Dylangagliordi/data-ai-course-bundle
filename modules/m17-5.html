@@ -1,47 +1,68 @@
 <article class="module" data-ch="17" data-t="Answering a Business Question — Full Query Walkthrough" id="m17-5">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Answering a Business Question — Full Query Walkthrough</h1>
-<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m8-2">Presenting it</a>.</p>
-<div class="objectives"><b>Objectives</b><ul><li>Turn a business question into a query</li><li>Explain the reasoning aloud as in an interview</li></ul></div>
-<pre><code>-- Business question: which regions have the worst meter-reading health in 2026?
--- Show: region, total readings, % non-normal, maintenance cost YTD.
--- Readings and maintenance orders are BOTH one-to-many from a segment, so
--- aggregate each one to the region level FIRST, then join the two small results.
-
-WITH readings AS (
-    SELECT  ps.region,
-            COUNT(*)                                          AS total_readings,
-            SUM(CASE WHEN mr.status &lt;&gt; 'Normal' THEN 1 ELSE 0 END) AS non_normal_readings
-    FROM    meter_readings       AS mr
-    INNER JOIN pipeline_segments AS ps ON mr.segment_id = ps.segment_id
-    WHERE   mr.reading_date &gt;= '2026-01-01'
-    GROUP BY ps.region
+<p class="crumb">SQL from zero to confident</p><h1>Answering a Business Question — Full Query Walkthrough</h1>
+<p class="needs">Needs: <a href="#m17-4">GROUP BY and HAVING</a>. See also, later: <a href="#m8-2">Presenting it</a>.</p>
+<div class="objectives"><b>Objectives</b><ul><li>Turn a vague business question into precise definitions before writing SQL.</li><li>Build a query in named steps with WITH (common table expressions).</li><li>Avoid join fan-out by summarising each table to the reporting level first.</li><li>Use CASE WHEN for conditional counts and COALESCE for missing values.</li></ul></div>
+<h2>The plain idea</h2>
+<p>Real questions arrive vague: "which regions are doing best?" The SQL is the last step. First pin down what "best" means, which table each number comes from, and what one row of the answer is. Then build the query in small named steps you can check one at a time.</p>
+<div class="box analogy"><b>Analogy: a recipe with prepared bowls</b><p>A cook measures each ingredient into its own bowl before combining them. WITH does the same: each step is a small, checkable result with a name, and the final SELECT just combines the bowls.</p></div>
+<h2>1. Clarify the question</h2>
+<p>The manager's question: "Which regions get the most out of their customers?" Agree definitions before writing anything:</p>
+<ul><li><b>Measure:</b> revenue per customer = the region's total order revenue ÷ the number of customers registered in the region.</li><li><b>Grain:</b> one row per region, including regions with customers but no orders.</li><li><b>Sources:</b> revenue from orders; customer counts from customers.</li></ul>
+<h2>2. The tempting query, and why it is wrong</h2>
+<p>Joining the two tables on region and summing looks reasonable:</p>
+<pre class="sql"><code>SELECT o.region, COUNT(*) AS joined_rows, SUM(o.revenue) AS revenue
+FROM orders AS o
+JOIN customers AS c ON c.region = o.region
+GROUP BY o.region
+ORDER BY o.region</code></pre>
+<pre class="sqlres"><code>region | joined_rows | revenue
+East   | 2           | 80
+North  | 6           | 206
+South  | 6           | 152</code></pre>
+<p>North's revenue is really 103, not 206. North has 3 orders and 2 customers, and the join pairs every order with every North customer: 3 × 2 = 6 rows, so each order is counted twice. This is <b>join fan-out</b>. It happens whenever two tables both have many rows per key (here, per region). No error appears, and East looks right only because it has one customer. West is missing entirely, because the inner join needs an order.</p>
+<h2>3. Summarise each table first, then join</h2>
+<pre class="sql"><code>WITH rev AS (
+  SELECT region, COUNT(*) AS orders, SUM(revenue) AS revenue
+  FROM orders GROUP BY region
 ),
-maintenance AS (
-    SELECT  ps.region,
-            SUM(mo.cost_usd) AS maintenance_cost_ytd
-    FROM    maintenance_orders   AS mo
-    INNER JOIN pipeline_segments AS ps ON mo.segment_id = ps.segment_id
-    WHERE   mo.order_date &gt;= '2026-01-01'
-    GROUP BY ps.region
+cust AS (
+  SELECT region, COUNT(*) AS customers
+  FROM customers GROUP BY region
 )
-SELECT  r.region,
-        r.total_readings,
-        r.non_normal_readings,
-        ROUND(100.0 * r.non_normal_readings / r.total_readings, 2) AS pct_non_normal,
-        COALESCE(m.maintenance_cost_ytd, 0)                        AS maintenance_cost_ytd
-FROM    readings    AS r
-LEFT JOIN maintenance AS m ON m.region = r.region
-ORDER BY pct_non_normal DESC;</code></pre>
-<div class="box trap"><b>Trap: join fan-out</b>
-<p>The tempting version joins <code>meter_readings</code> and <code>maintenance_orders</code> to the same segment in one query. Each reading is then repeated once per maintenance order on that segment, so <code>COUNT</code> and <code>SUM</code> are inflated. On a test set with 20 real readings and $5,000 of real cost in a region, the one-query version reported 60 readings and $50,000. The percentage can still look right while the counts and dollars are wrong. Rule: when two tables are both "many" relative to the same parent, aggregate each to the grain you report on, then join.</p></div>
-<div class="box analogy">
-<b>New SQL used above:</b><br/>
-<code>WITH name AS (...)</code> — a common table expression (CTE): a named, temporary result you can query like a table. It keeps each step readable.<br/>
-<code>CASE WHEN condition THEN value ELSE other_value END</code> — SQL's if/else inside a SELECT. Used here to count rows meeting a condition.<br/>
-<code>ROUND(value, decimal_places)</code> — round a number to N decimal places.<br/>
-<code>COALESCE(expr, fallback)</code> — returns the first non-NULL value. Prevents NULL appearing in the output when no maintenance costs exist for a region (here, the LEFT JOIN keeps regions with readings but no orders).
+SELECT c.region, c.customers,
+       COALESCE(r.orders, 0)  AS orders,
+       COALESCE(r.revenue, 0) AS revenue,
+       ROUND(COALESCE(r.revenue, 0) * 1.0 / c.customers, 2) AS revenue_per_customer
+FROM cust AS c
+LEFT JOIN rev AS r ON r.region = c.region
+ORDER BY revenue_per_customer DESC</code></pre>
+<pre class="sqlres"><code>region | customers | orders | revenue | revenue_per_customer
+East   | 1         | 2      | 80      | 80
+North  | 2         | 3      | 103     | 51.5
+South  | 2         | 3      | 76      | 38
+West   | 1         | 0      | 0       | 0</code></pre>
+<p>Each CTE has exactly one row per region, so the join cannot multiply anything. The LEFT JOIN from cust keeps West, and COALESCE turns its missing revenue into 0. The <code>* 1.0</code> forces decimal division; in some databases, dividing two whole numbers drops the fraction. The revenue column now adds up to 259, the shop's real total: always check a total like this against a number you trust.</p>
+<h2>4. A second measure with CASE WHEN</h2>
+<p>A follow-up: what share of each region's orders are big (revenue 30 or more)? CASE WHEN turns each row into 1 or 0, so SUM counts the rows that meet the condition:</p>
+<pre class="sql"><code>SELECT region,
+       SUM(CASE WHEN revenue &gt;= 30 THEN 1 ELSE 0 END) AS big_orders,
+       COUNT(*) AS orders,
+       ROUND(100.0 * SUM(CASE WHEN revenue &gt;= 30 THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_big
+FROM orders
+GROUP BY region
+ORDER BY pct_big DESC</code></pre>
+<pre class="sqlres"><code>region | big_orders | orders | pct_big
+East   | 2          | 2      | 100
+South  | 2          | 3      | 66.7
+North  | 1          | 3      | 33.3</code></pre>
+<h2>5. Say what it means, and what it cannot say</h2>
+<p>"East earns the most per customer: 80, from a single customer with two orders. North has the most revenue overall (103) but across two customers. West has a registered customer who has not ordered." Then the caveats: with one or two customers per region, one big order changes the ranking, so this is a description of eight orders, not a reliable comparison of regions.</p>
+<div class="box trap"><b>Common trap: trusting a query because it ran</b><p>The fan-out query ran without errors and produced plausible numbers. The check that catches it is cheap: compare a total against a known figure (total revenue should be 259), and count rows before and after each join.</p></div>
+<div class="box connect"><b>Connection → explaining your work</b><p>Walking someone through definitions, steps and checks is the same skill as presenting an analysis (<a href="#m8-2">Presenting it</a>), and a common interview exercise.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What do you agree on before writing the query?</summary><p>The exact measure (numerator and denominator), the grain of the answer, the time window, and which table each number comes from.</p></details>
+<details><summary>In the fan-out query, why is South's revenue 152?</summary><p>South has 3 orders and 2 customers; each order is joined to both customers, doubling 76 to 152.</p></details>
+<details><summary>Why does the final query start FROM cust and LEFT JOIN rev, rather than the other way round?</summary><p>So every region with customers appears, including West with no orders. Starting from rev would drop West.</p></details>
+<details><summary>Why is a rate (pct_big) better than a count (big_orders) for comparing regions?</summary><p>Regions have different numbers of orders; a rate puts them on the same footing.</p></details>
 </div>
-<hr/>
-<div class="box p4"><b>Connection → <a href="#m8-2">Presenting it</a></b><p>Explaining your steps is the same skill as presenting your analysis.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What do you clarify before writing the query?</summary><p>The definition of "non-normal" and "rate" (numerator and denominator), the time window and the tables involved.</p></details><details><summary>Why compute a rate and not a count of non-normal readings?</summary><p>Regions with more meters have more readings; a rate makes regions comparable.</p></details><details><summary>Your query reports twice the readings you know exist after you add a second table. What happened and what is the fix?</summary><p>Join fan-out: the second table has several rows per key, so each row of the first table is repeated. Aggregate each table to the reporting grain in a CTE or subquery first, then join the results.</p></details></div>
 </article>

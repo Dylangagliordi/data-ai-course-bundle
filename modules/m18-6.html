@@ -76,5 +76,6 @@ print(f"Sense in sentence 2: {sense2.name()} — {sense2.definition()}")
 <b>WSD + NER interaction:</b> "Apple released its Q4 earnings" — "Apple" is an ORG (company). "An apple fell from the tree" — "apple" is not a named entity. Standard NER models handle this reasonably well through context, but fail on edge cases: "Amazon is drowning in returns this quarter" — ORG or the river? Context usually makes it clear but automated systems still make these errors.
 </div>
 <div class="box p4"><b>Connection → <a href="#m15-5">Attention: Looking Around for Context</a></b><p>Attention is the mechanism LLMs use to handle both.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does coreference resolution link?</summary><p>Mentions that refer to the same entity, such as "Maria" and "she".</p></details><details><summary>Why is "bank" hard for WSD?</summary><p>The right sense depends on distant context that simple models do not capture.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What does coreference resolution link?</summary><p>Mentions that refer to the same entity, such as "Maria" and "she".</p></details><details><summary>Why is "bank" hard for WSD?</summary><p>The right sense depends on distant context that simple models do not capture.</p></details><details><summary>In "Sam called Alex because he was late", why is "he" hard to resolve?</summary><p>It could refer to Sam or Alex; the sentence alone does not say, so the system needs context or world knowledge.</p></details>
+</div>
 </article>

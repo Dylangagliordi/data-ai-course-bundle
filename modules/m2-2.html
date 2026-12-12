@@ -16,7 +16,27 @@ X[:, 0]        <span class="c"># first column, all rows (':' means "all")</span>
 X.mean(axis=0) <span class="c"># column means (axis=0 goes down the rows)</span></code></pre>
 <h2>Sparse matrices</h2>
 <p>A TF-IDF matrix for 640 postings and 1,200 words has 768,000 cells, but each posting uses maybe 80 of those words. Storing all the zeros is wasteful, so scikit-learn returns a <b>sparse matrix</b>, which stores only the non-zero entries. Most sklearn tools accept it directly. If something complains, <code>X.toarray()</code> makes it dense (fine for a few thousand rows).</p>
-<div class="box trap"><b>Trap: mixing up 1D and 2D shapes</b><p>scikit-learn wants X as a 2D table (rows, columns) even for one feature, and y as 1D. A 1D X raises "Expected 2D array"; fix it with reshape(-1, 1).</p></div><div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: mixing up 1D and 2D shapes</b><p>scikit-learn wants X as a 2D table (rows, columns) even for one feature, and y as 1D. A 1D X raises "Expected 2D array"; fix it with reshape(-1, 1).</p></div><h2>Shapes, axes and broadcasting, run</h2>
+<pre><code>import numpy as np
+from scipy import sparse
+
+X = np.array([[62, 2], [78, 3], [110, 5], [70, 1]], dtype=float)   # salary $k, years
+print(X.shape, X[:, 0].tolist(), X.mean(axis=0).tolist())
+Z = (X - X.mean(axis=0)) / X.std(axis=0)      # broadcasting: each column uses its own mean and SD
+print(np.allclose(Z.mean(axis=0), 0), np.allclose(Z.std(axis=0), 1))
+print(X[:, 0].shape, X[:, [0]].shape)
+
+M = sparse.random(640, 1200, density=80/1200, random_state=0, format='csr')
+print(M.shape, M.nnz, round(M.nnz / (640 * 1200), 4))
+</code></pre>
+<pre><code>(4, 2) [62.0, 78.0, 110.0, 70.0] [80.0, 2.75]
+True True
+(4,) (4, 1)
+(640, 1200) 51200 0.0667</code></pre>
+<p>Line by line: four rows and two columns; <code>X[:, 0]</code> is the salary column; <code>mean(axis=0)</code> averages down the rows, giving one mean per column (80 and 2.75). Subtracting a length-2 array from a 4 × 2 matrix <b>broadcasts</b>: NumPy repeats it for every row, so each column is standardised with its own mean and SD. <code>X[:, 0]</code> has shape (4,) while <code>X[:, [0]]</code> keeps the 2D shape (4, 1); scikit-learn wants the second when you pass a single feature.</p>
+<p>The last line builds a random sparse matrix the size of a 640-posting, 1,200-word TF-IDF matrix with about 80 words per posting. It stores 51,200 non-zero values instead of 768,000 cells: 6.7% of the full grid.</p>
+<div class="check"><b>Check yourself</b>
 <details><summary><code>X.shape</code> prints <code>(812, 3)</code>. What does that mean?</summary><p>812 rows (postings), 3 feature columns. 812 points in 3-D space.</p></details>
-<details><summary>An array has shape (640, 2). How many rows and columns?</summary><p>640 rows (points), 2 columns (features).</p></details><details><summary>What does X[:, 0] select?</summary><p>Every row of the first column.</p></details></div>
+<details><summary>An array has shape (640, 2). How many rows and columns?</summary><p>640 rows (points), 2 columns (features).</p></details><details><summary>What does X[:, 0] select?</summary><p>Every row of the first column.</p></details><details><summary>A matrix has shape (500, 3). What shape does .mean(axis=0) return, and what does .mean(axis=1) return?</summary><p>axis=0: (3,), one mean per column. axis=1: (500,), one mean per row.</p></details>
+</div>
 </article>

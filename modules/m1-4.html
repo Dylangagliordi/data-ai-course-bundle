@@ -34,8 +34,10 @@ A · B  ("dot product") = a₁b₁ + a₂b₂ + … + a_pb_p
 <div class="readout" id="distOut"></div></div></div>
 <h2>Try it</h2>
 <div class="sim" data-sim="sheet" data-tasks="cl-dist"></div>
+<div class="box trap"><b>Common trap: Euclidean distance on unscaled columns</b><p>If one column is in dollars and another in years, the dollar column dominates every distance. Scale the columns first, or the "nearest" rows are simply the ones with the closest salaries.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>Euclidean and Manhattan distance between (0, 0) and (3, 4)?</summary><p>Euclidean 5, Manhattan 7.</p></details>
 <details><summary>Two postings have cosine similarity 0.97. What does that mean, and what would you do in a job-postings analysis?</summary><p>They use nearly the same words in nearly the same proportions. At ≥ 0.95 they're flagged as near-duplicates. Decide and explain whether multi-location copies are duplicates or legitimate postings, not delete them automatically.</p></details>
+<details><summary>Two documents use the same words in the same proportions, but one is three times longer. Which measure calls them identical?</summary><p>Cosine similarity (1.0): it compares direction, not length. Euclidean distance would call them far apart.</p></details>
 </div>
 </article>

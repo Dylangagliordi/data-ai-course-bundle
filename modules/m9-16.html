@@ -42,5 +42,6 @@ huggingface-cli download bartowski/Qwen3-32B-GGUF \
 <div class="check"><b>Check yourself</b>
 <details><summary>Estimate the VRAM needed to run a 13B parameter model at Q4 quantization.</summary><p>13 × 0.6 ≈ 7.8 GB. This fits comfortably in an RTX 3080 (10 GB) or 3090 (24 GB), and even in some laptop GPUs with 8 GB VRAM depending on the specific quantization scheme.</p></details>
 <details><summary>Why does running a 284B MoE model not require 284B × 0.6 GB of VRAM?</summary><p>MoE only activates a fraction of its parameters per token — for DeepSeek V4 Flash, 13B out of 284B. The inactive expert layers don't need to be in VRAM simultaneously during inference. The GPU only needs to hold the routing layer plus the currently active expert layers, dramatically reducing peak VRAM usage versus what a 284B dense model would require.</p></details>
+<details><summary>Why does quantizing from 16-bit to 4-bit cut memory by about 4×?</summary><p>Each weight takes 4 bits instead of 16.</p></details>
 </div>
 </article>

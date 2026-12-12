@@ -1,32 +1,33 @@
-<article class="module" id="m17-9" data-ch="17" data-t="PivotTables">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>PivotTables</h1>
+<article class="module" data-ch="24" data-t="PivotTables" id="m17-9">
+<p class="crumb">Excel from zero to confident</p><h1>PivotTables</h1>
 <p class="needs">Needs: <a href="#m24-6">PivotTables from zero</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Build a PivotTable</li><li>Choose rows, columns, values and filters</li></ul></div>
-<p>PivotTables summarize a data table interactively — drag fields to rows, columns, values, and filters without writing any formulas. For a 50,000-row maintenance log, a PivotTable lets you see "total cost by region by order type" in 10 seconds.</p>
-<pre><code>Creating a PivotTable:
-1. Click anywhere inside your data table
-2. Insert tab → PivotTable → New Worksheet
-3. The PivotTable field list appears on the right
-
-PivotTable field zones:
-  FILTERS   — adds a dropdown filter above the table (e.g., filter to one year)
-  COLUMNS   — creates column headers (e.g., order_type across the top)
-  ROWS      — creates row labels (e.g., region down the left side)
-  VALUES    — the numbers inside the table (e.g., Sum of cost_usd)
-
-Example setup for maintenance analysis:
-  ROWS:    region
-  COLUMNS: order_type   (Inspection | Repair | Replacement)
-  VALUES:  Sum of cost_usd
-  FILTERS: year (from a year column you created from order_date)
-
-Result: a grid showing total cost by region and order type.</code></pre>
-<pre><code>Key PivotTable options:
-  Right-click on a value → Summarize Values By → switch between Sum/Count/Avg/Min/Max
-  Right-click on a row label → Group → group dates by Month/Quarter/Year automatically
-  Insert tab → Slicer → adds a visual click-to-filter button panel
-  Right-click on PivotTable → Refresh → updates when source data changes
-  PivotChart: Insert tab → PivotChart → creates a chart tied to the PivotTable</code></pre>
-<div class="box p4"><b>Connection → <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a></b><p>A PivotTable is a groupby with a drag-and-drop interface.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Which pivot area holds the number being summed?</summary><p>Values.</p></details><details><summary>You change the source data. What must you do?</summary><p>Refresh the PivotTable; it does not update automatically.</p></details></div>
+<div class="objectives"><b>Objectives</b><ul><li>Choose rows, columns, values and filters to answer a specific question.</li><li>Switch a value between sum, count and average, and show it as a share of the total.</li><li>Group dates by month, and keep a PivotTable up to date.</li><li>Check a PivotTable against a formula.</li></ul></div>
+<h2>The plain idea</h2>
+<p>A PivotTable summarises a table by dragging column names into four boxes. Rows and Columns decide how the data is grouped; Values decide what is calculated for each group; Filters narrow the whole thing down. No formulas to write, and you can rearrange it in seconds to look at the same data another way.</p>
+<div class="box analogy"><b>Analogy: sorting receipts into piles</b><p>Rows is "one pile per region". Columns splits each pile again, "one stack per product". Values is what you write on each stack: the total, or how many receipts. Filters is setting aside the receipts you do not want before you start.</p></div>
+<h2>Building one</h2>
+<ol><li>Click any cell inside the data. Turn it into a table first (Ctrl+T) so new rows are picked up later.</li><li>Insert → PivotTable → New worksheet. The field list opens on the right.</li><li>Drag fields into the four areas. Excel adds number fields to Values as a Sum and text fields to Rows.</li></ol>
+<h2>A worked example on the shop data</h2>
+<p>Question: which region and product brought in the most revenue in the first quarter? Rows: Region. Columns: Product. Values: Sum of Revenue. The result, using the eight orders in the course's shop table:</p>
+<div class="tbl"><table><tr><th>Sum of Revenue</th><th>Bag</th><th>Notebook</th><th>Pen</th><th>Grand Total</th></tr>
+<tr><td>East</td><td></td><td>30</td><td>50</td><td>80</td></tr>
+<tr><td>North</td><td>60</td><td>18</td><td>25</td><td>103</td></tr>
+<tr><td>South</td><td>30</td><td>36</td><td>10</td><td>76</td></tr>
+<tr><td><b>Grand Total</b></td><td><b>90</b></td><td><b>84</b></td><td><b>85</b></td><td><b>259</b></td></tr></table></div>
+<p>Read it both ways: North is the biggest region (103), Bags the biggest product (90), and the single biggest cell is Bags in the North (60), which is one order. Blank cells mean no orders, not zero sales you recorded. Check any cell with a formula; it should agree exactly:</p>
+<pre class="xl"><code>=SUMIFS(G2:G9,C2:C9,"North",D2:D9,"Bag") → 60
+=SUMIFS(G2:G9,D2:D9,"Pen")               → 85
+=SUM(G2:G9)                              → 259</code></pre>
+<h2>Changing what the values show</h2>
+<ul><li><b>Sum, Count, Average.</b> Right-click a value → Summarize Values By. Count of Revenue answers "how many orders": North 3, South 3, East 2.</li><li><b>Share of total.</b> Right-click → Show Values As → % of Grand Total. North becomes 103 ÷ 259 ≈ 39.8%.</li><li><b>The same field twice.</b> Drag Revenue into Values a second time and set one to Sum and one to Count: total and number of orders side by side.</li></ul>
+<h2>Dates, filters and refreshing</h2>
+<ul><li><b>Group by month.</b> Put a real date column in Rows, right-click a date → Group → Months (and Years if the data covers more than one). The shop's months come out as January 53, February 120, March 86. If Group is greyed out, some "dates" are text (<a href="#m17-8">Text functions</a>).</li><li><b>Filters and slicers.</b> A field in Filters gives one dropdown above the table; Insert → Slicer gives clickable buttons, which are easier for other people to use.</li><li><b>Refresh.</b> A PivotTable does not update when the data changes. Right-click → Refresh, or Data → Refresh All. If the source is a table (Ctrl+T), new rows are included; if it is a fixed range, they are not.</li></ul>
+<div class="box trap"><b>Common trap: Count instead of Sum</b><p>If a number column contains even one blank or text cell, Excel may add it to Values as Count rather than Sum. The table looks plausible (small whole numbers) and is wrong. Always check the value field's name says "Sum of".</p></div>
+<div class="box connect"><b>Connection → group-by everywhere</b><p>A PivotTable is a group-by with a drag-and-drop interface. The same table in SQL is <code>GROUP BY region, product</code> (<a href="#m17-4">GROUP BY and HAVING</a>) and in pandas <code>pivot_table(index='region', columns='product', values='revenue', aggfunc='sum')</code> (<a href="#m2-1">pandas essentials</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Which areas would you use to show the number of orders per product, one row per product?</summary><p>Rows: Product. Values: Count of Order (or Count of any column with no blanks).</p></details>
+<details><summary>What share of total revenue came from Pens?</summary><p>85 ÷ 259 ≈ 32.8%.</p></details>
+<details><summary>You add ten new orders below the data, but the PivotTable totals do not change. Two possible reasons?</summary><p>It has not been refreshed, or its source is a fixed range that does not include the new rows (use a table).</p></details>
+<details><summary>Why are some cells in the region-by-product table blank instead of 0?</summary><p>There were no orders for that combination, so there was nothing to add up.</p></details>
+</div>
 </article>

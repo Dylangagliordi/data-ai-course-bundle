@@ -67,6 +67,8 @@ for token in doc:
 <div class="box analogy">
 <b>Practical use: Relationship extraction.</b> From "The compressor at Elkhart failed due to bearing wear," dependency parsing lets you extract: <em>subject</em>="compressor", <em>verb</em>="failed", <em>cause</em>="bearing wear", <em>location</em>="Elkhart." This is how NLP converts incident reports into structured failure-mode databases.
 </div>
+<div class="box trap"><b>Common trap: expecting perfect parses</b><p>Parsers make mistakes on long, informal or ungrammatical sentences, like many reviews and support messages. Use parses for patterns at scale and spot-check them.</p></div>
 <div class="box p4"><b>Connection → <a href="#m18-2">Part-of-Speech Tagging — Grammatical Role Analysis</a></b><p>Parsing uses POS tags as input.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does a dependency parse show?</summary><p>Which word modifies or depends on which head word, with labelled relations such as subject and object.</p></details><details><summary>When would you use a parse in analytics?</summary><p>To extract who did what to whom, for example the subject and object of a complaint.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a dependency parse show?</summary><p>Which word modifies or depends on which head word, with labelled relations such as subject and object.</p></details><details><summary>When would you use a parse in analytics?</summary><p>To extract who did what to whom, for example the subject and object of a complaint.</p></details><details><summary>In "The analyst cleaned the data", which word is the root of the dependency parse?</summary><p>"cleaned", the main verb; "analyst" is its subject and "data" its object.</p></details>
+</div>
 </article>

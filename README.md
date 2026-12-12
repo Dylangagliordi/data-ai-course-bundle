@@ -33,6 +33,8 @@ python3 build.py --deploy     # also copies the public build to index.html
 python3 build.py -v           # list warnings (e.g. modules with fewer than two check questions)
 python3 tools/verify_sims.py  # run every Python task solution; refresh sims/py_expected.json
 python3 tools/verify_code.py m25-1 m28-2   # run a module's Python blocks and compare with the shown output
+node tools/verify_formulas.js  # evaluate every `=FORMULA → result` line in <pre class="xl"> blocks with the course's own engine
+python3 tools/verify_sql.py   # run every <pre class="sql"> query on the shop DB and compare with the <pre class="sqlres"> result
 python3 tools/test.py both    # Playwright: desktop + mobile, both builds, every sheet/SQL task, screenshots in /tmp/shots
 ```
 The build fails on: broken links, unlisted modules, unknown topics or simulator tasks, a private module in

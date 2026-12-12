@@ -45,6 +45,8 @@
 </table></div>
 <p>The left column is human-readable but useless to an algorithm. The right column is what K-Means or a regression model can actually process. Feature engineering is this translation step — the algorithm never touches the raw text; it only sees numbers.</p>
 </div>
+<div class="box trap"><b>Common trap: features that leak the answer</b><p>A feature built from information you would not have at prediction time (a refund flag when predicting refunds) makes the model look brilliant in testing and useless in use.</p></div>
 <div class="box p4"><b>Connection → <a href="#m1-5">Scaling features</a></b><p>Scaling is one feature transformation; this chapter widens the toolbox.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Define feature engineering.</summary><p>Creating or transforming inputs so that a model can use information that is in the data but not in the raw columns.</p></details><details><summary>Give an example where the raw feature hides the signal.</summary><p>A timestamp hides day-of-week and tenure; two coordinates hide distance to the city centre; revenue and cost hide margin.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Define feature engineering.</summary><p>Creating or transforming inputs so that a model can use information that is in the data but not in the raw columns.</p></details><details><summary>Give an example where the raw feature hides the signal.</summary><p>A timestamp hides day-of-week and tenure; two coordinates hide distance to the city centre; revenue and cost hide margin.</p></details><details><summary>From an order date, name two features that might help predict sales.</summary><p>Day of week and month (or whether the date is a holiday).</p></details>
+</div>
 </article>

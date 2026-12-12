@@ -75,6 +75,7 @@
 </ul>
 <h3>Time Complexity</h3>
 <p>Apriori must scan the full database once per itemset level k. With large datasets or low min_support, this is slow. The number of database scans = max itemset length. For large datasets, FP-Growth (<a href="#m13-3">Finding frequent itemsets: Apriori and FP-Growth</a>) is preferred.</p>
+<div class="box trap"><b>Common trap: a support threshold that is too low</b><p>Halving min_support can multiply the number of itemsets many times over, making runs slow and results unreadable. Start high and lower step by step.</p></div>
 <div class="box p4"><b>Connection → <a href="#m13-2">Support, Confidence, and Lift — The Three Core Metrics</a></b><p>Pruning uses the support threshold defined there.</p></div>
 <h2>FP-Growth — The Faster Alternative to Apriori</h2>
 <h4>Why FP-Growth?</h4>
@@ -109,5 +110,6 @@ print(f"Rules generated: {len(rules_fp)}")</code></pre>
 </div>
 <div class="box p4"><b>Connection → <a href="#m13-3">The Apriori Algorithm — How Frequent Itemsets Are Found</a></b><p>Same output, better algorithm.</p></div>
 
-<div class="check"><b>Check yourself</b><details><summary>State the Apriori property.</summary><p>Every subset of a frequent itemset must itself be frequent, so if an itemset is infrequent all its supersets are too.</p></details><details><summary>Why does that prune the search?</summary><p>Once {A,B} is infrequent you never need to count {A,B,C}, which removes whole branches of candidates.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>State the Apriori property.</summary><p>Every subset of a frequent itemset must itself be frequent, so if an itemset is infrequent all its supersets are too.</p></details><details><summary>Why does that prune the search?</summary><p>Once {A,B} is infrequent you never need to count {A,B,C}, which removes whole branches of candidates.</p></details><details><summary>{milk, bread} appears in 3% of baskets. Can {milk, bread, eggs} appear in 5%?</summary><p>No: a larger itemset can never be more frequent than any of its subsets.</p></details>
+</div>
 </article>

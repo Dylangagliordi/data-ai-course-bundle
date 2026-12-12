@@ -117,8 +117,10 @@ Python:
   X_tsne = TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(X_scaled)
   plt.scatter(X_tsne[:, 0], X_tsne[:, 1], c=labels, cmap='tab10')</div>
 
+<div class="box trap"><b>Common trap: reading clusters into a t-SNE plot</b><p>t-SNE can create visual clumps and distorts distances between them. Use it to look, not to prove: check any clusters you see with a method on the original data.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>Your PCA on a 200-feature dataset shows PC1 explains 65% of variance. Good or bad?</summary><p>Depends on context, but 65% in a single component suggests the features are highly correlated — they're mostly measuring the same underlying thing. This is common with TF-IDF (many words co-occur). It means PCA will compress well. But check: are the remaining components adding useful information for your downstream task? If cumulative variance hits 90% at component 10, you've reduced 200 dimensions to 10 while keeping 90% of the information.</p></details>
 <details><summary>You run t-SNE on your job postings and see 4 clear clusters in the plot. Can you use t-SNE components as features in a logistic regression?</summary><p>No. t-SNE is for visualization only. Its coordinates are not stable across runs, don't preserve global distances, and are not interpretable as features. If you want to use the cluster structure, run k-means or DBSCAN on the PCA/SVD-reduced features, then use the cluster labels as a feature. t-SNE tells you there's structure; other methods quantify it.</p></details>
+<details><summary>PC1 explains 65% of variance and PC2 10%. How much does a PC1–PC2 plot keep?</summary><p>About 75% of the variance; a quarter of the spread is not shown.</p></details>
 </div>
 </article>

@@ -1,46 +1,46 @@
-<article class="module" id="m17-8" data-ch="17" data-t="Text Functions">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Text Functions</h1>
+<article class="module" data-ch="24" data-t="Text Functions" id="m17-8">
+<p class="crumb">Excel from zero to confident</p><h1>Text Functions</h1>
 <p class="needs">Needs: <a href="#m24-3">Clean, tidy data: tables, sorting, filtering and the text traps</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Clean text with TRIM, LEFT, RIGHT, MID and CONCAT</li><li>Split combined fields</li></ul></div>
-<div class="tbl"><table>
-<thead><tr><th>Function</th><th>What it does</th><th>Example</th><th>Result</th></tr></thead>
-<tbody>
-<tr><td><code>TRIM(text)</code></td><td>Removes leading, trailing, and extra internal spaces</td><td><code>=TRIM("  Line 300  ")</code></td><td><code>"Line 300"</code></td></tr>
-<tr><td><code>LEFT(text, n)</code></td><td>First n characters</td><td><code>=LEFT("Line 300",4)</code></td><td><code>"Line"</code></td></tr>
-<tr><td><code>RIGHT(text, n)</code></td><td>Last n characters</td><td><code>=RIGHT("2026-07-15",4)</code></td><td><code>"7-15"</code> (the last 4 characters; for the year use <code>LEFT</code>)</td></tr>
-<tr><td><code>MID(text, start, n)</code></td><td>n characters starting at position start</td><td><code>=MID("2026-07-15",6,2)</code></td><td><code>"07"</code> (month)</td></tr>
-<tr><td><code>LEN(text)</code></td><td>Number of characters</td><td><code>=LEN("Line 300")</code></td><td><code>8</code></td></tr>
-<tr><td><code>UPPER/LOWER/PROPER</code></td><td>Change case</td><td><code>=PROPER("north region")</code></td><td><code>"North Region"</code></td></tr>
-<tr><td><code>CONCATENATE</code> / <code>&amp;</code></td><td>Join strings</td><td><code>=A2&amp;" - "&amp;B2</code></td><td><code>"S101 - North"</code></td></tr>
-<tr><td><code>SUBSTITUTE(text,old,new)</code></td><td>Replace text</td><td><code>=SUBSTITUTE(A2,"Line ","L-")</code></td><td><code>"L-300"</code></td></tr>
-<tr><td><code>FIND(find_text, within)</code></td><td>Position of a string (case-sensitive, errors on miss)</td><td><code>=FIND("-","2026-07-15")</code></td><td><code>5</code></td></tr>
-<tr><td><code>TEXTBEFORE/TEXTAFTER</code></td><td>Extract before/after a delimiter (Excel 365)</td><td><code>=TEXTBEFORE("Line 300 — North"," — ")</code></td><td><code>"Line 300"</code></td></tr>
-</tbody>
-</table></div>
-<pre><code>-- Practical: Extract year and month from a date column in text format "2026-07-15"
-Year:  =LEFT(A2, 4)                     → "2026"
-Month: =MID(A2, 6, 2)                   → "07"
-Day:   =RIGHT(A2, 2)                    → "15"
-
--- Or if the column is a real Excel date (a number), use:
-Year:  =YEAR(A2)
-Month: =MONTH(A2)
-Day:   =DAY(A2)</code></pre>
-<h3>Remove Duplicates and Text to Columns</h3>
-<pre><code>Remove Duplicates:
-  Data tab → Data Tools group → Remove Duplicates
-  Choose which columns define "duplicate" — often you want to remove rows
-  where ALL columns match, not just one.
-
-Text to Columns:
-  Select the column → Data tab → Text to Columns
-  Choose Delimited (comma, tab, pipe, custom character)
-  or Fixed Width (characters at set positions)
-  Useful when you import a CSV that all loaded into one column, or
-  when a "Name, City" column needs to be split.</code></pre>
-<div class="box p4"><b>Connection → <a href="#m2-7">Pandas — String Methods &amp; Regex Extraction</a></b><p>Same cleaning with Excel functions.</p></div>
-<h2>Try it</h2>
-<p class="mmeta">The grid holds the Orders sheet from module 24.1. Data cells are locked; answer in the highlighted cell.</p>
+<div class="objectives"><b>Objectives</b><ul><li>Clean text with TRIM, PROPER and SUBSTITUTE.</li><li>Cut pieces out of text with LEFT, RIGHT, MID, FIND, TEXTBEFORE and TEXTAFTER.</li><li>Build labels and codes by joining text.</li><li>Turn text that looks like a number or a date into a real one.</li></ul></div>
+<h2>The plain idea</h2>
+<p>Exports from other systems arrive messy: extra spaces, inconsistent capitals, two facts squeezed into one cell, numbers stored as text. Text functions are the tools for fixing that inside the sheet, one column at a time, so lookups and totals work. Each one takes some text in and gives text (or a position, or a number) back.</p>
+<div class="box analogy"><b>Analogy: scissors, glue and a lint roller</b><p>LEFT, MID, RIGHT and TEXTBEFORE are scissors: they cut a piece out. The <code>&amp;</code> operator and CONCAT are glue: they join pieces. TRIM is the lint roller: it removes the stray spaces nobody can see.</p></div>
+<h2>The sheet used on this page</h2>
+<p>Orders in A1:G9. Row 2 is order 1001: date "2026-01-05" in B2, region North in C2, product Pen in D2, 10 units in E2. The dates here are stored as text in year-month-day form.</p>
+<h2>Cutting pieces out</h2>
+<p>Positions count from 1. MID takes a start position and a length.</p>
+<pre class="xl"><code>=LEFT(B2,4)        → 2026
+=MID(B2,6,2)       → 01
+=RIGHT(B2,2)       → 05
+=FIND("-",B2)      → 5</code></pre>
+<p>"2026-01-05": the first four characters are the year, characters 6 and 7 are the month, the last two the day. FIND says the first hyphen is the 5th character. FIND is case-sensitive and gives #VALUE! if the text is not there; SEARCH is the case-insensitive version.</p>
+<p>When the cut point is a separator rather than a fixed position, TEXTBEFORE and TEXTAFTER (Microsoft 365) are clearer than counting characters:</p>
+<pre class="xl"><code>=TEXTBEFORE("Pen | Blue"," | ")  → Pen
+=TEXTAFTER("Pen | Blue"," | ")   → Blue</code></pre>
+<p>Without them, the classic version is <code>=LEFT(A1,FIND(" | ",A1)-1)</code>: find the separator, then take everything before it.</p>
+<h2>Cleaning</h2>
+<pre class="xl"><code>=LEN(" Pen ")                    → 5
+=LEN(TRIM(" Pen "))              → 3
+=PROPER("north region")          → North Region
+=SUBSTITUTE("2026-01-05","-","/") → 2026/01/05</code></pre>
+<p>LEN is how you catch invisible spaces: " Pen " is 5 characters, not 3. TRIM removes spaces at the ends and squeezes double spaces inside to one. PROPER capitalises each word; UPPER and LOWER change everything. SUBSTITUTE replaces every copy of one piece of text with another.</p>
+<h2>Joining</h2>
+<pre class="xl"><code>=C2&amp;"-"&amp;D2               → North-Pen
+=CONCAT(D2," x",E2)        → Pen x10
+=LEFT(C2,1)&amp;"-"&amp;A2         → N-1001</code></pre>
+<p>The last one builds an order code from the first letter of the region and the order number. Labels like these are handy as chart categories or as a single key for a lookup that needs two columns to be unique.</p>
+<h2>Text that should be a number or a date</h2>
+<p>A number stored as text sits on the left of the cell, is skipped by SUM and SUMIFS, and does not match the real number in a lookup.</p>
+<pre class="xl"><code>=VALUE(" 10 ")      → 10
+=MONTH(B2)          → 1</code></pre>
+<p>VALUE converts text to a number. For dates, Excel usually recognises the year-month-day form, as MONTH does here; a real date is better than cut-up text because you can sort it, subtract dates, and group by month in a PivotTable. Data, Text to Columns and Power Query (<a href="#m24-11">Power Query</a>) can convert a whole column at once.</p>
+<div class="box trap"><b>Common trap: RIGHT on a date</b><p><code>=RIGHT("2026-07-15",4)</code> gives "7-15", not the year: RIGHT counts from the end. And if the cell holds a real Excel date rather than text, LEFT and MID work on the hidden serial number (like 46218), not on what you see. For real dates use YEAR, MONTH and DAY.</p></div>
 <div class="sim" data-sim="sheet" data-tasks="sh-concat,sh-month"></div>
-<div class="check"><b>Check yourself</b><details><summary>What does TRIM remove?</summary><p>Leading, trailing and repeated internal spaces.</p></details><details><summary>Why does a lookup fail on "Line 300 " versus "Line 300"?</summary><p>The trailing space makes the strings different; TRIM first.</p></details></div>
+<div class="box connect"><b>Connection → cleaning in pandas</b><p>The same jobs in Python are <code>.str.strip()</code>, <code>.str.title()</code>, <code>.str.split()</code> and <code>pd.to_datetime()</code> (<a href="#m11-4">Data type coercion</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What do <code>=MID("2026-03-04",9,2)</code> and <code>=LEFT("2026-03-04",7)</code> return?</summary><p>"04" (the day) and "2026-03" (year and month).</p></details>
+<details><summary>A lookup on product name fails for some rows. LEN shows "Bag" as 4 characters. What is wrong and how do you fix it?</summary><p>There is a hidden space. Wrap the column in TRIM, or clean it once and paste values.</p></details>
+<details><summary>Build the label "East-Notebook" from region in C5 and product in D5.</summary><p><code>=C5&amp;"-"&amp;D5</code></p></details>
+<details><summary>SUM over a units column returns 0 although the cells show numbers. Likely cause?</summary><p>The numbers are stored as text. Convert them with VALUE, Text to Columns or Power Query.</p></details>
+</div>
 </article>

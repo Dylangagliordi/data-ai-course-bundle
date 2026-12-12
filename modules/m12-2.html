@@ -98,5 +98,6 @@ plt.tight_layout()
 plt.savefig('02_train_test_split.png', dpi=150, bbox_inches='tight')
 plt.show()</code></pre>
 <div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Dates become the DataFrame index, so the pandas indexing you learned applies directly.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why use adjusted close rather than close for returns or forecasts?</summary><p>Adjusted close accounts for splits and dividends, so changes reflect investor return rather than corporate actions.</p></details><details><summary>The downloaded index has gaps on weekends. Is that a bug?</summary><p>No, markets are closed. Decide whether to model trading days only or reindex and fill; state the choice.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why use adjusted close rather than close for returns or forecasts?</summary><p>Adjusted close accounts for splits and dividends, so changes reflect investor return rather than corporate actions.</p></details><details><summary>The downloaded index has gaps on weekends. Is that a bug?</summary><p>No, markets are closed. Decide whether to model trading days only or reindex and fill; state the choice.</p></details><details><summary>Why split a price series by date rather than at random?</summary><p>Forecasts must be tested on later data, as they will be used; random splits leak future information.</p></details>
+</div>
 </article>

@@ -29,7 +29,7 @@ Critical values z*:
 2. n·p̂ ≥ 10  AND  n·(1−p̂) ≥ 10  (at least 10 successes and 10 failures)
 
 3. n ≤ 10% of population (independence)</div>
-<div class="box analogy"><b>Full Worked Example — From STA 296 Final Review</b>
+<div class="box analogy"><b>Worked example</b>
 
 <p><strong>Setup:</strong> 20 of 42 cats are left-pawed. Construct a 95% CI for p.</p>
 <h3></h3><p>1</p><p><strong>Check conditions:</strong> n·p̂ = 42 × (20/42) = 20 ≥ 10 ✓. n·(1−p̂) = 22 ≥ 10 ✓.</p>
@@ -43,6 +43,32 @@ Critical values z*:
 <b>Template:</b> "We are [confidence level]% confident that the true [parameter in context] is between [lower bound] and [upper bound]."
 </div>
 <div class="box trap"><b>Common trap</b><p>Don't say "95% chance the parameter is in this interval." The parameter is fixed — the interval is what varies. The correct language is "95% confident."</p></div>
+<h2>The same interval in code</h2>
+<pre><code>import math
+from scipy.stats import norm
+x, n = 20, 42
+p = x / n
+se = math.sqrt(p * (1 - p) / n)
+z = norm.ppf(0.975)
+print(round(p, 3), round(se, 4), round(z, 3))
+print(round(p - z * se, 3), round(p + z * se, 3))
+</code></pre>
+<pre><code>0.476 0.0771 1.96
+0.325 0.627</code></pre>
+<p>p̂ = 20 ÷ 42 ≈ 0.476 and SE = √(0.476 × 0.524 ÷ 42) ≈ 0.0771, so the 95% interval is 0.476 ± 1.96 × 0.0771, from 0.325 to 0.627. Read it as: the method used to build this interval captures the true proportion in about 95% of samples. It is wide because 42 is a small sample; quadrupling the sample would roughly halve its width.</p>
+<div class="lab" id="lab-ci"><div class="lab-head"><b>Lab · how often does a 95% interval catch the truth?</b><span>Each line is one sample's interval. Orange ones missed the true p.</span></div><div class="lab-body">
+<svg aria-label="Confidence intervals from repeated samples, with the true proportion marked" id="ciSvg" role="img" viewBox="0 0 560 330"></svg>
+<div class="controls">
+<label>true p <input id="ciP" type="range" min="0.02" max="0.98" step="0.01" value="0.30"/> <span id="ciPv">0.30</span></label>
+<label>n <select id="ciN"><option>10</option><option>20</option><option selected>50</option><option>200</option><option>1000</option></select></label>
+<label>confidence <select id="ciConf"><option>90</option><option selected>95</option><option>99</option></select></label>
+<button class="btn" id="ci20" type="button">Draw 20</button>
+<button class="btn" id="ci500" type="button">Draw 500</button>
+</div>
+<div class="readout" id="ciOut"></div>
+</div></div>
+<p>Things to try: with p = 0.30 and n = 50, draw 500 a few times; coverage settles a little under 95% (around 93% in this setting), with roughly 1 line in 15 to 20 missing. This formula interval is slightly optimistic for small samples; at n = 1,000 it comes very close to 95%. The idea is what "95% confidence" means: a promise about the method across many samples, not about any one interval. Now set p to 0.05 and n to 20 (n·p = 1): coverage drops well below 95%, which is why the n·p ≥ 10 condition exists. Switch to 99% and watch the lines get longer and the misses rarer.</p>
 <div class="box p4"><b>Connection → <a href="#m19-4">Bootstrap Confidence Intervals (2×SE Method)</a></b><p>Same idea with the standard error from a formula.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>p̂ = 0.4, n = 100, 95% CI?</summary><p>0.4 ± 1.96×√(0.4×0.6/100) = 0.4 ± 0.096 ≈ (0.304, 0.496).</p></details><details><summary>What conditions are needed?</summary><p>Random sample and at least about 10 successes and 10 failures.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>p̂ = 0.4, n = 100, 95% CI?</summary><p>0.4 ± 1.96×√(0.4×0.6/100) = 0.4 ± 0.096 ≈ (0.304, 0.496).</p></details><details><summary>What conditions are needed?</summary><p>Random sample and at least about 10 successes and 10 failures.</p></details><details><summary>A poll finds 120 of 400 customers would pay more. 95% interval?</summary><p>p̂ = 0.30; SE = √(0.3 × 0.7 / 400) ≈ 0.0229; 0.30 ± 1.96 × 0.0229 gives about 0.255 to 0.345.</p></details>
+</div>
 </article>

@@ -212,6 +212,8 @@ print(f"Peak anomaly hour: {df[df['iso_anomaly']==1]['hour'].mode()[0]}:00")</co
 <li>Communicating results means showing F1 score AND business impact: "94% of real leaks caught, 1.8% false alarm rate = field team investigates 2 false alarms for every 10 real ones"</li>
 </ul>
 </div>
+<div class="box trap"><b>Common trap: flagging every spike</b><p>Raw thresholds on noisy sensor data produce constant false alarms and people stop reading them. Compare against a rolling baseline and require a pattern to persist before alerting.</p></div>
 <div class="box p4"><b>Connection → <a href="#m11-3">Detecting &amp; Handling Outliers</a></b><p>Anomalies are outliers with a business meaning.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why use a rolling baseline for pressure readings?</summary><p>Normal levels change with time of day and season; anomalies are departures from the local baseline.</p></details><details><summary>How do you reduce alert fatigue?</summary><p>Threshold on a robust score, add a persistence rule and review precision on past alerts.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why use a rolling baseline for pressure readings?</summary><p>Normal levels change with time of day and season; anomalies are departures from the local baseline.</p></details><details><summary>How do you reduce alert fatigue?</summary><p>Threshold on a robust score, add a persistence rule and review precision on past alerts.</p></details><details><summary>Why report precision as well as how many anomalies were caught?</summary><p>Precision tells you how many alerts were real; low precision means wasted call-outs and ignored alerts.</p></details>
+</div>
 </article>

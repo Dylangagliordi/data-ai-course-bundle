@@ -35,18 +35,22 @@ Positive z → above mean. Negative z → below mean.</div>
 <li><strong>Area BETWEEN z₁ and z₂:</strong> (area left of z₂) − (area left of z₁)</li>
 <li><strong>Area OUTSIDE interval [z₁, z₂]:</strong> 1 − area between</li>
 </ul>
-<div class="box analogy"><b>From STA 296 Test 2</b>
+<div class="box analogy"><b>Worked example</b>
 <p>Area to left of z = −1.52 → look up → <strong>0.064</strong></p>
 <p>Area to right of z = −0.47 → 1 − area left = 1 − 0.3192 = <strong>0.681</strong></p>
 <p>Area between z = 0.51 and z = 2.79 → (area left of 2.79) − (area left of 0.51) = 0.9974 − 0.6950 = <strong>0.302</strong></p>
 </div>
 <h3>Converting Non-Standard Normal to Z</h3>
-<div class="box analogy"><b>From Test 2</b>
+<div class="box analogy"><b>Worked example</b>
 <p>Area to left of 32 on N(45, 8): z = (32−45)/8 = −1.625 → table → <strong>0.052</strong></p>
 <p>Area to right of 12 on N(9.4, 1.2): z = (12−9.4)/1.2 = 2.167 → 1 − 0.985 = <strong>0.015</strong></p>
 </div>
+<h2>Three area questions, worked</h2>
+<p>Exam scores are N(70, 5). <b>Below 78?</b> z = (78 − 70) ÷ 5 = 1.6; the table gives 0.9452, so about 94.5%. <b>Above 78?</b> 1 − 0.9452 = 0.0548. <b>Between 65 and 78?</b> z = −1 gives 0.1587, so 0.9452 − 0.1587 = 0.7865, about 79%. Sketch the curve and shade the area before you look anything up: it shows whether you need the left area, one minus it, or a difference.</p>
+<div class="box trap"><b>Common trap: mixing up left and right areas</b><p>Tables (and NORM.S.DIST in Excel, norm.cdf in Python) give the area to the left. For "more than" you need one minus it, and for a two-sided question you double the tail. A quick sketch prevents most of these slips.</p></div>
 <div class="box p4"><b>Connection → <a href="#m1-5">Standardization from the ground up</a></b><p>Z-scores are the standardisation of m1-5f.</p></div>
 <h2>Try it</h2>
 <div class="sim" data-sim="sheet" data-tasks="st-z"></div>
-<div class="check"><b>Check yourself</b><details><summary>x = 70, mean 60, SD 5. z-score?</summary><p>(70−60)/5 = 2.</p></details><details><summary>What proportion is above z = 1.96?</summary><p>About 2.5%.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>x = 70, mean 60, SD 5. z-score?</summary><p>(70−60)/5 = 2.</p></details><details><summary>What proportion is above z = 1.96?</summary><p>About 2.5%.</p></details><details><summary>Scores are N(70, 5). What share score above 78?</summary><p>z = 1.6, left area 0.9452, so 1 − 0.9452 = 0.0548 (about 5.5%).</p></details>
+</div>
 </article>

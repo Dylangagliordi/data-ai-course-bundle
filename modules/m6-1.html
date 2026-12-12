@@ -38,5 +38,6 @@ print(geo['geo_cluster'].value_counts())            <span class="c"># -1 = noise
 <div class="check"><b>Check yourself</b>
 <details><summary>What does a label of −1 mean?</summary><p>Noise: the point isn't in a dense region and wasn't assigned to any cluster.</p></details>
 <details><summary>You raise min_samples from 10 to 40. What happens?</summary><p>Fewer points qualify as core, so clusters shrink or disappear and more points become noise. Only the biggest hubs survive.</p></details>
+<details><summary>Why might DBSCAN struggle when clusters have very different densities?</summary><p>One eps value cannot suit both: dense clusters merge or sparse ones dissolve into noise.</p></details>
 </div>
 </article>

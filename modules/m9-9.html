@@ -25,5 +25,6 @@ Speedup:  90 / 35 ≈ 2.6×  — same chip, same electricity, 2.6× faster train
 <div class="check"><b>Check yourself</b>
 <details><summary>Standard PyTorch achieves 35% utilization on your GPU. You rewrite a kernel in Triton and reach 85% utilization. By what factor does training speed up?</summary><p>0.85 / 0.35 ≈ 2.4×. Same chip, same electricity, 2.4× more gradient steps per hour.</p></details>
 <details><summary>Why can a software efficiency gain effectively bypass hardware export controls?</summary><p>Because total effective capability = chips × efficiency. A 3× kernel improvement on an allowed chip reaches the same effective FLOP throughput as a banned chip running at 100% utilization, without buying any restricted hardware.</p></details>
+<details><summary>A kernel rewrite raises GPU utilisation from 35% to 70%. Roughly what happens to throughput?</summary><p>Roughly doubles, for the same hardware.</p></details>
 </div>
 </article>

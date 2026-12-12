@@ -108,5 +108,6 @@ for ent in doc.ents:
 <li>Monitor precision vs. recall tradeoff — for URGENT classification, false negatives (calling URGENT → ROUTINE) are much worse than false positives; adjust threshold accordingly</li>
 </ol></p></div>
 <div class="box p4"><b>Connection → <a href="#m15-7">Pre-Training vs Fine-Tuning</a></b><p>Fine-tuning a transformer is the next skill.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does a pre-trained transformer give you that spaCy rules do not?</summary><p>Contextual representations that you can fine-tune on a small labelled set.</p></details><details><summary>Why still learn the classical stack first?</summary><p>It is faster, cheaper and a strong baseline you must beat.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a pre-trained transformer give you that spaCy rules do not?</summary><p>Contextual representations that you can fine-tune on a small labelled set.</p></details><details><summary>Why still learn the classical stack first?</summary><p>It is faster, cheaper and a strong baseline you must beat.</p></details><details><summary>When is a spaCy rule-based extractor still the better choice than a transformer?</summary><p>When the pattern is fixed and simple (dates, codes), you need speed, transparency or no training data.</p></details>
+</div>
 </article>

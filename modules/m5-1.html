@@ -21,4 +21,25 @@
 </table></div>
 <p>Cut anywhere between heights 4 and 8 and you get two clusters, {1, 2, 6, 7} and {15}. Cut between 1 and 4 and you get three: {1, 2}, {6, 7}, {15}.</p>
 <p>There's also a <b>divisive</b> (top-down) version that starts with one cluster and splits. It's rarely used in practice; "hierarchical clustering" almost always means agglomerative.</p>
-<div class="box trap"><b>Trap: thinking the tree tells you the number of clusters</b><p>The tree shows every possible grouping. You still choose the cut, and different cuts are all "correct". Look for a big jump in merge height, then check the groups make sense.</p></div><div class="check"><b>Check yourself</b><details><summary>Points 1, 2, 6, 7, 15 with single linkage. At what height does 15 join?</summary><p>8: the closest member of the big cluster to 15 is 7, and 15 − 7 = 8.</p></details><details><summary>Why does hierarchical clustering not need k up front?</summary><p>It builds the whole sequence of merges; you choose the number of clusters afterwards by where you cut.</p></details></div></article>
+<div class="box trap"><b>Trap: thinking the tree tells you the number of clusters</b><p>The tree shows every possible grouping. You still choose the cut, and different cuts are all "correct". Look for a big jump in merge height, then check the groups make sense.</p></div><h2>The worked example in code</h2>
+<pre><code>import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+
+points = np.array([[1], [2], [6], [7], [15]])
+for method in ('single', 'complete', 'average', 'ward'):
+    Z = linkage(points, method=method)
+    print(method, Z[:, 2].round(2).tolist())
+
+Z = linkage(points, method='single')
+print(fcluster(Z, t=3, criterion='distance').tolist())
+print(fcluster(Z, t=2, criterion='maxclust').tolist())
+</code></pre>
+<pre><code>single [1.0, 1.0, 4.0, 8.0]
+complete [1.0, 1.0, 6.0, 14.0]
+average [1.0, 1.0, 5.0, 11.0]
+ward [1.0, 1.0, 7.07, 13.91]
+[1, 1, 2, 2, 3]
+[1, 1, 1, 1, 2]</code></pre>
+<p>SciPy's <code>linkage</code> returns one row per merge; its third column is the merge height. With single linkage the heights are 1, 1, 4 and 8, as in the table above: 1–2 and 6–7 merge at 1, the two pairs at 4 (from 2 to 6), and 15 joins last at 8 (from 7 to 15). The other linkages agree on the first two merges and differ on the later ones (next page). <code>fcluster</code> cuts the tree: below height 3 gives three clusters, {1, 2}, {6, 7}, {15}; asking for 2 clusters puts 15 on its own.</p>
+<div class="check"><b>Check yourself</b><details><summary>Points 1, 2, 6, 7, 15 with single linkage. At what height does 15 join?</summary><p>8: the closest member of the big cluster to 15 is 7, and 15 − 7 = 8.</p></details><details><summary>Why does hierarchical clustering not need k up front?</summary><p>It builds the whole sequence of merges; you choose the number of clusters afterwards by where you cut.</p></details><details><summary>Points 0, 3, 4, 10 with single linkage. In what order do they merge, and at what heights?</summary><p>3 and 4 at 1; then 0 joins at 3 (0 to 3); then 10 joins at 6 (4 to 10).</p></details>
+</div></article>

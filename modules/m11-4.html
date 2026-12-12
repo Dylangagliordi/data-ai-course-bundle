@@ -55,6 +55,22 @@ df['is_remote'] = df['work_setting'].map(is_remote_map)
 
 # or using np.where
 df['is_remote'] = np.where(df['work_setting'] == 'Remote', 1, 0)</code></pre>
+<h2>Count what coercion threw away</h2>
+<p><code>pd.to_numeric(..., errors='coerce')</code> turns anything it cannot read into NaN without complaint. Always count, and look at, what it dropped:</p>
+<pre><code>import pandas as pd
+
+raw = pd.Series(['$80,000', '72000', 'n/a', '95,500', '', 'TBD'])
+clean = pd.to_numeric(raw.str.replace(r'[$,]', '', regex=True), errors='coerce')
+print(clean.tolist())
+print('became missing:', int(clean.isna().sum()), 'of', len(raw))
+print(raw[clean.isna()].tolist())
+</code></pre>
+<pre><code>[80000.0, 72000.0, nan, 95500.0, nan, nan]
+became missing: 3 of 6
+['n/a', '', 'TBD']</code></pre>
+<p>Half the values became missing. Here that is right ("n/a", blank and "TBD" are not salaries), but if the list showed values like "80k" or "€75,000", the cleaning rule would need fixing before going on.</p>
+<div class="box trap"><b>Common trap: errors="coerce" hiding a bad rule</b><p>Coercion never fails, so a cleaning rule that misses a common format (like "80k") silently turns good data into NaN. Print the original values that became missing every time you coerce a column.</p></div>
 <div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Types decide which pandas operations are even allowed.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does pd.to_numeric(col, errors="coerce") do?</summary><p>Converts parseable values and replaces the rest with NaN instead of raising an error.</p></details><details><summary>Why count NaNs before and after coercion?</summary><p>A jump shows how many values were lost and usually points to a pattern (a "$" or comma) you should clean first.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What does pd.to_numeric(col, errors="coerce") do?</summary><p>Converts parseable values and replaces the rest with NaN instead of raising an error.</p></details><details><summary>Why count NaNs before and after coercion?</summary><p>A jump shows how many values were lost and usually points to a pattern (a "$" or comma) you should clean first.</p></details><details><summary>After coercing a price column, 40% of values are NaN. What do you do first?</summary><p>Look at the original values that became NaN to see whether they are truly missing or a format the cleaning rule does not handle.</p></details>
+</div>
 </article>

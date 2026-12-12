@@ -1,59 +1,69 @@
 <article class="module" data-ch="17" data-t="SELECT — Retrieving Data" id="m17-2">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>SELECT — Retrieving Data</h1>
-<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m2-1">pandas essentials</a>.</p>
-<div class="objectives"><b>Objectives</b><ul><li>Write SELECT with WHERE and ORDER BY</li><li>State the order the clauses are written in</li></ul></div>
-<h3>Basic SELECT Structure</h3>
-<pre><code>SELECT   column1, column2, ...       -- which columns to return (* = all)
-FROM     table_name                  -- which table
-WHERE    condition                   -- filter rows (optional)
-ORDER BY column ASC|DESC            -- sort results (optional)
-LIMIT    n;                         -- return only first n rows (optional)</code></pre>
-<h3>Example 1 — All segments in the North region</h3>
-<pre><code>SELECT  segment_id,
-        segment_name,
-        length_miles,
-        diameter_in
-FROM    pipeline_segments
-WHERE   region = 'North'
-ORDER BY length_miles DESC;</code></pre>
-<h3>Example 2 — Meter readings in alert or critical status this year, most recent first</h3>
-<pre><code>SELECT  reading_id,
-        segment_id,
-        reading_date,
-        flow_mcf,
-        pressure_psi,
-        status
-FROM    meter_readings
-WHERE   status IN ('Alert', 'Critical')
-  AND   reading_date &gt;= '2026-01-01'
-ORDER BY reading_date DESC
-LIMIT   50;</code></pre>
-<h3>Example 3 — Segments installed before 1990 (aging infrastructure flag)</h3>
-<pre><code>SELECT  segment_name,
-        region,
-        install_year,
-        length_miles,
-        2026 - install_year AS age_years    -- calculated column with alias
-FROM    pipeline_segments
-WHERE   install_year &lt; 1990
-ORDER BY install_year ASC;</code></pre>
-<h3>WHERE Operators Quick Reference</h3>
-<div class="tbl"><table>
-<thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead>
-<tbody>
-<tr><td><code>=</code></td><td>Equals</td><td><code>region = 'North'</code></td></tr>
-<tr><td><code>&lt;&gt;</code> or <code>!=</code></td><td>Not equals</td><td><code>status &lt;&gt; 'Normal'</code></td></tr>
-<tr><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>Comparisons</td><td><code>flow_mcf &gt;= 1000</code></td></tr>
-<tr><td><code>IN (...)</code></td><td>Matches any value in list</td><td><code>order_type IN ('Repair','Replacement')</code></td></tr>
-<tr><td><code>BETWEEN a AND b</code></td><td>Inclusive range</td><td><code>install_year BETWEEN 1980 AND 1999</code></td></tr>
-<tr><td><code>LIKE 'pattern'</code></td><td>Pattern match (<code>%</code> = wildcard)</td><td><code>segment_name LIKE 'Line 3%'</code></td></tr>
-<tr><td><code>IS NULL</code></td><td>Missing value</td><td><code>cost_usd IS NULL</code></td></tr>
-<tr><td><code>AND / OR / NOT</code></td><td>Combine conditions</td><td><code>region = 'North' AND diameter_in &gt; 20</code></td></tr>
-</tbody>
-</table></div>
-<div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>Same filtering and sorting as df[df.cost&gt;1000].sort_values.</p></div>
+<p class="crumb">SQL from zero to confident</p><h1>SELECT — Retrieving Data</h1>
+<p class="needs">Needs: <a href="#m17-1">SQL from zero</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Choose columns, including calculated columns with a name (alias).</li><li>Filter rows with WHERE, using comparisons, IN, BETWEEN, LIKE and IS NULL.</li><li>Sort with ORDER BY and cut the result with LIMIT.</li><li>Know the order the clauses are written in.</li></ul></div>
+<h2>The plain idea</h2>
+<p>A SELECT query answers three questions: which columns, from which table, which rows. Sorting and a row limit are optional extras. Almost every query you will ever write starts from this shape.</p>
+<pre><code>SELECT   columns        -- which columns (* means all)
+FROM     table          -- which table
+WHERE    condition      -- which rows (optional)
+ORDER BY column DESC    -- sort (optional; ASC is the default)
+LIMIT    n              -- first n rows only (optional)</code></pre>
+<div class="box analogy"><b>Analogy: a photocopier with settings</b><p>FROM puts the original on the glass. WHERE chooses which pages to copy, SELECT which parts of each page, ORDER BY the order they come out, LIMIT how many. The original is never touched.</p></div>
+<h2>Columns, and calculated columns</h2>
+<p>You can compute a new column from others and name it with <code>AS</code>. Here a check that revenue really is units × price, for February orders:</p>
+<pre class="sql"><code>SELECT order_id, product, units * price AS check_revenue, revenue
+FROM orders
+WHERE order_date BETWEEN '2026-02-01' AND '2026-02-28'</code></pre>
+<pre class="sqlres"><code>order_id | product  | check_revenue | revenue
+1004     | Notebook | 30            | 30
+1005     | Bag      | 30            | 30
+1006     | Bag      | 60            | 60</code></pre>
+<p>BETWEEN includes both ends. Dates stored as year-month-day text compare correctly as text; in databases with a real date type the same query works.</p>
+<h2>Filtering with WHERE</h2>
+<pre class="sql"><code>SELECT order_id, region, units
+FROM orders
+WHERE product IN ('Pen', 'Notebook') AND units &gt;= 5
+ORDER BY units DESC</code></pre>
+<pre class="sqlres"><code>order_id | region | units
+1007     | East   | 20
+1001     | North  | 10
+1008     | South  | 6
+1004     | East   | 5</code></pre>
+<p>Of the six Pen and Notebook orders, two (1002 with 4 units, 1003 with 3) fail the units test. IN is a short way to write several ORs on one column.</p>
+<pre class="sql"><code>SELECT name, signup_date
+FROM customers
+WHERE name LIKE 'D%' OR region = 'West'</code></pre>
+<pre class="sqlres"><code>name | signup_date
+Dee  | 2026-02-01
+Fay  | 2026-03-01</code></pre>
+<p>In LIKE, <code>%</code> stands for any run of characters and <code>_</code> for exactly one. Whether LIKE ignores capitals depends on the database.</p>
+<div class="tbl"><table><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>= &lt;&gt; &gt; &lt; &gt;= &lt;=</code></td><td>Compare (<code>&lt;&gt;</code> is "not equal")</td><td><code>region &lt;&gt; 'South'</code></td></tr>
+<tr><td><code>IN (...)</code></td><td>Any value in a list</td><td><code>product IN ('Pen','Bag')</code></td></tr>
+<tr><td><code>BETWEEN a AND b</code></td><td>Range, both ends included</td><td><code>units BETWEEN 3 AND 6</code></td></tr>
+<tr><td><code>LIKE</code></td><td>Text pattern</td><td><code>name LIKE 'A%'</code></td></tr>
+<tr><td><code>IS NULL</code></td><td>Missing value</td><td><code>signup_date IS NULL</code></td></tr></table></div>
+<h2>Sorting and limiting</h2>
+<pre class="sql"><code>SELECT region, product, revenue
+FROM orders
+ORDER BY region, revenue DESC
+LIMIT 4</code></pre>
+<pre class="sqlres"><code>region | product  | revenue
+East   | Pen      | 50
+East   | Notebook | 30
+North  | Bag      | 60
+North  | Pen      | 25</code></pre>
+<p>Sorting by two columns: regions A to Z first, then within each region biggest revenue first. LIMIT keeps the first four rows of the sorted result. SQL Server writes <code>SELECT TOP 4</code> instead of LIMIT.</p>
+<div class="box trap"><b>Common trap: AND and OR without brackets</b><p><code>WHERE region = 'North' OR region = 'East' AND revenue &gt; 40</code> is read as North OR (East and over 40), because AND binds tighter, so every North order comes back whatever its revenue. Write the brackets you mean: <code>(region = 'North' OR region = 'East') AND revenue &gt; 40</code>. A related trap: <code>= NULL</code> never matches anything; use <code>IS NULL</code>.</p></div>
 <h2>Try it</h2>
-<p class="mmeta">The playground runs real SQLite on the course shop: orders, customers and products.</p>
+<p>The playground runs real SQLite on the course shop: orders, customers and products.</p>
 <div class="sim" data-sim="sql" data-tasks="sql-select,sql-where,sql-order"></div>
-<div class="check"><b>Check yourself</b><details><summary>Write a query for cost over 1000 from maintenance, highest first.</summary><p>SELECT * FROM maintenance WHERE cost &gt; 1000 ORDER BY cost DESC;</p></details><details><summary>Why is SELECT * risky in production?</summary><p>It returns every column, wastes bandwidth and breaks when columns change.</p></details></div>
+<div class="box connect"><b>Connection → pandas</b><p>The same filter and sort in pandas: <code>df[df.units &gt;= 5].sort_values('units', ascending=False)</code> (<a href="#m2-1">pandas essentials</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Write a query for the order_id and revenue of orders over 30, highest first.</summary><p><code>SELECT order_id, revenue FROM orders WHERE revenue &gt; 30 ORDER BY revenue DESC</code> → 1006 (60), 1007 (50), 1008 (36).</p></details>
+<details><summary>What does <code>WHERE units BETWEEN 4 AND 6</code> keep?</summary><p>Orders with 4, 5 or 6 units: 1002, 1004 and 1008.</p></details>
+<details><summary>Why is SELECT * risky in a report that runs every day?</summary><p>It returns every column, wastes time on wide tables, and the report breaks or changes silently when columns are added or renamed.</p></details>
+<details><summary>Fix: <code>WHERE product = 'Pen' OR product = 'Bag' AND region = 'North'</code>, meant as "Pens or Bags, North only".</summary><p><code>WHERE (product = 'Pen' OR product = 'Bag') AND region = 'North'</code>, or <code>WHERE product IN ('Pen','Bag') AND region = 'North'</code>.</p></details>
+</div>
 </article>

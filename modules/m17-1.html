@@ -1,47 +1,43 @@
 <article class="module" data-ch="17" data-t="SQL from zero" id="m17-1">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>SQL from zero</h1>
-<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m1-0e">ETL, data pipelines, and the three data roles</a>.</p>
-<div class="objectives"><b>Objectives</b><ul><li>Explain what SQL does and when to use it instead of pandas</li><li>Read the shape of a relational table</li></ul></div>
-<p>SQL (Structured Query Language) is how you talk to relational databases. Every serious data role uses it. When you have a 10-million-row table in a database, you don't load it into pandas first — you query it with SQL, filter it down to what you need, and bring the result into Python. At a gas pipeline company, pipeline meter readings, maintenance work orders, and safety incident records all live in databases you'll query with SQL.</p>
-<h3>Database Concepts First</h3>
-<p>A <strong>relational database</strong> stores data in tables. Each table is a named grid of rows and columns — exactly like a DataFrame, but stored on disk and queryable by multiple users simultaneously.</p>
-<div class="tbl"><table>
-<thead><tr><th>Concept</th><th>Definition</th><th>Pipeline Example</th></tr></thead>
-<tbody>
-<tr><td><strong>Table</strong></td><td>A named set of rows with a fixed schema</td><td><code>pipeline_segments</code>, <code>maintenance_orders</code>, <code>meter_readings</code></td></tr>
-<tr><td><strong>Row</strong></td><td>One record — one entity or event</td><td>One maintenance work order</td></tr>
-<tr><td><strong>Column</strong></td><td>One attribute, same type for every row</td><td><code>segment_id</code>, <code>flow_rate_mcf</code>, <code>reading_date</code></td></tr>
-<tr><td><strong>Primary Key</strong></td><td>A column (or columns) that uniquely identifies each row</td><td><code>order_id</code> in <code>maintenance_orders</code></td></tr>
-<tr><td><strong>Foreign Key</strong></td><td>A column in one table that references the primary key of another table — creates the relationship</td><td><code>segment_id</code> in <code>meter_readings</code> references <code>segment_id</code> in <code>pipeline_segments</code></td></tr>
-</tbody>
-</table></div>
-<h3>The Sample Schema We'll Use</h3>
-<pre><code>-- Three tables used in all examples below
-
-pipeline_segments
-  segment_id    INT PRIMARY KEY     -- unique ID per segment
-  segment_name  VARCHAR             -- e.g., "Line 300 — Owensboro N"
-  region        VARCHAR             -- 'North', 'South', 'East', 'West'
-  length_miles  DECIMAL
-  diameter_in   DECIMAL             -- pipe diameter in inches
-  install_year  INT
-
-meter_readings
-  reading_id    INT PRIMARY KEY
-  segment_id    INT FOREIGN KEY → pipeline_segments.segment_id
-  reading_date  DATE
-  flow_mcf      DECIMAL             -- flow in thousand cubic feet
-  pressure_psi  DECIMAL
-  status        VARCHAR             -- 'Normal', 'Alert', 'Critical'
-
-maintenance_orders
-  order_id      INT PRIMARY KEY
-  segment_id    INT FOREIGN KEY → pipeline_segments.segment_id
-  order_date    DATE
-  order_type    VARCHAR             -- 'Inspection', 'Repair', 'Replacement'
-  cost_usd      DECIMAL
-  completed     BOOLEAN             -- TRUE/FALSE
-  technician    VARCHAR</code></pre>
-<div class="box p4"><b>Connection → <a href="#m1-0e">ETL, data pipelines, and the three data roles</a></b><p>SQL is the extract-and-transform language of the pipeline described there.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why query a 10-million-row table with SQL before loading to pandas?</summary><p>The database filters and aggregates close to the data, so only the small result is moved into memory.</p></details><details><summary>What are a primary key and a foreign key?</summary><p>A primary key uniquely identifies a row; a foreign key is a column that points to another table's primary key.</p></details></div>
+<p class="crumb">SQL from zero to confident</p><h1>SQL from zero</h1>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a>. Helpful: <a href="#m30-1">How companies store data</a>.</p>
+<div class="objectives"><b>Objectives</b><ul><li>Say what a relational database is and why analysts query it with SQL.</li><li>Read a schema: tables, rows, columns, primary keys and foreign keys.</li><li>Run a first query and read its result.</li><li>Know when to use SQL and when to switch to a spreadsheet or pandas.</li></ul></div>
+<h2>The plain idea</h2>
+<p>Most company data lives in a <b>database</b>: a set of tables kept on a server, shared by many people and programs at once. <b>SQL</b> (Structured Query Language) is how you ask it questions. You describe the result you want ("revenue per region, biggest first") and the database works out how to get it. You never edit the tables by hand; you write a query, and a new table comes back.</p>
+<div class="box analogy"><b>Analogy: ordering at a counter</b><p>You do not walk into the kitchen. You tell the counter what you want, and a tray comes back. SQL is the order, the database is the kitchen, and the result table is the tray. Your order does not change the kitchen.</p></div>
+<h2>Tables, keys and the shop schema</h2>
+<p>Every example in this chapter uses the course's sample shop, the same three tables the practice playground runs:</p>
+<pre><code>orders     order_id (primary key), order_date, customer_id (foreign key → customers),
+           region, product (foreign key → products), units, price, revenue
+customers  customer_id (primary key), name, region, signup_date
+products   product (primary key), category, price, unit_cost</code></pre>
+<div class="tbl"><table><tr><th>Term</th><th>Meaning</th><th>In the shop</th></tr>
+<tr><td>Table</td><td>A named grid with fixed columns</td><td>orders, 8 rows</td></tr>
+<tr><td>Row</td><td>One record: one thing or one event</td><td>order 1001</td></tr>
+<tr><td>Column</td><td>One attribute, same type in every row</td><td>revenue</td></tr>
+<tr><td>Primary key</td><td>A column whose value is unique for each row</td><td>orders.order_id</td></tr>
+<tr><td>Foreign key</td><td>A column that holds another table's primary key</td><td>orders.customer_id points to customers</td></tr></table></div>
+<p>Keys are what let tables be joined: order 1001 has customer_id 1, and customer 1 in the customers table is Ana. Storing Ana's name once, in customers, and only her id in orders means a change to her details happens in one place.</p>
+<h2>A first query</h2>
+<pre class="sql"><code>SELECT order_id, product, revenue
+FROM orders
+WHERE region = 'North'
+ORDER BY revenue DESC</code></pre>
+<pre class="sqlres"><code>order_id | product  | revenue
+1006     | Bag      | 60
+1001     | Pen      | 25
+1003     | Notebook | 18</code></pre>
+<p>Read it as a sentence: from orders, keep rows where the region is North, show three columns, biggest revenue first. Text values go in single quotes. The result is a new, temporary table; orders itself is unchanged. Results on this page were produced by running each query in SQLite on the shop data.</p>
+<h2>SQL, spreadsheet or pandas?</h2>
+<ul><li><b>SQL</b> when the data is in a database, is large, or is shared: filter and summarise it where it lives, and bring back only the small result.</li><li><b>A spreadsheet</b> for a few thousand rows you want to look at, tweak by hand and share with people who do not code.</li><li><b>pandas</b> for steps SQL is clumsy at: reshaping, statistics, models, charts. A common pattern is SQL to pull and summarise, then pandas on the result.</li></ul>
+<p>Different databases (PostgreSQL, SQL Server, MySQL, SQLite, BigQuery, Snowflake) speak slightly different dialects, mostly in date functions and LIMIT versus TOP. The core of this chapter works in all of them.</p>
+<div class="box trap"><b>Common trap: thinking a query changes the data</b><p>SELECT only reads. Sorting or filtering in a query does not reorder or delete anything in the table. Commands that do change data (UPDATE, DELETE, DROP) are different statements, and analysts are usually given read-only access precisely so a mistake cannot damage anything.</p></div>
+<div class="sim" data-sim="sql" data-tasks="sql-select"></div>
+<div class="box connect"><b>Connection → where the data comes from</b><p>How rows get into these tables, and who looks after them, is in <a href="#m1-0e">ETL, data pipelines, and the three data roles</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>In the shop, which column connects orders to customers, and which table holds that column as its primary key?</summary><p>customer_id. It is the primary key of customers and a foreign key in orders.</p></details>
+<details><summary>Why is the customer's name stored only in customers and not on every order?</summary><p>So it is stored once. A change happens in one place, and orders stay small.</p></details>
+<details><summary>What does the first query return if you change 'North' to 'West'?</summary><p>No rows: Fay is in the West but has no orders, and no order has region West.</p></details>
+<details><summary>Does running SELECT ... ORDER BY revenue DESC reorder the orders table?</summary><p>No. It only orders the result that comes back.</p></details>
+</div>
 </article>

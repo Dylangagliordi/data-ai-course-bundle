@@ -225,7 +225,8 @@
   {
    "title": "Kaggle Learn",
    "url": "https://www.kaggle.com/learn",
-   "note": "Free short courses with in-browser notebooks"
+   "note": "Free short courses with in-browser notebooks",
+   "checked": "2026-12-11"
   },
   {
    "title": "Seeing Theory",

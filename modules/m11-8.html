@@ -73,5 +73,6 @@ print(model.summary())</code></pre>
 </tbody>
 </table></div>
 <div class="box p4"><b>Connection → <a href="#m1-0a">The 4 levels of measurement</a></b><p>Nominal versus ordinal decides the encoding.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>When do you use one-hot encoding and when ordinal encoding?</summary><p>One-hot for unordered categories such as city. Ordinal for ordered ones such as S &lt; M &lt; L.</p></details><details><summary>Why does label-encoding a nominal city column mislead a linear model?</summary><p>It invents an order and distances (city 3 "greater" than city 1). One-hot removes the false ordering; drop one dummy to avoid perfect collinearity.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>When do you use one-hot encoding and when ordinal encoding?</summary><p>One-hot for unordered categories such as city. Ordinal for ordered ones such as S &lt; M &lt; L.</p></details><details><summary>Why does label-encoding a nominal city column mislead a linear model?</summary><p>It invents an order and distances (city 3 "greater" than city 1). One-hot removes the false ordering; drop one dummy to avoid perfect collinearity.</p></details><details><summary>A city column has 2,000 distinct values. Why is plain one-hot encoding a problem?</summary><p>It creates 2,000 mostly empty columns; group rare cities or use another encoding.</p></details>
+</div>
 </article>

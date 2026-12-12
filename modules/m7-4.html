@@ -2,7 +2,7 @@
 <p class="crumb">Chapter 7 · Text into numbers</p>
 <h1>K-means on text, and why the silhouette is so low</h1>
 <p class="needs">Needs: the <a href="#m4-1">K-means clustering</a> chapter, <a href="#m7-2">TF-IDF</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Cluster TF-IDF vectors and name clusters from their top terms.</li><li>Explain a 0.015 silhouette in one clear sentence for your slides.</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Cluster TF-IDF vectors and name clusters from their top terms.</li><li>Explain a 0.015 silhouette in one clear sentence for your report.</li></ul></div>
 <h2>Fit and read top terms</h2>
 <pre><code>km = KMeans(n_clusters=6, n_init=10, random_state=42).fit(X)
 sub['cluster'] = km.labels_

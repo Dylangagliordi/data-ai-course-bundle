@@ -1,36 +1,33 @@
-<article class="module" id="m17-12" data-ch="17" data-t="Visuals and Slicers">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Visuals and Slicers</h1>
-<p class="needs">Needs: <a href="#m17-11">Import Data and Build a Model</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Build visuals and slicers</li><li>Control how a slicer filters other visuals</li></ul></div>
-<pre><code>Building a visual:
-1. Click in the canvas (blank area) to deselect
-2. In Visualizations pane → click the visual type (bar chart icon, line chart, etc.)
-3. In Fields pane → drag fields into the visual's wells:
-   Bar chart wells:  Axis (category), Values (measure), Legend (color by)
-   Line chart wells: X-axis (time/date), Y-axis (measure), Legend
-   Card visual:      Fields (one measure — shows a single big number)
-   Table visual:     Columns (any fields)
-
-4. With visual selected → Format visual (paintbrush icon in Visualizations pane)
-   to change colors, labels, borders, titles
-
-Common visuals for an operations dashboard:
-  Card:            Total pipeline miles, Total maintenance cost YTD
-  Bar/column:      Cost by region, Order count by order type
-  Line chart:      Daily flow_mcf over time, Pressure trend
-  Map:             If you have lat/lon or region boundaries
-  Table/Matrix:    Detailed drill-down data</code></pre>
-<pre><code>Adding a Slicer:
-1. Visualizations pane → click the Slicer icon (funnel/filter shape)
-2. Drag the field you want to filter by into the slicer's Field well
-   (e.g., drag "region" to create a region filter)
-3. Clicking a region in the slicer now filters ALL visuals on the page
-
-Slicer types (Format visual → Slicer settings → Style):
-  List:       checkboxes for each value
-  Dropdown:   compact dropdown selector
-  Between:    for numeric or date ranges (e.g., date range picker)
-  Tile:       large clickable buttons</code></pre>
-<div class="box p4"><b>Connection → <a href="#m17-11">Import Data and Build a Model</a></b><p>Slicers rely on the model.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does a slicer do?</summary><p>It filters every visual on the page that is connected to the same data.</p></details><details><summary>A visual shows the wrong total after a slicer. First check?</summary><p>The relationship direction and any interaction edits.</p></details></div>
+<article class="module" data-ch="29" data-t="Visuals and Slicers" id="m17-12">
+<p class="crumb">BI dashboards: Power BI and Tableau</p><h1>Visuals and Slicers</h1>
+<p class="needs">Needs: <a href="#m17-11">Import data and build a model</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Build cards, bars, lines and tables from fields in the model.</li><li>Add slicers and predict which visuals they filter.</li><li>Control cross-filtering between visuals, and lay out a page people can read.</li></ul></div>
+<h2>The plain idea</h2>
+<p>A visual is a question with the answer drawn in. You pick the visual type, drop a category into one slot and a number into another, and Power BI does the grouping and adding up. A slicer is a filter people can click. Because the tables are related, one click on a slicer reshapes every visual on the page at once.</p>
+<div class="box analogy"><b>Analogy: a mixing desk</b><p>Every slider on a mixing desk changes the same song. Slicers are the sliders, and the visuals are speakers playing that song: move "Region" to South and every speaker plays only the South part.</p></div>
+<h2>Building a visual</h2>
+<ol><li>Click an empty part of the canvas so nothing is selected.</li><li>In the Visualizations pane, click a visual type.</li><li>Drag fields from the Data pane into its wells. For a bar chart: a category in the Y-axis (or X-axis for columns), a number or measure in Values. For a line chart: a date on the X-axis.</li><li>With the visual selected, use Format (the paintbrush) for titles, data labels and colours.</li></ol>
+<h2>A worked page for the shop</h2>
+<div class="tbl"><table><tr><th>Visual</th><th>Fields</th><th>Shows, with no slicer</th></tr>
+<tr><td>Card</td><td>Total Revenue measure</td><td>259</td></tr>
+<tr><td>Card</td><td>Order Count measure</td><td>8</td></tr>
+<tr><td>Bar chart</td><td>Orders[region] by Total Revenue, sorted</td><td>North 103, East 80, South 76</td></tr>
+<tr><td>Column chart</td><td>Month by Total Revenue</td><td>Jan 53, Feb 120, Mar 86</td></tr>
+<tr><td>Table</td><td>order_id, product, units, revenue</td><td>the eight orders</td></tr></table></div>
+<p>The measures are defined on the next page (<a href="#m17-13">Basic DAX measures</a>). The figures come from the eight orders in the course's shop data and can be checked by hand.</p>
+<h2>Slicers</h2>
+<p>Add a slicer visual and drag a field into it: Products[category], say. Now click Stationery. Through the relationship, every visual filters to Pen and Notebook orders: the revenue card shows 169, the order count 6, and North in the bar chart drops from 103 to 43 (its Pen 25 and Notebook 18; the Bag order is gone). Clicking Accessories instead shows 90 from 2 orders.</p>
+<p>Slicer styles (Format → Slicer settings): a list of checkboxes, a dropdown to save space, "Between" for date or number ranges, and tiles (buttons). A date range slicer on the date table is the most used one on real dashboards.</p>
+<h2>Visuals filter each other</h2>
+<p>Clicking a bar also filters the rest of the page: click North in the bar chart and the cards show North's 103 and 3 orders. This is <b>cross-filtering</b>. To change it, select the visual doing the filtering, then Format → Edit interactions, and set each other visual to filter, highlight or none. Use "none" for a visual that should always show the full picture, like a company-wide total.</p>
+<h2>Laying out the page</h2>
+<ul><li><b>Top left is read first.</b> Put the headline numbers (cards) there, trends next, detail tables last.</li><li><b>One question per page.</b> A page titled "Sales this quarter" should not also hold staffing charts.</li><li><b>Slicers together</b>, in one strip along the top or left, so people see what is filtered.</li><li><b>Same colour, same meaning</b> on every visual: if South is orange in one chart, it is orange everywhere.</li></ul>
+<div class="box trap"><b>Common trap: a filter nobody can see</b><p>Filters set in the Filters pane, or a slicer left on one value when the report was saved, apply to every viewer, and nothing on the canvas may show it. A manager then quotes a "total" that is really one region. Clear slicers before publishing, show active filters in visual titles or a text box, and check the cards against a known total.</p></div>
+<div class="box connect"><b>Connection → designing the page</b><p>Which visuals to build, and in what order, follows from the decisions the page supports: <a href="#m29-5">Dashboard end to end: from decisions to a sketch</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>With the category slicer set to Stationery, what does the revenue card show, and why?</summary><p>169: only Pen and Notebook orders pass the filter (Pens 85 + Notebooks 84).</p></details>
+<details><summary>You click the East bar in the region chart. What does the Order Count card show?</summary><p>2: East has orders 1004 and 1007.</p></details>
+<details><summary>How do you stop a "Company total" card from changing when someone clicks a bar?</summary><p>Select the bar chart, Format → Edit interactions, and set the card's interaction to none.</p></details>
+<details><summary>Where should headline numbers go on a page, and why?</summary><p>Top left, because that is where readers look first.</p></details>
+</div>
 </article>

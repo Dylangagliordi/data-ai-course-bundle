@@ -48,8 +48,10 @@ Why:    The "average" lands in the valley between the two peaks — a value no o
 Common in: salary by remote vs. in-person, test scores by student group,
            job posting lengths by seniority level</div>
 <div class="box analogy"><b>Analogy</b><p>Imagine averaging the heights of jockeys and basketball players into one number. The "average" (~5'8") describes nobody in the room. Splitting the groups first gives you two meaningful averages.</p></div>
+<div class="box trap"><b>Common trap: reading shape from too few points</b><p>A histogram of 20 values can look skewed or bimodal by chance, and the number of bins changes the picture. Try a couple of bin widths and look at the raw values before naming a shape.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>Your histogram of salary_max has a long right tail. Should you report mean or median as the "typical" salary? What about if you're forecasting the total payroll for all 2,905 postings?</summary><p>Right-skewed → report median as the typical salary. For total payroll: Total = Mean × n. The median doesn't add up. Here you intentionally want the mean, knowing it's inflated by outliers — that's the right number for a payroll forecast.</p></details>
 <details><summary>You plot session_duration and see two peaks: one around 2 minutes, one around 15 minutes. What should you do before computing any summary statistics?</summary><p>Find the categorical variable driving the two groups (new vs. returning users? mobile vs. desktop?) and split the data. Report a separate mean and SD for each group. Never average the two peaks together.</p></details>
+<details><summary>Delivery times have a long right tail. Which is larger, the mean or the median?</summary><p>The mean: the few very long deliveries pull it up; the median stays near the typical delivery.</p></details>
 </div>
 </article>

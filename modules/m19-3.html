@@ -46,11 +46,23 @@ SE(p̂) = √[ p(1−p) / n ]</div>
 <p><strong>When is n "large enough" for proportions?</strong> Check both conditions:</p>
 <div class="math">CLT Conditions for Proportions
 np ≥ 10   AND   n(1−p) ≥ 10</div>
-<div class="box analogy"><b>From STA 296 Final Review Q3</b>
+<div class="box analogy"><b>Worked example</b>
 <p>Population proportion = 0.65, sample size = 25.</p>
 <p>Check: np = 25 × 0.65 = 16.25 ✓ ≥ 10. n(1−p) = 25 × 0.35 = 8.75 ✗ &lt; 10.</p>
 <p><strong>Answer: No</strong>, the sample size is not large enough for CLT to apply.</p>
 </div>
+<div class="lab" id="lab-samp"><div class="lab-head"><b>Lab · sampling distribution</b><span>Draw samples from a skewed population and watch the sample means pile up.</span></div><div class="lab-body">
+<svg aria-label="Population histogram and histogram of sample means" id="sampSvg" role="img" viewBox="0 0 560 360"></svg>
+<div class="controls">
+<label>sample size n <select id="sampN"><option>2</option><option>5</option><option selected>10</option><option>30</option><option>100</option></select></label>
+<button class="btn" id="samp1" type="button">Draw 1 sample</button>
+<button class="btn" id="samp100" type="button">Draw 100 samples</button>
+<button class="btn" id="sampReset" type="button">Clear</button>
+</div>
+<div class="readout" id="sampOut"></div>
+</div></div>
+<p>Things to try: with n = 2, draw 100 samples a few times; the means are spread out and still lean right like the population. Switch to n = 30 and draw again: the means bunch tightly around μ in a nearly symmetric hump, although every single order value still comes from the skewed population. Compare "SD of sample means" with σ/√n: they agree more closely the more samples you draw. That SD is the <b>standard error</b>.</p>
+<div class="box trap"><b>Common trap: confusing the data's spread with the statistic's spread</b><p>The SD describes individual values; the standard error describes how much a sample mean varies from sample to sample. The SE is smaller by a factor of √n.</p></div>
 <div class="box p4"><b>Connection → <a href="#m1-6c">Bootstrap and resampling: inference without assumptions</a></b><p>The bootstrap simulates the sampling distribution from one sample.</p></div>
 <h2>Parameter vs Statistic Notation</h2>
 <p>Statistics uses different symbols for <strong>population parameters</strong> (what we want to know) vs <strong>sample statistics</strong> (what we can compute):</p>
@@ -67,5 +79,6 @@ np ≥ 10   AND   n(1−p) ≥ 10</div>
 <b>The key rule:</b> Hypotheses (H₀ and Hₐ) are always written in terms of <strong>population parameters</strong> (p, μ), never sample statistics (p̂, x̄). The whole point of a hypothesis test is making an inference about the population.
 </div>
 <div class="box p4"><b>Connection → <a href="#m19-3">Sampling Distributions</a></b><p>The statistic varies from sample to sample; the parameter does not.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What is a sampling distribution?</summary><p>The distribution of a statistic (for example the mean) over many samples of the same size.</p></details><details><summary>Sample mean with s = 10 and n = 25: standard error?</summary><p>SE = 10/√25 = 2.</p></details>&lt;&gt;&lt;&gt;</div>
+<div class="check"><b>Check yourself</b><details><summary>What is a sampling distribution?</summary><p>The distribution of a statistic (for example the mean) over many samples of the same size.</p></details><details><summary>Sample mean with s = 10 and n = 25: standard error?</summary><p>SE = 10/√25 = 2.</p></details>&lt;&gt;&lt;&gt;<details><summary>Population SD is 20. What is the standard error of the mean for n = 100?</summary><p>20 ÷ √100 = 2.</p></details>
+</div>
 </article>

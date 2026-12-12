@@ -172,7 +172,8 @@
   {
    "title": "Financial Times Visual Vocabulary",
    "url": "https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary",
-   "note": "Which chart for which relationship"
+   "note": "Which chart for which relationship",
+   "checked": "2026-12-11"
   }
  ],
  "accent": "#111110"

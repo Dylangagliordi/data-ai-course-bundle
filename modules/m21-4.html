@@ -27,9 +27,9 @@ work_orders = [
     ("High temperature fault on gas cooler at Elkhart facility, automatic shutdown triggered", "URGENT"),
     ("Customer reports strong gas smell at 1842 Industrial Parkway, possible service leak", "URGENT"),
     ("Corrosion inspection revealed wall thickness below minimum threshold on 3-mile segment", "URGENT"),
-    ("Regulator station at Chanute not responding to remote commands, field dispatch required", "URGENT"),
+    ("Regulator station at Station 7 not responding to remote commands, field dispatch required", "URGENT"),
     # ROUTINE
-    ("Scheduled 6-month valve lubrication and exercise at all stations on Line 300", "ROUTINE"),
+    ("Scheduled 6-month valve lubrication and exercise at all stations on Line A", "ROUTINE"),
     ("Annual cathodic protection survey due for segments 1-15, schedule inspection crew", "ROUTINE"),
     ("Replace filter elements at measurement stations per preventive maintenance schedule", "ROUTINE"),
     ("Update pipeline maps with as-built drawings from Q3 construction project", "ROUTINE"),
@@ -179,6 +179,8 @@ for _, row in df_wo.head(4).iterrows():
 <li>This pipeline converts 5 years of free-text work orders into a queryable structured failure database — that's the real business value</li>
 </ul>
 </div>
+<div class="box trap"><b>Common trap: accuracy on imbalanced classes</b><p>If 95% of orders are routine, a model that always says "routine" scores 95% accuracy and catches no urgent order. Report recall and precision for the urgent class.</p></div>
 <div class="box p4"><b>Connection → <a href="#m7-11">The Full Text Preprocessing Pipeline</a></b><p>The pipeline from the <a href="#m7-6">Text into numbers</a> chapter.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why is recall important for URGENT orders?</summary><p>Missing an urgent order is costly; recall measures how many true urgent orders you catch.</p></details><details><summary>Why use TF-IDF plus a linear model first?</summary><p>It is fast, interpretable and a strong baseline.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why is recall important for URGENT orders?</summary><p>Missing an urgent order is costly; recall measures how many true urgent orders you catch.</p></details><details><summary>Why use TF-IDF plus a linear model first?</summary><p>It is fast, interpretable and a strong baseline.</p></details><details><summary>A classifier finds 40 of 50 urgent orders. What is its recall for urgent?</summary><p>40 ÷ 50 = 0.8.</p></details>
+</div>
 </article>

@@ -198,7 +198,8 @@
   {
    "title": "Tableau free training videos",
    "url": "https://www.tableau.com/learn/training",
-   "note": "Official tutorials"
+   "note": "Official tutorials",
+   "checked": "2026-12-11"
   }
  ],
  "accent": "#111110"

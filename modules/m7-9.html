@@ -67,6 +67,8 @@ print(cv_bigram.get_feature_names_out())
 <div class="box analogy">
 <b>The sparsity problem:</b> With a vocabulary of 10,000 words and 1,000 documents, the DTM is 1,000 × 10,000 = 10 million cells. Most documents use only a tiny fraction of the vocabulary, so the matrix is 95–99% zeros (sparse). scikit-learn's vectorizers return sparse matrices by default — do not call <code>.toarray()</code> on large corpora unless necessary (it loads the full dense matrix into RAM).
 </div>
+<div class="box trap"><b>Common trap: a vocabulary built on all the data</b><p>Fitting CountVectorizer on training and test text together leaks test words into the features. Fit on training text, then transform the rest.</p></div>
 <div class="box p4"><b>Connection → <a href="#m7-2">TF-IDF</a></b><p>TF-IDF is a re-weighted bag of words; this is the unweighted version.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does one cell of a bag-of-words matrix hold, and what is thrown away?</summary><p>The count of a term in a document. Word order and grammar are discarded.</p></details><details><summary>Why is the matrix mostly zeros and how does scikit-learn store it?</summary><p>Each document uses a tiny part of the vocabulary. It is stored as a sparse matrix that records only non-zero entries.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What does one cell of a bag-of-words matrix hold, and what is thrown away?</summary><p>The count of a term in a document. Word order and grammar are discarded.</p></details><details><summary>Why is the matrix mostly zeros and how does scikit-learn store it?</summary><p>Each document uses a tiny part of the vocabulary. It is stored as a sparse matrix that records only non-zero entries.</p></details><details><summary>What does ngram_range=(1, 2) add?</summary><p>Two-word phrases ("machine learning") as features alongside single words.</p></details>
+</div>
 </article>

@@ -1,68 +1,65 @@
 <article class="module" data-ch="17" data-t="GROUP BY and HAVING — Aggregating Data" id="m17-4">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>GROUP BY and HAVING — Aggregating Data</h1>
-<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a>.</p>
-<div class="objectives"><b>Objectives</b><ul><li>Aggregate with GROUP BY</li><li>Filter groups with HAVING versus rows with WHERE</li></ul></div>
-<p>GROUP BY collapses multiple rows into summary rows — one row per group. It always works with an aggregate function: COUNT, SUM, AVG, MIN, MAX.</p>
-<h3>Basic GROUP BY</h3>
-<pre><code>-- Total maintenance cost per region
-SELECT  ps.region,
-        COUNT(mo.order_id)              AS total_orders,
-        SUM(mo.cost_usd)                AS total_cost,
-        AVG(mo.cost_usd)                AS avg_cost_per_order,
-        MIN(mo.order_date)              AS first_order,
-        MAX(mo.order_date)              AS most_recent_order
-FROM    maintenance_orders  AS mo
-INNER JOIN pipeline_segments AS ps
-    ON mo.segment_id = ps.segment_id
-GROUP BY ps.region
-ORDER BY total_cost DESC;</code></pre>
-<h3>COUNT(*) vs COUNT(column)</h3>
-<ul>
-<li><code>COUNT(*)</code> — counts all rows, including those with NULLs</li>
-<li><code>COUNT(column)</code> — counts rows where that column is NOT NULL</li>
-<li><code>COUNT(DISTINCT column)</code> — counts distinct non-null values</li>
-</ul>
-<pre><code>-- How many distinct segments had a Critical reading in 2026?
-SELECT  COUNT(DISTINCT segment_id) AS segments_with_critical_reading
-FROM    meter_readings
-WHERE   status = 'Critical'
-  AND   reading_date &gt;= '2026-01-01';</code></pre>
-<h3>HAVING — Filtering After Grouping</h3>
-<p>WHERE filters rows BEFORE grouping. HAVING filters aggregated groups AFTER grouping. You cannot use an aggregate function (SUM, COUNT, AVG) in a WHERE clause — that's what HAVING is for.</p>
-<pre><code>-- Which segments had total maintenance cost &gt; $50,000 in 2026?
-SELECT  ps.segment_name,
-        ps.region,
-        COUNT(mo.order_id)   AS order_count,
-        SUM(mo.cost_usd)     AS total_cost_2026
-FROM    maintenance_orders  AS mo
-INNER JOIN pipeline_segments AS ps
-    ON mo.segment_id = ps.segment_id
-WHERE   mo.order_date &gt;= '2026-01-01'       -- filter rows BEFORE grouping
-  AND   mo.completed = TRUE
-GROUP BY ps.segment_name, ps.region
-HAVING  SUM(mo.cost_usd) &gt; 50000           -- filter groups AFTER grouping
-ORDER BY total_cost_2026 DESC;</code></pre>
-<h3>Query Execution Order</h3>
-<p>SQL processes clauses in this order — different from the order you write them:</p>
-<p>
-① FROM / JOIN
-→
-② WHERE
-→
-③ GROUP BY
-→
-④ HAVING
-→
-⑤ SELECT
-→
-⑥ ORDER BY
-→
-⑦ LIMIT
-</p>
-<p>This is why you can't use a SELECT alias in WHERE — WHERE runs before SELECT. And why aggregates must go in HAVING — WHERE runs before GROUP BY.</p>
-<div class="box p4"><b>Connection → <a href="#m2-8">Pandas — GroupBy &amp; Aggregation</a></b><p>Same split-apply-combine in SQL form.</p></div>
+<p class="crumb">SQL from zero to confident</p><h1>GROUP BY and HAVING — Aggregating Data</h1>
+<p class="needs">Needs: <a href="#m17-3">JOINs</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Summarise rows into groups with COUNT, SUM, AVG, MIN and MAX.</li><li>Tell COUNT(*), COUNT(column) and COUNT(DISTINCT column) apart.</li><li>Filter rows with WHERE and groups with HAVING, and say why both exist.</li><li>State the order in which SQL actually runs the clauses.</li></ul></div>
+<h2>The plain idea</h2>
+<p>GROUP BY collapses many rows into one row per group, and aggregate functions say what to compute for each group: how many rows, their total, their average. "Revenue per region" is a GROUP BY: eight order rows go in, three region rows come out.</p>
+<div class="box analogy"><b>Analogy: sorting coins into jars</b><p>GROUP BY region puts each order into its region's jar. The aggregate is what you write on the jar's label: how many coins (COUNT), what they add up to (SUM). WHERE decides which coins go in at all; HAVING decides which labelled jars you keep on the shelf.</p></div>
+<h2>A first GROUP BY</h2>
+<pre class="sql"><code>SELECT region,
+       COUNT(*)               AS orders,
+       SUM(revenue)           AS revenue,
+       ROUND(AVG(revenue), 2) AS avg_order,
+       MIN(order_date)        AS first_order
+FROM orders
+GROUP BY region
+ORDER BY revenue DESC</code></pre>
+<pre class="sqlres"><code>region | orders | revenue | avg_order | first_order
+North  | 3      | 103     | 34.33     | 2026-01-05
+East   | 2      | 80      | 40        | 2026-02-02
+South  | 3      | 76      | 25.33     | 2026-01-07</code></pre>
+<p>Check one row by hand: North's orders are 25, 18 and 60, so 3 orders, 103 in total, average 103 ÷ 3 ≈ 34.33. The rule: every column in SELECT is either in GROUP BY or inside an aggregate. <code>SELECT region, product, SUM(revenue) ... GROUP BY region</code> is an error in most databases, because a region has several products and SQL cannot know which one to show.</p>
+<h2>Three kinds of COUNT</h2>
+<pre class="sql"><code>SELECT COUNT(*)                    AS all_rows,
+       COUNT(DISTINCT customer_id) AS customers,
+       COUNT(DISTINCT region)      AS regions
+FROM orders</code></pre>
+<pre class="sqlres"><code>all_rows | customers | regions
+8        | 5         | 3</code></pre>
+<p><code>COUNT(*)</code> counts rows. <code>COUNT(column)</code> counts rows where that column is not NULL. <code>COUNT(DISTINCT column)</code> counts different values: 8 orders came from 5 different customers.</p>
+<h2>WHERE before, HAVING after</h2>
+<p>WHERE filters rows before they are grouped; HAVING filters the groups after the aggregates are computed. That is why an aggregate like <code>SUM(units)</code> can appear in HAVING but not in WHERE.</p>
+<pre class="sql"><code>SELECT product, SUM(units) AS units
+FROM orders
+GROUP BY product
+HAVING SUM(units) &gt; 10</code></pre>
+<pre class="sqlres"><code>product  | units
+Notebook | 14
+Pen      | 34</code></pre>
+<p>Bags sold 3 units in total and are dropped. Both filters can appear in one query:</p>
+<pre class="sql"><code>SELECT region, SUM(revenue) AS revenue
+FROM orders
+WHERE product &lt;&gt; 'Bag'
+GROUP BY region
+HAVING SUM(revenue) &gt;= 40
+ORDER BY revenue DESC</code></pre>
+<pre class="sqlres"><code>region | revenue
+East   | 80
+South  | 46
+North  | 43</code></pre>
+<p>WHERE first removes the two Bag orders (North's 60 and South's 30), so North falls from 103 to 43 and South from 76 to 46; then HAVING keeps regions with at least 40, which here is all three.</p>
+<h2>The order SQL runs the clauses</h2>
+<p>You write SELECT first, but the database runs it near the end:</p>
+<p><b>FROM and JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</b></p>
+<p>This explains two common errors. An alias defined in SELECT cannot be used in WHERE (WHERE runs before SELECT names it). An aggregate cannot be used in WHERE (the groups do not exist yet). ORDER BY runs after SELECT, so it can use the alias, as the first query does with <code>ORDER BY revenue</code>.</p>
+<div class="box trap"><b>Common trap: averaging an average</b><p>The average of the three regional averages is (34.33 + 40 + 25.33) ÷ 3 ≈ 33.22, but the real average order is 259 ÷ 8 = 32.375. Regions with fewer orders get too much weight. Recompute from the rows (total over count), not from already-averaged figures.</p></div>
 <h2>Try it</h2>
-<p class="mmeta">The playground runs real SQLite on the course shop: orders, customers and products.</p>
 <div class="sim" data-sim="sql" data-tasks="sql-group,sql-having,sql-avg"></div>
-<div class="check"><b>Check yourself</b><details><summary>What is the difference between WHERE and HAVING?</summary><p>WHERE filters rows before grouping; HAVING filters groups after aggregation.</p></details><details><summary>Why does SELECT region, cost ... GROUP BY region fail?</summary><p>cost is neither grouped nor aggregated; wrap it in SUM, AVG or add it to GROUP BY.</p></details></div>
+<div class="box connect"><b>Connection → pandas and PivotTables</b><p>The first query in pandas is <code>df.groupby('region').agg(orders=('order_id','count'), revenue=('revenue','sum'))</code>; in Excel it is a PivotTable (<a href="#m17-9">PivotTables</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Write a query for the number of orders per product.</summary><p><code>SELECT product, COUNT(*) AS orders FROM orders GROUP BY product</code> → Bag 2, Notebook 3, Pen 3.</p></details>
+<details><summary>Why does <code>WHERE SUM(revenue) &gt; 50</code> fail?</summary><p>WHERE runs before grouping, so there are no sums yet. Use HAVING SUM(revenue) &gt; 50.</p></details>
+<details><summary>Revenue per month from the order_date text column?</summary><p><code>SELECT substr(order_date,1,7) AS month, SUM(revenue) FROM orders GROUP BY month</code> → 2026-01 53, 2026-02 120, 2026-03 86. (Date functions differ by database.)</p></details>
+<details><summary>COUNT(*) is 8 but COUNT(DISTINCT customer_id) is 5. What does that mean?</summary><p>Some customers placed more than one order: 8 orders from 5 customers.</p></details>
+</div>
 </article>

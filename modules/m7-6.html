@@ -39,6 +39,8 @@
   <code>gensim</code> (LDA topic modeling),
   <code>pyLDAvis</code> (LDA visualization)
 </div>
+<div class="box trap"><b>Common trap: expecting text analytics to read like a person</b><p>Most methods count and compare words; they miss sarcasm, context and meaning that spans sentences. Check results on a sample of real texts.</p></div>
 <div class="box p4"><b>Connection → <a href="#m7-1">Cleaning text, n-grams</a></b><p>This module is the map; m7-1 onward are the stages.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why must text be vectorised before modelling?</summary><p>Models do arithmetic on numbers. Vectorising maps each document to a numeric vector such as counts, TF-IDF weights or embeddings.</p></details><details><summary>Why does the order of cleaning steps matter, for example lowercasing before stopword removal?</summary><p>Stopword lists are lowercase. If you remove stopwords before lowercasing, "The" survives while "the" is removed.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why must text be vectorised before modelling?</summary><p>Models do arithmetic on numbers. Vectorising maps each document to a numeric vector such as counts, TF-IDF weights or embeddings.</p></details><details><summary>Why does the order of cleaning steps matter, for example lowercasing before stopword removal?</summary><p>Stopword lists are lowercase. If you remove stopwords before lowercasing, "The" survives while "the" is removed.</p></details><details><summary>Name one business question text analytics can answer from support tickets.</summary><p>For example, which problems are growing fastest, or which products draw the most complaints.</p></details>
+</div>
 </article>

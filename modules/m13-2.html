@@ -2,6 +2,8 @@
 <p class="crumb">Chapter 13 · Association rules</p><h1>Why association rules, and support, confidence and lift</h1>
 <p class="needs">Needs: <a href="#m1-5b">Hypothesis testing from first principles</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute support, confidence and lift from counts</li><li>Say why lift is needed beyond confidence</li><li>State what association rule mining finds</li><li>Contrast it with clustering</li></ul></div>
+<p class="lede map">On this page: 1. why association rules · 2. the three measures.</p>
+
 <p>Three numbers describe every association rule. You need all three — no single metric is sufficient.</p>
 <h2>Why association rules?</h2>
 <p>Clustering (Chapters 4–6) grouped similar <em>observations</em>. Association rule mining groups items that co-occur in the same <em>transaction</em>. The canonical application is <strong>market basket analysis</strong>: given millions of shopping receipts, find which products are bought together.</p>
@@ -139,5 +141,6 @@ Transaction 5: {bread, cereal}</code></pre>
 <strong>Quick reference:</strong> conviction = 1 → independence (no predictive value); conviction &gt; 1 → rule beats random; conviction = ∞ → perfect rule (confidence = 1.0, never fails).
 </div>
 <div class="box p4"><b>Connection → <a href="#m1-5b">Hypothesis testing from first principles</a></b><p>Lift compares observed co-occurrence with the independence expectation, the same logic as a test.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>100 baskets: 20 have A, 40 have B, 15 have both. Compute support, confidence and lift for A → B.</summary><p>Support 15/100 = 0.15; confidence 15/20 = 0.75; lift = 0.75 / 0.40 = 1.875.</p></details><details><summary>Lift = 1 means what?</summary><p>A and B occur together exactly as often as if independent, so the rule carries no information.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>100 baskets: 20 have A, 40 have B, 15 have both. Compute support, confidence and lift for A → B.</summary><p>Support 15/100 = 0.15; confidence 15/20 = 0.75; lift = 0.75 / 0.40 = 1.875.</p></details><details><summary>Lift = 1 means what?</summary><p>A and B occur together exactly as often as if independent, so the rule carries no information.</p></details><details><summary>In 200 baskets, bread is in 80, butter in 50, both in 30. Lift of bread → butter?</summary><p>Support 0.15, confidence 30/80 = 0.375, lift 0.375 / 0.25 = 1.5.</p></details>
+</div>
 </article>

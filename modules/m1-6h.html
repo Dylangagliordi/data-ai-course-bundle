@@ -110,8 +110,10 @@ Use random effects (multilevel) when:
   - You want to quantify how much groups vary (the ICC)
   - You have many groups with few observations per group (FE estimates become noisy)</div>
 
+<div class="box trap"><b>Common trap: ignoring grouping in the data</b><p>Students in the same school, or orders from the same customer, are more alike than random rows. Ordinary regression then treats them as more independent evidence than they are and understates uncertainty.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>You run OLS on student test scores with 30 schools and 20 students per school. The ICC is 0.28. What's the problem with the OLS results, and what should you use instead?</summary><p>ICC = 0.28 means 28% of variance is between-school — a strong clustering effect. OLS treats all 600 students as independent when they're not. This underestimates standard errors, making coefficients look more significant than they are. You should use a mixed-effects model (random intercept by school at minimum), or at least cluster your standard errors by school.</p></details>
 <details><summary>Your random intercept model for salary shows τ² = 50 and σ² = 150. Calculate the ICC and interpret it.</summary><p>ICC = 50 / (50 + 150) = 0.25. 25% of salary variance is between companies, 75% is between individuals within the same company. This is substantial — a mixed model is appropriate. Put differently: knowing which company someone works at explains 25% of the salary variance even before looking at any individual-level features.</p></details>
+<details><summary>ICC is 0.02. Do you need a multilevel model?</summary><p>Probably not: only 2% of the variation is between groups, so ordinary regression with robust errors is usually fine.</p></details>
 </div>
 </article>

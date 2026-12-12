@@ -73,7 +73,7 @@ TRAIN_DATA = [
      {"entities": [(4, 14, "EQUIPMENT"), (19, 29, "LOCATION")]}),
     ("Compressor Unit 3 at Elkhart failed during peak demand",
      {"entities": [(0, 15, "EQUIPMENT"), (19, 26, "LOCATION")]}),
-    ("The mainline check valve near Chanute was replaced",
+    ("The mainline check valve near Springfield was replaced",
      {"entities": [(4, 22, "EQUIPMENT"), (28, 35, "LOCATION")]}),
 ]
 
@@ -100,6 +100,8 @@ for epoch in range(30):
 <h3>Contract / Agreement Analysis</h3>
 <p>Extract parties (ORG), effective dates (DATE), dollar amounts (MONEY), and jurisdiction (GPE) from contracts automatically. Flag contracts where the MONEY amount exceeds a threshold or where the DATE falls within a certain window.</p>
 
+<div class="box trap"><b>Common trap: trusting entity labels in a specialist domain</b><p>General NER models are trained on news and the web. In a specialist field they miss or mislabel domain terms (equipment, drug names), so check a sample and train custom labels if needed.</p></div>
 <div class="box p4"><b>Connection → <a href="#m18-2">Part-of-Speech Tagging — Grammatical Role Analysis</a></b><p>NER builds on token-level tagging.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Give four common NER entity types.</summary><p>PERSON, ORG, GPE/location, DATE, MONEY, PERCENT.</p></details><details><summary>Why can NER mislabel "Apple"?</summary><p>It depends on context: the company or the fruit; models can be wrong on ambiguous names.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Give four common NER entity types.</summary><p>PERSON, ORG, GPE/location, DATE, MONEY, PERCENT.</p></details><details><summary>Why can NER mislabel "Apple"?</summary><p>It depends on context: the company or the fruit; models can be wrong on ambiguous names.</p></details><details><summary>Which entity type would "$2.5 million" get, and "next Tuesday"?</summary><p>MONEY and DATE.</p></details>
+</div>
 </article>

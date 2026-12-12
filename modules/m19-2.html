@@ -38,8 +38,26 @@
 <div class="box analogy">
 <b>The Golden Rule:</b> Use the median to describe typical income/salary/housing prices. Rich billionaires skew the mean upward dramatically. The median is more representative of a "typical" person.
 </div>
+<h2>A worked five-number summary</h2>
+<p>Nine order values in dollars: 12, 15, 15, 18, 20, 22, 25, 30, 95. By hand: the median is the 5th of 9 sorted values, 20. Q1 is the median of the lower half (12, 15, 15, 18), between 15 and 15, so 15. Q3 is the median of the upper half (22, 25, 30, 95): (25 + 30) ÷ 2 = 27.5. The IQR is 27.5 − 15 = 12.5. Python's default method gives slightly different quartiles:</p>
+<pre><code>import numpy as np
+orders = np.array([12, 15, 15, 18, 20, 22, 25, 30, 95])
+q1, med, q3 = np.percentile(orders, [25, 50, 75])
+iqr = q3 - q1
+print(orders.min(), q1, med, q3, orders.max())
+print("IQR", iqr, "fences", q1 - 1.5 * iqr, q3 + 1.5 * iqr)
+print("mean", round(orders.mean(), 2), "median", med)
+print("mean without 95:", round(orders[:-1].mean(), 2))
+</code></pre>
+<pre><code>12 15.0 20.0 25.0 95
+IQR 10.0 fences 0.0 40.0
+mean 28.0 median 20.0
+mean without 95: 19.62</code></pre>
+<p>NumPy interpolates between positions and gets Q3 = 25 rather than 27.5. Both are legitimate: there are several quartile conventions, and software differs (Excel has two functions, QUARTILE.INC and QUARTILE.EXC). On large data they nearly agree; on nine values they do not. Either way, the fences flag 95 as an outlier (above 40, or above 27.5 + 1.5 × 12.5 = 46.25 by hand).</p>
+<p>The outlier shows why the median is "resistant": one $95 order lifts the mean from 19.62 to 28.0, while the median stays at 20. A boxplot of these values would show a short box from 15 to about 25, a whisker to 30, and a lone dot at 95.</p>
 <div class="box p4"><b>Connection → <a href="#m1-2">Center and spread</a></b><p>Formal versions of the same summaries.</p></div>
 <div class="box trap"><b>Trap: reporting the mean for skewed data</b><p>Income, house prices and order sizes are skewed: a few huge values pull the mean up. Report the median (and a spread such as the interquartile range) alongside or instead of the mean.</p></div><h2>Try it</h2>
 <div class="sim" data-sim="py" data-tasks="py-stats"></div>
-<div class="check"><b>Check yourself</b><details><summary>Data: 2, 4, 6, 8, 10. Give the median and IQR (quartiles by medians of halves).</summary><p>Median 6; Q1 = 3, Q3 = 9, so IQR = 6.</p></details><details><summary>Mean far above the median suggests what?</summary><p>Right skew or high outliers.</p></details><details><summary>Order values 10, 18, 25, 30, 30, 36, 50, 60: mean and median?</summary><p>Mean 259 / 8 = 32.375; median (30 + 30) / 2 = 30.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Data: 2, 4, 6, 8, 10. Give the median and IQR (quartiles by medians of halves).</summary><p>Median 6; Q1 = 3, Q3 = 9, so IQR = 6.</p></details><details><summary>Mean far above the median suggests what?</summary><p>Right skew or high outliers.</p></details><details><summary>Order values 10, 18, 25, 30, 30, 36, 50, 60: mean and median?</summary><p>Mean 259 / 8 = 32.375; median (30 + 30) / 2 = 30.</p></details><details><summary>Values 3, 5, 7, 8, 12, 13, 14. What are the median and the IQR (median of halves, excluding the median)?</summary><p>Median 8. Lower half 3, 5, 7 gives Q1 = 5; upper half 12, 13, 14 gives Q3 = 13. IQR = 8.</p></details>
+</div>
 </article>

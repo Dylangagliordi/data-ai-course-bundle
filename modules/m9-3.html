@@ -19,7 +19,26 @@ If prediction ŷ = 0.3 (more wrong):
 L = −log(0.3) ≈ 1.20</div>
 <p>Notice that being more wrong produces a larger loss. Cross-entropy is very sensitive to confident wrong predictions: if you predict 1% probability and the true label is 1, the loss is −log(0.01) = 4.6, enormous.</p>
 <div class="box trap"><b>Trap: loss vs. accuracy</b><p>Accuracy (percent correct) is what you care about, but it's not differentiable — you can't take its derivative. Loss is what you actually minimize during training. After training you evaluate using accuracy.</p></div>
+<h2>Both losses, computed</h2>
+<pre><code>import numpy as np
+
+actual = np.array([3.0, 5.0, 2.0])
+pred   = np.array([2.5, 5.0, 4.0])
+print("MSE", round(np.mean((actual - pred) ** 2), 3), "MAE", round(np.mean(np.abs(actual - pred)), 3))
+
+# cross-entropy for one example whose true class is "spam"
+for p_spam in (0.9, 0.6, 0.1, 0.01):
+    print(p_spam, round(-np.log(p_spam), 3))
+</code></pre>
+<pre><code>MSE 1.417 MAE 0.833
+0.9 0.105
+0.6 0.511
+0.1 2.303
+0.01 4.605</code></pre>
+<p>MSE by hand: the errors are 0.5, 0 and −2; squared, 0.25, 0 and 4; averaged, 4.25 ÷ 3 ≈ 1.417. The one big miss supplies almost all of it, which is the point of squaring. MAE treats the same misses evenly: 2.5 ÷ 3 ≈ 0.833.</p>
+<p>For classification, cross-entropy for one example is −log(probability given to the true class). Saying 90% for the right answer costs 0.105; 60% costs 0.511; 10% costs 2.303; a confident 1% costs 4.605. The loss grows without limit as the model grows confidently wrong, which pushes training hardest exactly where it is most wrong.</p>
 <div class="check"><b>Check yourself</b>
 <details><summary>What's the MSE for a model that predicts [3, 5, 7] when truth is [2, 5, 8]?</summary><p>Errors: 1, 0, −1. Squared: 1, 0, 1. Mean = 2/3 ≈ 0.67.</p></details>
-<details><summary>Predictions 3 and 5, actual 4 and 4. What is the MSE?</summary><p>((4−3)² + (4−5)²) / 2 = 1.</p></details><details><summary>Why square errors rather than just adding them?</summary><p>Positive and negative errors would cancel; squaring makes every error count and punishes large ones more.</p></details></div>
+<details><summary>Predictions 3 and 5, actual 4 and 4. What is the MSE?</summary><p>((4−3)² + (4−5)²) / 2 = 1.</p></details><details><summary>Why square errors rather than just adding them?</summary><p>Positive and negative errors would cancel; squaring makes every error count and punishes large ones more.</p></details><details><summary>A model gives the true class probability 0.5. What is its cross-entropy loss for that example?</summary><p>−ln(0.5) ≈ 0.693.</p></details>
+</div>
 </article>

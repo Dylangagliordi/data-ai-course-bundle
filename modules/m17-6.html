@@ -1,44 +1,44 @@
-<article class="module" id="m17-6" data-ch="17" data-t="Lookups — XLOOKUP and INDEX+MATCH">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Lookups — XLOOKUP and INDEX+MATCH</h1>
-<p class="needs">Needs: <a href="#m24-5">Lookups: pulling a value from another table</a> (the plain-English version of this module)</p>
-<div class="objectives"><b>Objectives</b><ul><li>Look up values with XLOOKUP and INDEX/MATCH</li><li>Handle a missing match</li></ul></div>
-<h3>XLOOKUP (Modern — Use This)</h3>
-<p>XLOOKUP replaces VLOOKUP. It searches a range for a value and returns a corresponding result from another range. It searches in any direction (not just left-to-right), handles errors gracefully, and returns a range (not just one cell).</p>
-<pre><code>Syntax:
-=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])
-
-Required:
-  lookup_value   — the value you're looking up
-  lookup_array   — the column to search in
-  return_array   — the column to return from
-
-Optional:
-  if_not_found   — what to show if no match found (instead of #N/A)
-  match_mode     — 0=exact match (default), -1=next smaller, 1=next larger
-  search_mode    — 1=first to last (default), -1=last to first</code></pre>
-<pre><code>Example — look up a segment's region from a reference table:
-  Segment IDs are in column A of Sheet2 (A2:A100)
-  Regions are in column B of Sheet2 (B2:B100)
-  You want the region for segment_id in cell B2 of Sheet1:
-
-=XLOOKUP(B2, Sheet2!A2:A100, Sheet2!B2:B100, "Not Found")
-
-Returns the region if segment_id is found; "Not Found" if not.
-No need to know which column number — you reference the column directly.</code></pre>
-<h3>XLOOKUP for Multiple Columns at Once</h3>
-<pre><code>=XLOOKUP(B2, Sheet2!A2:A100, Sheet2!B2:D100)
--- Returns THREE columns (B, C, D) for the matching row — one formula, three results.</code></pre>
-<h3>INDEX + MATCH (Classic — Know It, Use XLOOKUP in Practice)</h3>
-<p>INDEX returns a value from a range at a given row/column position. MATCH finds the position of a value in a range. Combined, they replicate XLOOKUP and work in older Excel versions.</p>
-<pre><code>INDEX(return_range, MATCH(lookup_value, lookup_array, 0))
-  -- The 0 in MATCH means exact match
-
-Example:
-=INDEX(Sheet2!B2:B100, MATCH(B2, Sheet2!A2:A100, 0))
--- Same result as the XLOOKUP example above</code></pre>
-<div class="box analogy">
-<b>Interview answer:</b> "I use XLOOKUP by default because it's more readable, handles left-side lookups without workarounds, and returns an array of columns in one formula. I know INDEX+MATCH and use it when working in an environment where XLOOKUP isn't available (Excel 2016 or older) or when I need a 2D lookup (INDEX with two MATCH functions — one for row, one for column)."
+<article class="module" data-ch="24" data-t="Lookups — XLOOKUP and INDEX+MATCH" id="m17-6">
+<p class="crumb">Excel from zero to confident</p><h1>Lookups — XLOOKUP and INDEX+MATCH</h1>
+<p class="needs">Needs: <a href="#m24-5">Lookups: pulling a value from another table</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Pull a value from a second table with XLOOKUP, including to the left and several columns at once.</li><li>Handle a missing match on purpose instead of showing #N/A.</li><li>Read and write INDEX+MATCH, the older pattern you will meet in existing workbooks.</li><li>Use a lookup inside a calculation.</li></ul></div>
+<h2>The plain idea</h2>
+<p>Data usually comes in more than one table. The orders table says which product was sold; the products table says what each product costs to make. A lookup takes a value from one table (the product name), finds it in another, and brings back a value from the same row (the unit cost).</p>
+<div class="box analogy"><b>Analogy: a phone book</b><p>You know the name and want the number. You run your finger down the names column, stop at the match, and read across to the number column. XLOOKUP is that finger: what to find, where to look, what to read across to.</p></div>
+<h2>The sheet used on this page</h2>
+<p>Orders in A1:G9 (Product in column D, Units E, Price F, Revenue G). A products table in K1:N5 with columns product, category, price and unit_cost: Pen (Stationery, 2.5, 1.0), Notebook (Stationery, 6, 2.5), Bag (Accessories, 30, 12) and Mug (Kitchen, 8, 3). Customers in P1:S7 with customer_id, name, region and signup date.</p>
+<h2>XLOOKUP</h2>
+<p>The three required arguments are: what to find, the column to find it in, and the column to return from. The two columns must be the same height.</p>
+<pre class="xl"><code>=XLOOKUP("Bag",K2:K5,N2:N5)       → 12
+=XLOOKUP(D2,K2:K5,L2:L5)          → Stationery
+=XLOOKUP(3,P2:P7,Q2:Q7)           → Chen</code></pre>
+<p>Row 2's product is Pen, so the second formula finds Pen in the products table and returns its category. Fill it down and each order gets its category.</p>
+<h3>When nothing matches</h3>
+<p>Looking up "Pencil", which is not in the table, returns <code>#N/A</code>. The fourth argument says what to show instead:</p>
+<pre class="xl"><code>=XLOOKUP("Pencil",K2:K5,N2:N5,"Not found") → Not found</code></pre>
+<p>Use this deliberately. Showing "Not found" or 0 is right when a missing match is normal. When a missing match means the data is wrong (a typo in a product name), it is often better to let the #N/A show so you notice it.</p>
+<h3>Left, and several columns at once</h3>
+<p>The return column can be to the left of the search column, and it can be several columns wide:</p>
+<pre class="xl"><code>=XLOOKUP(12,N2:N5,K2:K5)          → Bag
+=XLOOKUP("Notebook",K2:K5,L2:N5)  → Stationery | 6 | 2.5</code></pre>
+<p>The first searches the cost column and returns the product name from further left. The second returns three cells, which spill across the row (shown here separated by bars).</p>
+<h2>INDEX+MATCH</h2>
+<p>Before XLOOKUP (Excel 2021 and Microsoft 365), the flexible lookup was two functions together. MATCH finds the position of a value in a column; INDEX returns the item at that position from another column.</p>
+<pre class="xl"><code>=MATCH("Bag",K2:K5,0)             → 3
+=INDEX(N2:N5,3)                   → 12
+=INDEX(N2:N5,MATCH("Bag",K2:K5,0)) → 12</code></pre>
+<p>Bag is the third product, and the third unit cost is 12. The <code>0</code> in MATCH means exact match; leave it out and MATCH assumes a sorted column and may return a wrong row without any error. You will also meet VLOOKUP in older files: it can only return columns to the right of the search column and counts columns by number, so inserting a column breaks it.</p>
+<h2>A lookup inside a calculation</h2>
+<p>Profit on an order is units × (price − unit cost). The unit cost lives in the products table, so look it up in the middle of the formula. Row 6 is order 1005, one Bag:</p>
+<pre class="xl"><code>=E6*(F6-XLOOKUP(D6,K2:K5,N2:N5))  → 18</code></pre>
+<p>By hand: 1 × (30 − 12) = 18. Filled down, each order gets its profit, and you can total them, or total them by region with SUMIFS.</p>
+<div class="box trap"><b>Common trap: extra spaces and mismatched types</b><p>"Bag " with a trailing space does not match "Bag", and the number 3 does not match the text "3". Both give #N/A even though the values look identical. Clean the key column with TRIM, or convert types, before blaming the formula (<a href="#m17-8">Text functions</a>).</p></div>
+<div class="sim" data-sim="sheet" data-tasks="sh-xlookup,sh-indexmatch"></div>
+<div class="box connect"><b>Connection → joins</b><p>A lookup filled down a column is a left join done one row at a time: every order keeps its row and gains columns from the products table. In SQL it is <code>LEFT JOIN products USING (product)</code> (<a href="#m17-3">JOINs</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Write a formula that returns the price of a Mug from the products table.</summary><p><code>=XLOOKUP("Mug",K2:K5,M2:M5)</code> → 8.</p></details>
+<details><summary>What does <code>=MATCH("Notebook",K2:K5,0)</code> return, and why?</summary><p>2: Notebook is the second item in K2:K5. MATCH returns a position, not a value.</p></details>
+<details><summary>A lookup returns #N/A for "Pen" although Pen is in the table. Name two likely causes.</summary><p>A stray space ("Pen ") in one of the cells, or the search column and the value being different types. Also check the ranges cover the row.</p></details>
+<details><summary>Profit on order 1007 (20 Pens at 2.5, unit cost 1.0)?</summary><p>20 × (2.5 − 1.0) = 30.</p></details>
 </div>
-<div class="box p4"><b>Connection → <a href="#m17-3">JOINs — Combining Tables</a></b><p>A lookup is a one-column join.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does XLOOKUP do that VLOOKUP cannot?</summary><p>It searches in any direction, defaults to exact match and has a built-in not-found argument.</p></details><details><summary>How do you avoid #N/A?</summary><p>Supply the if_not_found argument (or wrap in IFERROR).</p></details></div>
 </article>

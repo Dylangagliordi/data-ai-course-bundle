@@ -15,4 +15,28 @@
 <tr><td>No real groups at all</td><td>K-means still returns k clusters</td><td>Check silhouette; ask whether the clusters mean anything</td></tr>
 </table></div>
 <div class="box analogy"><b>Why straight boundaries?</b><p>Each point goes to its nearest centroid. The border between two centroids is the set of points equally far from both, which is a straight line (a flat plane in more dimensions). So k-means carves space into convex cells, like a stained-glass window. Anything curved gets sliced wrong.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Your data has income in dollars (0 to 200,000) and age in years (18 to 80). What happens if you run k-means without scaling?</summary><p>Distances are dominated by income, so clusters split almost only on income. Scale first.</p></details><details><summary>Which method would you try for crescent-shaped groups?</summary><p>DBSCAN, or hierarchical clustering with single linkage, which follow shapes instead of drawing straight boundaries.</p></details></div></article>
+<h2>Two failures, demonstrated</h2>
+<p>Crescent shapes: k-means draws a straight boundary between two centroids, so it cuts each crescent in half. DBSCAN, which grows clusters from dense neighbourhoods, follows the curves.</p>
+<pre><code>import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.metrics import adjusted_rand_score
+
+X, truth = make_moons(n_samples=300, noise=0.05, random_state=0)
+km = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(X)
+db = DBSCAN(eps=0.2, min_samples=5).fit_predict(X)
+print("k-means agreement with the true moons:", round(adjusted_rand_score(truth, km), 2))
+print("DBSCAN agreement with the true moons: ", round(adjusted_rand_score(truth, db), 2))
+
+# one extreme point drags a centroid
+pts = np.array([10, 11, 12, 13, 14])
+print(pts.mean(), np.append(pts, 60).mean(), np.median(np.append(pts, 60)))
+</code></pre>
+<pre><code>k-means agreement with the true moons: 0.24
+DBSCAN agreement with the true moons:  1.0
+12.0 20.0 12.5</code></pre>
+<p>The adjusted Rand index scores agreement between two labellings: 1 is identical, 0 is no better than chance. K-means scores 0.24; DBSCAN recovers the two moons exactly. DBSCAN's <code>eps</code> (neighbourhood radius) had to suit the data's scale, which is its own catch: on real data you tune it, often by looking at distances to each point's nearest neighbours.</p>
+<p>The last line shows why outliers hurt: five values around 12 have mean 12; add one value of 60 and the mean jumps to 20, while the median barely moves (12.5). A centroid is a mean, so one extreme row can pull a whole cluster's centre away from its members.</p>
+<div class="box trap"><b>Common trap: blaming the data when the method is wrong</b><p>A low silhouette or clusters that make no sense often mean the shapes break k-means' assumptions, not that there is no structure. Plot the data (or a 2D projection), check scaling and outliers, and try a method suited to the shape before concluding there are no groups.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Your data has income in dollars (0 to 200,000) and age in years (18 to 80). What happens if you run k-means without scaling?</summary><p>Distances are dominated by income, so clusters split almost only on income. Scale first.</p></details><details><summary>Which method would you try for crescent-shaped groups?</summary><p>DBSCAN, or hierarchical clustering with single linkage, which follow shapes instead of drawing straight boundaries.</p></details><details><summary>Your clusters are long diagonal streaks. Which methods suit this better than k-means?</summary><p>DBSCAN or hierarchical clustering with single linkage, which follow shapes rather than assuming round groups.</p></details>
+</div></article>

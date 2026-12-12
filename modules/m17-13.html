@@ -1,63 +1,37 @@
-<article class="module" data-ch="17" data-t="Basic DAX Measures" id="m17-13">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Basic DAX Measures</h1>
-<p class="needs">Needs: <a href="#m17-7">SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Write a basic DAX measure</li><li>Explain measure versus calculated column</li></ul></div>
-<p>DAX (Data Analysis Expressions) is Power BI's formula language for creating calculated measures. A measure is a dynamic calculation — it recalculates based on whatever filters, slicers, and visual context is currently applied. It's column formulas on steroids.</p>
-<pre><code>Creating a measure:
-  Home tab → New Measure   (or right-click a table in Fields pane → New Measure)
-  Type the DAX formula → press Enter
-
-Basic DAX functions:
--------------------
-
-SUM:
-  Total Cost = SUM(maintenance_orders[cost_usd])
-
-COUNT:
-  Order Count = COUNT(maintenance_orders[order_id])
-
-DISTINCTCOUNT:
-  Unique Segments = DISTINCTCOUNT(meter_readings[segment_id])
-
-AVERAGE:
-  Avg Flow = AVERAGE(meter_readings[flow_mcf])
-
-DIVIDE (safe division — returns alternate value instead of error on division by zero):
-  Avg Cost per Order = DIVIDE([Total Cost], [Order Count], 0)
-
-CALCULATE (the most important DAX function — changes the filter context):
-  Critical Readings = CALCULATE(
-      COUNT(meter_readings[reading_id]),
-      meter_readings[status] = "Critical"
-  )
-
-  North Maintenance Cost = CALCULATE(
-      [Total Cost],
-      pipeline_segments[region] = "North"
-  )
-
-RELATED (look up a value from a related table — like XLOOKUP inside DAX):
-  Region = RELATED(pipeline_segments[region])
-  -- Use in a calculated column in meter_readings to bring in the region from pipeline_segments
-
-IF:
-  Status Flag = IF([Avg Flow] &lt; 500, "Low Flow", "Normal")</code></pre>
-<pre><code>Calculated column vs. measure:
-  Calculated column: computed once per row, stored in the table
-    → Use for row-level attributes: "age_years = 2026 - [install_year]"
-    → Right-click table in Fields → New Column
-
-  Measure: computed dynamically based on current filter context, never stored
-    → Use for aggregates: Total Cost, Avg Flow, Order Count
-    → Right-click table in Fields → New Measure
-    → Always better for aggregations — uses less memory</code></pre>
-<pre><code>Publishing to Power BI Service:
-  File → Publish → Publish to Power BI → select your workspace
-  Open app.powerbi.com → find your report under "My workspace"
-  Schedule refresh (requires a gateway for on-premises data sources):
-    Dataset settings → Scheduled refresh → set frequency</code></pre>
-
-<hr/>
-<div class="box p4"><b>Connection → <a href="#m17-7">SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF</a></b><p>DAX measures replace conditional sums.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Write the DAX for total cost.</summary><p>Total Cost = SUM(Maintenance[Cost])</p></details><details><summary>How is a measure different from a calculated column?</summary><p>A measure is computed at query time for the current filter; a column is computed once per row and stored.</p></details></div>
+<article class="module" data-ch="29" data-t="Basic DAX Measures" id="m17-13">
+<p class="crumb">BI dashboards: Power BI and Tableau</p><h1>Basic DAX Measures</h1>
+<p class="needs">Needs: <a href="#m17-12">Visuals and slicers</a>, <a href="#m17-7">SUMIFS, COUNTIFS, AVERAGEIFS</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Write measures with SUM, COUNTROWS, DISTINCTCOUNT and DIVIDE.</li><li>Use CALCULATE to change the filter a measure sees.</li><li>Choose between a measure and a calculated column.</li><li>Predict what a measure shows in each cell of a visual.</li></ul></div>
+<h2>The plain idea</h2>
+<p>DAX is Power BI's formula language. Its key idea is the <b>measure</b>: a formula with no fixed answer. "Total Revenue = SUM of revenue" shows 259 on a card, 103 in the North bar, 120 in the February column. The same formula gives a different answer in each place, because each place filters the data differently. That filtering is called the <b>filter context</b>.</p>
+<div class="box analogy"><b>Analogy: a SUMIFS whose conditions fill themselves in</b><p>In Excel you type the conditions into SUMIFS. A measure is a SUMIFS where Power BI fills in the conditions from wherever the number appears: the bar's region, the column's month, and whatever the slicers say.</p></div>
+<h2>Writing measures</h2>
+<p>Select the Orders table, then Home → New measure, type the formula and press Enter. The model is the shop star from <a href="#m17-11">Import data and build a model</a>. The results below were computed from the eight orders in Python (Power BI was not run here); check them by hand.</p>
+<pre class="nr"><code>Total Revenue   = SUM(Orders[revenue])
+Order Count     = COUNTROWS(Orders)
+Customers       = DISTINCTCOUNT(Orders[customer_id])
+Avg Order Value = DIVIDE([Total Revenue], [Order Count])</code></pre>
+<div class="tbl"><table><tr><th>Measure</th><th>On a card (no filter)</th><th>North</th></tr>
+<tr><td>Total Revenue</td><td>259</td><td>103</td></tr>
+<tr><td>Order Count</td><td>8</td><td>3</td></tr>
+<tr><td>Customers</td><td>5</td><td>2 (Ana, Dee)</td></tr>
+<tr><td>Avg Order Value</td><td>259 ÷ 8 = 32.375</td><td>103 ÷ 3 ≈ 34.33</td></tr></table></div>
+<p>Build measures from other measures, as Avg Order Value does, so a fix to Total Revenue flows everywhere. DIVIDE returns blank instead of an error when the bottom is zero (for example, a region with no orders), which a plain <code>/</code> would not.</p>
+<h2>CALCULATE: change the filter</h2>
+<p>CALCULATE evaluates a measure under a filter you add. It is the most used DAX function after SUM.</p>
+<pre class="nr"><code>Stationery Revenue = CALCULATE([Total Revenue], Products[category] = "Stationery")
+Revenue Share      = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALL(Orders[region])))</code></pre>
+<p>Stationery Revenue shows 169 on a card (Pens 85 + Notebooks 84), and in the North bar 43 (Pen 25 + Notebook 18). The filter is added on top of the bar's own region filter. Revenue Share divides each region by the total for <em>all</em> regions: <code>ALL(Orders[region])</code> removes the region filter for the bottom of the fraction. North: 103 ÷ 259 ≈ 39.8%, East 80 ÷ 259 ≈ 30.9%, South 76 ÷ 259 ≈ 29.3%.</p>
+<h2>Measure or calculated column?</h2>
+<p>A <b>calculated column</b> is worked out once per row when data loads and stored in the table, like a filled-down Excel formula. Use it for a row-level attribute you want to slice or filter by. Profit per order is a good example. It needs the product's unit cost from the related table:</p>
+<pre class="nr"><code>Profit = Orders[units] * (Orders[price] - RELATED(Products[unit_cost]))</code></pre>
+<p>Order 1001 (10 Pens at 2.5, cost 1.0) gets 15; summed over all eight orders, profit is 154, a margin of 154 ÷ 259 ≈ 59.5%. RELATED follows the relationship from the many side to the one side, like an XLOOKUP. Rule of thumb: <b>totals, averages and ratios are measures</b>; labels and per-row values you will group by are columns. A ratio stored as a column would be averaged or summed wrongly when rows are grouped.</p>
+<div class="box trap"><b>Common trap: adding up an average</b><p>If you store "average order value" as a column and then put it in a visual, Power BI sums it by default: eight rows of 32.375 would show 259, which looks like revenue and is meaningless. Ratios must be measures, computed as total over total in each cell.</p></div>
+<div class="box connect"><b>Connection → the same logic in SQL</b><p>The North bar's Total Revenue is <code>SELECT SUM(revenue) FROM orders WHERE region = 'North'</code>. A measure is that query rerun with a different WHERE for every cell (<a href="#m17-4">GROUP BY and HAVING</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>What does Total Revenue show in the February column of a month chart?</summary><p>120: orders 1004 (30), 1005 (30) and 1006 (60).</p></details>
+<details><summary>What does Avg Order Value show for South?</summary><p>76 ÷ 3 ≈ 25.33.</p></details>
+<details><summary>Write a measure for revenue from Bags only.</summary><p><code>Bag Revenue = CALCULATE([Total Revenue], Orders[product] = "Bag")</code> → 90 on a card.</p></details>
+<details><summary>Should "profit margin %" be a calculated column or a measure? Why?</summary><p>A measure: a ratio must be recomputed as total profit over total revenue for each group, not summed or averaged across rows.</p></details>
+</div>
 </article>

@@ -77,5 +77,6 @@ for token in doc:
 <div class="box trap"><b>Interview Question</b><p><strong>"Why do you do lemmatization AFTER POS tagging?"</strong><br/>
   Because the correct lemma depends on the part of speech. "saw" as a VERB lemmatizes to "see." "saw" as a NOUN lemmatizes to "saw" (the tool). Without POS, you can't know which lemma to return.</p></div>
 <div class="box p4"><b>Connection → <a href="#m7-8">Stemming and Lemmatization</a></b><p>Lemmatisers use the POS tag to return the correct base form.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does a POS tagger output for each token?</summary><p>A grammatical label such as NOUN, VERB or ADJ.</p></details><details><summary>How could you use POS tags to pull skills from job postings?</summary><p>Keep nouns and noun phrases and drop verbs and function words before counting.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a POS tagger output for each token?</summary><p>A grammatical label such as NOUN, VERB or ADJ.</p></details><details><summary>How could you use POS tags to pull skills from job postings?</summary><p>Keep nouns and noun phrases and drop verbs and function words before counting.</p></details><details><summary>In "book a flight", what part of speech is "book"?</summary><p>A verb. In "read a book" it is a noun: the tagger must use context.</p></details>
+</div>
 </article>

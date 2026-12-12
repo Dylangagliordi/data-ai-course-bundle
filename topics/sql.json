@@ -227,12 +227,14 @@
   {
    "title": "PostgreSQL tutorial (official)",
    "url": "https://www.postgresql.org/docs/current/tutorial.html",
-   "note": "A complete free SQL tutorial"
+   "note": "A complete free SQL tutorial",
+   "checked": "2026-12-11"
   },
   {
    "title": "SQLite SQL language reference",
    "url": "https://www.sqlite.org/lang.html",
-   "note": "The dialect used in this course's playground"
+   "note": "The dialect used in this course's playground",
+   "checked": "2026-12-11"
   },
   {
    "title": "SQLBolt",

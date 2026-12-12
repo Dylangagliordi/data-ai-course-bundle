@@ -352,3 +352,116 @@ var HC = (function(){
   go();
 })();
 
+
+/* ---------- sampling-distribution lab ---------- */
+(function(){
+  var svg = document.getElementById("sampSvg"); if (!svg) return;
+  var W = 560, H = 360, L = 40, R = 12;
+  // a right-skewed "order value" population: 2,000 values, most small, a long tail
+  var s0 = seed; seed = 12345; var pop = []; for (var i = 0; i < 2000; i++) pop.push(Math.round((5 + (-Math.log(rnd() || 1e-9)) * 25) * 100) / 100); seed = s0;
+  var mu = pop.reduce(function(a, b){ return a + b; }, 0) / pop.length;
+  var sigma = Math.sqrt(pop.reduce(function(a, b){ return a + (b - mu) * (b - mu); }, 0) / pop.length);
+  var means = [], lastSample = [];
+  var XMAX = 150;
+  function X(v){ return L + Math.min(v, XMAX) / XMAX * (W - L - R); }
+  function n(){ return +document.getElementById("sampN").value; }
+  function draw1(){ var s = [], k = n(); for (var j = 0; j < k; j++) s.push(pop[Math.floor(rnd() * pop.length)]); lastSample = s; means.push(s.reduce(function(a, b){ return a + b; }, 0) / k); }
+  function hist(vals, y0, h, bins, color, label){
+    var counts = new Array(bins).fill(0); vals.forEach(function(v){ counts[Math.min(bins - 1, Math.floor(Math.min(v, XMAX - 1e-9) / XMAX * bins))]++; });
+    var mx = Math.max.apply(null, counts.concat([1])), bw = (W - L - R) / bins;
+    counts.forEach(function(c, b){ if (c) el("rect", {x:L + b * bw + 0.5, y:y0 + h - c / mx * h, width:Math.max(1, bw - 1), height:c / mx * h, style:"fill:" + color}, svg); });
+    el("line", {x1:L, x2:W - R, y1:y0 + h, y2:y0 + h, "class":"ax"}, svg);
+    el("text", {x:L, y:y0 - 4, "class":"axt"}, svg).textContent = label;
+  }
+  function draw(){
+    clear(svg);
+    hist(pop, 22, 110, 50, "var(--ink-3)", "Population: 2,000 order values (right-skewed)");
+    el("line", {x1:X(mu), x2:X(mu), y1:18, y2:136, style:"stroke:var(--s1);stroke-width:2"}, svg);
+    lastSample.forEach(function(v){ el("circle", {cx:X(v), cy:140, r:3, style:"fill:var(--s2)"}, svg); });
+    hist(means, 186, 130, 50, "var(--s1)", "Means of the samples drawn so far (" + means.length + ")");
+    for (var g = 0; g <= XMAX; g += 25){ el("text", {x:X(g), y:H - 8, "text-anchor":"middle", "class":"axt"}, svg).textContent = "$" + g; }
+    var k = n(), m = means.length, mm = m ? means.reduce(function(a, b){ return a + b; }, 0) / m : NaN;
+    var sd = m > 1 ? Math.sqrt(means.reduce(function(a, b){ return a + (b - mm) * (b - mm); }, 0) / (m - 1)) : NaN;
+    document.getElementById("sampOut").innerHTML = "<span>population mean μ <b>" + f(mu, 2) + "</b></span><span>σ <b>" + f(sigma, 2) + "</b></span>" +
+      "<span>mean of sample means <b>" + (m ? f(mm, 2) : "–") + "</b></span><span>SD of sample means <b>" + (m > 1 ? f(sd, 2) : "–") + "</b></span><span>σ/√n <b>" + f(sigma / Math.sqrt(k), 2) + "</b></span>";
+  }
+  document.getElementById("samp1").addEventListener("click", function(){ draw1(); draw(); });
+  document.getElementById("samp100").addEventListener("click", function(){ for (var j = 0; j < 100; j++) draw1(); draw(); });
+  document.getElementById("sampN").addEventListener("change", function(){ means = []; lastSample = []; draw(); });
+  document.getElementById("sampReset").addEventListener("click", function(){ means = []; lastSample = []; draw(); });
+  draw();
+})();
+
+/* ---------- confidence-interval coverage lab ---------- */
+(function(){
+  var svg = document.getElementById("ciSvg"); if (!svg) return;
+  var W = 560, H = 330, L = 14, R = 14, T = 10, B = 26, SHOW = 40;
+  var ivs = [], hits = 0, total = 0;
+  var Z = {"90":1.645, "95":1.96, "99":2.576};
+  function p(){ return +document.getElementById("ciP").value; }
+  function n(){ return +document.getElementById("ciN").value; }
+  function z(){ return Z[document.getElementById("ciConf").value]; }
+  function X(v){ return L + v * (W - L - R); }
+  function one(){
+    var k = n(), x = 0; for (var i = 0; i < k; i++) if (rnd() < p()) x++;
+    var ph = x / k, se = Math.sqrt(ph * (1 - ph) / k), lo = ph - z() * se, hi = ph + z() * se, hit = lo <= p() && p() <= hi;
+    ivs.push({lo:lo, hi:hi, ph:ph, hit:hit}); if (ivs.length > SHOW) ivs.shift(); total++; if (hit) hits++;
+  }
+  function draw(){
+    clear(svg);
+    for (var g = 0; g <= 10; g += 2){ var v = g / 10; el("line", {x1:X(v), x2:X(v), y1:T, y2:H - B, "class":"gridl"}, svg); el("text", {x:X(v), y:H - 8, "text-anchor":"middle", "class":"axt"}, svg).textContent = v.toFixed(1); }
+    var rowH = (H - T - B) / SHOW;
+    ivs.forEach(function(iv, i){
+      var y = T + (i + 0.5) * rowH, col = iv.hit ? "var(--ink-3)" : "var(--s2)";
+      el("line", {x1:X(Math.max(0, iv.lo)), x2:X(Math.min(1, iv.hi)), y1:y, y2:y, style:"stroke:" + col + ";stroke-width:" + (iv.hit ? 2 : 3)}, svg);
+      el("circle", {cx:X(iv.ph), cy:y, r:2.2, style:"fill:" + col}, svg);
+    });
+    el("line", {x1:X(p()), x2:X(p()), y1:T, y2:H - B, style:"stroke:var(--s1);stroke-width:2"}, svg);
+    var cov = total ? hits / total : NaN, np_ = n() * p(), nq = n() * (1 - p());
+    document.getElementById("ciOut").innerHTML = "<span>intervals drawn <b>" + total + "</b></span><span>caught the true p <b>" + hits + "</b></span><span>coverage <b>" + (total ? f(100 * cov, 1) + "%" : "–") + "</b> (aim " + document.getElementById("ciConf").value + "%)</span>" +
+      "<span>n·p <b>" + f(np_, 1) + "</b>, n·(1−p) <b>" + f(nq, 1) + "</b>" + (Math.min(np_, nq) < 10 ? " (below 10: the formula is unreliable)" : "") + "</span>";
+  }
+  function reset(){ ivs = []; hits = 0; total = 0; document.getElementById("ciPv").textContent = p().toFixed(2); draw(); }
+  document.getElementById("ci20").addEventListener("click", function(){ for (var i = 0; i < 20; i++) one(); draw(); });
+  document.getElementById("ci500").addEventListener("click", function(){ for (var i = 0; i < 500; i++) one(); draw(); });
+  ["ciP", "ciN", "ciConf"].forEach(function(id){ document.getElementById(id).addEventListener("input", reset); });
+  reset();
+})();
+
+/* ---------- gradient-descent lab ---------- */
+(function(){
+  var svg = document.getElementById("gdSvg"); if (!svg) return;
+  var W = 560, H = 330, L = 46, R = 14, T = 14, B = 34;
+  var xs = [1, 2, 3, 4, 5], ys = [2.1, 3.9, 6.2, 8.1, 9.8], N = xs.length;
+  var sxx = 0, sxy = 0, syy = 0; for (var i = 0; i < N; i++){ sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i]; syy += ys[i] * ys[i]; }
+  function loss(w){ return (syy - 2 * w * sxy + w * w * sxx) / N; }
+  function grad(w){ return 2 * (w * sxx - sxy) / N; }
+  var WMIN = -1, WMAX = 5, LMAX = loss(WMIN) * 1.05, path = [], w;
+  function X(v){ return L + (v - WMIN) / (WMAX - WMIN) * (W - L - R); }
+  function Y(v){ return T + (1 - Math.min(v, LMAX) / LMAX) * (H - T - B); }
+  function lr(){ return +document.getElementById("gdLr").value; }
+  function reset(){ w = +document.getElementById("gdW0").value; path = [w]; draw(); }
+  function step(){ w = w - lr() * grad(w); path.push(w); }
+  function draw(){
+    clear(svg);
+    for (var g = WMIN; g <= WMAX; g++){ el("line", {x1:X(g), x2:X(g), y1:T, y2:H - B, "class":"gridl"}, svg); el("text", {x:X(g), y:H - B + 16, "text-anchor":"middle", "class":"axt"}, svg).textContent = g; }
+    el("line", {x1:L, x2:W - R, y1:H - B, y2:H - B, "class":"ax"}, svg);
+    el("text", {x:(L + W - R) / 2, y:H - 4, "text-anchor":"middle", "class":"axt"}, svg).textContent = "w (the slope being learned)";
+    var t = el("text", {x:12, y:(T + H - B) / 2, "text-anchor":"middle", "class":"axt", transform:"rotate(-90 12 " + ((T + H - B) / 2) + ")"}, svg); t.textContent = "loss (mean squared error)";
+    var d = ""; for (var v = WMIN; v <= WMAX + 1e-9; v += 0.05) d += (d ? "L" : "M") + X(v).toFixed(1) + " " + Y(loss(v)).toFixed(1);
+    el("path", {d:d, style:"fill:none;stroke:var(--ink-3);stroke-width:2"}, svg);
+    for (var k = 1; k < path.length; k++){
+      var a = path[k - 1], b = path[k];
+      if (Math.abs(a) > 50 || Math.abs(b) > 50) break;
+      el("line", {x1:X(Math.max(WMIN, Math.min(WMAX, a))), y1:Y(loss(a)), x2:X(Math.max(WMIN, Math.min(WMAX, b))), y2:Y(loss(b)), style:"stroke:var(--s2);stroke-width:1.5"}, svg);
+    }
+    if (Math.abs(w) < 50){ var cx = Math.max(WMIN, Math.min(WMAX, w)); el("circle", {cx:X(cx), cy:Y(loss(w)), r:6, style:"fill:var(--s1);stroke:var(--sheet);stroke-width:1.5"}, svg); }
+    var best = sxy / sxx, diverged = !isFinite(w) || Math.abs(w) > 1e6;
+    document.getElementById("gdOut").innerHTML = "<span>steps <b>" + (path.length - 1) + "</b></span><span>w <b>" + (diverged ? "blew up" : f(w, 4)) + "</b></span><span>loss <b>" + (diverged ? "∞" : f(loss(w), 4)) + "</b></span><span>gradient <b>" + (diverged ? "–" : f(grad(w), 3)) + "</b></span><span>best possible w <b>" + f(best, 4) + "</b></span>";
+  }
+  document.getElementById("gdStep").addEventListener("click", function(){ step(); draw(); });
+  document.getElementById("gdRun").addEventListener("click", function(){ for (var k = 0; k < 20; k++) step(); draw(); });
+  ["gdLr", "gdW0"].forEach(function(id){ document.getElementById(id).addEventListener("input", reset); });
+  document.getElementById("gdReset").addEventListener("click", reset);
+  reset();
+})();

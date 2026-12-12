@@ -33,7 +33,7 @@ using: z = (x − μ) / σ</div>
 <p>68%</p><p>within ±1σ of mean</p>
 <p>95%</p><p>within ±2σ of mean</p>
 <p>99.7%</p><p>within ±3σ of mean</p>
-<div class="box analogy"><b>From STA 296 Test 2 (Problem 36)</b>
+<div class="box analogy"><b>Worked example</b>
 <p>Biology test scores: N(μ=70, σ=5). The distribution is normal.</p>
 <ul>
 <li>Between 65 and 75 = within ±1σ → <strong>68%</strong></li>
@@ -43,6 +43,23 @@ using: z = (x − μ) / σ</div>
 <li>Greater than 80 = above μ+2σ → <strong>2.5%</strong></li>
 </ul>
 </div>
+<h2>Checking the rule with software</h2>
+<p>The 68-95-99.7 rule is a rounded version of exact areas. scipy gives them for the test-score example, N(70, 5):</p>
+<pre><code>from scipy.stats import norm
+scores = norm(loc=70, scale=5)
+print(round(scores.cdf(75) - scores.cdf(65), 4))   # within 1 SD
+print(round(scores.cdf(70) - scores.cdf(60), 4))   # 60 to 70
+print(round(1 - scores.cdf(80), 4))                # above 80
+print(round(scores.ppf(0.90), 2))                  # 90th percentile
+</code></pre>
+<pre><code>0.6827
+0.4772
+0.0228
+76.41</code></pre>
+<p>Within one SD is 68.27%, between 60 and 70 is 47.72% (the rule's 47.5% is half of the rounded 95%), and above 80 is 2.28% (the rule says 2.5%). <code>ppf</code> goes the other way: from an area to a value. The 90th percentile is 76.41, since 70 + 1.2816 × 5 ≈ 76.41. In Excel the same functions are NORM.DIST(x, mean, sd, TRUE) and NORM.INV(area, mean, sd).</p>
+<h2>Why the bell shape keeps appearing</h2>
+<p>The central limit theorem says the average of many independent values is close to normal, whatever the shape of the values themselves. That is why sample means, and therefore confidence intervals and tests about means, can use the normal curve even when individual orders, wait times or incomes are skewed. It is a statement about averages, not about the raw data.</p>
 <div class="box p4"><b>Connection → <a href="#m1-0b">Distribution shapes</a></b><p>Normal is one shape; the CLT explains why it matters for means.</p></div>
-<div class="box trap"><b>Trap: assuming everything is normal</b><p>Many business quantities (wait times, order sizes, incomes) are skewed, not bell-shaped. The normal curve is a model; check a histogram before using rules like 68-95-99.7 on raw data. Averages of many values are often close to normal even when the values are not.</p></div><div class="check"><b>Check yourself</b><details><summary>About what percent lies within 2 SD of the mean?</summary><p>About 95%.</p></details><details><summary>Why do sample means look normal even when data are skewed?</summary><p>The central limit theorem: means of large samples are approximately normal.</p></details><details><summary>Heights are roughly normal with mean 170 cm and standard deviation 10 cm. About what share is between 150 and 190?</summary><p>About 95%: that range is within two standard deviations of the mean.</p></details></div>
+<div class="box trap"><b>Trap: assuming everything is normal</b><p>Many business quantities (wait times, order sizes, incomes) are skewed, not bell-shaped. The normal curve is a model; check a histogram before using rules like 68-95-99.7 on raw data. Averages of many values are often close to normal even when the values are not.</p></div><div class="check"><b>Check yourself</b><details><summary>About what percent lies within 2 SD of the mean?</summary><p>About 95%.</p></details><details><summary>Why do sample means look normal even when data are skewed?</summary><p>The central limit theorem: means of large samples are approximately normal.</p></details><details><summary>Heights are roughly normal with mean 170 cm and standard deviation 10 cm. About what share is between 150 and 190?</summary><p>About 95%: that range is within two standard deviations of the mean.</p></details><details><summary>Heights are N(170, 8) cm. Use the rule to estimate the share between 154 and 186 cm.</summary><p>That is ±2 SD, so about 95%.</p></details>
+</div>
 </article>

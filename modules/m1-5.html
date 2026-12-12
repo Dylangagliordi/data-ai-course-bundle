@@ -277,5 +277,6 @@ then z-score:         [−0.90, −0.59, −0.37, −0.06, +1.92]   (spacing res
 <div class="check"><b>Check yourself</b>
 <details><summary>A salary of $120K when the mean is $90K and SD is $15K. z-score?</summary><p>(120 − 90) / 15 = 2.0. Two SDs above average.</p></details>
 <details><summary>You cluster postings on salary_max and number of skills listed without scaling. What happens?</summary><p>The clusters will basically be salary bands. Skill count, measured in single digits, will have almost no effect on distance.</p></details>
-&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;</div>
+&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;&lt;&gt;<details><summary>After min-max scaling, a column runs from 0 to 1. A new row arrives with a value above the old maximum. What happens?</summary><p>It scales to more than 1. Min-max uses the training min and max, so new extremes fall outside 0 to 1.</p></details>
+</div>
 </article>

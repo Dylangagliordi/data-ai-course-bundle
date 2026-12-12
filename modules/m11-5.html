@@ -82,5 +82,7 @@ g = sns.pairplot(sample, hue='cluster', plot_kws={'alpha': 0.5, 's': 20})
 g.figure.suptitle('Pair Plot — DA Job Features by Cluster', y=1.02)
 plt.tight_layout()
 plt.show()</code></pre>
-<div class="check"><b>Check yourself</b><details><summary>Put these in order: outliers, shape and types, bivariate relationships, missingness, univariate distributions.</summary><p>Shape and types, missingness, univariate distributions, bivariate relationships, outliers (and anomalies), then write the questions to test.</p></details><details><summary>Why do EDA on the training data only?</summary><p>Choices made after looking at the test set leak information about it into your model.</p></details></div>
+<div class="box trap"><b>Common trap: finding patterns you went looking for</b><p>Scanning dozens of plots will always turn up something striking by chance. Write down what you expected first, and confirm surprising findings on fresh data before reporting them.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Put these in order: outliers, shape and types, bivariate relationships, missingness, univariate distributions.</summary><p>Shape and types, missingness, univariate distributions, bivariate relationships, outliers (and anomalies), then write the questions to test.</p></details><details><summary>Why do EDA on the training data only?</summary><p>Choices made after looking at the test set leak information about it into your model.</p></details><details><summary>What is a good EDA insight, in one sentence?</summary><p>A specific, checked observation that changes what you do next, such as "30% of salaries are missing, almost all from one source".</p></details>
+</div>
 </article>

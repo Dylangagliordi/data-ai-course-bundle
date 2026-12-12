@@ -113,6 +113,8 @@ np.log1p(90000) # → 11.408  (nearly identical for large values)</code></pre>
 
   Many statistical models (OLS regression) assume the target variable is normally distributed. Salary data is almost always right-skewed — a few very high earners pull the distribution. Taking the log compresses the right tail, making the distribution more symmetric. When you do regression on log-salary, the coefficients are interpreted as percentage changes rather than dollar changes.
 </div>
+<div class="box trap"><b>Common trap: deleting outliers by rule</b><p>An IQR or z-score rule flags values; it does not tell you they are wrong. Check each flagged value: a typo gets fixed, a real big customer stays, and you report what you did.</p></div>
 <div class="box p4"><b>Connection → <a href="#m1-0c">Choosing the right summary statistics</a></b><p>Outliers are why the median and IQR exist; this module is where you act on them.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What are the IQR fences?</summary><p>Lower: Q1 − 1.5×IQR. Upper: Q3 + 1.5×IQR.</p></details><details><summary>An "outlier" is a genuine billionaire customer. Do you drop it?</summary><p>No. Investigate first: a real value may be the signal. Consider a log transform, a robust method or a separate segment.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What are the IQR fences?</summary><p>Lower: Q1 − 1.5×IQR. Upper: Q3 + 1.5×IQR.</p></details><details><summary>An "outlier" is a genuine billionaire customer. Do you drop it?</summary><p>No. Investigate first: a real value may be the signal. Consider a log transform, a robust method or a separate segment.</p></details><details><summary>A z-score rule flags 0.3% of rows. Data are heavily skewed. Is z-score the right rule?</summary><p>Probably not: z-scores assume roughly symmetric data. The IQR rule, or a log transform first, suits skewed data better.</p></details>
+</div>
 </article>

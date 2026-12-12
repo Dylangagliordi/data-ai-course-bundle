@@ -9,7 +9,7 @@
 <li><b>Cohesion:</b> members of a cluster are close to each other (tight).</li>
 <li><b>Separation:</b> different clusters are far apart (distinct).</li>
 </ul>
-<p>A <b>centroid</b> is the average point of a cluster: take the mean of every feature over the cluster's members. If a cluster has postings with (salary, years) of (60, 1), (64, 2) and (68, 3), its centroid is (64, 2). The centroid is the cluster's "typical member," and it's what you'll describe in your slides.</p>
+<p>A <b>centroid</b> is the average point of a cluster: take the mean of every feature over the cluster's members. If a cluster has postings with (salary, years) of (60, 1), (64, 2) and (68, 3), its centroid is (64, 2). The centroid is the cluster's "typical member," and it's what you'll describe in your report.</p>
 <div class="box analogy"><b>Analogy</b><p>Imagine pinning every job posting on a giant corkboard so similar postings sit near each other. Clusters are the clumps of pins you'd circle with a marker. Centroids are where you'd stick a label for each clump.</p></div>
 <h2>Why businesses cluster</h2>
 <ul>
@@ -19,4 +19,20 @@
 </ul>
 <div class="box trap"><b>Trap: describing a cluster by its number</b><p>Cluster 0, 1 and 2 are labels the algorithm picks at random; run it again and the same group can come back as cluster 2. Describe clusters by what their members share ("small, frequent buyers"), never by their number.</p></div><h2>Try it</h2>
 <div class="sim" data-sim="sheet" data-tasks="cl-centroid"></div>
-<div class="check"><b>Check yourself</b><details><summary>Three customers have (orders, spend) of (2, 4), (4, 6) and (6, 2). What is their centroid?</summary><p>(4, 4): the mean of 2, 4, 6 is 4, and the mean of 4, 6, 2 is 4.</p></details><details><summary>Cohesion and separation pull in different directions as you add clusters. Why?</summary><p>More clusters make each one tighter (better cohesion) but put clusters closer together (worse separation).</p></details><details><summary>Why can a centroid be a point that no real customer matches?</summary><p>It is an average. The mean of (2, 4) and (6, 8) is (4, 6) even if nobody sits at (4, 6).</p></details></div></article>
+<h2>Cohesion and separation in numbers</h2>
+<p>Six postings, as (salary in $k, years of experience): three junior around (64, 2) and three senior around (95, 9). K-means with k = 2 finds those two groups:</p>
+<pre><code>import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+# salary ($k) and years of experience for six postings
+X = np.array([[60, 1], [64, 2], [68, 3], [90, 8], [95, 9], [100, 10]])
+km = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X)
+print(sorted(km.cluster_centers_.round(1).tolist()))
+print(round(km.inertia_, 1), round(silhouette_score(X, km.labels_), 3))
+</code></pre>
+<pre><code>[[64.0, 2.0], [95.0, 9.0]]
+86.0 0.803</code></pre>
+<p><b>Inertia</b> measures cohesion: the sum of squared distances from each point to its centroid. By hand for the junior group: (60 − 64)² + (1 − 2)² = 17, then 0, then (68 − 64)² + (3 − 2)² = 17, so 34. The senior group gives 26 + 0 + 26 = 52, and 34 + 52 = 86. Lower is tighter. The <b>silhouette</b> (0.803 here, on a scale from −1 to 1) compares each point's distance to its own cluster with its distance to the nearest other cluster, so it rewards cohesion and separation together. Both are covered properly in <a href="#m4-3">Choosing k</a>. (Real features should be scaled first; these two happen to work unscaled because the groups are far apart on both.)</p>
+<div class="check"><b>Check yourself</b><details><summary>Three customers have (orders, spend) of (2, 4), (4, 6) and (6, 2). What is their centroid?</summary><p>(4, 4): the mean of 2, 4, 6 is 4, and the mean of 4, 6, 2 is 4.</p></details><details><summary>Cohesion and separation pull in different directions as you add clusters. Why?</summary><p>More clusters make each one tighter (better cohesion) but put clusters closer together (worse separation).</p></details><details><summary>Why can a centroid be a point that no real customer matches?</summary><p>It is an average. The mean of (2, 4) and (6, 8) is (4, 6) even if nobody sits at (4, 6).</p></details><details><summary>A cluster has members (2, 4), (4, 6) and (6, 8). What is its centroid?</summary><p>(4, 6): the mean of each feature.</p></details>
+</div></article>

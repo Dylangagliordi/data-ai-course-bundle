@@ -56,5 +56,6 @@ plt.show()
 sma20_forecast = prices['price'].rolling(window=20).mean().shift(1)
 sma20_test = sma20_forecast.loc[test.index]</code></pre>
 <div class="box p4"><b>Connection → <a href="#m12-3">Naïve Forecasting</a></b><p>SMA with k = 1 is exactly the naive forecast.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Compute the 3-period SMA for 10, 12, 14.</summary><p>(10+12+14)/3 = 12.</p></details><details><summary>What happens when you increase k?</summary><p>The line gets smoother but reacts later to turning points, because it averages more old data.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Compute the 3-period SMA for 10, 12, 14.</summary><p>(10+12+14)/3 = 12.</p></details><details><summary>What happens when you increase k?</summary><p>The line gets smoother but reacts later to turning points, because it averages more old data.</p></details><details><summary>Why does a moving average lag behind a rising series?</summary><p>It averages past values, which are all lower than the latest when the series is climbing.</p></details>
+</div>
 </article>

@@ -93,6 +93,8 @@ plt.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.savefig('04_exp_smoothing.png', dpi=150, bbox_inches='tight')
 plt.show()</code></pre>
+<div class="box trap"><b>Common trap: one smoothing constant for every series</b><p>A high alpha chases noise; a low alpha reacts slowly to real change. Pick alpha (and the trend and season settings) by comparing errors on a hold-out period, not by habit.</p></div>
 <div class="box p4"><b>Connection → <a href="#m12-4">Simple Moving Average (SMA)</a></b><p>SES replaces the equal weights of an SMA with geometrically declining weights.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>With alpha = 0.3, last forecast 100, last actual 110, what is the new forecast?</summary><p>0.3×110 + 0.7×100 = 103.</p></details><details><summary>Which smoothing method handles trend plus seasonality?</summary><p>Holt-Winters. SES handles level only; Holt adds trend.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>With alpha = 0.3, last forecast 100, last actual 110, what is the new forecast?</summary><p>0.3×110 + 0.7×100 = 103.</p></details><details><summary>Which smoothing method handles trend plus seasonality?</summary><p>Holt-Winters. SES handles level only; Holt adds trend.</p></details><details><summary>With alpha close to 1, what does simple exponential smoothing become?</summary><p>Almost the naive forecast: the next forecast is nearly the last actual value.</p></details>
+</div>
 </article>

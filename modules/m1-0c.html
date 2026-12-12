@@ -35,9 +35,11 @@ Step 2 (numerical only): What is the distribution shape?
 Median tells you: what does a typical employee earn?
 Mean tells you:   what's the total payroll burden if I hire n people?</div>
 <p>Both questions are legitimate. The key is knowing which one you're answering, and not letting a skewed mean masquerade as a "typical" value.</p>
+<div class="box trap"><b>Common trap: one number for a messy column</b><p>A single mean or median hides spread, skew and groups. Pair a centre with a spread (median with IQR, mean with SD) and say how many values were missing.</p></div>
 <div class="box p4"><b>Connection → mean and SD in <a href="#m1-2">Center and spread</a></b><p><a href="#m1-2">Center and spread</a> derives mean and SD from scratch. Now you know the full picture: those formulas are correct and powerful — but only when the shape of your data justifies them. If you open a dataset and immediately compute the mean and SD on every column, you're assuming every column is symmetric. Check the histogram first.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>A column has values: 2, 3, 3, 4, 100. Which summary is more honest, mean or median?</summary><p>Median. Mean = 112/5 = 22.4 — no value in the dataset is near 22. The 100 is an outlier pulling the mean to a misleading place. Median = 3, which correctly describes where most values sit.</p></details>
 <details><summary>You want to report the "typical" salary AND forecast total payroll for 500 hires. Which metric do you use for each?</summary><p>Typical salary → median (outlier-resistant, represents a real person's salary). Total payroll → mean (mean × 500 = sum of all salaries). Report both and explain why each is the right tool for its question.</p></details>
+<details><summary>Order values are heavily right-skewed. Which centre and spread do you report?</summary><p>The median and the interquartile range, because both resist the long tail.</p></details>
 </div>
 </article>

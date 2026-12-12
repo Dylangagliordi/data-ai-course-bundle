@@ -1,60 +1,69 @@
 <article class="module" data-ch="17" data-t="JOINs — Combining Tables" id="m17-3">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>JOINs — Combining Tables</h1>
-<p class="needs">Needs: the earlier modules in this chapter See also, later: <a href="#m2-1">pandas essentials</a>.</p>
-<div class="objectives"><b>Objectives</b><ul><li>Choose INNER versus LEFT JOIN</li><li>Predict row counts after a join</li></ul></div>
-<p>A JOIN combines rows from two tables based on a matching column (usually a primary key / foreign key pair). This is the most important concept in SQL for real-world work — data is almost never in one table.</p>
-<h3>INNER JOIN — Only Rows That Match in Both Tables</h3>
-<p>Returns rows where the join condition is true in BOTH tables. Rows without a match in the other table are excluded.</p>
-<pre><code>SELECT  ps.segment_name,
-        ps.region,
-        mr.reading_date,
-        mr.flow_mcf,
-        mr.pressure_psi,
-        mr.status
-FROM    meter_readings  AS mr
-INNER JOIN pipeline_segments AS ps
-    ON mr.segment_id = ps.segment_id
-WHERE  mr.status = 'Critical'
-ORDER BY mr.reading_date DESC;</code></pre>
-<div class="box analogy">
-<b>Table aliases:</b> <code>meter_readings AS mr</code> creates a short alias <code>mr</code>. Then <code>mr.reading_date</code> unambiguously refers to the <code>reading_date</code> column of <code>meter_readings</code>. Required when two tables have columns with the same name. Use them always — it makes queries readable.
-</div>
-<h3>LEFT JOIN — All Rows from Left Table, Matched Rows from Right</h3>
-<p>Returns ALL rows from the left table. Rows in the left table with no match in the right table still appear — they just get NULL for every right-table column. Use LEFT JOIN when you want to find "segments that have NO maintenance orders" or "customers with no readings this month."</p>
-<pre><code>-- Anti-join: find segments that have NO maintenance orders at all
--- (LEFT JOIN keeps every segment; the WHERE keeps only the unmatched ones,
---  so the mo.* columns are always NULL here and are shown only to make that visible)
-
-SELECT  ps.segment_name,
-        ps.region,
-        ps.install_year,
-        mo.order_date,
-        mo.order_type,
-        mo.cost_usd
-FROM    pipeline_segments AS ps
-LEFT JOIN maintenance_orders AS mo
-    ON ps.segment_id = mo.segment_id
-WHERE   mo.order_id IS NULL    -- keeps ONLY segments with no maintenance ever
-ORDER BY ps.install_year ASC;</code></pre>
-<h3>Three-Table JOIN</h3>
-<pre><code>-- For each critical reading: the segment plus EVERY maintenance order on it
--- (a segment with 3 orders repeats the reading 3 times; see the fan-out trap in 17.5)
-SELECT  ps.segment_name,
-        ps.region,
-        mr.reading_date,
-        mr.flow_mcf,
-        mr.status,
-        mo.order_type       AS maintenance_type,
-        mo.order_date       AS maintenance_date
-FROM    meter_readings      AS mr
-INNER JOIN pipeline_segments AS ps  ON mr.segment_id = ps.segment_id
-LEFT JOIN  maintenance_orders AS mo ON ps.segment_id = mo.segment_id
-WHERE   mr.status = 'Critical'
-ORDER BY mr.reading_date DESC;</code></pre>
-<div class="box trap"><b>Common trap</b><p>INNER JOIN vs LEFT JOIN: INNER removes non-matching rows from BOTH sides. LEFT keeps ALL rows from the left table regardless of whether they match. If you need "all segments even if no readings," put <code>pipeline_segments</code> on the left side of a LEFT JOIN. If you accidentally use INNER JOIN, segments with no readings silently disappear from your results — a common data-quality mistake.</p></div>
-<div class="box p4"><b>Connection → <a href="#m2-1">pandas essentials</a></b><p>pandas merge uses the same join logic.</p></div>
+<p class="crumb">SQL from zero to confident</p><h1>JOINs — Combining Tables</h1>
+<p class="needs">Needs: <a href="#m17-2">SELECT — Retrieving data</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Combine tables on a key with INNER JOIN.</li><li>Keep unmatched rows with LEFT JOIN, and use it to find what is missing.</li><li>Join three tables and compute across them.</li><li>Spot a join that multiplies rows, and check row counts.</li></ul></div>
+<h2>The plain idea</h2>
+<p>Each table holds one kind of thing: orders, customers, products. A <b>join</b> lines rows up across tables using a shared key, so one result row can show the order, the customer's name and the product's cost together. The key decides which rows belong together; the join type decides what happens to rows with no partner.</p>
+<div class="box analogy"><b>Analogy: matching name badges to a guest list</b><p>Lay the badges next to the guest list and pair them by name. An inner join keeps only guests with a badge. A left join keeps every guest on the list and leaves a blank where a badge is missing, which is exactly how you find who has no badge.</p></div>
+<h2>INNER JOIN: only rows that match</h2>
+<pre class="sql"><code>SELECT o.order_id, c.name, o.revenue
+FROM orders AS o
+INNER JOIN customers AS c ON o.customer_id = c.customer_id
+ORDER BY o.order_id</code></pre>
+<pre class="sqlres"><code>order_id | name | revenue
+1001     | Ana  | 25
+1002     | Ben  | 10
+1003     | Ana  | 18
+1004     | Chen | 30
+1005     | Ben  | 30
+1006     | Dee  | 60
+1007     | Chen | 50
+1008     | Eli  | 36</code></pre>
+<p><code>o</code> and <code>c</code> are short names (aliases) for the tables, so <code>o.customer_id</code> means "customer_id from orders". Ana appears twice because she placed two orders. Fay does not appear at all: she has no orders, and an inner join drops rows with no match. Eight orders in, eight rows out: each order matches exactly one customer.</p>
+<h2>LEFT JOIN: keep everything on the left</h2>
+<p>A LEFT JOIN keeps every row of the first (left) table. Where the right table has no match, its columns come back as NULL. Asking for exactly those NULLs finds what is missing:</p>
+<pre class="sql"><code>SELECT c.name, o.order_id
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL</code></pre>
+<pre class="sqlres"><code>name | order_id
+Fay  | NULL</code></pre>
+<p>The same pattern counts things including zeros. Counting orders per product with a LEFT JOIN from products keeps the Mug, which was never sold:</p>
+<pre class="sql"><code>SELECT p.product, p.category, COUNT(o.order_id) AS orders
+FROM products AS p
+LEFT JOIN orders AS o ON o.product = p.product
+GROUP BY p.product, p.category
+ORDER BY orders DESC</code></pre>
+<pre class="sqlres"><code>product  | category    | orders
+Notebook | Stationery  | 3
+Pen      | Stationery  | 3
+Bag      | Accessories | 2
+Mug      | Kitchen     | 0</code></pre>
+<p><code>COUNT(o.order_id)</code> counts only non-NULL order ids, so the Mug gets 0. <code>COUNT(*)</code> would count its NULL row and wrongly give 1.</p>
+<h2>Three tables</h2>
+<p>Join one table at a time. Profit needs the unit cost from products; the name comes from customers:</p>
+<pre class="sql"><code>SELECT o.order_id, c.name, p.category,
+       o.units * (o.price - p.unit_cost) AS profit
+FROM orders AS o
+JOIN customers AS c ON c.customer_id = o.customer_id
+JOIN products  AS p ON p.product = o.product
+WHERE o.region = 'North'</code></pre>
+<pre class="sqlres"><code>order_id | name | category    | profit
+1001     | Ana  | Stationery  | 15
+1003     | Ana  | Stationery  | 10.5
+1006     | Dee  | Accessories | 36</code></pre>
+<p>Plain <code>JOIN</code> means INNER JOIN. Check order 1003 by hand: 3 Notebooks × (6 − 2.5) = 10.5.</p>
+<h2>When a join multiplies rows</h2>
+<p>Join on the wrong column and rows multiply. Joining orders to customers on region instead of customer_id pairs each order with <em>every</em> customer in its region: North has 3 orders and 2 customers, giving 6 rows; South 3 × 2 = 6; East 2 × 1 = 2. That is 14 rows instead of 8, and the revenue total becomes 438 instead of 259. Nothing errors.</p>
+<p>The habit that catches this: before and after every join, count rows. Joining orders to a table where each order has exactly one partner should leave the count at 8. More rows means the right-hand key is not unique, or you joined on the wrong column.</p>
+<div class="box trap"><b>Common trap: a WHERE that undoes a LEFT JOIN</b><p>A LEFT JOIN followed by <code>WHERE o.region = 'North'</code> throws away the NULL rows, because NULL is not North, and you are back to an inner join. To keep unmatched rows while filtering the right table, put the condition in the ON clause: <code>LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.region = 'North'</code>.</p></div>
 <h2>Try it</h2>
-<p class="mmeta">The playground runs real SQLite on the course shop: orders, customers and products.</p>
 <div class="sim" data-sim="sql" data-tasks="sql-join,sql-left"></div>
-<div class="check"><b>Check yourself</b><details><summary>Which join keeps all rows from the left table?</summary><p>LEFT JOIN, with NULLs where there is no match.</p></details><details><summary>A join on a non-unique key doubled your row count. Why?</summary><p>One-to-many matches repeat the left row once per match; check key uniqueness before joining.</p></details></div>
+<div class="box connect"><b>Connection → lookups and merges</b><p>An INNER or LEFT JOIN is XLOOKUP filled down a column (<a href="#m17-6">Lookups</a>), and <code>pd.merge(orders, customers, on='customer_id', how='left')</code> in pandas.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Why does Fay appear in the LEFT JOIN result but not the INNER JOIN?</summary><p>She has no orders. An inner join keeps only matched rows; a left join from customers keeps every customer and fills order columns with NULL.</p></details>
+<details><summary>Orders has 8 rows. After joining to a table, you have 11. What does that tell you?</summary><p>Some orders matched more than one row: the key on the other side is not unique, or the join is on the wrong column.</p></details>
+<details><summary>Why use COUNT(o.order_id) rather than COUNT(*) to count orders per product with a LEFT JOIN?</summary><p>COUNT(*) counts the NULL row an unsold product gets, so it would show 1 instead of 0.</p></details>
+<details><summary>Profit on order 1006 (2 Bags at 30, unit cost 12)?</summary><p>2 × (30 − 12) = 36.</p></details>
+</div>
 </article>

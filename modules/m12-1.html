@@ -38,6 +38,7 @@ Quick test: plot your data. If the seasonal peaks look the same height across al
 
   Cross-sectional data (<a href="#m3-1">Regression</a>) predicts y from x measured at one point in time — different observations across people, companies, or products. Time-series data predicts y_t from y_{t−1}, y_{t−2}, time index, and external variables measured across time for the same entity. The same stock, the same company — just moving through time.
 </div>
+<div class="box trap"><b>Common trap: random train/test splits on time series</b><p>Shuffling rows lets the model train on the future and test on the past. Split by time: train on earlier dates, test on later ones.</p></div>
 <div class="box p4"><b>Connection → <a href="#m12-1">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>m1-6a gives the statistics (stationarity, ACF); this chapter builds the forecasting toolkit on top.</p></div>
 <h2>Stationarity, autocorrelation and ARIMA</h2>
 <p>Imagine you have 365 rows in a dataset, one per day, recording the closing price of a stock. At first glance it looks like any other spreadsheet: rows and columns. But this data has a hidden structure that breaks every method you've learned so far: <b>the rows are not independent of each other</b>. Yesterday's price directly influences today's price. The assumption of independence — the foundation of t-tests, regression, and chi-square — is violated by design.</p>
@@ -178,5 +179,6 @@ Metrics:
 Baseline to beat: naïve forecast (predict tomorrow = today's value)
   If your ARIMA barely beats the naïve forecast, the data may not be predictable.</div>
 
-<div class="check"><b>Check yourself</b><details><summary>Why is ordinary regression a poor fit for raw time-series data?</summary><p>Observations are ordered and neighbours are correlated, so errors are not independent; standard errors and tests are then unreliable.</p></details><details><summary>Sales rise every December. Is that trend or seasonality?</summary><p>Seasonality: a pattern that repeats at a fixed period. Trend is a long-run rise or fall.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why is ordinary regression a poor fit for raw time-series data?</summary><p>Observations are ordered and neighbours are correlated, so errors are not independent; standard errors and tests are then unreliable.</p></details><details><summary>Sales rise every December. Is that trend or seasonality?</summary><p>Seasonality: a pattern that repeats at a fixed period. Trend is a long-run rise or fall.</p></details><details><summary>Why must a time series often be differenced before fitting ARIMA?</summary><p>ARIMA needs a stationary series; differencing removes trend so the mean is stable.</p></details>
+</div>
 </article>

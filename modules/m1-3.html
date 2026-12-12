@@ -13,7 +13,24 @@
 <li><b>Similarity</b> = how close two points are, or how much they point in the same direction.</li>
 </ul>
 <p>So the next question is: what does "close" mean? That's distance.</p>
-<div class="box trap"><b>Trap: picturing only two dimensions</b><p>The scatter-plot picture is a helpful start, but real data often has dozens or thousands of columns. Distances still work there, but intuition from 2D can mislead: in high dimensions most points end up roughly equally far apart.</p></div><div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: picturing only two dimensions</b><p>The scatter-plot picture is a helpful start, but real data often has dozens or thousands of columns. Distances still work there, but intuition from 2D can mislead: in high dimensions most points end up roughly equally far apart.</p></div><h2>Distance between two rows, in code</h2>
+<p>Three postings as (years, salary): a = (2, 62000), b = (5, 64000), c = (2, 70000). Which is closer to a?</p>
+<pre><code>import numpy as np
+
+a = np.array([2, 62000])        # (years, salary)
+b = np.array([5, 64000])
+c = np.array([2, 70000])
+print(round(np.linalg.norm(a - b), 1), round(np.linalg.norm(a - c), 1))
+
+# put both columns on a comparable scale: years / 3, salary / 15000 (rough standard deviations)
+s = np.array([3, 15000])
+print(round(np.linalg.norm((a - b) / s), 2), round(np.linalg.norm((a - c) / s), 2))
+</code></pre>
+<pre><code>2000.0 8000.0
+1.01 0.53</code></pre>
+<p>In raw units, b looks four times closer to a, because the salary gap ($2,000 versus $8,000) swamps the years gap (3 versus 0). Divide each column by a typical spread first (here roughly 3 years and $15,000) and the answer flips: c, with the same experience and a moderately higher salary, is closer. Distances only mean something once the columns are on comparable scales, which is the whole subject of <a href="#m1-5">Scaling features</a>.</p>
+<div class="check"><b>Check yourself</b>
 <details><summary>A posting has features (remote = 1, years = 3, python = 1, sql = 1). How many dimensions is that point in?</summary><p>Four.</p></details>
-<details><summary>A customer with 3 orders and $90 spend is which point?</summary><p>(3, 90), one coordinate per column.</p></details><details><summary>How many dimensions does a row with 12 numeric columns live in?</summary><p>12.</p></details></div>
+<details><summary>A customer with 3 orders and $90 spend is which point?</summary><p>(3, 90), one coordinate per column.</p></details><details><summary>How many dimensions does a row with 12 numeric columns live in?</summary><p>12.</p></details><details><summary>Two points are (1, 2) and (4, 6). What is the straight-line distance between them?</summary><p>√(3² + 4²) = √25 = 5.</p></details>
+</div>
 </article>

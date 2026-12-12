@@ -18,4 +18,21 @@ print(svd.explained_variance_ratio_.sum())    <span class="c"># share of total v
 sns.scatterplot(x=xy[:, 0], y=xy[:, 1], hue=labels, style=labels, palette='tab10', s=20)</code></pre>
 <div class="box trap"><b>Trap</b><p>On text, two components often keep under 10% of the variation. Clusters that look overlapped in the plot may be better separated in the full space, and vice versa. Always report the explained-variance number with the chart, and fit k-means on the full TF-IDF matrix, not on the 2D projection.</p></div>
 <p>A common middle path: reduce TF-IDF to about 50 to 100 SVD components, then run k-means on that. It removes noise and often makes clusters steadier. If you do, say so.</p>
-<div class="check"><b>Check yourself</b><details><summary>What is PC1?</summary><p>The direction along which the data varies the most.</p></details><details><summary>Why scale data before PCA?</summary><p>Otherwise the column with the largest units dominates the first component.</p></details><details><summary>The first two components explain 18% of the variance. How much should you trust the 2D picture?</summary><p>Not much: most of the variation is not shown.</p></details></div></article>
+<h2>PCA on a small example</h2>
+<p>The iris data has 150 flowers with four measurements each. After scaling, how much of the spread do the first components capture?</p>
+<pre><code>from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+X = StandardScaler().fit_transform(load_iris().data)   # 150 flowers, 4 measurements
+pca = PCA(n_components=4).fit(X)
+print(pca.explained_variance_ratio_.round(3))
+print(round(pca.explained_variance_ratio_[:2].sum(), 3))
+print(pca.components_[0].round(2))
+</code></pre>
+<pre><code>[0.73  0.229 0.037 0.005]
+0.958
+[ 0.52 -0.27  0.58  0.56]</code></pre>
+<p>PC1 holds 73% of the variance and PC2 another 22.9%, so a 2D plot of PC1 against PC2 keeps 95.8% of the spread: a faithful picture. The last line is PC1's recipe, its <b>loadings</b>: roughly equal weights on sepal length and both petal measurements, and a negative weight on sepal width. So PC1 is broadly "overall flower size", which is how you name an axis. Text data is rarely this kind: with TF-IDF, the first two components often capture only a few percent, and the 2D picture shows much less of the real structure. Always print the explained variance next to the plot.</p>
+<div class="check"><b>Check yourself</b><details><summary>What is PC1?</summary><p>The direction along which the data varies the most.</p></details><details><summary>Why scale data before PCA?</summary><p>Otherwise the column with the largest units dominates the first component.</p></details><details><summary>The first two components explain 18% of the variance. How much should you trust the 2D picture?</summary><p>Not much: most of the variation is not shown.</p></details><details><summary>The first two components explain 6% of the variance. What does that mean for your 2D cluster plot?</summary><p>It shows very little of the structure. Clusters that overlap in the plot may be well separated in the full space; say so in the caption.</p></details>
+</div></article>

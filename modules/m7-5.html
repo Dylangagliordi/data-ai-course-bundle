@@ -23,4 +23,32 @@ import pyLDAvis, pyLDAvis.lda_model        <span class="c"># pip install pyLDAvi
 pyLDAvis.enable_notebook()
 pyLDAvis.lda_model.prepare(lda, C, cv)</code></pre>
 <p>In pyLDAvis, each circle is a topic; distance between circles shows how different topics are, and the bar chart on the right shows each topic's words. Give every topic a business label ("Topic 2: Cloud Data Engineering"). A nice slide move: compare your k-means clusters and LDA topics. If both methods find a similar group, that group is probably real.</p>
-<div class="box trap"><b>Trap: treating topic labels as facts</b><p>LDA returns lists of words; the names ("pricing", "delivery") are your interpretation, and different runs or numbers of topics can reshuffle them. Report topics as "groups of words that appear together", with examples.</p></div><div class="check"><b>Check yourself</b><details><summary>What is the key difference between a k-means cluster and an LDA topic?</summary><p>A document belongs to exactly one cluster but is a mixture of several topics.</p></details><details><summary>Why might you prefer clusters over topics for a report?</summary><p>They are simpler to explain and act on: each document has one label.</p></details><details><summary>What input does LDA usually take?</summary><p>Word counts (bag of words), not TF-IDF weights.</p></details></div></article>
+<div class="box trap"><b>Trap: treating topic labels as facts</b><p>LDA returns lists of words; the names ("pricing", "delivery") are your interpretation, and different runs or numbers of topics can reshuffle them. Report topics as "groups of words that appear together", with examples.</p></div><h2>LDA on five tiny postings</h2>
+<pre><code>from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.decomposition import LatentDirichletAllocation
+
+docs = [
+    "sql dashboards excel reporting",
+    "sql excel dashboards stakeholders",
+    "python models training deployment",
+    "python training models cloud",
+    "sql python dashboards models",
+]
+vec = CountVectorizer()
+counts = vec.fit_transform(docs)
+lda = LatentDirichletAllocation(n_components=2, random_state=0).fit(counts)
+words = vec.get_feature_names_out()
+for k, topic in enumerate(lda.components_):
+    print(k, [words[i] for i in topic.argsort()[::-1][:4]])
+print(lda.transform(counts).round(2))
+</code></pre>
+<pre><code>0 ['python', 'models', 'training', 'cloud']
+1 ['sql', 'dashboards', 'excel', 'stakeholders']
+[[0.1 0.9]
+ [0.1 0.9]
+ [0.9 0.1]
+ [0.9 0.1]
+ [0.5 0.5]]</code></pre>
+<p>LDA finds two topics; you name them from their top words: "ML engineering" (topic 0) and "BI and reporting" (topic 1). The table gives each posting's mix. The last posting, "sql python dashboards models", is 50/50: k-means would have to force it into one cluster, while LDA says honestly that it is both. Real corpora need far more documents, and the topic count is a judgement call like k.</p>
+<div class="check"><b>Check yourself</b><details><summary>What is the key difference between a k-means cluster and an LDA topic?</summary><p>A document belongs to exactly one cluster but is a mixture of several topics.</p></details><details><summary>Why might you prefer clusters over topics for a report?</summary><p>They are simpler to explain and act on: each document has one label.</p></details><details><summary>What input does LDA usually take?</summary><p>Word counts (bag of words), not TF-IDF weights.</p></details><details><summary>A document's topic mix is [0.5, 0.5]. What would k-means do with it?</summary><p>Assign it to exactly one cluster, hiding that it belongs equally to both.</p></details>
+</div></article>

@@ -53,5 +53,7 @@ nlp_lg = spacy.load("en_core_web_lg")  # 684,000 word vectors
 # (best long-term solution for a specialized domain like medical billing)</code></pre>
 
 
-<div class="check"><b>Check yourself</b><details><summary>Give two reasons language is hard for machines.</summary><p>Ambiguity, context dependence, sarcasm, idioms, and variation across domains and languages.</p></details><details><summary>What consequence follows for evaluation?</summary><p>Test on text from the target domain; accuracy on a benchmark may not transfer.</p></details></div>
+<div class="box trap"><b>Common trap: measuring on clean text only</b><p>A model tested on tidy, standard text can fail on slang, typos, sarcasm or dialects. Build the test set from the real messy input the system will see.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>Give two reasons language is hard for machines.</summary><p>Ambiguity, context dependence, sarcasm, idioms, and variation across domains and languages.</p></details><details><summary>What consequence follows for evaluation?</summary><p>Test on text from the target domain; accuracy on a benchmark may not transfer.</p></details><details><summary>Why does sarcasm defeat word-counting sentiment methods?</summary><p>The words are positive ("great, another delay") while the meaning is negative.</p></details>
+</div>
 </article>

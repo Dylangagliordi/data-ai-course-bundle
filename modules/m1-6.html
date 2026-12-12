@@ -23,7 +23,26 @@
 <tr><th colspan="4">SSE</th><th class="n">29</th></tr>
 </table></div>
 <p>Why square instead of just adding? Positive and negative misses would cancel out, and squaring makes one big miss count more than several small ones. Regression's whole job, next chapter, is to find the b₀ and b₁ that make SSE as small as possible.</p>
-<div class="box trap"><b>Trap: reading the intercept as meaningful when x = 0 is impossible</b><p>An intercept of 60 for zero years is fine; an intercept for a house of zero square metres is not a real prediction, just where the line crosses the axis.</p></div><div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: reading the intercept as meaningful when x = 0 is impossible</b><p>An intercept of 60 for zero years is fine; an intercept for a house of zero square metres is not a real prediction, just where the line crosses the axis.</p></div><h2>Scoring two lines, and finding the best one</h2>
+<p>Five postings: years 1 to 5, salaries 66, 72, 77, 85 and 90 ($k). Score the line salary = 60 + 6 × years, then a slightly different one, then let NumPy find the line with the smallest possible SSE:</p>
+<pre><code>import numpy as np
+
+years  = np.array([1, 2, 3, 4, 5])
+salary = np.array([66, 72, 77, 85, 90])      # $k
+
+def sse(b0, b1):
+    pred = b0 + b1 * years
+    return ((salary - pred) ** 2).sum()
+
+print(sse(60, 6), round(sse(59, 6.1), 2))
+b1, b0 = np.polyfit(years, salary, 1)        # the least-squares line
+print(round(b0, 2), round(b1, 2), round(sse(b0, b1), 2))
+</code></pre>
+<pre><code>2 4.35
+59.7 6.1 1.9</code></pre>
+<p>By hand for the first line: predictions are 66, 72, 78, 84 and 90; residuals 0, 0, −1, 1 and 0; squared and summed, 2. Nudging to 59 + 6.1 × years makes it worse (4.35). <code>np.polyfit(..., 1)</code> returns the least-squares line, 59.7 + 6.1 × years, with SSE 1.9: no straight line can do better on these five points. How that line is found is <a href="#m3-2">Least squares</a>.</p>
+<div class="check"><b>Check yourself</b>
 <details><summary>For <code>y = 10 + 2x</code>, predict y at x = 7. If the actual is 20, what's the residual?</summary><p>Predicted 24. Residual 20 − 24 = −4 (the line over-predicted).</p></details>
-<details><summary>Line salary = 60 + 6 × years. Predicted salary at 3 years?</summary><p>60 + 18 = 78 (thousand).</p></details><details><summary>A 5-year posting pays 84. What is the residual?</summary><p>Actual 84 minus predicted 90 = −6.</p></details></div>
+<details><summary>Line salary = 60 + 6 × years. Predicted salary at 3 years?</summary><p>60 + 18 = 78 (thousand).</p></details><details><summary>A 5-year posting pays 84. What is the residual?</summary><p>Actual 84 minus predicted 90 = −6.</p></details><details><summary>A line predicts 50 and 70 for two points whose actual values are 53 and 66. What is the SSE?</summary><p>Residuals 3 and −4; 9 + 16 = 25.</p></details>
+</div>
 </article>

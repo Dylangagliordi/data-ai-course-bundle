@@ -13,7 +13,21 @@
 </table></div>
 <p>Same five points, four different merge heights for the same merge. For the final merge with {15}: single 8, average 11, complete 14, Ward ≈ 13.9.</p>
 <p><b>Ward</b> is the usual default for numeric data. It's the hierarchical cousin of k-means: both minimize within-cluster squared error. Ward requires Euclidean distance. For text with cosine distance, use <b>average</b> linkage.</p>
-<div class="box trap"><b>Trap: single linkage chaining</b><p>With single linkage, a thin line of points between two real groups lets them merge early, producing one long snake-like cluster. If clusters look stringy, try Ward or average linkage.</p></div><div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: single linkage chaining</b><p>With single linkage, a thin line of points between two real groups lets them merge early, producing one long snake-like cluster. If clusters look stringy, try Ward or average linkage.</p></div><h2>Check the table in code</h2>
+<p>The merge heights for the same five points under each linkage, from SciPy (the third value in each list is the {1, 2} with {6, 7} merge):</p>
+<pre><code>import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+
+points = np.array([[1], [2], [6], [7], [15]])
+for method in ('single', 'complete', 'average', 'ward'):
+    Z = linkage(points, method=method)
+    print(method, Z[:, 2].round(2).tolist())</code></pre>
+<pre><code>single [1.0, 1.0, 4.0, 8.0]
+complete [1.0, 1.0, 6.0, 14.0]
+average [1.0, 1.0, 5.0, 11.0]
+ward [1.0, 1.0, 7.07, 13.91]</code></pre>
+<p>Single gives 4 (2 to 6), complete 6 (1 to 7), average 5 (the mean of 5, 6, 4 and 5). Ward reports a scaled version of the increase in squared error: SciPy's height is √(2 × increase), and merging {1, 2} with {6, 7} raises the squared error from 1 to 26, an increase of 25, so √50 ≈ 7.07.</p>
+<div class="check"><b>Check yourself</b>
 <details><summary>With complete linkage, what's the distance between {1, 2} and {15}?</summary><p>The farthest pair is 1 and 15: 14.</p></details>
 <details><summary>Your data has two long, curved streams of points. Which linkage is most likely to find them?</summary><p>Single linkage, because it chains nearest neighbors along the curve. (DBSCAN is the other good option.)</p></details>
 <details><summary>For {1, 2} and {6, 7}, what is the complete-linkage distance?</summary><p>The farthest pair, 1 and 7: 6.</p></details><details><summary>Which linkage is closest in spirit to k-means, and why?</summary><p>Ward: it merges the pair that increases within-cluster squared error least, the quantity k-means minimises.</p></details></div>

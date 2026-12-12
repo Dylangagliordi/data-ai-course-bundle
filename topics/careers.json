@@ -192,7 +192,8 @@
   {
    "title": "Kaggle datasets",
    "url": "https://www.kaggle.com/datasets",
-   "note": "Public data for portfolio projects"
+   "note": "Public data for portfolio projects",
+   "checked": "2026-12-11"
   }
  ],
  "accent": "#111110"

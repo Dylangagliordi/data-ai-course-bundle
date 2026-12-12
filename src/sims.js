@@ -138,6 +138,12 @@ var Sims = (function(){
     INDEX:function(a){ var tb = a[0]; if (!Array.isArray(tb)) return tb; var r = num(a[1]), c = a.length > 2 ? num(a[2]) : 1; if (tb.length === 1 && a.length === 2){ c = r; r = 1; } if (r < 1 || r > tb.length || c < 1 || c > tb[0].length) throw E.ref; return tb[r - 1][c - 1]; },
     LEFT:function(a){ return str(a[0]).slice(0, a.length > 1 ? num(a[1]) : 1); }, RIGHT:function(a){ var s = str(a[0]), n = a.length > 1 ? num(a[1]) : 1; return n ? s.slice(-n) : ""; }, MID:function(a){ return str(a[0]).substr(num(a[1]) - 1, num(a[2])); },
     LEN:function(a){ return str(a[0]).length; }, UPPER:function(a){ return str(a[0]).toUpperCase(); }, LOWER:function(a){ return str(a[0]).toLowerCase(); },
+    SUBSTITUTE:function(a){ var s = str(a[0]), o = str(a[1]), nw = str(a[2]); if (!o) return s; if (a.length > 3){ var k = num(a[3]), i = -1; while (k-- > 0){ i = s.indexOf(o, i + 1); if (i < 0) return s; } return s.slice(0, i) + nw + s.slice(i + o.length); } return s.split(o).join(nw); },
+    FIND:function(a){ var i = str(a[1]).indexOf(str(a[0]), (a.length > 2 ? num(a[2]) : 1) - 1); if (i < 0) throw E.val; return i + 1; },
+    SEARCH:function(a){ var i = str(a[1]).toLowerCase().indexOf(str(a[0]).toLowerCase(), (a.length > 2 ? num(a[2]) : 1) - 1); if (i < 0) throw E.val; return i + 1; },
+    TEXTBEFORE:function(a){ var s = str(a[0]), i = s.indexOf(str(a[1])); if (i < 0) throw E.na; return s.slice(0, i); },
+    TEXTAFTER:function(a){ var s = str(a[0]), d = str(a[1]), i = s.indexOf(d); if (i < 0) throw E.na; return s.slice(i + d.length); },
+    VALUE:function(a){ var s = str(a[0]).trim().replace(/,/g, ""), v = Number(s); if (s === "" || isNaN(v)) throw E.val; return v; },
     PROPER:function(a){ return str(a[0]).toLowerCase().replace(/(^|[^a-z])([a-z])/g, function(m, p, c){ return p + c.toUpperCase(); }); },
     TRIM:function(a){ return str(a[0]).trim().replace(/\s+/g, " "); }, CONCAT:function(a){ return flatten(a).map(str).join(""); }, CONCATENATE:function(a){ return FN.CONCAT(a); },
     TEXTJOIN:function(a){ var d = str(a[0]), skip = bool(a[1]); return flatten(a.slice(2)).filter(function(v){ return !skip || (v !== null && v !== ""); }).map(str).join(d); },
@@ -172,6 +178,7 @@ var Sims = (function(){
       case "bin": var x = this.evalAst(n.a, env), y = this.evalAst(n.b, env); return map2(x, y, function(p, q){ return binop(n.o, p, q); });
       case "fn":
         if (n.n === "IF"){ var c = this.evalAst(n.args[0], env); if (Array.isArray(c)){ var tv = n.args.length > 1 ? this.evalAst(n.args[1], env) : true, fv = n.args.length > 2 ? this.evalAst(n.args[2], env) : false; return map2(map2(c, tv, function(cc, t){ return [cc, t]; }), fv, function(pr, f){ return bool(pr[0]) ? pr[1] : f; }); } return bool(c) ? (n.args.length > 1 ? this.evalAst(n.args[1], env) : true) : (n.args.length > 2 ? this.evalAst(n.args[2], env) : false); }
+        if (n.n === "IFS"){ if (n.args.length < 2 || n.args.length % 2) throw E.val; for (var q = 0; q < n.args.length; q += 2){ var cv = scalar(this.evalAst(n.args[q], env)); if (isErr(cv)) throw cv; if (bool(cv)) return this.evalAst(n.args[q + 1], env); } throw E.na; }
         if (n.n === "IFERROR"){ var v; try { v = this.evalAst(n.args[0], env); } catch(e){ v = e; } return isErr(scalar(v)) ? this.evalAst(n.args[1], env) : v; }
         if (n.n === "IFNA"){ var w; try { w = this.evalAst(n.args[0], env); } catch(e){ w = e; } return scalar(w) === E.na || (isErr(scalar(w)) && scalar(w).e === "#N/A") ? this.evalAst(n.args[1], env) : w; }
         if (n.n === "LET"){ var env2 = Object.create(env); for (var i = 0; i + 1 < n.args.length; i += 2){ if (n.args[i].k !== "name") throw E.val; env2[n.args[i].v] = this.evalAst(n.args[i + 1], env2); } return this.evalAst(n.args[n.args.length - 1], env2); }

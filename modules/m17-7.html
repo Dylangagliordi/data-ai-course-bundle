@@ -1,40 +1,44 @@
-<article class="module" id="m17-7" data-ch="17" data-t="SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF</h1>
+<article class="module" data-ch="24" data-t="SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF" id="m17-7">
+<p class="crumb">Excel from zero to confident</p><h1>SUMIFS, COUNTIFS, AVERAGEIFS and Nested IF</h1>
 <p class="needs">Needs: <a href="#m24-4">Conditions: IF, SUMIFS and COUNTIFS</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Use SUMIFS, COUNTIFS and AVERAGEIFS with several conditions</li><li>Nest IF logic safely</li></ul></div>
-<h3>SUMIFS — Sum with Multiple Conditions</h3>
-<p><em>The <code>--</code> comments in these examples explain the formulas; do not type them into Excel, which has no comment syntax in cells.</em></p>
-<pre><code>Syntax:
-=SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)
-
-Example — Total maintenance cost for completed Repair orders in the North region:
-=SUMIFS(D2:D500,       -- sum this column (cost_usd)
-        C2:C500, "Repair",   -- where order_type = "Repair"
-        E2:E500, "North",    -- AND region = "North"
-        F2:F500, TRUE)       -- AND completed = TRUE</code></pre>
-<h3>COUNTIFS — Count with Multiple Conditions</h3>
-<pre><code>=COUNTIFS(C2:C500, "Alert",    -- count rows where status = "Alert"
-           B2:B500, "&gt;=" &amp; DATE(2026,1,1))  -- AND reading_date &gt;= Jan 1 2026
--- Note: use &amp; to concatenate the operator with a cell reference or function</code></pre>
-<h3>AVERAGEIFS — Average with Multiple Conditions</h3>
-<pre><code>=AVERAGEIFS(D2:D500,            -- average this column (flow_mcf)
-            E2:E500, "South",   -- where region = "South"
-            F2:F500, "Normal")  -- AND status = "Normal"</code></pre>
-<h3>Nested IF with AND / OR</h3>
-<pre><code>-- Categorize a reading as Red/Yellow/Green based on status and flow
-=IF(C2="Critical", "Red",
-  IF(AND(C2="Alert", D2&lt;500), "Red",
-    IF(C2="Alert", "Yellow",
-      "Green")))
-
--- Using OR to combine conditions
-=IF(OR(C2="Critical", C2="Alert"), "Needs Review", "OK")
-
--- IF with AND:
-=IF(AND(C2="Normal", D2&gt;1000), "High Normal Flow", "Standard")</code></pre>
-<div class="box trap">
-<b>Nested IF depth:</b> Excel allows up to 64 nested IFs, but anything beyond 3 levels becomes hard to maintain. Use IFS() (Excel 2019+) for cleaner multi-condition logic: <code>=IFS(C2="Critical","Red", C2="Alert","Yellow", TRUE,"Green")</code>. The <code>TRUE</code> at the end acts as the "else" fallback.
+<div class="objectives"><b>Objectives</b><ul><li>Total, count and average with several conditions at once.</li><li>Put a condition in a cell so one formula answers many questions.</li><li>Sort rows into bands with IFS, and know when a nested IF has gone too far.</li></ul></div>
+<h2>The plain idea</h2>
+<p>The basic versions of these functions answer one question: "total revenue for North". Real questions have several conditions: North <em>and</em> Pens, February <em>and</em> at least 5 units. The <b>-IFS</b> functions take any number of condition pairs, and a row counts only if it meets all of them.</p>
+<div class="box analogy"><b>Analogy: a bouncer with a checklist</b><p>Each condition pair is one line on the bouncer's list. A row gets into the total only if it passes every line. To let in rows that pass <em>any</em> line (an OR), you add up separate totals instead.</p></div>
+<h2>The sheet used on this page</h2>
+<p>The course's sample shop: orders in A1:G9, with headers in row 1 (Order, Date, Region, Product, Units, Price, Revenue) and eight orders below. Region is column C, Product D, Units E, Revenue G. Total revenue is 259. Each formula below shows its result after the arrow; you can type them into the practice sheet at the end.</p>
+<h2>SUMIFS: total with conditions</h2>
+<p>The order of arguments: first the column to add up, then pairs of (column to test, what it must match).</p>
+<pre class="xl"><code>=SUMIFS(G2:G9,C2:C9,"North")                  → 103
+=SUMIFS(G2:G9,C2:C9,"South",D2:D9,"Notebook") → 36
+=SUMIFS(G2:G9,E2:E9,"&gt;=10")                  → 75</code></pre>
+<p>Check by hand: North orders are 25, 18 and 60, so 103. South and Notebook is one order, 1008, worth 36. Orders with 10 or more units are 1001 (25) and 1007 (50): 75. A comparison goes inside the quotes with the number: <code>"&gt;=10"</code>.</p>
+<h2>COUNTIFS and AVERAGEIFS</h2>
+<p>COUNTIFS has no column to add up, only condition pairs. AVERAGEIFS has the same shape as SUMIFS.</p>
+<pre class="xl"><code>=COUNTIFS(D2:D9,"Pen")                  → 3
+=COUNTIFS(D2:D9,"Pen",E2:E9,"&gt;=10")     → 2
+=AVERAGEIFS(G2:G9,C2:C9,"South")        → 25.33</code></pre>
+<p>Three Pen orders; two of them have at least 10 units (1001 and 1007). South revenue is 10 + 30 + 36 = 76 over 3 orders, so 76 ÷ 3 ≈ 25.33.</p>
+<h2>Put the condition in a cell</h2>
+<p>Typing "North" into the formula means editing the formula for every new question. Put the region in a cell instead, say J1, and point the formula at it. Change J1 to South and the answer updates. For a comparison, join the operator to the cell with <code>&amp;</code>: <code>=SUMIFS(G2:G9,E2:E9,"&gt;="&amp;J2)</code> totals orders with at least the number of units in J2.</p>
+<p>This is how a small summary table works: a column of region names in I2:I4 and, next to each, <code>=SUMIFS($G$2:$G$9,$C$2:$C$9,I2)</code> filled down. The dollar signs keep the data ranges fixed while I2 moves to I3 and I4 (<a href="#m24-2">Cell references</a>).</p>
+<h2>OR conditions</h2>
+<p>All conditions in one SUMIFS are joined by AND. For North <em>or</em> East, add two totals:</p>
+<pre class="xl"><code>=SUMIFS(G2:G9,C2:C9,"North")+SUMIFS(G2:G9,C2:C9,"East") → 183</code></pre>
+<p>103 + 80 = 183. Do not write two conditions on the same column in one SUMIFS: no row can be in North and East at once, so the answer would be 0.</p>
+<h2>Bands with IF and IFS</h2>
+<p>To label each order Large (revenue 50 or more), Medium (25 or more) or Small, test the biggest band first:</p>
+<pre class="xl"><code>=IF(G2&gt;=50,"Large",IF(G2&gt;=25,"Medium","Small")) → Medium
+=IFS(G7&gt;=50,"Large",G7&gt;=25,"Medium",TRUE,"Small") → Large</code></pre>
+<p>Row 2 is order 1001 with revenue 25: not 50 or more, but 25 or more, so Medium. Row 7 is order 1006 with 60: Large. IFS (Excel 2019 and later) reads as a list of tests; the final <code>TRUE</code> is the "anything else" case. Filled down all eight rows, the labels are 2 Large, 4 Medium, 2 Small.</p>
+<p>Order matters: if you tested <code>G2&gt;=25</code> first, every order of 50 or more would stop there and be called Medium. Past three or four levels, a small lookup table of band edges with XLOOKUP's "next smaller" match is easier to maintain than a long chain of IFs.</p>
+<div class="box trap"><b>Common trap: text that looks like a number</b><p>If Units were imported as text ("10" instead of 10), <code>"&gt;=10"</code> silently skips those rows and the total comes out too low, with no error. If a SUMIFS answer looks small, check the column is real numbers (<a href="#m11-4">Data type coercion</a>).</p></div>
+<div class="sim" data-sim="sheet" data-tasks="sh-sumifs,sh-countifs,sh-avgifs"></div>
+<div class="box connect"><b>Connection → SQL</b><p>SUMIFS is one cell of a GROUP BY with a WHERE: <code>SELECT SUM(revenue) FROM orders WHERE region = 'North'</code> (<a href="#m17-4">GROUP BY and HAVING</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Write the formula for revenue from Bags in the North.</summary><p><code>=SUMIFS(G2:G9,C2:C9,"North",D2:D9,"Bag")</code> → 60 (order 1006).</p></details>
+<details><summary>How many orders are in the South with revenue of 30 or more?</summary><p><code>=COUNTIFS(C2:C9,"South",G2:G9,"&gt;=30")</code> → 2 (orders 1005 and 1008).</p></details>
+<details><summary>Why does <code>=SUMIFS(G2:G9,C2:C9,"North",C2:C9,"South")</code> return 0?</summary><p>All conditions must hold at once, and no row is in both regions. For OR, add two SUMIFS.</p></details>
+<details><summary>A banding formula tests <code>G2&gt;=25</code> before <code>G2&gt;=50</code>. What goes wrong?</summary><p>Every order of 50 or more passes the first test and is labelled Medium; the Large band is never reached.</p></details>
 </div>
-<div class="box p4"><b>Connection → <a href="#m17-4">GROUP BY and HAVING — Aggregating Data</a></b><p>SUMIFS is a one-cell conditional aggregation.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Write SUMIFS for cost where status is "Complete" and region is "North".</summary><p>=SUMIFS(cost, status, "Complete", region, "North")</p></details><details><summary>Why is SUMIFS better than a nested filter then sum?</summary><p>It stays live when data changes and needs no helper columns.</p></details></div>
 </article>

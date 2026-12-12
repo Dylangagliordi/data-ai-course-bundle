@@ -191,7 +191,8 @@
   {
    "title": "Tidy Data (Wickham, 2014)",
    "url": "https://www.jstatsoft.org/article/view/v059i10",
-   "note": "The paper behind tidy layouts"
+   "note": "The paper behind tidy layouts",
+   "checked": "2026-12-11"
   },
   {
    "title": "pandas: working with missing data",

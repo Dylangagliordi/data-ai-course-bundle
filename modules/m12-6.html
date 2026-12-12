@@ -63,6 +63,8 @@ poly_model   = smf.ols(poly_formula, data=train_reg).fit()
 poly_forecast = poly_model.predict(test_reg)
 
 print(f"Polynomial Trend — Adj R²: {poly_model.rsquared_adj:.4f}")</code></pre>
+<div class="box trap"><b>Common trap: a linear trend forever</b><p>A fitted straight trend extends without limit. Over a long horizon it will forecast growth (or decline) the business cannot sustain; check forecasts far out for plausibility.</p></div>
 <div class="box p4"><b>Connection → <a href="#m3-5">Multiple regression</a></b><p>This is multiple regression where the predictors are time features.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>How do you give a monthly regression a seasonal pattern?</summary><p>Add 11 month dummy variables (one month is the baseline) next to a time index t for the trend.</p></details><details><summary>Why 11 dummies and not 12?</summary><p>The 12th would be perfectly collinear with the intercept (the dummy-variable trap).</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>How do you give a monthly regression a seasonal pattern?</summary><p>Add 11 month dummy variables (one month is the baseline) next to a time index t for the trend.</p></details><details><summary>Why 11 dummies and not 12?</summary><p>The 12th would be perfectly collinear with the intercept (the dummy-variable trap).</p></details><details><summary>Quarterly data: how many seasonal dummy variables do you add?</summary><p>Three, with the fourth quarter as the baseline absorbed by the intercept.</p></details>
+</div>
 </article>

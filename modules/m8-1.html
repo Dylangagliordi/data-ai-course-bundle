@@ -11,7 +11,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.decomposition import TruncatedSVD
 
-df = pd.read_csv('/content/drive/MyDrive/Colab Notebooks/US_Data_AI_Jobs_2026.csv')
+df = pd.read_csv('jobs.csv')   # a job-postings file: one row per posting (in Colab, mount Drive first)
 
 <span class="c"># ---------- 1. Subset to your research question (2.1) ----------</span>
 pat = r'\b(data analyst|bi analyst|business intelligence|reporting analyst)\b'
@@ -69,7 +69,7 @@ plt.show()
 from sklearn.metrics import adjusted_rand_score
 alt = KMeans(n_clusters=K, n_init=10, random_state=7).fit(X)
 print('ARI vs another seed', round(adjusted_rand_score(km.labels_, alt.labels_), 2))</code></pre>
-<div class="box trap"><b>Before you trust any number</b><p>Run the cells top to bottom in a fresh runtime (Runtime → Restart and run all). Colab notebooks that were run out of order often hold variables that no longer match the code, and your slides should match what the code produces today.</p></div>
+<div class="box trap"><b>Before you trust any number</b><p>Run the cells top to bottom in a fresh runtime (Runtime → Restart and run all). Colab notebooks that were run out of order often hold variables that no longer match the code, and your report should match what the code produces today.</p></div>
 <h2>NLP on Job Postings</h2>
 <p>This lab applies the full NLP pipeline to a dataset of data/analytics job postings. We clean text, extract skills, compute TF-IDF, find similar postings, perform sentiment analysis on descriptions, and run LDA topic modeling to discover job categories.</p>
 <div class="box analogy">

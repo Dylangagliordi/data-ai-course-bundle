@@ -117,6 +117,8 @@ print(f"Original features: {sub.shape[1]}")
 print(f"After engineering: {sub_engineered.shape[1]}")
 print(f"New features: {sub_engineered.shape[1] - sub.shape[1]}")
 print(sub_engineered.dtypes.tail(15))</code></pre>
+<div class="box trap"><b>Common trap: building features on all the data</b><p>Averages, counts and encodings computed over the whole dataset let test rows influence their own features. Compute them on training rows and apply them to the rest.</p></div>
 <div class="box p4"><b>Connection → <a href="#m3-5">Multiple regression</a></b><p>Engineered features are how a linear model captures curves and interactions.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Name three feature-engineering techniques.</summary><p>Binning, ratio or interaction features, log transforms, date parts, polynomial terms and group aggregates are all valid answers.</p></details><details><summary>Why compute a customer-level average from the training rows only?</summary><p>Using test rows (or the target) leaks information you will not have at prediction time.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Name three feature-engineering techniques.</summary><p>Binning, ratio or interaction features, log transforms, date parts, polynomial terms and group aggregates are all valid answers.</p></details><details><summary>Why compute a customer-level average from the training rows only?</summary><p>Using test rows (or the target) leaks information you will not have at prediction time.</p></details><details><summary>What does an interaction feature capture?</summary><p>An effect that depends on two features together, such as remote work mattering only for senior roles.</p></details>
+</div>
 </article>

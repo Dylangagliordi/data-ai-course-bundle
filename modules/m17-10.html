@@ -1,25 +1,28 @@
-<article class="module" data-ch="17" data-t="Building a Clean, Presentation-Ready Chart" id="m17-10">
-<p class="crumb">Chapter 17 · Analytics job toolkit</p><h1>Building a Clean, Presentation-Ready Chart</h1>
-<p class="needs">Needs: <a href="#m24-7">Charts and errors</a> See also, later: <a href="#m2-9">Visualization Best Practices</a>.</p>
-<div class="objectives"><b>Objectives</b><ul><li>Make a clean, presentation-ready chart</li><li>Remove clutter that hides the message</li></ul></div>
-<pre><code>Steps to a clean chart:
-1. Select the data range (include headers)
-2. Insert tab → Charts → choose type (Bar, Column, Line, Scatter)
-3. Click the chart → Chart Design tab → remove gridlines, border
-4. Click chart title → type a descriptive title ("Q3 2026 Maintenance Cost by Region")
-5. Click axis labels → format font size to match slide/report body text
-6. Right-click data series → Format Data Series → clean up colors
-   (use your company's brand colors or a 2–3 color palette — avoid rainbow)
-7. Remove the legend if you have only one series
-8. Add data labels if the chart will be printed or low-resolution
-
-Common presentation mistakes:
-  ❌ 3D charts — distort proportions, never use
-  ❌ Too many colors — pick 1 primary color, 1 highlight color
-  ❌ Cluttered gridlines — remove or make very light gray
-  ❌ No axis labels — always label what the axis represents and units
-  ❌ Default "Chart Title" text left in — always replace it</code></pre>
-<hr/>
-<div class="box p4"><b>Connection → <a href="#m2-9">Visualization Best Practices</a></b><p>Same rules in Excel.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Name two things to remove from a default chart.</summary><p>Gridlines, borders, redundant legends or 3D effects.</p></details><details><summary>How do you make the main message obvious?</summary><p>Use a descriptive title that states the finding and highlight the key series.</p></details></div>
+<article class="module" data-ch="24" data-t="Building a Clean, Presentation-Ready Chart" id="m17-10">
+<p class="crumb">Excel from zero to confident</p><h1>Building a Clean, Presentation-Ready Chart</h1>
+<p class="needs">Needs: <a href="#m24-7">Charts and errors</a>. See also, later: <a href="#m2-9">Visualization best practices</a>.</p>
+<div class="objectives"><b>Objectives</b><ul><li>Pick a chart type from the question you are answering.</li><li>Strip a default chart down to its message.</li><li>Write a title that states the finding, and highlight the one thing that matters.</li></ul></div>
+<h2>The plain idea</h2>
+<p>A chart in a report has one job: make one point obvious in a few seconds. Excel's default chart is a starting draft, not a finished chart. Most of the work is deciding the point, then removing everything that does not help a reader see it.</p>
+<div class="box analogy"><b>Analogy: a road sign</b><p>A road sign is read at speed, so it carries one message, big and plain. A presentation chart is read in the few seconds before the speaker moves on. If it needs a legend, a key and a minute of study, it is a map, not a sign.</p></div>
+<h2>Start from the question</h2>
+<div class="tbl"><table><tr><th>Question</th><th>Chart</th></tr>
+<tr><td>How does it change over time?</td><td>Line (or columns for a few periods)</td></tr>
+<tr><td>Which category is biggest?</td><td>Bars, sorted largest first</td></tr>
+<tr><td>How do two numbers relate?</td><td>Scatter</td></tr>
+<tr><td>What share is each part?</td><td>Stacked bar, or a pie only for 2–3 parts</td></tr></table></div>
+<h2>A worked example</h2>
+<p>The shop's revenue by month: January 53, February 120, March 86 (from a PivotTable grouped by month, or <code>SUMIFS</code> on a month column). The question: how did the quarter go?</p>
+<ol><li><b>Select</b> the month labels and totals, including headers. Insert → Column chart (three periods is too few for a line to add anything).</li><li><b>Title with the finding.</b> Replace "Chart Title" with "February more than doubled January; March fell back to 86". A reader gets the point without studying the bars. The arithmetic: 120 ÷ 53 ≈ 2.3.</li><li><b>Remove</b> the legend (there is one series), the chart border, and the gridlines, or make them light grey.</li><li><b>Label the bars</b> with their values (Chart Elements → Data Labels) and delete the vertical axis, which the labels now make redundant.</li><li><b>Highlight</b> one bar: click February twice to select only it, and give it the accent colour; leave the others grey.</li><li><b>Check the axis starts at zero.</b> Column and bar lengths are read as amounts, so a cut axis exaggerates differences. Excel usually starts at zero for columns, but check after edits.</li><li><b>Size and fonts.</b> Make text at least as large as the slide's body text, and size the chart on the slide, not in the sheet.</li></ol>
+<p>Total revenue for the quarter is 53 + 120 + 86 = 259. If the point is the total, that belongs in the title or a note, not as a fourth bar, which would dwarf the others.</p>
+<h2>What to remove, and why</h2>
+<ul><li><b>3D effects</b> distort the lengths readers compare.</li><li><b>Many colours</b> make every bar look important; use one neutral colour and one highlight.</li><li><b>A legend for one series</b> repeats the title.</li><li><b>Unlabelled axes</b> hide units: say "Revenue ($)" or put the unit in the title.</li><li><b>Default text</b> ("Chart Title", "Series1") tells the reader nobody checked.</li></ul>
+<div class="box trap"><b>Common trap: a chart that disagrees with the numbers</b><p>Charts built from a range break silently when rows are added or a filter hides data, and a title written last week can describe last week's data. Before presenting, check one bar against its source cell, and reread the title against the current numbers.</p></div>
+<div class="box connect"><b>Connection → charts in code and dashboards</b><p>The same choices apply in Python and BI tools: <a href="#m2-4">Plotting what you model</a> and <a href="#m17-12">Visuals and slicers</a>.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Which chart for "which of 12 products sold most"?</summary><p>Horizontal bars, sorted from largest to smallest, so the names are readable.</p></details>
+<details><summary>Rewrite the title "Revenue by Month" as a finding for the data above.</summary><p>For example: "February more than doubled January; March fell back to 86."</p></details>
+<details><summary>Name three things to remove from a default single-series column chart.</summary><p>The legend, the border, heavy gridlines (and 3D effects or the axis if bars are labelled).</p></details>
+<details><summary>Why should a column chart's axis start at zero?</summary><p>Readers compare bar lengths as amounts; starting above zero makes small differences look large.</p></details>
+</div>
 </article>

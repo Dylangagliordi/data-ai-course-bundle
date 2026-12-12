@@ -55,7 +55,7 @@ with sync_playwright() as p:
             pg.goto(url+'#practice'); pg.wait_for_timeout(500)
             pg.screenshot(path=f'/tmp/shots/{build}_{name}_practice.png',full_page=True)
             res=pg.evaluate("""()=>{const out=[];const S=window.__sims||null;return out}""")
-            sheet=pg.locator('.sim[data-sim=sheet]')
+            sheet=pg.locator('#pathview .sim[data-sim=sheet]')
             nt=sheet.locator('.tabs button').count(); good=0
             for i in range(nt):
                 sheet.locator('.tabs button').nth(i).click()
@@ -64,7 +64,7 @@ with sync_playwright() as p:
                 else: print('     sheet task',i+1,'->',sheet.locator('.sim-fb').inner_text()[:160])
             ok(good==nt and nt>0,f'sheet solutions pass in engine {good}/{nt}')
             sheet.locator('.tabs button').nth(10).click(); pg.screenshot(path=f'/tmp/shots/{build}_{name}_sim_sheet.png')
-            sql=pg.locator('.sim[data-sim=sql]'); nt=sql.locator('.tabs button').count(); good=0
+            sql=pg.locator('#pathview .sim[data-sim=sql]'); nt=sql.locator('.tabs button').count(); good=0
             for i in range(nt):
                 sql.locator('.tabs button').nth(i).click()
                 sql.locator('.sol').click(); sql.locator('.usol').click(); pg.wait_for_timeout(250)
@@ -78,7 +78,7 @@ with sync_playwright() as p:
             ok('Not yet' in sql.locator('.sim-fb').inner_text(),'wrong SQL answer is rejected with feedback')
             sheet.locator('.tabs button').nth(5).click(); sheet.locator('.fx').fill('=103'); sheet.locator('.sbar .btn').click(); sheet.locator('.chk').click()
             ok('Not yet' in sheet.locator('.sim-fb').inner_text(),'typed literal rejected for SUMIFS task')
-            py=pg.locator('.sim[data-sim=py]'); py.locator('.run').click(); pg.wait_for_timeout(4000)
+            py=pg.locator('#pathview .sim[data-sim=py]'); py.locator('.run').click(); pg.wait_for_timeout(4000)
             txt=py.locator('.pyout').inner_text()
             ok(('Hello' in txt) or ('could not load' in txt) or ('Loading' in py.inner_text()),'python runs or falls back gracefully: '+txt[:60].replace('\n',' '))
             pg.screenshot(path=f'/tmp/shots/{build}_{name}_sim_py.png')

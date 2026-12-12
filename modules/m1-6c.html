@@ -102,5 +102,6 @@ Stick with parametric tests when:
 <div class="check"><b>Check yourself</b>
 <details><summary>You want a 95% CI for the correlation between job salary and years of experience. Your sample has n=25 and the scatter plot is not perfectly elliptical. How do you proceed?</summary><p>Bootstrap it. Resample 25 pairs (x, y) with replacement, B = 10,000 times. Each bootstrap sample gives one Pearson r. The 2.5th and 97.5th percentiles of those 10,000 r values is your 95% CI. This avoids the Fisher z-transformation, which assumes bivariate normality — an assumption you can't verify with n=25.</p></details>
 <details><summary>Your permutation test gives p = 0.03. Your t-test on the same data gives p = 0.07. Which do you trust?</summary><p>Trust the permutation test when your sample is small or non-normal, since it makes no distributional assumptions — it's exact. The t-test's p-value depends on the normality assumption being correct. That said, check: did you run a two-tailed permutation test vs a one-tailed t-test? Make sure you're comparing like with like. With a large normal sample, they should give very similar results.</p></details>
+<details><summary>Why must bootstrap resampling be with replacement?</summary><p>Without replacement, every resample is the original data in a different order, so the statistic never varies.</p></details>
 </div>
 </article>

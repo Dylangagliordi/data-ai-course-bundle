@@ -41,7 +41,7 @@
 2. Either: n ≥ 30 (CLT applies), OR distribution is approximately normal
 
 3. If n is small (n &lt; 30): look at the dotplot/histogram — no extreme outliers, no strong skew</div>
-<div class="box analogy"><b>From STA 296 Final Review Q19-20</b>
+<div class="box analogy"><b>Worked example</b>
 
 <p>n=12, s=1.603 → Small sample. Must check if distribution looks normal from dotplot. If no outliers and roughly bell-shaped → <strong>Appropriate</strong></p>
 <p>n=10, s=9.28 → Very small sample with high variability. s=9.28 on a mean of 7.80 → massive spread. Need to check dotplot — if heavily skewed or outliers → <strong>Not Appropriate</strong></p>
@@ -60,7 +60,7 @@ t = (x̄ − μ₀) / (s/√n)
 Where μ₀ is the null hypothesis value
 
 df = n − 1</div>
-<div class="box analogy"><b>From STA 296 Test 2 Q35</b>
+<div class="box analogy"><b>Worked example</b>
 
 <p>Test H₀: μ=26 vs Hₐ: μ≠26. Sample: n=75, x̄=25.5, s=5.4, SE=0.6</p>
 <p>t = (25.5 − 26) / 0.6 = −0.5 / 0.6 = <strong>−0.833</strong></p>
@@ -72,13 +72,15 @@ Mean of x̄ distribution = μ  (centered at true population mean)
 SE of x̄ = σ / √n  (or use s/√n when σ unknown)
 
 As n increases: SE decreases, distribution gets narrower</div>
-<div class="box analogy"><b>From STA 296 Final Review Q13-14</b>
+<div class="box analogy"><b>Worked example</b>
 
 <p>Population: doctoral grad debt, μ=$14,115, σ=$26,400</p>
 <p>n=200: SE = 26,400/√200 = 26,400/14.14 ≈ <strong>$1,866.48</strong></p>
 <p>n=500: SE = 26,400/√500 = 26,400/22.36 ≈ <strong>$1,180.68</strong></p>
 <p>Larger sample → smaller SE → more precise estimate of mean debt</p>
 </div>
+<div class="box trap"><b>Common trap: using a t-test on tiny, skewed samples</b><p>The t-test leans on the sample mean being roughly normal. With a handful of values from a skewed population, use a bootstrap or a non-parametric test, or collect more data.</p></div>
 <div class="box p4"><b>Connection → <a href="#m1-5b">Hypothesis testing from first principles</a></b><p>The test logic is from there; here is the specific t statistic.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why use t for a mean when σ is unknown?</summary><p>Using s adds uncertainty, so the t distribution has fatter tails, especially for small n.</p></details><details><summary>One-sample t-test with n = 20: degrees of freedom?</summary><p>n − 1 = 19.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why use t for a mean when σ is unknown?</summary><p>Using s adds uncertainty, so the t distribution has fatter tails, especially for small n.</p></details><details><summary>One-sample t-test with n = 20: degrees of freedom?</summary><p>n − 1 = 19.</p></details><details><summary>As degrees of freedom grow, what does the t-distribution approach?</summary><p>The standard normal distribution.</p></details>
+</div>
 </article>

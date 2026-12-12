@@ -11,7 +11,7 @@ Solving for n:
 n = (z*/ME)² × p̂(1−p̂)
 
 If p̂ unknown, use p̂ = 0.5 (gives largest/most conservative n)</div>
-<div class="box analogy"><b>From STA 296 Final Review Q8</b>
+<div class="box analogy"><b>Worked example</b>
 <p><strong>Problem:</strong> Estimate proportion of left-pawed cats with 95% CI, margin of error = 6% (0.06).</p>
 <p>Use previous study's p̂ = 0.476 (or use 0.5 if no prior info).</p>
 <p>n = (1.96/0.06)² × 0.476 × 0.524 = (32.67)² × 0.2494 = 1067.3 × 0.2494 ≈ <strong>267 cats</strong></p>
@@ -20,6 +20,21 @@ If p̂ unknown, use p̂ = 0.5 (gives largest/most conservative n)</div>
 <div class="box analogy">
 <b>Key insight:</b> To cut the margin of error in half, you need to <em>quadruple</em> the sample size (because n is under a square root). Making inference twice as precise requires 4× the data.
 </div>
+<h2>How the sample size grows</h2>
+<p>With no prior guess, use p̂ = 0.5, which makes p̂(1 − p̂) as large as possible (0.25) and so gives a safe n. At 95% confidence:</p>
+<pre><code>import math
+z = 1.96
+for me in (0.06, 0.03, 0.02, 0.01):
+    n = (z / me) ** 2 * 0.25
+    print(me, math.ceil(n))
+</code></pre>
+<pre><code>0.06 267
+0.03 1068
+0.02 2401
+0.01 9604</code></pre>
+<p>Check one by hand: (1.96 ÷ 0.03)² × 0.25 = 65.33² × 0.25 ≈ 1067.1, rounded up to 1,068. That is why national polls often survey about a thousand people: it buys a margin of roughly ±3 points. Going to ±1 point costs nine times as many.</p>
+<p>Two practical notes. The formula gives completed responses; if only a fifth of people answer, you must contact five times as many. And it assumes a random sample: 10,000 responses from a self-selected online poll can be far less accurate than 1,000 random ones, because the margin of error does not cover bias.</p>
 <div class="box p4"><b>Connection → <a href="#m19-8">Formula-Based CI for Proportions (Z-Interval)</a></b><p>Solving the interval formula for n.</p></div>
-<div class="box trap"><b>Trap: forgetting that halving the margin quadruples the sample</b><p>The margin of error shrinks with the square root of the sample size. Going from ±6 points to ±3 points needs four times as many responses, not twice as many.</p></div><div class="check"><b>Check yourself</b><details><summary>Margin of error ±3% at 95% with p = 0.5: n?</summary><p>n = (1.96²×0.25)/0.03² ≈ 1,068.</p></details><details><summary>Why does halving the margin of error quadruple n?</summary><p>n scales with 1/ME².</p></details><details><summary>How many responses give a ±3-point margin at 95% confidence for a proportion, using p = 0.5?</summary><p>n = 1.96² × 0.25 / 0.03² ≈ 1,067.1, so 1,068 (always round up).</p></details></div>
+<div class="box trap"><b>Trap: forgetting that halving the margin quadruples the sample</b><p>The margin of error shrinks with the square root of the sample size. Going from ±6 points to ±3 points needs four times as many responses, not twice as many.</p></div><div class="check"><b>Check yourself</b><details><summary>Margin of error ±3% at 95% with p = 0.5: n?</summary><p>n = (1.96²×0.25)/0.03² ≈ 1,068.</p></details><details><summary>Why does halving the margin of error quadruple n?</summary><p>n scales with 1/ME².</p></details><details><summary>How many responses give a ±3-point margin at 95% confidence for a proportion, using p = 0.5?</summary><p>n = 1.96² × 0.25 / 0.03² ≈ 1,067.1, so 1,068 (always round up).</p></details><details><summary>You want ±4 points at 95% with no prior guess. How many responses?</summary><p>(1.96 / 0.04)² × 0.25 = 600.25, so 601.</p></details>
+</div>
 </article>

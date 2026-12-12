@@ -164,7 +164,8 @@
   {
    "title": "Kimball dimensional modeling techniques",
    "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/",
-   "note": "The star-schema reference"
+   "note": "The star-schema reference",
+   "checked": "2026-12-11"
   },
   {
    "title": "dbt documentation",

@@ -21,36 +21,36 @@ After connecting:
 <thead><tr><th></th><th>Dimension</th><th>Measure</th></tr></thead>
 <tbody>
 <tr><td><strong>What it is</strong></td><td>Categorical or qualitative field — describes what something is</td><td>Numeric field — something you calculate or aggregate</td></tr>
-<tr><td><strong>Examples</strong></td><td>region, segment_name, order_type, status, technician</td><td>flow_mcf, cost_usd, length_miles, pressure_psi</td></tr>
+<tr><td><strong>Examples</strong></td><td>region, product, category, customer name</td><td>revenue, units, price, unit_cost</td></tr>
 <tr><td><strong>What Tableau does with it</strong></td><td>Groups data, creates headers, colors categories</td><td>Aggregates (SUM, AVG, COUNT) and plots on axes</td></tr>
 <tr><td><strong>Default pill color</strong></td><td>Blue (discrete)</td><td>Green (continuous)</td></tr>
 <tr><td><strong>Default placement</strong></td><td>Rows / Columns for grouping</td><td>Rows / Columns for size/length of bars/lines</td></tr>
 </tbody>
 </table></div>
-<div class="box trap"><b>Common trap</b><p>Tableau interview question: "What's the difference between a dimension and a measure?" A dimension is categorical — it defines the groups (region, order type). A measure is quantitative — it's the value you aggregate across those groups (total cost, average flow). Putting a measure on the Color shelf gives a continuous color scale; putting a dimension gives discrete colors. Getting this wrong creates charts that don't make sense.</p></div>
+<div class="box trap"><b>Common trap</b><p>Tableau interview question: "What's the difference between a dimension and a measure?" A dimension is categorical — it defines the groups (region, product). A measure is quantitative — it's the value you aggregate across those groups (total revenue, average order). Putting a measure on the Color shelf gives a continuous color scale; putting a dimension gives discrete colors. Getting this wrong creates charts that don't make sense.</p></div>
 <h3>Building a Basic Bar Chart</h3>
-<pre><code>Goal: Total maintenance cost by region (bar chart)
+<pre><code>Goal: Total revenue by region (bar chart), using the course shop orders
 
 1. In Sheets view, left panel shows fields:
-   Dimensions section: region, segment_name, order_type, ...
-   Measures section: cost_usd, flow_mcf, ...
+   Dimensions section: region, product, order_date, ...
+   Measures section: revenue, units, price, ...
 
 2. Drag "region" to the Rows shelf (creates row headers)
-3. Drag "cost_usd" to the Columns shelf
-   Tableau auto-aggregates → shows SUM(cost_usd) on the x-axis
+3. Drag "revenue" to the Columns shelf
+   Tableau auto-aggregates → shows SUM(revenue) on the x-axis: North 103, East 80, South 76
 4. You now have a horizontal bar chart
-5. For vertical bars: drag region to Columns, cost_usd to Rows
+5. For vertical bars: drag region to Columns, revenue to Rows
 
 6. Sort: click the sort icon in the toolbar (ascending/descending by measure)
 7. Add data labels: Marks card → Label → check Show mark labels
 8. Change color: Marks card → Color → Edit Colors → pick a palette</code></pre>
 <h3>Building a Line Chart (Time Series)</h3>
-<pre><code>Goal: Monthly total flow_mcf over time
+<pre><code>Goal: Monthly revenue over time
 
-1. Drag "reading_date" (a date field) to Columns
+1. Drag "order_date" (a date field) to Columns
    Tableau auto-groups to YEAR by default — click the "+" to drill to Month
    Or right-click the date pill → choose Month / Quarter / Week / Day
-2. Drag "flow_mcf" to Rows — Tableau shows SUM(flow_mcf) as the y-axis
+2. Drag "revenue" to Rows: SUM(revenue) by month is Jan 53, Feb 120, Mar 86
 3. Marks card shows Line by default for date x-axis
 4. To color by region: drag "region" to the Color mark</code></pre>
 <h3>Adding Filters</h3>
@@ -90,5 +90,6 @@ Dashboard sizing:
 </div>
 <hr/>
 <div class="box p4"><b>Connection → <a href="#m17-12">Visuals and Slicers</a></b><p>Same questions answered in a different tool.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What is the difference between a dimension and a measure?</summary><p>Dimensions categorise (region); measures are numeric and aggregated (cost).</p></details><details><summary>Why do green and blue pills differ?</summary><p>Blue is discrete (headers), green is continuous (axes).</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What is the difference between a dimension and a measure?</summary><p>Dimensions categorise (region); measures are numeric and aggregated (cost).</p></details><details><summary>Why do green and blue pills differ?</summary><p>Blue is discrete (headers), green is continuous (axes).</p></details><details><summary>In Tableau, what happens if you drag a date field to Columns?</summary><p>Tableau groups it by year by default; you drill down or right-click to choose month, quarter or day.</p></details>
+</div>
 </article>

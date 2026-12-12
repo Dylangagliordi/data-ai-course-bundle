@@ -121,7 +121,7 @@ SHOPDATA={'orders':shop['orders'],'customers':shop['customers'],'products':shop[
 WASM=base64.b64encode(open(os.path.join(R,'src','vendor','sql-wasm.wasm'),'rb').read()).decode()
 SQLJS=rd('src/vendor/sql-wasm.js').replace('</script','<\\/script')
 # ---------- public-build wording safety net (sources are already clean; this catches regressions) ----------
-LEAK=re.compile(r"(?i:AN ?30[06]|Presentation [0-9]|professor|Southern Star|Greenbabe|Qualume|Gagliordi|Valvoline|Gatton)|\bP[1-5]\b(?! *[=(])|\bLab [0-9]+\b|\bModule [0-9]+\.[0-9]|Chapter [0-9]+ of [0-9]+|<></>")
+LEAK=re.compile(r"(?i:AN ?30[06]|Presentation [0-9]|professor|Southern Star|Greenbabe|Qualume|Gagliordi|Valvoline|Gatton|STA ?296|Final Review|Owensboro|Chanute|Line 300)|(?<![:!])\bP[1-5]\b(?! *[=(:])|\bLab [0-9]+\b|\bModule [0-9]+\.[0-9]|Chapter [0-9]+ of [0-9]+|<></>")
 def build(public):
     src={i:(t if public else OVR.get(i,t)) for i,t in MODH.items()}
     keep={i:t for i,t in src.items() if not(public and (i in PRIV or i in CLASS))}
@@ -156,7 +156,7 @@ def build(public):
         if pf and pf['module'] not in keep: del t['practical']['first_task']
     chapters=[{'n':c['n'],'title':(c.get('public_title') or c['title']) if public else c['title'],'modules':[i for i in c['modules'] if i in keep],'topic':c.get('topic'),'history':c.get('history','')} for c in course['chapters']]
     mods={i:{'min':minutes(t)} for i,t in body.items()}
-    LN={'lab-dist':'Distance and similarity','lab-reg':'Regression: drag points, see the line','lab-km':'K-means: step the algorithm','lab-elbow':'Elbow and silhouette','lab-hc':'Hierarchical clustering: cut the tree','lab-tfidf':'TF-IDF: edit documents','lab-vram':'Local-model VRAM calculator'}
+    LN={'lab-dist':'Distance and similarity','lab-reg':'Regression: drag points, see the line','lab-km':'K-means: step the algorithm','lab-elbow':'Elbow and silhouette','lab-hc':'Hierarchical clustering: cut the tree','lab-tfidf':'TF-IDF: edit documents','lab-vram':'Local-model VRAM calculator','lab-samp':'Sampling distribution: draw samples','lab-ci':'Confidence intervals: coverage','lab-gd':'Gradient descent: learning rate'}
     labs=[{'id':i,'name':n} for i,t in body.items() for k,n in LN.items() if 'id="%s"'%k in t]
     for i,t in body.items():
         for h in re.findall(r'href="#(m[^"]+)"',t):

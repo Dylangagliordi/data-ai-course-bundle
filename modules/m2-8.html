@@ -78,6 +78,8 @@ top_titles = df['title'].value_counts().head(10)
 
 # Sort a grouped result
 df.groupby('category')['salary_min'].median().sort_values(ascending=False)</code></pre>
+<div class="box trap"><b>Common trap: averaging averages after a groupby</b><p>The mean of group means is not the overall mean when groups differ in size. Recompute from totals and counts.</p></div>
 <div class="box p4"><b>Connection → <a href="#m4-6">Interpreting clusters</a></b><p>Profiling clusters is a groupby: average each feature per cluster label and compare the rows.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What are the three steps of split-apply-combine?</summary><p>Split the rows into groups by a key, apply a function to each group, combine the results into one object.</p></details><details><summary>How do groupby("dept")["salary"].mean() and .transform("mean") differ, and when do you want each?</summary><p>mean() returns one row per department. transform("mean") returns a Series aligned to the original rows, which is what you want for adding a department-average column or centering each row on its group.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What are the three steps of split-apply-combine?</summary><p>Split the rows into groups by a key, apply a function to each group, combine the results into one object.</p></details><details><summary>How do groupby("dept")["salary"].mean() and .transform("mean") differ, and when do you want each?</summary><p>mean() returns one row per department. transform("mean") returns a Series aligned to the original rows, which is what you want for adding a department-average column or centering each row on its group.</p></details><details><summary>How do you get the top three products by revenue within each region?</summary><p>Group by region and product, sum revenue, sort descending, then groupby("region").head(3).</p></details>
+</div>
 </article>

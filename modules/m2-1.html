@@ -5,10 +5,8 @@
 <div class="objectives"><b>Objectives</b><ul><li>Load, inspect, filter and summarize a dataset.</li><li>Build a subset with keyword and regex filters.</li></ul></div>
 <p>pandas holds tables in a <b>DataFrame</b> (usually named <code>df</code>). Each column is a <b>Series</b>. These are the moves you'll use constantly:</p>
 <pre><code>import pandas as pd
-from google.colab import drive
-drive.mount('/content/drive')
 
-df = pd.read_csv('/content/drive/MyDrive/Colab Notebooks/US_Data_AI_Jobs_2026.csv')
+df = pd.read_csv('jobs.csv')   # a job-postings file: one row per posting (in Colab, mount Drive first)
 
 df.shape            <span class="c"># (rows, columns) -> (2905, 21)</span>
 df.head()           <span class="c"># first 5 rows</span>
@@ -41,8 +39,33 @@ print(len(sub))     <span class="c"># aim for ~300-1,500; under ~150, clustering
 <h2>Grouping</h2>
 <pre><code>sub.groupby('state')['salary_min'].median().sort_values(ascending=False).head(10)</code></pre>
 <p>This is "split by state, take the median salary of each, sort, show top 10." You'll use the same pattern to profile clusters: <code>groupby('cluster')</code>.</p>
+<h2>The same moves on a small table you can check</h2>
+<p>The course's eight shop orders, typed in directly so the code runs anywhere:</p>
+<pre><code>import pandas as pd
+
+orders = pd.DataFrame({
+    'order_id': [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+    'region':   ['North', 'South', 'North', 'East', 'South', 'North', 'East', 'South'],
+    'product':  ['Pen', 'Pen', 'Notebook', 'Notebook', 'Bag', 'Bag', 'Pen', 'Notebook'],
+    'revenue':  [25, 10, 18, 30, 30, 60, 50, 36],
+})
+print(orders.shape)
+print(orders[orders['revenue'] &gt;= 30]['order_id'].tolist())
+print(orders[orders['product'].str.contains('note', case=False)]['order_id'].tolist())
+print(orders.groupby('region')['revenue'].agg(['count', 'sum']).sort_values('sum', ascending=False))
+</code></pre>
+<pre><code>(8, 4)
+[1004, 1005, 1006, 1007, 1008]
+[1003, 1004, 1008]
+        count  sum
+region            
+North       3  103
+East        2   80
+South       3   76</code></pre>
+<p>A boolean filter keeps rows where the condition is True (revenue of 30 or more: five orders). <code>.str.contains(..., case=False)</code> matches text regardless of capitals, so "note" finds the three Notebook orders. The group-by gives count and total per region; check North by hand: 25 + 18 + 60 = 103.</p>
 <div class="check"><b>Check yourself</b>
 <details><summary>Write a filter for remote postings with salary_max over 100,000.</summary><pre><code>df[(df['is_remote'] == True) &amp; (df['salary_max'] &gt; 100000)]</code></pre></details>
 <details><summary>What does <code>r'\bsql\b'</code> match that <code>'sql'</code> wouldn't avoid?</summary><p>The plain string also matches "sql" inside "mysql" or "postgresql." The word boundaries only match the standalone word.</p></details>
+<details><summary>Write a filter for South orders with revenue under 30.</summary><p><code>orders[(orders['region'] == 'South') &amp; (orders['revenue'] &lt; 30)]</code> → order 1002. Each condition needs its own brackets.</p></details>
 </div>
 </article>

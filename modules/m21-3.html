@@ -211,5 +211,7 @@ print(high_risk[['segment_age_years', 'cathodic_protection_rating',
 </ul>
 </div>
 
-<div class="check"><b>Check yourself</b><details><summary>What does a coefficient on pipe age mean in this model?</summary><p>The expected change in cost per extra year, holding other variables fixed.</p></details><details><summary>Why check residuals before presenting?</summary><p>To confirm assumptions and avoid presenting a poorly fitting model.</p></details></div>
+<div class="box trap"><b>Common trap: reading a coefficient as a cause</b><p>An age coefficient in a cost regression describes association in this data. Older equipment may also be in harsher locations; say "associated with", and check confounders before recommending action.</p></div>
+<div class="check"><b>Check yourself</b><details><summary>What does a coefficient on pipe age mean in this model?</summary><p>The expected change in cost per extra year, holding other variables fixed.</p></details><details><summary>Why check residuals before presenting?</summary><p>To confirm assumptions and avoid presenting a poorly fitting model.</p></details><details><summary>Why aggregate data in SQL before fitting the regression?</summary><p>To get one row per unit of analysis (for example per segment per year) and avoid repeating rows from joins.</p></details>
+</div>
 </article>

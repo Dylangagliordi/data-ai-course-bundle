@@ -59,6 +59,8 @@ print(re_tok.tokenize("Hello, world! This is test-1."))
 <code>RegexpTokenizer(r'\w+')</code> — simple word extraction when you just want alphanumeric tokens and don't care about contractions<br/>
 <code>sent_tokenize</code> — whenever you need sentence-level analysis before word tokenization
 </div>
+<div class="box trap"><b>Common trap: one tokenizer for every language</b><p>Splitting on spaces fails for languages without spaces (Chinese, Japanese) and for compound words (German). Use a tokenizer built for the language.</p></div>
 <div class="box p4"><b>Connection → <a href="#m15-2">Tokens: How Text Becomes Numbers</a></b><p>LLM tokenisers use sub-word pieces; the idea of choosing a unit of text is the same.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why is str.split() not enough?</summary><p>Punctuation stays glued to words ("great,"), contractions and hyphens are ambiguous, and some languages have no spaces. Tokenisers handle these rules.</p></details><details><summary>Give two defensible tokenisations of "don't".</summary><p>["don't"] or ["do", "n't"]. Either is fine if you use the same rule everywhere.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>Why is str.split() not enough?</summary><p>Punctuation stays glued to words ("great,"), contractions and hyphens are ambiguous, and some languages have no spaces. Tokenisers handle these rules.</p></details><details><summary>Give two defensible tokenisations of "don't".</summary><p>["don't"] or ["do", "n't"]. Either is fine if you use the same rule everywhere.</p></details><details><summary>How would a sub-word tokenizer handle a rare word like "unfollowable"?</summary><p>Split it into known pieces such as "un", "follow", "able".</p></details>
+</div>
 </article>

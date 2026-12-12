@@ -64,6 +64,7 @@ Total Error = Bias² + Variance + Irreducible Noise
 
 Reducing bias (more complex model) often increases variance, and vice versa.
 This is the bias-variance trade-off, the most fundamental tension in all of data science.</div>
+<div class="box trap"><b>Common trap: answering a different question than the one asked</b><p>"Is the average going up?" can mean describe, test, or predict. Pick the method after you have pinned down which; a perfect t-test answers nothing if the question was about next quarter.</p></div>
 <div class="box p4"><b>Connection → every method in this course</b><p>Every chapter from here on is an application of this framework. When you reach OLS (<a href="#m3-1">Regression</a>), you'll check linearity and normality of residuals. When you reach k-means (<a href="#m4-1">K-means clustering</a>), you'll check whether your X features are all numeric and standardized. When you reach logistic regression (<a href="#m3-7">Logistic and autoregression</a>), you'll verify binary Y and no perfect separation. This module is the meta-framework; every downstream module is a cell in one of its tables.</p></div>
 <h2>The Complete Picture: Choosing the Right Method</h2>
 <p>When facing any inference problem, work through this decision tree:</p>
@@ -123,5 +124,6 @@ This is the bias-variance trade-off, the most fundamental tension in all of data
 <div class="check"><b>Check yourself</b>
 <details><summary>Your boss asks: "Is our average deal size going up?" Is this a describe, infer, or predict question?</summary><p>Describe — she wants a summary of what already happened. Report mean and median deal size over time with a plot. No test needed unless she also wants to know if the change is statistically real (infer) or project it forward (predict).</p></details>
 <details><summary>You run a t-test on two groups but forget to check if observations are independent. It turns out the same customers appear in both groups (they bought in both periods). What went wrong?</summary><p>Violated the independence assumption. The right tool is a paired t-test (or Wilcoxon signed-rank if skewed), which explicitly accounts for the fact that each before/after pair comes from the same customer. Your unpaired t-test produced wrong standard errors and an unreliable p-value.</p></details>
-&lt;&gt;&lt;&gt;</div>
+&lt;&gt;&lt;&gt;<details><summary>Your manager wants to know which of three page designs leads to the most sign-ups. Describe, compare or predict?</summary><p>Compare: a test across three groups, ideally from a randomised experiment.</p></details>
+</div>
 </article>

@@ -21,8 +21,29 @@
 </ul>
 <p>Why this matters: regression and k-means only understand numbers. Categorical columns must be converted (<a href="#m3-5">Multiple regression</a>, one-hot encoding), and text must be converted (<a href="#m7-6">Text into numbers</a>). Feeding a model a column of state abbreviations encoded as 1, 2, 3... would tell it that Texas is "three times" Alabama, which is nonsense.</p>
 
+<h2>Wide tables and long tables</h2>
+<p>Data often arrives "wide": one row per region and one column per month. It looks tidy to a person, but "month" is a variable hiding in the column names, so you cannot filter, group or plot by it. Reshape it "long", one row per region and month, with <code>melt</code>. These are the shop's revenue figures:</p>
+<pre><code>import pandas as pd
+
+wide = pd.DataFrame({'region': ['North', 'South'], 'Jan': [43, 10], 'Feb': [60, 30], 'Mar': [0, 36]})
+long = wide.melt(id_vars='region', var_name='month', value_name='revenue')
+print(long)
+print(long.groupby('month', sort=False)['revenue'].sum().tolist())
+</code></pre>
+<pre><code>  region month  revenue
+0  North   Jan       43
+1  South   Jan       10
+2  North   Feb       60
+3  South   Feb       30
+4  North   Mar        0
+5  South   Mar       36
+[53, 90, 36]</code></pre>
+<p>Now each row is one observation (a region in a month) and each column one variable, so a total per month is a one-line group-by. The rule of thumb: if adding a new month means adding a column, the table is wide; long tables only gain rows.</p>
+<div class="box trap"><b>Common trap: numbers that are really categories</b><p>ZIP codes, customer IDs and product codes are written with digits, but averaging them means nothing, and reading them as numbers can strip leading zeros (02134 becomes 2134). Store them as text and treat them as categorical.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>Is <code>company_industry</code> numeric or categorical?</summary><p>Categorical. It's a label; there's no meaningful average industry.</p></details>
 <details><summary>Your subset has 640 postings and you cluster on 1,200 TF-IDF word columns. What are n and p?</summary><p>n = 640, p = 1,200. Notice p &gt; n. That's normal for text, and it's part of why text clusters are fuzzy (<a href="#m7-4">K-means on text</a>).</p></details>
+<details><summary>A sheet has columns store, Q1, Q2, Q3, Q4. Is it wide or long, and what would one row look like after melting?</summary><p>Wide. After melting, one row per store and quarter: store, quarter, value.</p></details>
+<details><summary>Is "number of employees" numeric or categorical? And "employee ID"?</summary><p>Number of employees is numeric (you can average it); employee ID is categorical, an identifier written in digits.</p></details>
 </div>
 </article>

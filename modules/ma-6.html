@@ -173,7 +173,7 @@ print(classification_report(y_test, pipeline.predict(X_test)))</code></pre>
 <pre><code>import spacy
 nlp = spacy.load("en_core_web_sm")   # sm/md/lg; md/lg have word vectors
 
-doc = nlp("Compressor 3A at Chanute Station failed on Tuesday.")
+doc = nlp("Compressor 3A at Springfield Station failed on Tuesday.")
 
 # Named Entity Recognition
 for ent in doc.ents:
@@ -257,6 +257,8 @@ df['category'].value_counts().plot(kind='bar', edgecolor='none')
 
 # Golden rule: title = your CONCLUSION, not a description
 plt.title('Station 7 accounts for 61% of unplanned maintenance costs')</code></pre>
+<div class="box trap"><b>Common trap: pasting library code without adapting it</b><p>Snippets assume particular column names and types. Read each line, rename columns, and check the output against something you know.</p></div>
 <div class="box p4"><b>Connection → <a href="#m2-3">The scikit-learn pattern</a></b><p>Most patterns here follow fit and predict.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What goes first in an EDA starter?</summary><p>Load, shape, dtypes, head, missing counts and describe.</p></details><details><summary>Why not paste code without checking column names?</summary><p>Names differ per dataset and silent mismatches produce wrong results.</p></details></div>
+<div class="check"><b>Check yourself</b><details><summary>What goes first in an EDA starter?</summary><p>Load, shape, dtypes, head, missing counts and describe.</p></details><details><summary>Why not paste code without checking column names?</summary><p>Names differ per dataset and silent mismatches produce wrong results.</p></details><details><summary>Before fitting a model from the library code, what two things do you check?</summary><p>That the column names and types match your data, and that missing values have been handled.</p></details>
+</div>
 </article>
