@@ -112,6 +112,7 @@
    "topic": "data-modelling",
    "modules": [
     "m30-1",
+    "m30-3",
     "m30-2",
     "m1-0e",
     "m1-0f",
@@ -597,7 +598,8 @@
     "ma-5",
     "ma-3",
     "ma-7",
-    "ma-8"
+    "ma-8",
+    "ma-9"
    ],
    "history": "Reference cards are as old as slide rules. This one collects the course's definitions, formulas and code in one place."
   }
@@ -651,7 +653,8 @@
   "ma-5",
   "m7-12",
   "m3-10",
-  "m18-11"
+  "m18-11",
+  "ma-9"
  ],
  "path_order": [
   "first-analyst",

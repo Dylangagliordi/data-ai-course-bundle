@@ -68,6 +68,7 @@ print(con.execute("SELECT * FROM stock ORDER BY product").fetchall())</code></pr
 rolled back: CHECK constraint failed: units &gt;= 0
 [('Bag', 5), ('Pen', 2)]</code></pre>
 <p>Bag ends at 5, not 8: the failed move left no trace. Compare Excel's Undo, which reverses your own last edits in your own window, cannot undo a teammate's edits as a group, and cannot keep anyone from seeing a half-finished change in a shared file. Transactions are why databases, not spreadsheets, record payments and orders.</p>
+<p>Not every database is built this way. Document, key-value, graph and wide-column stores trade some of these checks for speed at one kind of question; <a href="#m30-3">SQL and NoSQL</a> compares them and says when each fits.</p>
 <div class="box trap"><b>Trap: a key that is not really unique</b><p>Using an email address or a name as a key feels natural until two customers share one, or someone changes theirs. Then joins duplicate rows (the problem from <a href="#m28-3">Designing a query</a>). Use a meaningless ID number as the primary key, and store the email as an ordinary column.</p></div>
 <div class="box connect"><b>Connection → file formats and pipelines</b><p>How tables are laid out on disk (by row or by column) decides how fast analytical queries run: see <a href="#m1-0f">rows versus columns</a> and <a href="#m1-0g">how Parquet compresses</a>.</p></div>
 <div class="check"><b>Check yourself</b>

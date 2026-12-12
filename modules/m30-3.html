@@ -1,0 +1,184 @@
+<article class="module" id="m30-3" data-ch="30" data-t="SQL and NoSQL: relational, document, key-value, graph and wide-column stores">
+<p class="crumb">Databases</p><h1>SQL and NoSQL: relational, document, key-value, graph and wide-column stores</h1>
+<p class="needs">Needs: <a href="#m30-1">How companies store data</a> · <a href="#m36-7">Where data lives and what changes it</a> · <a href="#m17-3">Joins</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Say what "relational" really means, and why a SQL table is not quite a mathematical relation.</li><li>Describe the four main NoSQL families by the question each answers fast.</li><li>Show the price of having no schema, and that SQL databases now store documents too.</li><li>Choose a store for a job using a short decision rule, and spot three common myths.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>Every database stores data. They differ in <b>what shape they expect the data to be</b>, and therefore <b>which questions they answer fast</b>.</p>
+<ul>
+<li>A <b>relational (SQL) database</b> expects tables with a fixed set of typed columns, declared in advance. That declaration is the <b>schema</b>. Because the shape is known, the engine can check every write (types, keys, rules) and answer almost any question by filtering, grouping and joining (<a href="#m30-1">How companies store data</a>).</li>
+<li><b>NoSQL</b> ("not only SQL") is a loose name for everything else. It is not one design but a family of four main ones, each built around one kind of question it answers very fast, usually by giving up some of the checking a relational database does.</li>
+</ul>
+
+<div class="box analogy"><b>Analogy</b><p>A relational database is a filing cabinet with printed forms: every form has the same boxes, and the clerk refuses one with a box left blank or a letter in the "amount" box. A document store is a stack of folders: put anything in each folder, very quick to file, but every reader must cope with whatever each folder holds. A key-value store is a coat check: hand over a ticket, get your coat, nothing more. A graph database is a map of who knows whom: perfect for "who is two steps from me", awkward for "total revenue by month".</p></div>
+
+<h2>What "relational" actually means</h2>
+<p>The name does not come from relationships between tables. It comes from mathematics: Edgar Codd's 1970 model treats a table as a <b>relation</b>, a <em>set</em> of tuples (rows), where a tuple is an ordered list of values. A set cannot contain the same element twice. Real SQL tables bend this rule: without a key, a table happily stores the same row twice. A primary key is what turns a table back into a true set:</p>
+<pre><code>import sqlite3
+
+# A mathematical relation is a SET: the same tuple cannot appear twice
+relation = {(1001, 'North', 25), (1002, 'South', 10), (1001, 'North', 25)}
+print(len(relation))
+
+# A SQL table without a key is a bag, not a set: it keeps the duplicate
+con = sqlite3.connect(':memory:')
+con.execute("CREATE TABLE no_key (order_id INTEGER, region TEXT, revenue INTEGER)")
+con.executemany("INSERT INTO no_key VALUES (?, ?, ?)",
+                [(1001, 'North', 25), (1002, 'South', 10), (1001, 'North', 25)])
+print(con.execute("SELECT COUNT(*) FROM no_key").fetchone()[0])
+
+# A primary key makes the table behave like a set again
+con.execute("CREATE TABLE with_key (order_id INTEGER PRIMARY KEY, region TEXT, revenue INTEGER)")
+try:
+    con.executemany("INSERT INTO with_key VALUES (?, ?, ?)",
+                    [(1001, 'North', 25), (1002, 'South', 10), (1001, 'North', 25)])
+except sqlite3.IntegrityError as e:
+    print('refused:', e)</code></pre>
+<pre><code>2
+3
+refused: UNIQUE constraint failed: with_key.order_id</code></pre>
+<p>The mathematical set has 2 tuples; the keyless table has 3 rows; the keyed table refuses the duplicate. This is why <a href="#m30-1">How companies store data</a> insists every table has a key.</p>
+
+<h2>The four NoSQL families</h2>
+<table class="tbl"><tr><th>Family</th><th>Stores</th><th>Fast at</th><th>Weak at</th><th>Examples</th></tr>
+<tr><td>Document</td><td>Self-contained records (JSON-like), fields can differ</td><td>Fetching or saving one whole record; fields that change often</td><td>Joins across records; keeping fields consistent</td><td>MongoDB, Couchbase, Firestore</td></tr>
+<tr><td>Key-value</td><td>A value looked up by a key</td><td>"Give me the value for this key", in well under a millisecond</td><td>Any question not by key</td><td>Redis, Memcached, DynamoDB</td></tr>
+<tr><td>Graph</td><td>Nodes and the edges between them</td><td>Walking connections: friends of friends, fraud rings, routes</td><td>Totals and reports over everything</td><td>Neo4j, Amazon Neptune</td></tr>
+<tr><td>Wide-column</td><td>Rows found by key, each with its own set of columns, spread over many machines</td><td>Huge write volumes, time series, sensor data</td><td>Ad-hoc questions it was not designed for</td><td>Cassandra, HBase, Bigtable</td></tr></table>
+<p>Two more types often get grouped with these: <b>search engines</b> (Elasticsearch, Solr), built for full-text search and ranking, and <b>multi-model</b> databases such as Azure Cosmos DB, which offer several of the designs above behind one service.</p>
+
+<h3>Document stores: freedom and its price</h3>
+<p>A document store accepts each record as it comes. That makes adding a field easy (order 1002 gains a gift note without changing anything else), but nothing stops a typo or a number saved as text. Here are four shop orders as documents:</p>
+<pre><code># A document store keeps whatever you hand it: no schema checks the fields
+orders_docs = [
+    {'_id': 1001, 'region': 'North', 'revenue': 25},
+    {'_id': 1002, 'region': 'South', 'revenue': 10, 'gift_note': 'Happy birthday'},
+    {'_id': 1003, 'region': 'North', 'reveune': 18},             # typo slipped in
+    {'_id': 1004, 'region': 'East', 'revenue': '30'},            # number stored as text
+]
+
+total = sum(d['revenue'] for d in orders_docs if isinstance(d.get('revenue'), int))
+missing = [d['_id'] for d in orders_docs if 'revenue' not in d]
+as_text = [d['_id'] for d in orders_docs if isinstance(d.get('revenue'), str)]
+print(total, missing, as_text)</code></pre>
+<pre><code>35 [1003] [1004]</code></pre>
+<p>The true revenue of these four orders is 25 + 10 + 18 + 30 = 83. The careful-looking sum returns 35, because one order spells the field <code>reveune</code> and another stores <code>'30'</code> as text. A relational table would have refused both writes. Document stores can enforce rules too (MongoDB supports JSON Schema validation on a collection), but only if someone sets them up, and many teams don't.</p>
+<p>The reverse is also true: SQL databases now store documents. PostgreSQL, SQL Server, Oracle and SQLite all have JSON columns you can query with SQL:</p>
+<pre><code>import json
+import sqlite3
+
+# SQL databases store documents too: a JSON column, queried with SQL
+con = sqlite3.connect(':memory:')
+con.execute("CREATE TABLE events (id INTEGER PRIMARY KEY, body TEXT)")
+con.executemany("INSERT INTO events (body) VALUES (?)", [
+    (json.dumps({'order_id': 1001, 'device': 'mobile'}),),
+    (json.dumps({'order_id': 1002, 'device': 'desktop', 'coupon': 'WELCOME'}),),
+    (json.dumps({'order_id': 1003, 'device': 'mobile'}),),
+])
+print(con.execute("""SELECT json_extract(body, '$.device') AS device, COUNT(*)
+                     FROM events GROUP BY device ORDER BY device""").fetchall())
+print(con.execute("SELECT json_extract(body, '$.coupon') FROM events WHERE id = 2").fetchone()[0])</code></pre>
+<pre><code>[('desktop', 1), ('mobile', 2)]
+WELCOME</code></pre>
+
+<h3>Key-value stores: the cache</h3>
+<p>The simplest design: a key goes in, a value comes out. Its best-known job is a <b>cache</b>, a fast copy of answers that are slow to compute, kept in front of the main database. Walking the customer ids on the shop's eight orders through a cache:</p>
+<pre><code>import time
+
+# A key-value store: give it a key, get the value back. Here a dict plays the part.
+cache = {}
+hits = misses = 0
+
+def slow_lookup(customer_id):          # stands in for a query that takes a while
+    time.sleep(0.01)
+    return {'customer_id': customer_id, 'tier': 'gold' if customer_id in (1, 3) else 'standard'}
+
+def get_customer(customer_id):
+    global hits, misses
+    key = f'customer:{customer_id}'
+    if key in cache:
+        hits += 1
+    else:
+        misses += 1
+        cache[key] = slow_lookup(customer_id)
+    return cache[key]
+
+for cid in [1, 2, 1, 3, 2, 4, 3, 5]:   # the customer ids on the shop's eight orders
+    get_customer(cid)
+print(hits, misses, sorted(cache))</code></pre>
+<pre><code>3 5 ['customer:1', 'customer:2', 'customer:3', 'customer:4', 'customer:5']</code></pre>
+<p>Eight lookups, five distinct customers: 5 misses (the first time each is seen, which costs a slow query) and 3 hits (served from the cache). Hit rate 3 / 8 = 37.5%. On a busy site the same customers come back thousands of times, the hit rate climbs past 90%, and the main database is spared most of the load.</p>
+
+<h3>Graph databases: walking connections</h3>
+<p>For "people you may know" you start at one person and walk outward. The work grows fast. By hand: if everyone has 250 friends, two steps out gives 250 × 250 = 62,500 paths, before removing people counted twice. Three steps gives 250 × 250 × 250 = 15,625,000. A graph database stores each person with direct pointers to their friends, so each step is a short hop. A relational database answers the same question with a self-join per step:</p>
+<pre><code>import sqlite3
+from collections import deque
+
+friends = [('Ana', 'Ben'), ('Ana', 'Chen'), ('Ben', 'Dee'), ('Chen', 'Dee'),
+           ('Chen', 'Eli'), ('Dee', 'Fay'), ('Eli', 'Gus')]
+
+# Graph way: walk the edges outward from Ana, two steps
+graph = {}
+for a, b in friends:
+    graph.setdefault(a, set()).add(b)
+    graph.setdefault(b, set()).add(a)
+
+def within(start, hops):
+    seen, frontier = {start: 0}, deque([start])
+    while frontier:
+        person = frontier.popleft()
+        if seen[person] == hops:
+            continue
+        for f in graph[person]:
+            if f not in seen:
+                seen[f] = seen[person] + 1
+                frontier.append(f)
+    return seen
+
+dist = within('Ana', 2)
+print(sorted(p for p, d in dist.items() if d == 2))
+
+# SQL way: the same question as a self-join on an edge table
+con = sqlite3.connect(':memory:')
+con.execute("CREATE TABLE edge (a TEXT, b TEXT)")
+con.executemany("INSERT INTO edge VALUES (?, ?)", friends + [(b, a) for a, b in friends])
+rows = con.execute("""
+    SELECT DISTINCT e2.b FROM edge e1 JOIN edge e2 ON e2.a = e1.b
+    WHERE e1.a = 'Ana' AND e2.b &lt;&gt; 'Ana'
+      AND e2.b NOT IN (SELECT b FROM edge WHERE a = 'Ana')
+    ORDER BY e2.b""").fetchall()
+print([r[0] for r in rows])</code></pre>
+<pre><code>['Dee', 'Eli']
+['Dee', 'Eli']</code></pre>
+<p>Both give Dee and Eli. On seven friendships the SQL is fine. Each extra step adds another join over a table that, on a social network, has billions of rows; that is where graph databases earn their place. For one or two steps on modest data, a relational database with an index on the edge table (or a recursive query) is usually enough.</p>
+
+<h3>Wide-column stores: built for volume</h3>
+<p>A wide-column store finds rows by a key, and each row can have its own, possibly huge, set of columns. A typical layout for server monitoring: the row key is <code>server-17|2026-12-12</code> and each column is one minute's CPU reading. Data is spread over many machines by key, so writes scale almost without limit, but you must design the keys around the questions you will ask, because asking a different question later is slow.</p>
+
+<h2>Where the old split no longer holds</h2>
+<ul>
+<li><b>"SQL databases run on one server."</b> Mostly out of date. Read replicas and sharding have long spread SQL load, and <b>distributed SQL</b> databases (Google Spanner, CockroachDB, TiDB, YugabyteDB) split one relational database across many machines while keeping transactions. They are often called <b>NewSQL</b>.</li>
+<li><b>"NoSQL has no transactions."</b> Out of date for the big ones. MongoDB, for example, has supported multi-document ACID transactions since version 4.0 in 2018. Single-record writes in most NoSQL stores were always atomic.</li>
+<li><b>"NoSQL means no SQL."</b> Many NoSQL systems offer SQL-like query languages (Cassandra's CQL, Cosmos DB's SQL API), and SQL databases store JSON. The line is about the data model and its guarantees, not the query language.</li>
+</ul>
+<p>Analytics warehouses such as Snowflake, BigQuery and Databricks are relational and SQL-based but built for scanning huge tables rather than handling many small updates. They belong with <a href="#m30-2">Warehouses, lakes and star schemas</a>, not with NewSQL.</p>
+
+<h2>How to choose</h2>
+<ol>
+<li><b>Default to a relational database</b> for anything involving money, orders or other records that must be correct and get asked new questions later. The popularity rankings agree: in DB-Engines' ranking (a measure of how much each system is discussed and searched for, not of how much it is used), most of the top ten are relational.</li>
+<li><b>Add a specialist for a specific job</b> it does much better: a key-value cache for speed, a search engine for full-text search, a graph database for deep connection queries, a wide-column store for very high write volumes. Most companies run a relational database plus one or two of these.</li>
+<li><b>Weigh what your team already knows.</b> A familiar tool run well usually beats an unfamiliar "better" one run badly, and moving a live system off a database later is slow and expensive (<a href="#m36-6">Choosing the tool</a>).</li>
+</ol>
+
+<div class="box trap"><b>Common trap: picking NoSQL to "scale" before there is anything to scale</b><p>A new product with a few thousand users does not need a distributed store. Choosing a schema-free database early often buys speed in week one and then months of cleaning: fields spelled three ways, numbers stored as text, and reports that need code to reconcile, exactly the 35-versus-83 problem above. Start relational, measure, and add a specialist when a measured bottleneck appears.</p></div>
+
+<div class="box connect"><b>Connection → analysis work</b><p>As an analyst you will often receive NoSQL data as JSON exports. The fix is the same every time: flatten it into a table, set types, and check totals (<a href="#m36-7">Where data lives and what changes it</a>, <a href="#m11-4">Data type coercion</a>). Pipelines usually copy operational stores, relational or not, into a warehouse for analysis (<a href="#m30-2">Warehouses, lakes and star schemas</a>).</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Where does the word "relational" come from, and in what way does a SQL table differ from it?</summary><p>From the mathematical relation: a set of tuples. A set cannot hold duplicates, but a SQL table without a key can store the same row twice; a primary key restores the set property.</p></details>
+<details><summary>Match each job to a store: (a) show a user's basket in under a millisecond on every page; (b) find accounts linked by shared phone numbers up to four steps apart; (c) the monthly revenue report.</summary><p>(a) A key-value cache. (b) A graph database: four hops would be four self-joins on a huge table. (c) A relational database or warehouse, where grouping and joining are what SQL does best.</p></details>
+<details><summary>Order documents arrive from an app's NoSQL store. Your revenue total is lower than finance's. Name two likely causes you can check in code.</summary><p>Documents where the field is missing or misspelled (so they are skipped), and values stored as text (so a numeric sum ignores them), as in the 35-versus-83 example. Count documents per field name and per type before summing.</p></details>
+<details><summary>A colleague says "we need NoSQL because SQL can't run across several servers." What do you reply?</summary><p>That has not been true for years: replicas and sharding spread SQL load, and distributed SQL databases such as Spanner, CockroachDB and TiDB run one relational database across many machines with transactions. Choose by data shape and query pattern, not that myth.</p></details>
+</div>
+<p><em>Facts checked 12 December 2026: DB-Engines ranking (the most recent snapshot I could load was May 2025: Oracle, MySQL, SQL Server, PostgreSQL, MongoDB, Snowflake, Redis, IBM Db2, Elasticsearch, SQLite); MongoDB transactions (MongoDB documentation); distributed SQL and NewSQL definitions.</em></p>
+</article>
