@@ -31,10 +31,30 @@ ORDER BY revenue DESC</code></pre>
 <h2>SQL, spreadsheet or pandas?</h2>
 <ul><li><b>SQL</b> when the data is in a database, is large, or is shared: filter and summarise it where it lives, and bring back only the small result.</li><li><b>A spreadsheet</b> for a few thousand rows you want to look at, tweak by hand and share with people who do not code.</li><li><b>pandas</b> for steps SQL is clumsy at: reshaping, statistics, models, charts. A common pattern is SQL to pull and summarise, then pandas on the result.</li></ul>
 <p>Different databases (PostgreSQL, SQL Server, MySQL, SQLite, BigQuery, Snowflake) speak slightly different dialects, mostly in date functions and LIMIT versus TOP. The core of this chapter works in all of them.</p>
+<h2>Saving a query with a name: views</h2>
+<p>A query you run every week can be saved in the database as a <b>view</b>: a named query that behaves like a table when you select from it. A view stores no rows of its own. Each time someone reads it, the engine runs the saved query on the current data, so the answer is always up to date. It is the database version of a formula: the recipe is kept, the result is worked out when asked.</p>
+<pre><code>import sqlite3
+con = sqlite3.connect(':memory:')
+con.execute("CREATE TABLE orders (order_id INTEGER, region TEXT, revenue INTEGER)")
+con.executemany("INSERT INTO orders VALUES (?, ?, ?)",
+                [(1001, 'North', 25), (1002, 'South', 10), (1003, 'North', 18), (1004, 'East', 30),
+                 (1005, 'South', 30), (1006, 'North', 60), (1007, 'East', 50), (1008, 'South', 36)])
+
+# A view is a saved query with a name. It stores no rows of its own.
+con.execute("CREATE VIEW region_revenue AS SELECT region, SUM(revenue) AS revenue FROM orders GROUP BY region")
+print(con.execute("SELECT * FROM region_revenue ORDER BY revenue DESC").fetchall())
+
+# Change the table, and the view's answer changes with it
+con.execute("INSERT INTO orders VALUES (1009, 'East', 40)")
+print(con.execute("SELECT * FROM region_revenue ORDER BY revenue DESC").fetchall())</code></pre>
+<pre><code>[('North', 103), ('East', 80), ('South', 76)]
+[('East', 120), ('North', 103), ('South', 76)]</code></pre>
+<p>Teams use views to give everyone the same definition of a number ("revenue" means this query, not each analyst's own version) and to let people read a summary without being granted the raw table. For the same questions answered in pandas, and when to use which, see <a href="#m2-12">pandas and SQL side by side</a>.</p>
 <div class="box trap"><b>Common trap: thinking a query changes the data</b><p>SELECT only reads. Sorting or filtering in a query does not reorder or delete anything in the table. Commands that do change data (UPDATE, DELETE, DROP) are different statements, and analysts are usually given read-only access precisely so a mistake cannot damage anything.</p></div>
 <div class="sim" data-sim="sql" data-tasks="sql-select"></div>
 <div class="box connect"><b>Connection → where the data comes from</b><p>How rows get into these tables, and who looks after them, is in <a href="#m1-0e">ETL, data pipelines, and the three data roles</a>.</p></div>
 <div class="check"><b>Check yourself</b>
+<details><summary>A view called <code>region_revenue</code> was created last month. A new East order of 40 was added today. Does the view show it?</summary><p>Yes. A view keeps only the query, not a stored result, so reading it today runs the query on today's data: East goes from 80 to 120.</p></details>
 <details><summary>In the shop, which column connects orders to customers, and which table holds that column as its primary key?</summary><p>customer_id. It is the primary key of customers and a foreign key in orders.</p></details>
 <details><summary>Why is the customer's name stored only in customers and not on every order?</summary><p>So it is stored once. A change happens in one place, and orders stay small.</p></details>
 <details><summary>What does the first query return if you change 'North' to 'West'?</summary><p>No rows: Fay is in the West but has no orders, and no order has region West.</p></details>

@@ -6,7 +6,7 @@
 <p>Classic formulas return one value into one cell. <b>Dynamic array</b> formulas can return a whole list or table, which <b>spills</b> into the cells below and to the right. One formula in one cell can now do what used to take a filtered copy, a sort, and a "remove duplicates": and it updates by itself when the data changes.</p>
 <div class="box analogy"><b>Analogy: a tap instead of a bucket</b><p>A classic formula fills one cup. A spilling formula is a tap: the water (the results) flows down into as many cells as it needs. If something is in the way, it cannot flow, and Excel shows #SPILL!.</p></div>
 <p><b>Which versions have this:</b> FILTER, SORT, UNIQUE and LET are in Excel for Microsoft 365, Excel 2024, Excel 2021 and Excel for the web (checked against Microsoft's function pages, December 2026). They are not in Excel 2019 or earlier. Google Sheets has its own FILTER, SORT and UNIQUE, which behave similarly.</p>
-<p>All examples use the Orders sheet from <a href="#m24-1">module 24.1</a>: orders 1001 to 1008 in A2:G9, with Region in column C and Revenue in column G.</p>
+<p>All examples use the Orders sheet from <a href="#m24-1">Cells, ranges and your first formulas</a>: orders 1001 to 1008 in A2:G9, with Region in column C and Revenue in column G.</p>
 <h2>FILTER: keep the rows that pass a test</h2>
 <pre><code>=FILTER(A2:A9, C2:C9="East")</code></pre>
 <p>The second argument is a test that is TRUE or FALSE for each row: for C2:C9 that is FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE. FILTER keeps the rows where it is TRUE, so 1004 and 1007 spill into two cells. To return whole rows, give it the whole table: <code>=FILTER(A2:G9, G2:G9&gt;=30)</code> spills five rows of seven columns (orders 1004, 1005, 1006, 1007, 1008).</p>

@@ -39,9 +39,39 @@ INSERT INTO orders VALUES (1001, 1, 10);</code></pre>
 <h2>Two kinds of database work</h2>
 <div class="tbl"><table><tr><th></th><th>Transactional (OLTP)</th><th>Analytical (OLAP)</th></tr><tr><td>Job</td><td>Run the app: record each order as it happens</td><td>Answer questions over all orders</td></tr><tr><td>Typical query</td><td>Insert one order; look up one customer</td><td>Total revenue by month for three years</td></tr><tr><td>Design</td><td>Normalised, many small tables</td><td>Fewer, wider tables, often columnar</td></tr><tr><td>Examples</td><td>PostgreSQL, MySQL, SQL Server, SQLite</td><td>Snowflake, BigQuery, Redshift, Databricks</td></tr></table></div>
 <p>Analysts usually query the analytical copy, so that a heavy report never slows the shop's checkout.</p>
+<h2>Many users at once: transactions and permissions</h2>
+<p>A spreadsheet is usually one person's document. A database is shared by hundreds of people and programs at the same moment, so it needs two things a file does not have.</p>
+<p><b>Permissions.</b> Each user is granted specific rights: an analyst may <code>SELECT</code> from the sales tables but not <code>UPDATE</code> them; the order system may insert orders but not delete customers. Reading is cheap to allow because a read cannot change anything (<a href="#m36-7">Where data lives and what changes it</a>).</p>
+<p><b>Transactions.</b> Many changes come in groups that only make sense together: move 3 units from one product's stock to another, or take money from one account and add it to another. A <em>transaction</em> wraps the group so it happens completely or not at all. You start with <code>BEGIN</code>; if every step works you <code>COMMIT</code> and the changes become visible to everyone; if any step fails you <code>ROLLBACK</code> and the database returns to exactly where it was. Other users never see the half-finished state.</p>
+<p>Here the second move adds 3 to Bag first, then fails the rule that stock cannot go below zero. The rollback also undoes the Bag step:</p>
+<pre><code>import sqlite3
+
+con = sqlite3.connect(':memory:', isolation_level=None)   # we issue BEGIN/COMMIT ourselves
+con.execute("CREATE TABLE stock (product TEXT PRIMARY KEY, units INTEGER CHECK (units &gt;= 0))")
+con.executemany("INSERT INTO stock VALUES (?, ?)", [('Pen', 5), ('Bag', 2)])
+
+def move(frm, to, n):
+    con.execute("BEGIN")
+    try:
+        con.execute("UPDATE stock SET units = units + ? WHERE product = ?", (n, to))
+        con.execute("UPDATE stock SET units = units - ? WHERE product = ?", (n, frm))
+        con.execute("COMMIT")
+        print('moved', n)
+    except sqlite3.IntegrityError as e:
+        con.execute("ROLLBACK")
+        print('rolled back:', e)
+
+move('Pen', 'Bag', 3)    # fine: Pen 5 -&gt; 2
+move('Pen', 'Bag', 3)    # would leave Pen at -1: the CHECK rule fails
+print(con.execute("SELECT * FROM stock ORDER BY product").fetchall())</code></pre>
+<pre><code>moved 3
+rolled back: CHECK constraint failed: units &gt;= 0
+[('Bag', 5), ('Pen', 2)]</code></pre>
+<p>Bag ends at 5, not 8: the failed move left no trace. Compare Excel's Undo, which reverses your own last edits in your own window, cannot undo a teammate's edits as a group, and cannot keep anyone from seeing a half-finished change in a shared file. Transactions are why databases, not spreadsheets, record payments and orders.</p>
 <div class="box trap"><b>Trap: a key that is not really unique</b><p>Using an email address or a name as a key feels natural until two customers share one, or someone changes theirs. Then joins duplicate rows (the problem from <a href="#m28-3">Designing a query</a>). Use a meaningless ID number as the primary key, and store the email as an ordinary column.</p></div>
 <div class="box connect"><b>Connection → file formats and pipelines</b><p>How tables are laid out on disk (by row or by column) decides how fast analytical queries run: see <a href="#m1-0f">rows versus columns</a> and <a href="#m1-0g">how Parquet compresses</a>.</p></div>
 <div class="check"><b>Check yourself</b>
+<details><summary>A transfer adds 50 to account B and then fails while taking 50 from account A. Inside a transaction, what does each account show afterwards?</summary><p>Exactly what they showed before: the ROLLBACK undoes the addition to B as well, so no money is created and nobody ever sees the half-done state.</p></details>
 <details><summary>In the shop, which column in orders is a foreign key to products?</summary><p><code>orders.product</code>, which points at <code>products.product</code>.</p></details>
 <details><summary>Give one problem caused by storing customer names on every order row.</summary><p>If a name changes, every order row must be updated; missing one leaves contradictory data. (Also: wasted space, and no place to store a customer with no orders.)</p></details>
 <details><summary>Why do companies copy data from the app's database to a separate warehouse for analysis?</summary><p>Heavy analytical queries would slow the app, and analytical databases are designed differently (wide, columnar) to make those queries fast.</p></details>

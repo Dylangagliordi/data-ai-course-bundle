@@ -1,0 +1,171 @@
+<article class="module" id="m2-12" data-ch="2" data-t="pandas and SQL side by side: same questions, two ways of working">
+<p class="crumb">pandas</p><h1>pandas and SQL side by side: same questions, two ways of working</h1>
+<p class="needs">Needs: <a href="#m2-8">pandas groupby</a> · <a href="#m17-4">GROUP BY</a> · <a href="#m36-7">Where data lives and what changes it</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Translate filters, sorts, groups, joins and window functions between SQL and pandas, and check they agree.</li><li>Explain why SQL is called declarative and pandas step by step, and what that changes in practice.</li><li>Decide which work belongs in the database and which in pandas, and hand over between them.</li><li>Catch the places where the two tools quietly disagree, starting with missing values.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>SQL and pandas answer the same questions about tables: which rows, which columns, grouped how, joined to what. The verbs map almost one to one. What differs is <b>where the work happens</b> and <b>who decides how to do it</b>.</p>
+<ul>
+<li><b>SQL runs inside the database engine</b>, next to the data. Only the answer comes back to you, so a query over a billion rows can return ten.</li>
+<li><b>pandas runs in your computer's memory.</b> The data must first be loaded there as a copy, so it is limited by your RAM, but once loaded you can do anything Python can do.</li>
+<li><b>SQL is declarative.</b> You describe the result you want; the engine's <em>query optimizer</em> picks the order of steps (which table to read first, whether to use an index).</li>
+<li><b>pandas is step by step.</b> Each line runs in the order you wrote it, so you choose the order, and a bad order (merging two big tables before filtering them) costs you time and memory.</li>
+</ul>
+
+<div class="box analogy"><b>Analogy</b><p>Ordering in a restaurant against cooking at home. In SQL you tell the kitchen "a medium steak with fries" and the chef decides the order of the work. In pandas you cook it yourself: you decide to start the fries first, and if you cut the potatoes after the steak is done, dinner is late. Cooking at home is slower to set up, but you can make dishes the restaurant does not have on its menu.</p></div>
+
+<h2>The translation table</h2>
+<table class="tbl"><tr><th>SQL</th><th>pandas</th><th>What it does</th></tr>
+<tr><td><code>SELECT a, b</code></td><td><code>df[['a', 'b']]</code></td><td>Pick columns</td></tr>
+<tr><td><code>WHERE x &gt;= 30</code></td><td><code>df[df['x'] &gt;= 30]</code> or <code>df.query('x &gt;= 30')</code></td><td>Keep rows that pass a test</td></tr>
+<tr><td><code>ORDER BY x DESC</code></td><td><code>df.sort_values('x', ascending=False)</code></td><td>Sort</td></tr>
+<tr><td><code>GROUP BY g</code> + <code>SUM(x)</code></td><td><code>df.groupby('g')['x'].sum()</code></td><td>One row per group</td></tr>
+<tr><td><code>HAVING SUM(x) &gt; 77</code></td><td>filter the grouped result</td><td>Keep groups that pass a test</td></tr>
+<tr><td><code>LEFT JOIN … ON</code></td><td><code>a.merge(b, on=…, how='left')</code></td><td>Combine tables on a key</td></tr>
+<tr><td><code>SUM(x) OVER (PARTITION BY g …)</code></td><td><code>df.groupby('g')['x'].cumsum()</code></td><td>Running totals inside groups</td></tr>
+<tr><td><code>RANK() OVER (ORDER BY x DESC)</code></td><td><code>df['x'].rank(method='min', ascending=False)</code></td><td>Rank rows</td></tr></table>
+
+<h2>Proving they agree, on the shop data</h2>
+<p>The best way to learn a second tool is to answer a question you can already answer in the first, then check the two results match. First, put the shop's orders and customers in a small database <em>and</em> in pandas:</p>
+<pre><code>import sqlite3
+import pandas as pd
+
+orders = pd.DataFrame({
+    'order_id':    [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+    'order_date':  ['2026-01-05', '2026-01-07', '2026-01-12', '2026-02-02',
+                    '2026-02-09', '2026-02-15', '2026-03-01', '2026-03-04'],
+    'customer_id': [1, 2, 1, 3, 2, 4, 3, 5],
+    'region':      ['North', 'South', 'North', 'East', 'South', 'North', 'East', 'South'],
+    'product':     ['Pen', 'Pen', 'Notebook', 'Notebook', 'Bag', 'Bag', 'Pen', 'Notebook'],
+    'units':       [10, 4, 3, 5, 1, 2, 20, 6],
+    'revenue':     [25, 10, 18, 30, 30, 60, 50, 36],
+})
+customers = pd.DataFrame({'customer_id': [1, 2, 3, 4, 5, 6],
+                          'name': ['Ana', 'Ben', 'Chen', 'Dee', 'Eli', 'Fay']})
+con = sqlite3.connect(':memory:')
+orders.to_sql('orders', con, index=False)
+customers.to_sql('customers', con, index=False)
+print(len(orders), len(customers))</code></pre>
+<pre><code>8 6</code></pre>
+<p>Filter and sort: orders of 30 or more, biggest first. Note the second sort key (order_id) so ties come out in a fixed order in both tools.</p>
+<pre><code># WHERE + ORDER BY  &lt;-&gt;  a true/false filter + sort_values
+sql = pd.read_sql("""SELECT order_id, revenue FROM orders
+                     WHERE revenue &gt;= 30 ORDER BY revenue DESC, order_id""", con)
+pan = (orders.loc[orders['revenue'] &gt;= 30, ['order_id', 'revenue']]
+             .sort_values(['revenue', 'order_id'], ascending=[False, True]))
+print(sql['order_id'].tolist())
+print(pan['order_id'].tolist())</code></pre>
+<pre><code>[1006, 1007, 1008, 1004, 1005]
+[1006, 1007, 1008, 1004, 1005]</code></pre>
+<p>Group and filter groups: regions whose revenue is over 77. North (103) and East (80) pass; South (76) does not.</p>
+<pre><code># GROUP BY + HAVING  &lt;-&gt;  groupby, then filter the grouped result
+sql = pd.read_sql("""SELECT region, SUM(revenue) AS revenue FROM orders
+                     GROUP BY region HAVING SUM(revenue) &gt; 77 ORDER BY region""", con)
+g = orders.groupby('region', as_index=False)['revenue'].sum()
+pan = g[g['revenue'] &gt; 77].sort_values('region')
+print(sql.values.tolist())
+print(pan.values.tolist())</code></pre>
+<pre><code>[['East', 80], ['North', 103]]
+[['East', 80], ['North', 103]]</code></pre>
+<p>Join: orders per customer, keeping customers with none. Fay has no orders, so a left join keeps her with 0. Counting <code>order_id</code> (not rows) is what makes her 0 rather than 1, in both tools.</p>
+<pre><code># LEFT JOIN  &lt;-&gt;  merge(how='left')
+sql = pd.read_sql("""SELECT c.name, COUNT(o.order_id) AS orders
+                     FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id
+                     GROUP BY c.name ORDER BY c.name""", con)
+merged = customers.merge(orders, on='customer_id', how='left')
+pan = (merged.groupby('name', as_index=False)['order_id'].count()
+             .rename(columns={'order_id': 'orders'}))
+print(sql.values.tolist() == pan.values.tolist())
+print(pan.values.tolist())</code></pre>
+<pre><code>True
+[['Ana', 2], ['Ben', 2], ['Chen', 2], ['Dee', 1], ['Eli', 1], ['Fay', 0]]</code></pre>
+<p>Window functions: a running total inside each region and a rank across all orders. In SQL:</p>
+<pre class="sql"><code>SELECT order_id, region, revenue,
+       SUM(revenue) OVER (PARTITION BY region ORDER BY order_date) AS running,
+       RANK() OVER (ORDER BY revenue DESC) AS rnk
+FROM orders
+ORDER BY region, order_date</code></pre>
+<pre class="sqlres"><code>order_id | region | revenue | running | rnk
+1004     | East   | 30      | 30      | 4
+1007     | East   | 50      | 80      | 2
+1001     | North  | 25      | 25      | 6
+1003     | North  | 18      | 43      | 7
+1006     | North  | 60      | 103     | 1
+1002     | South  | 10      | 10      | 8
+1005     | South  | 30      | 40      | 4
+1008     | South  | 36      | 76      | 3</code></pre>
+<p>And in pandas, with the same numbers. The running totals end at each region's total (80, 103, 76), and the two orders of 30 share rank 4, so rank 5 is skipped, exactly as SQL's <code>RANK()</code> does:</p>
+<pre><code># Window functions  &lt;-&gt;  groupby().cumsum() and rank()
+w = orders.sort_values(['region', 'order_date']).copy()
+w['running'] = w.groupby('region')['revenue'].cumsum()
+w['rnk'] = w['revenue'].rank(method='min', ascending=False).astype(int)
+print(w[['order_id', 'region', 'revenue', 'running', 'rnk']].to_string(index=False))</code></pre>
+<pre><code> order_id region  revenue  running  rnk
+     1004   East       30       30    4
+     1007   East       50       80    2
+     1001  North       25       25    6
+     1003  North       18       43    7
+     1006  North       60      103    1
+     1002  South       10       10    8
+     1005  South       30       40    4
+     1008  South       36       76    3</code></pre>
+
+<h2>Where they quietly disagree: missing values</h2>
+<p>The verbs match, but the defaults do not always. The classic case: SQL's <code>GROUP BY</code> keeps rows with a missing (NULL) key as a group of their own. pandas' <code>groupby</code> drops them unless you say <code>dropna=False</code>.</p>
+<pre><code># one order with no region recorded
+gaps = pd.DataFrame({'region':  ['North', 'South', None, 'North'],
+                     'revenue': [25, 10, 40, 18]})
+con2 = sqlite3.connect(':memory:')
+gaps.to_sql('gaps', con2, index=False)
+
+print(pd.read_sql("SELECT region, SUM(revenue) AS revenue FROM gaps GROUP BY region ORDER BY region", con2).values.tolist())
+print(gaps.groupby('region')['revenue'].sum().to_dict())
+print(gaps.groupby('region', dropna=False)['revenue'].sum().to_dict())</code></pre>
+<pre><code>[[nan, 40], ['North', 43], ['South', 10]]
+{'North': 43, 'South': 10}
+{'North': 43, 'South': 10, nan: 40}</code></pre>
+<p>The SQL result has three groups (the missing one shows as <code>nan</code> once pandas reads it); plain pandas has two, and 40 of revenue has vanished from the total. Neither is wrong, but if you move a report from one tool to the other, check totals before and after. This is the "reconcile the row counts and totals" habit from <a href="#m36-1">Files and formats</a> applied to code.</p>
+
+<h2>Who does what: the handoff</h2>
+<p>In practice, analysts use both, in a fixed order:</p>
+<ol>
+<li><b>SQL first, to shrink.</b> Filter, join and aggregate inside the database, where the data already is. Move as few rows as possible out of it.</li>
+<li><b>pandas second, to think.</b> Do the statistics, models, charts and messy logic on the small result.</li>
+</ol>
+<pre><code># Step 1, SQL: shrink the rows to one per customer inside the database
+per_customer = pd.read_sql("""
+    SELECT customer_id, COUNT(*) AS orders, SUM(units) AS units, SUM(revenue) AS revenue
+    FROM orders GROUP BY customer_id ORDER BY customer_id""", con)
+print(per_customer.to_string(index=False))
+
+# Step 2, pandas: statistics on the small result
+print(round(per_customer['units'].corr(per_customer['revenue']), 3))
+print(per_customer['revenue'].describe()[['mean', '50%', 'std']].round(2).to_dict())</code></pre>
+<pre><code> customer_id  orders  units  revenue
+           1       2     13       43
+           2       2      5       40
+           3       2     25       80
+           4       1      2       60
+           5       1      6       36
+0.675
+{'mean': 51.8, '50%': 43.0, 'std': 18.23}</code></pre>
+<p>Eight orders became five customer rows in the database; pandas then computed a correlation of 0.675 between units and revenue, and the mean (51.8) against the median (43). With a real table the same pattern turns millions of rows into a few thousand before anything leaves the database.</p>
+<p>The handoff can lean either way:</p>
+<ul>
+<li><b>pandas does the joining</b> when the data is not in a database at all: CSV files from different teams, an export plus an API response. Loading them into a database first would be extra work for no gain.</li>
+<li><b>pandas does the logic</b> SQL handles badly: long chains of conditions, regular expressions over text, reshaping, and anything that feeds a model (<a href="#m2-1">pandas essentials</a>, <a href="#m2-7">string methods and regex</a>).</li>
+<li><b>SQL does some statistics</b> itself: window functions, as above; percentiles (PostgreSQL's <code>percentile_cont</code>; SQLite has no built-in percentile); and in cloud warehouses even model training, so the data never leaves (<a href="#m28-2">window functions</a> goes further).</li>
+</ul>
+<p>Two newer tools blur the line. <b>DuckDB</b> runs SQL directly on files and on pandas DataFrames inside Python, with no server. <b>Polars</b> is a DataFrame library that, in its lazy mode, plans a whole chain of steps before running it, as a SQL optimizer does. Both exist because people wanted SQL's planning and pandas' convenience at the same time.</p>
+
+<div class="box trap"><b>Common trap: pulling everything into pandas "to be safe"</b><p><code>pd.read_sql("SELECT * FROM orders", con)</code> and then filtering in pandas gives the right answer on eight rows. On fifty million rows it moves the whole table over the network into memory, may not fit, and is slow, when a <code>WHERE</code> and a <code>GROUP BY</code> would have sent back a few hundred rows. Push the filtering and aggregation into the query; pull only what you need.</p></div>
+
+<div class="box connect"><b>Connection → Excel and the rest of the toolkit</b><p>The same move appears a third time in a spreadsheet: a PivotTable is a <code>GROUP BY</code>, <code>XLOOKUP</code> is a one-column join, and a filter is a <code>WHERE</code> (<a href="#m24-8">Excel versus other data tools</a> shows North 103, East 80, South 76 in all three). Once you think in "filter, group, join", the tool is a choice of where the work happens, not a new subject.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>What does "SQL is declarative" mean, and what is the practical consequence?</summary><p>You describe the result, not the steps; the query optimizer chooses the order of work. The consequence: the same query can be fast without you arranging the steps, while in pandas the order you write is the order that runs, so you must filter before you merge.</p></details>
+<details><summary>Translate to pandas: <code>SELECT product, SUM(units) FROM orders GROUP BY product HAVING SUM(units) &gt; 10</code>.</summary><p><code>g = orders.groupby('product', as_index=False)['units'].sum()</code> then <code>g[g['units'] &gt; 10]</code>. On the shop data that keeps Pen (34 units) and Notebook (14), and drops Bag (3).</p></details>
+<details><summary>Your pandas report says total revenue 219; the old SQL report said 259 for the same table. Where do you look first?</summary><p>Missing keys. If 40 of revenue sits in rows with no region, <code>groupby('region')</code> drops it by default while SQL's <code>GROUP BY</code> keeps a NULL group. Re-run with <code>dropna=False</code> and compare totals.</p></details>
+<details><summary>Sales data is in a 200-million-row warehouse table. You need average order value by month and a regression on the result. Who does which part?</summary><p>SQL groups by month inside the warehouse and returns about a dozen rows (or one row per customer if the regression needs it); pandas or a stats library fits the regression on that small result.</p></details>
+</div>
+</article>

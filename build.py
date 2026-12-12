@@ -121,7 +121,7 @@ SHOPDATA={'orders':shop['orders'],'customers':shop['customers'],'products':shop[
 WASM=base64.b64encode(open(os.path.join(R,'src','vendor','sql-wasm.wasm'),'rb').read()).decode()
 SQLJS=rd('src/vendor/sql-wasm.js').replace('</script','<\\/script')
 # ---------- public-build wording safety net (sources are already clean; this catches regressions) ----------
-LEAK=re.compile(r"(?i:AN ?30[06]|Presentation [0-9]|professor|Southern Star|Greenbabe|Qualume|Gagliordi|Valvoline|Gatton|STA ?296|Final Review|Owensboro|Chanute|Line 300)|(?<![:!])\bP[1-5]\b(?! *[=(:])|\bLab [0-9]+\b|\bModule [0-9]+\.[0-9]|Chapter [0-9]+ of [0-9]+|<></>")
+LEAK=re.compile(r"(?i:AN ?30[06]|Presentation [0-9]|professor|Southern Star|Greenbabe|Qualume|Gagliordi|Valvoline|Gatton|STA ?296|Final Review|Owensboro|Chanute|Line 300)|(?<![:!])\bP[1-5]\b(?! *[=(:])|\bLab [0-9]+\b|(?i:\bmodule [0-9]+\.[0-9])|Chapter [0-9]+ of [0-9]+|<></>")
 def build(public):
     src={i:(t if public else OVR.get(i,t)) for i,t in MODH.items()}
     keep={i:t for i,t in src.items() if not(public and (i in PRIV or i in CLASS))}

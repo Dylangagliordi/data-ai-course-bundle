@@ -1,0 +1,128 @@
+<article class="module" id="m36-7" data-ch="36" data-t="Where data lives and what changes it: spreadsheets, databases and pandas">
+<p class="crumb">Foundations shelf</p><h1>Where data lives and what changes it: spreadsheets, databases and pandas</h1>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a> · <a href="#m36-1">Files and formats</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain the difference between a document you edit and a store of facts you query.</li><li>Say, for Excel, a database and pandas, where the data lives and what can change it.</li><li>Predict which actions change the stored data and which only change a view or a copy.</li><li>Spot two classic spreadsheet accidents: sorting one column, and automatic conversion of IDs.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>Every data tool answers two questions, and most confusion between Excel, SQL and Python comes from mixing them up. <b>Where does the data live?</b> And <b>what can change it?</b></p>
+<ul>
+<li><b>A spreadsheet is a document.</b> The data, the formulas, the colours and the layout all sit in the same grid, in one file. When you type in a cell or sort a range, you change the file itself. There is no separate "source" behind it.</li>
+<li><b>A database is a store of facts.</b> The data sits in tables run by an engine (PostgreSQL, SQL Server, SQLite). You never touch the stored rows directly. You send the engine requests. A request to <em>read</em> (<code>SELECT</code>) returns a result and leaves the table as it was. Only a request to <em>write</em> (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>), from someone with permission, changes it.</li>
+<li><b>pandas works on a copy.</b> When Python reads a CSV file or a query result into a DataFrame, it makes a copy in your computer's memory. You can filter, double and delete freely: the file or table it came from does not change unless you write the copy back on purpose.</li>
+</ul>
+<p>So the useful split is not "Excel against code". It is <b>editing the source</b> against <b>working from a source</b>. Excel by default does the first. SQL and pandas do the second.</p>
+
+<div class="box analogy"><b>Analogy</b><p>A spreadsheet is a whiteboard: whatever you write or wipe is the board. A database is a library: you fill in a request slip and the librarian brings you a photocopy of the pages, while the books stay on the shelf. pandas is taking the photocopy home: scribble on it all you like, the library's book is untouched. Changing the book itself needs a librarian with the right key.</p></div>
+
+<h2>The mental model in one table</h2>
+<table class="tbl"><tr><th></th><th>Excel</th><th>Database + SQL</th><th>pandas</th></tr>
+<tr><td>Where the data lives</td><td>In the cells of one file</td><td>In tables run by an engine, often on a server</td><td>In your computer's memory (RAM), as a copy</td></tr>
+<tr><td>How you work</td><td>Click, type, drag</td><td>Write a query; the engine runs it</td><td>Write code; Python runs it step by step</td></tr>
+<tr><td>What changes the stored data</td><td>Almost any edit, sort or paste</td><td>Only write statements, and only with permission</td><td>Nothing, until you save the copy back</td></tr>
+<tr><td>Record of what was done</td><td>None by default</td><td>The query text</td><td>The script</td></tr>
+<tr><td>Size it handles well</td><td>Up to 1,048,576 rows per sheet</td><td>Billions of rows</td><td>As much as fits in memory</td></tr></table>
+
+<h2>Reads, copies and writes, shown on the shop data</h2>
+<p>A query can compute anything without touching the table. Doubling revenue in a result does not double it in storage:</p>
+<pre class="sql"><code>SELECT order_id, revenue * 2 AS doubled
+FROM orders
+ORDER BY order_id
+LIMIT 2</code></pre>
+<pre class="sqlres"><code>order_id | doubled
+1001     | 50
+1002     | 20</code></pre>
+<p>The same three ideas in Python, with a small in-memory database of the eight shop orders. Step 1 reads, step 2 edits a pandas copy, step 3 is a real write:</p>
+<pre><code>import sqlite3
+import pandas as pd
+
+# a small database holding the shop's eight orders
+con = sqlite3.connect(':memory:')
+pd.DataFrame({
+    'order_id': [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+    'region':   ['North', 'South', 'North', 'East', 'South', 'North', 'East', 'South'],
+    'revenue':  [25, 10, 18, 30, 30, 60, 50, 36],
+}).to_sql('orders', con, index=False)
+
+# 1. A query only reads: the doubled column exists in the result, not in the table
+print(con.execute("SELECT order_id, revenue * 2 AS doubled FROM orders LIMIT 2").fetchall())
+print(con.execute("SELECT SUM(revenue) FROM orders").fetchone()[0])
+
+# 2. pandas works on a copy in memory: edit it freely
+df = pd.read_sql("SELECT * FROM orders", con)
+df['revenue'] = df['revenue'] * 2
+df = df[df['region'] != 'East']
+print(len(df), df['revenue'].sum())
+print(con.execute("SELECT COUNT(*), SUM(revenue) FROM orders").fetchone())
+
+# 3. Only an explicit write changes the stored data
+con.execute("UPDATE orders SET revenue = revenue + 5 WHERE order_id = 1002")
+print(con.execute("SELECT revenue FROM orders WHERE order_id = 1002").fetchone()[0])</code></pre>
+<pre><code>[(1001, 50), (1002, 20)]
+259
+6 358
+(8, 259)
+15</code></pre>
+<p>Read the output line by line. The table still totals 259 after the query doubled it. The copy has 6 rows and a total of 358 (East's two orders gone, the rest doubled), yet the table still has 8 rows and 259. Only the <code>UPDATE</code> moved order 1002 from 10 to 15.</p>
+
+<h2>Why this matters: three consequences</h2>
+<p><b>1. Safe exploration.</b> Ten analysts can query the same sales table at once, each slicing it differently, and none can break it by reading. Ten people sorting and filtering ten copies of a spreadsheet produce ten files that disagree. (Excel for Microsoft 365 does allow several people to edit one shared workbook at the same time, which solves the "ten copies" problem, but every edit still changes the one shared document.)</p>
+<p><b>2. Reproducible recipes.</b> A query or script is a written recipe: anyone can run it again on next month's data and get the same steps. Clicks leave no recipe. This is the same point as "the script is the record" in <a href="#m24-8">Excel versus other data tools</a>.</p>
+<p><b>3. The same facts, many views.</b> Because a database keeps facts apart from how they are shown, one table can feed a dashboard, a finance report and a model without anyone copying it. In a spreadsheet the facts and the formatting are mixed in the same cells, so each new view tends to become a new copy.</p>
+
+<h2>Two accidents only a document allows</h2>
+<p><b>Sorting one column.</b> In a sheet you can select just the revenue column and sort it. Excel normally warns and offers to expand the selection, but if you choose to sort only the selection, each order is quietly paired with someone else's revenue. Here is what that does:</p>
+<pre><code>import pandas as pd
+
+orders = pd.DataFrame({'order_id': [1001, 1002, 1003, 1004],
+                       'revenue':  [25, 10, 18, 30]})
+
+# Sorting ONE column on its own, as happens in a sheet when only that column is selected
+broken = orders.copy()
+broken['revenue'] = broken['revenue'].sort_values().values
+print(broken.to_string(index=False))
+
+# Sorting whole rows keeps each order with its own revenue
+print(orders.sort_values('revenue').to_string(index=False))</code></pre>
+<pre><code> order_id  revenue
+     1001       10
+     1002       18
+     1003       25
+     1004       30
+ order_id  revenue
+     1002       10
+     1003       18
+     1001       25
+     1004       30</code></pre>
+<p>In the broken table order 1001 now "has" 10, which belongs to 1002. Nothing looks wrong: the numbers are all real. A database cannot do this, because a row is stored as one record and <code>ORDER BY</code> only changes the order of the result.</p>
+<p><b>Automatic conversion.</b> When you open a CSV or paste data, Excel guesses types. By default it drops leading zeros (the code 00123 becomes the number 123), keeps only the first 15 digits of long numbers and may show them in scientific notation, and turns text that looks like a date into a date. Real harm has followed: in 2020 the committee that names human genes renamed symbols such as SEPT1 and MARCH1 (now SEPTIN1 and MARCHF1) because spreadsheets kept turning them into dates. Recent Excel versions (Microsoft 365 and Excel 2024) let you switch these conversions off under File → Options → Data → Automatic Data Conversion. Older versions do not have that setting. Code tools guess too, but you can tell them the type and the choice is written down (<a href="#m11-4">Data type coercion</a> goes deeper):</p>
+<pre><code>import io
+import pandas as pd
+
+csv = "zip,tracking\n02134,1234567890123456\n00501,9876543210987654\n"
+
+guessed = pd.read_csv(io.StringIO(csv))
+print(guessed['zip'].tolist(), guessed.dtypes['zip'])
+
+as_text = pd.read_csv(io.StringIO(csv), dtype={'zip': str, 'tracking': str})
+print(as_text['zip'].tolist())
+print(as_text['tracking'].tolist())</code></pre>
+<pre><code>[2134, 501] int64
+['02134', '00501']
+['1234567890123456', '9876543210987654']</code></pre>
+<p>The lesson is the same in every tool: <b>IDs are text, not numbers.</b> Nobody adds two ZIP codes, so store them as text. A database enforces this with column types; pandas needs <code>dtype=</code>; Excel needs the conversion settings or a Text column format.</p>
+
+<h2>Size, and the silent cut-off</h2>
+<p>A modern Excel worksheet holds 1,048,576 rows and 16,384 columns. The old .xls format held only 65,536 rows and 256 columns. In October 2020 nearly 16,000 positive COVID-19 test results in England were left out of the daily figures, and the most widely reported cause was a step that stored lab results in .xls templates: rows past the limit were dropped. The general lesson: a tool that silently drops what does not fit is more dangerous than one that refuses. Always compare row counts before and after a load (<a href="#m36-1">Files and formats</a> shows how).</p>
+
+<div class="box trap"><b>Common trap: thinking "I only looked at it"</b><p>In a spreadsheet, opening a CSV and saving it again is not a read. If Excel converted IDs or dates on the way in, saving writes the damaged values back to the file. If you only need to look, open it and close without saving, or load it in a tool where you set the types. In a database, looking really is harmless: a <code>SELECT</code> cannot change a table.</p></div>
+
+<div class="box connect"><b>Connection → the rest of the course</b><p>This page is the base for three others. <a href="#m30-1">How companies store data</a> shows the engine enforcing types and keys, and how transactions protect writes. <a href="#m2-12">pandas and SQL side by side</a> shows the same questions answered in both tools and when to hand over from one to the other. <a href="#m36-6">Choosing the tool</a> turns all of this into a decision.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>In one sentence each: where does the data live, and what changes it, in Excel, in a database, and in pandas?</summary><p>Excel: in the cells of the file, and almost any edit or sort changes it. Database: in tables run by an engine, and only write statements from someone with permission change them. pandas: in a copy in memory, and the source changes only if you write the copy back.</p></details>
+<details><summary>A colleague runs <code>SELECT region, SUM(revenue) * 1.1 FROM orders GROUP BY region</code> to "add 10% to revenue". Did the stored revenue change?</summary><p>No. A <code>SELECT</code> only returns a result. Changing the stored values would need an <code>UPDATE</code>, and permission to run it.</p></details>
+<details><summary>You load the orders into pandas, drop the East orders, and the total falls from 259 to 179. Your manager queries the database and still sees 259. Who is wrong?</summary><p>Neither. You changed your copy; the table still holds all 8 orders. 259 minus East's 80 is 179. Say which one you are reporting.</p></details>
+<details><summary>A file of customer IDs like 000417 comes back from a colleague as 417. What probably happened, and how do you stop it next time?</summary><p>It was opened in a spreadsheet that converted the IDs to numbers and dropped the leading zeros, then saved. Next time: load it with the column set as text (<code>dtype=str</code> in pandas, a Text column or the Automatic Data Conversion setting in Excel), or keep it in a database with a text column.</p></details>
+</div>
+<p><em>Facts checked 11 December 2026: Excel's limits and conversion settings (Microsoft support pages), the 2020 gene renaming (HGNC), and the 2020 England test-results incident (press reports; the exact mechanism was never fully published).</em></p>
+</article>

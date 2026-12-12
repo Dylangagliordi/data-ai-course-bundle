@@ -4,7 +4,7 @@
 <div class="objectives"><b>Objectives</b><ul><li>Apply common feature techniques: bins, ratios, logs, date parts, aggregates</li><li>Compute group features without leaking the target</li></ul></div>
 <p>This module implements the most common feature-engineering techniques used in real projects, drawing from the Databricks and Built In resources linked in the course announcements.</p>
 <h3>Technique 1 — Text Extraction with Regex</h3>
-<p>(Already covered in module 2.4 — repeated here for the feature engineering context.)</p>
+<p>(Already covered in <a href="#m2-4">Plotting what you model</a> — repeated here for the feature engineering context.)</p>
 <p class="needs datanote"><b>About the code below:</b> these examples use a job-postings table (loaded as <code>df</code>, with a working subset called <code>sub</code>: one row per posting, with columns such as title, state, salary_min, years_exp and skills). That file is not bundled with the course, so the printed outputs were not re-run for this version. Any job-postings CSV with similar columns works; expect different numbers.</p>
 <pre><code># Extract seniority level from job title
 def extract_seniority(title):
