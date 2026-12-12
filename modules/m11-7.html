@@ -1,6 +1,6 @@
-<article class="module" id="m11-7" data-ch="11" data-t="Feature Engineering — Techniques">
+<article class="module" data-ch="11" data-t="Feature Engineering — Techniques" id="m11-7">
 <p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Feature Engineering — Techniques</h1>
-<p class="needs">Needs: <a href="#m3-5">Multiple regression</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m3-5">Multiple regression</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Apply common feature techniques: bins, ratios, logs, date parts, aggregates</li><li>Compute group features without leaking the target</li></ul></div>
 <p>This module implements the most common feature-engineering techniques used in real projects, drawing from the Databricks and Built In resources linked in the course announcements.</p>
 <h3>Technique 1 — Text Extraction with Regex</h3>
@@ -69,7 +69,6 @@ sub['n_skills'] = sub[skill_cols].sum(axis=1)
 # jobs requiring more skills tend to pay more (or require more experience)
 print(sub.groupby('n_skills')['salary_min'].median().round(0))</code></pre>
 <div class="box analogy"><b>What axis=1 Means — With a Grid</b>
-
 <p><code>axis=0</code> operates <strong>down columns</strong> (the default for most pandas operations). <code>axis=1</code> operates <strong>across rows</strong>. Here's the difference on a 3-row skill indicator table:</p>
 <div class="tbl"><table>
 <thead><tr><th></th><th>has_python</th><th>has_sql</th><th>has_tableau</th><th>axis=1 → sum across row</th></tr></thead>

@@ -1,4 +1,4 @@
-<article class="module" id="m6-3" data-ch="6" data-t="Choosing a method">
+<article class="module" data-ch="6" data-t="Choosing a method" id="m6-3">
 <p class="crumb">Chapter 6 · More clustering tools</p>
 <h1>Choosing a clustering method</h1>
 <p class="needs">Needs: Chapters 4 to 6</p>
@@ -11,4 +11,4 @@
 <tr><td>Want "this doc is 60% topic A, 40% topic B"</td><td>LDA topic model</td><td>Soft mixtures instead of one hard label</td></tr>
 <tr><td>Overlapping, oval-shaped numeric groups</td><td>Gaussian mixture model (beyond this course)</td><td>Soft membership probabilities, flexible shapes</td></tr>
 </table></div>
-</article>
+<div class="box trap"><b>Trap: choosing by habit</b><p>K-means is the default because it is fast, not because it fits every shape. Look at the data and the question first, then use the table to choose.</p></div><div class="check"><b>Check yourself</b><details><summary>Which method for GPS points with hubs and scattered outliers?</summary><p>DBSCAN with haversine distance; it finds hubs of any shape and labels outliers as noise.</p></details><details><summary>Which method when each document should be a mix of themes?</summary><p>An LDA topic model.</p></details><details><summary>Which method for 200 items where you want to see how groups nest?</summary><p>Hierarchical clustering with Ward linkage.</p></details></div></article>

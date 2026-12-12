@@ -1,6 +1,6 @@
-<article class="module" id="m7-6" data-ch="7" data-t="Why Text Analytics?">
+<article class="module" data-ch="7" data-t="Why Text Analytics?" id="m7-6">
 <p class="crumb">Chapter 7 · Text into numbers</p><h1>Why Text Analytics?</h1>
-<p class="needs">Needs: <a href="#m7-1">Cleaning text, n-grams</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m7-1">Cleaning text, n-grams</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain why text needs a pipeline before any model can use it</li><li>Name the stages of the pipeline in order</li></ul></div>
 <p>Roughly 80% of the world's data is <strong>unstructured</strong> — emails, reviews, social media posts, job descriptions, support tickets, news articles, contracts. None of it has a column labeled "rating" or "sentiment." Yet it contains enormous signal that numerical tables miss entirely.</p>
 <p>Natural Language Processing (NLP) is the set of techniques that converts raw text into numerical representations that machine learning algorithms can understand. The field bridges linguistics and statistics — you need both to interpret the output correctly.</p>
@@ -16,33 +16,19 @@
 <h3>The NLP Pipeline — Big Picture</h3>
 <p>Every NLP project follows the same conceptual flow:</p>
 <p><strong>RAW TEXT</strong></p>
-
 <p>Unstructured strings — documents, posts, descriptions. May contain HTML, punctuation, URLs, emojis, inconsistent casing.</p>
-
 <p><strong>CLEAN</strong></p>
-
 <p>Lowercase, strip HTML/URLs/punctuation, remove noise. The goal is a normalized string that represents only meaningful content.</p>
-
 <p><strong>TOKENIZE</strong></p>
-
 <p>Split the string into individual tokens (words or sub-words). Now you have a list of strings instead of one big string.</p>
-
 <p><strong>FILTER</strong></p>
-
 <p>Remove stopwords (common words with no signal: "the", "a", "is"). Optionally filter by part of speech.</p>
-
 <p><strong>NORMALIZE</strong></p>
-
 <p>Stem or lemmatize — reduce words to their root form so "running," "runs," and "ran" all map to the same token.</p>
-
 <p><strong>VECTORIZE</strong></p>
-
 <p>Convert token lists to numbers. Options: Bag of Words (counts), TF-IDF (weighted counts), word embeddings (vectors). Now you have a numeric matrix.</p>
-
 <p><strong>MODEL</strong></p>
-
 <p>Apply ML: classification, clustering, topic modeling, similarity search, sentiment analysis. Standard sklearn/gensim on the numeric matrix.</p>
-
 <div class="box analogy">
 <b>Key packages in this part:</b>
 <code>nltk</code> (tokenization, stopwords, stemming, lemmatization),

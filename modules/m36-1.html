@@ -1,0 +1,48 @@
+<article class="module" id="m36-1" data-ch="36" data-t="Files and formats at a glance: CSV, Excel, JSON, Parquet">
+<p class="crumb">Chapter 36 · Foundations shelf</p><h1>Files and formats at a glance: CSV, Excel, JSON, Parquet</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Recognise the four formats you will meet most and say what each is good for.</li><li>See the same three orders in each format and spot what changes.</li><li>Load CSV and JSON into pandas and catch the most common format trap.</li></ul></div>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a>. Come here whenever a module says "the file is a CSV" or "the API returns JSON".</p>
+<h2>The plain idea</h2>
+<p>Data has to be written down somehow to be saved or sent. A <b>format</b> is the agreed way of writing it. The table in your head is the same; the format decides how it is spelled out on disk or over the internet, and what can go wrong when another program reads it back.</p>
+<div class="box analogy"><b>Analogy: one recipe, four ways to write it</b><p>A recipe can be a plain list on a sticky note (CSV), a nicely formatted card with colours and notes in the margin (Excel), a nested outline with sections inside sections (JSON), or a vacuum-packed meal kit sorted by ingredient for the kitchen (Parquet). Same food, different packaging, each best for a different job.</p></div>
+<h2>The same three orders, four ways</h2>
+<p><b>CSV</b> (comma-separated values): plain text, one line per row, commas between values, the first line usually the headers.</p>
+<pre class="nr"><code>order_id,region,units,revenue
+1001,North,10,25
+1002,South,4,10
+1003,North,3,18</code></pre>
+<p><b>Excel (.xlsx)</b>: a zipped bundle that stores cells plus formatting, formulas, several sheets and charts. Opened in Excel it looks like the table; opened in a text editor it is unreadable.</p>
+<p><b>JSON</b> (JavaScript Object Notation): text that can nest. Here it is a list (square brackets) of objects (curly brackets), each a set of "key": value pairs. Every API and automation tool speaks it; <a href="#m23-2">JSON from scratch</a> covers it fully.</p>
+<pre class="nr"><code>[
+  {"order_id": 1001, "region": "North", "units": 10, "revenue": 25},
+  {"order_id": 1002, "region": "South", "units": 4,  "revenue": 10},
+  {"order_id": 1003, "region": "North", "units": 3,  "revenue": 18}
+]</code></pre>
+<p><b>Parquet</b>: a binary file that stores data column by column, compressed, with the type of each column recorded. Not human-readable, but much smaller and faster for analysis; see <a href="#m1-0g">How Parquet compresses</a>.</p>
+<div class="tbl"><table><tr><th>Format</th><th>Readable as text</th><th>Remembers types</th><th>Nesting</th><th>Best for</th></tr><tr><td>CSV</td><td>Yes</td><td>No</td><td>No</td><td>Exchanging simple tables between any tools</td></tr><tr><td>Excel</td><td>No</td><td>Partly</td><td>No</td><td>Sharing with people who work in spreadsheets</td></tr><tr><td>JSON</td><td>Yes</td><td>Partly (numbers, text, true/false)</td><td>Yes</td><td>APIs, automation, configuration</td></tr><tr><td>Parquet</td><td>No</td><td>Yes</td><td>Yes</td><td>Large analytical datasets</td></tr></table></div>
+<h2>Reading them in pandas</h2>
+<pre><code>import io, json
+import pandas as pd
+csv_text = """order_id,region,units,revenue
+1001,North,10,25
+1002,South,4,10
+1003,North,3,18
+"""
+df = pd.read_csv(io.StringIO(csv_text))
+print(df["revenue"].sum())
+json_text = '[{"order_id": 1001, "region": "North", "units": 10, "revenue": 25}, {"order_id": 1002, "region": "South", "units": 4, "revenue": 10}, {"order_id": 1003, "region": "North", "units": 3, "revenue": 18}]'
+rows = json.loads(json_text)
+print(rows[0]["region"], len(rows))
+print(pd.DataFrame(rows).equals(df))</code></pre>
+<pre><code>53
+North 3
+True</code></pre>
+<p>Check by hand: 25 + 10 + 18 = 53. The JSON becomes a list of three dictionaries; turned into a DataFrame it is identical to the one read from the CSV. With a real file you would write <code>pd.read_csv("orders.csv")</code>, <code>pd.read_excel("orders.xlsx")</code>, <code>pd.read_json("orders.json")</code> or <code>pd.read_parquet("orders.parquet")</code>.</p>
+<div class="box trap"><b>Trap: CSV does not know what a number is</b><p>CSV stores everything as text, so the reading program guesses each column's type. One value written as <code>"1,200"</code> (with a thousands comma) turns the whole revenue column into text, and sums stop working. pandas then reports the column's type as <code>str</code> (pandas 3) or <code>object</code> (older versions) instead of a number type. Check the types straight after loading with <code>df.dtypes</code>, and fix with <code>pd.to_numeric(df["revenue"].str.replace(",", ""))</code>.</p></div>
+<div class="box connect"><b>Connection → where you will meet each</b><p>CSV exports come from every app; Excel from colleagues; JSON from APIs and n8n (<a href="#m23-7">Expressions and mapping</a>) and from LLMs asked for structured output (<a href="#m32-1">Using LLMs well</a>); Parquet from data warehouses (<a href="#m30-2">Warehouses, lakes and star schemas</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>Which format would you send to a colleague who only uses Excel, and which to a program calling your API?</summary><p>An .xlsx file (or a CSV they can open) for the colleague; JSON for the program.</p></details>
+<details><summary>Why can JSON hold an order with a list of three products inside it, while CSV cannot neatly?</summary><p>JSON nests: a value can itself be a list or an object. CSV is flat, one value per cell.</p></details>
+<details><summary>After <code>pd.read_csv</code>, the revenue column's type is str. What should you suspect?</summary><p>At least one value is not a plain number: a thousands comma, a currency sign, a word like "N/A" or a blank written as text.</p></details>
+</div>
+</article>

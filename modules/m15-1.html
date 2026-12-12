@@ -1,15 +1,126 @@
-<article class="module" id="m15-1" data-ch="15" data-t="The Problem Classical NLP Hit">
-<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>The Problem Classical NLP Hit</h1>
+<article class="module" data-ch="15" data-t="From rules to statistics to LLMs: why NLP changed" id="m15-1">
+<p class="crumb">Chapter 15 · LLMs from the inside</p><h1>From rules to statistics to LLMs: why NLP changed</h1>
 <p class="needs">Needs: <a href="#m7-2">TF-IDF</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Explain what classical NLP could not do</li><li>Say what problem LLMs were built to solve</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what classical NLP could not do</li><li>Say what problem LLMs were built to solve</li><li>Name the three eras of NLP</li><li>Explain why the history explains modern tool choices</li></ul></div>
 <p>In Chapter 18, you learned the classical NLP toolkit: TF-IDF turns text into word-frequency vectors, topic modeling finds hidden themes, sentiment analysis classifies positive vs. negative. These tools are still useful — but they all share a fundamental limitation.</p>
 <p><strong>They treat words as independent symbols.</strong> "The river bank flooded" and "I visited the bank downtown" have the same word "bank" but completely different meanings. TF-IDF can't tell them apart. It just counts — it has no concept of context, word order, or meaning.</p>
 <p>Language is fundamentally <em>contextual</em>. The same word means different things in different positions. Any system that ignores this will plateau quickly. The question researchers struggled with for decades: <strong>how do you build a model that understands context?</strong></p>
 <div class="box analogy"><b>The Goal</b>
-
 <p>Read this sentence: "The trophy doesn't fit in the suitcase because it's too big."</p>
 <p>What is "it" referring to — the trophy or the suitcase? You immediately know it's the trophy. You figured this out by tracking what "it" refers to across the whole sentence, understanding the logical relationship of "fit in" and "too big." A classical bag-of-words model has no way to reason about this. The goal of LLMs is to build a system that can.</p>
 </div>
 <div class="box p4"><b>Connection → <a href="#m7-2">TF-IDF</a></b><p>TF-IDF is the baseline LLMs improve on.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Name one thing TF-IDF cannot capture.</summary><p>Word order and meaning in context: "bank" has the same vector in every sentence.</p></details><details><summary>Why does that limit sentiment or search?</summary><p>Different meanings and negations look identical, so the model cannot tell "not good" from "good".</p></details></div>
+<h2>NLP Evolution: From Hand-Written Rules to Foundation Models</h2>
+
+
+
+<div class="box analogy"> This is the conceptual backbone — understanding the evolution helps you understand WHY modern tools work, not just HOW to call them.</div>
+<p>NLP has gone through three major paradigm shifts since the 1950s, each one fundamentally changing how machines understand language. Knowing this history is essential for understanding which tool to reach for and why.</p>
+<p>
+<p></p>
+<p>Era 1 — 1950s–1980s: Rules-Based NLP</p>
+<p>The first wave of NLP was entirely hand-crafted. Linguists wrote <strong>if-then rules</strong> describing language patterns. If a sentence contained "not + adjective," flip the sentiment. If a word matched a dictionary entry, it was categorized.</p>
+<ul>
+<li><strong>What worked:</strong> Controlled vocabularies, simple spell-checkers, grammar correction in closed domains</li>
+<li><strong>What failed:</strong> Human language is inconsistent. Rules couldn't scale. "Bank" means a financial institution or the side of a river — the same word, two entirely different rules needed</li>
+<li><strong>Key limitation:</strong> Every new language, domain, or exception required a programmer to write more rules by hand. Zero generalization</li>
+</ul>
+<div class="box analogy"><b>Historical marker:</b> The Georgetown-IBM experiment in 1954 automatically translated 60 Russian sentences into English using 250 vocabulary items and 6 grammar rules. Researchers predicted machine translation would be fully solved in 3–5 years. It took 60+ more years.</div>
+</p>
+<p>
+<p></p>
+<p>Era 2 — 1990s–2010s: Statistical NLP</p>
+<p>Instead of writing rules, researchers started training models on data. The key insight: patterns in large corpora can teach machines about language better than humans can explicitly describe those patterns.</p>
+<ul>
+<li><strong>Markov models:</strong> Predict the next word based on the previous N words. The core behind early spell-checkers and T9 predictive text on feature phones. "I want to…" — the model assigns probabilities to what comes next based on how often those sequences appeared in training text</li>
+<li><strong>Naive Bayes classifiers:</strong> Spam filters. Given the words in this email, what's the probability it's spam? Train on labeled examples</li>
+<li><strong>Regression-based models:</strong> Linear and logistic regression on text features. This is where regression skills directly apply to NLP</li>
+<li><strong>Hidden Markov Models (HMMs):</strong> Used for POS tagging and speech recognition</li>
+</ul>
+<div class="box analogy"><b>Key insight that unlocked statistical NLP:</b> You don't need to understand language. You just need to have seen enough of it. A system that has read a billion sentences "knows" that "the cat sat" is more probable than "the cat barked" without understanding anything about cats or grammar.</div>
+</p>
+<p>
+<p></p>
+<p>Era 3 — 2010s: Deep Learning NLP (RNNs / LSTMs)</p>
+<p>Neural networks changed NLP dramatically. Instead of hand-engineering features (word count, TF-IDF scores), models learned their own representations of language automatically.</p>
+<ul>
+<li><strong>Recurrent Neural Networks (RNNs):</strong> Process text sequentially — each token's representation is influenced by everything that came before it. Good for modeling sequence, but short memory — context from many steps back fades</li>
+<li><strong>Long Short-Term Memory (LSTM):</strong> Solved the fading problem with "gates" that selectively remember or forget information. LSTMs powered machine translation systems (Google Translate used them before transformers)</li>
+<li><strong>Encoder-decoder seq2seq architecture:</strong> Two LSTMs — one encodes the source sentence into a fixed-length vector ("meaning"), the other decodes it into the target language. The key architecture behind machine translation</li>
+<li><strong>Word embeddings (Word2Vec, GloVe):</strong> Represent words as dense vectors where semantically similar words cluster together in high-dimensional space. Covered fully in Module 8b.4</li>
+</ul>
+<pre><code># Seq2seq conceptual overview (not full implementation)
+# Encoder: "Je veux du café" → [0.3, -0.7, 0.9, ...] (fixed vector = "meaning")
+# Decoder: [0.3, -0.7, 0.9, ...] → "I want coffee"
+
+# LSTM cell structure (conceptual):
+# forget_gate = σ(Wf · [h_prev, x] + bf)   # what to drop from memory
+# input_gate  = σ(Wi · [h_prev, x] + bi)   # what new info to add
+# cell_state  = forget_gate * prev_cell + input_gate * tanh(Wc · [h_prev, x] + bc)
+# output      = output_gate * tanh(cell_state)</code></pre>
+</p>
+<p>
+<p></p>
+<p>Era 4 — 2017–Present: Transformers &amp; Self-Attention</p>
+<p>The transformer architecture (from the Google paper "Attention Is All You Need", 2017) replaced LSTMs almost entirely. The core mechanism: <strong>self-attention</strong>.</p>
+<h4>Self-Attention: The Key Mechanism</h4>
+<p>Instead of processing tokens sequentially (which limits parallelization and hurts long-range dependencies), transformers process <em>all tokens simultaneously</em> and learn which tokens are most relevant to each other.</p>
+<pre><code># Self-attention — conceptual example
+sentence = "The animal didn't cross the street because it was too tired"
+
+# For the token "it":
+# Self-attention computes a weighted relevance score to EVERY other token
+# "it" should focus heavily on "animal" (not "street") to resolve the reference
+# The attention weight for "animal" becomes high; for "street" it becomes low
+
+# The model learns these weights FROM DATA — not from hand-written rules
+# This is what "attention" means: which parts of the input to pay attention to</code></pre>
+<ul>
+<li><strong>BERT (2018, Google):</strong> Bidirectional Encoder Representations from Transformers. Trained on two tasks: predict masked words, predict if sentence B follows sentence A. Result: a general-purpose language encoder. Fine-tune BERT for sentiment analysis, NER, QA with far fewer labeled examples than training from scratch</li>
+<li><strong>GPT family (OpenAI):</strong> Autoregressive — trained to predict the next token. Much better at generation. GPT-1 (2018), GPT-2 (2019, too dangerous to release, then released), GPT-3 (175B parameters, 2020), GPT-4 (2023), GPT-5 (2025)</li>
+<li><strong>Open models:</strong> Llama (Meta), Mistral, Claude (Anthropic) — same transformer architecture</li>
+</ul>
+<div class="math">Attention Formula
+Attention(Q, K, V) = softmax(QKT / √dk) · V
+
+Q = queries (what am I looking for?)
+
+K = keys (what do I contain?)
+
+V = values (what do I actually return?)
+
+dk = dimension of key vectors (scaling factor to prevent gradient vanishing)</div>
+</p>
+<p>
+<p></p>
+<p>Era 5 — 2022–Present: Foundation Models / LLMs</p>
+<p>Models trained at scale (100B+ parameters, trillions of tokens) exhibit <strong>emergent capabilities</strong> — behaviors not present in smaller models that just appear at scale. Few-shot and zero-shot learning, reasoning, code generation, complex instruction following.</p>
+<ul>
+<li><strong>Key milestone:</strong> ChatGPT launched November 30, 2022 — 1 million users in 5 days, 100 million in 2 months. Fastest-adopted product in history</li>
+<li><strong>Self-supervised learning (SSL):</strong> LLMs train without human-labeled data at the pre-training stage. The labels ARE the data: "predict the next token" on the entire internet is self-supervised. This is what makes scale possible — no bottleneck on labeling</li>
+<li><strong>Fine-tuning:</strong> Start from a pre-trained foundation model, then train on your specific task with far fewer examples. BERT for sentiment: 10K labeled reviews → production model. Without pre-training, you'd need millions</li>
+</ul>
+</p>
+<h4>NLP Timeline Cheat Sheet</h4>
+<div class="tbl"><table>
+<thead><tr><th>Year</th><th>Event</th><th>Significance</th></tr></thead>
+<tbody>
+<tr><td>1950</td><td>Turing proposes the Turing Test</td><td>First formal definition of machine intelligence</td></tr>
+<tr><td>1954</td><td>Georgetown-IBM experiment</td><td>First machine translation; wildly overoptimistic forecast</td></tr>
+<tr><td>1990s</td><td>Statistical NLP emerges</td><td>Data + probability replaces hand-written rules</td></tr>
+<tr><td>2013</td><td>Word2Vec (Google)</td><td>Semantic word vectors; "king − man + woman ≈ queen"</td></tr>
+<tr><td>2014</td><td>GloVe (Stanford)</td><td>Global co-occurrence matrix for embeddings</td></tr>
+<tr><td>2017</td><td>"Attention Is All You Need"</td><td>Transformer architecture — changed everything</td></tr>
+<tr><td>2018</td><td>BERT (Google)</td><td>First bidirectional pre-trained transformer</td></tr>
+<tr><td>2019</td><td>GPT-2 (OpenAI)</td><td>Autoregressive generation at quality that surprised researchers</td></tr>
+<tr><td>2020</td><td>GPT-3 (175B params)</td><td>Few-shot learning, emergent capabilities</td></tr>
+<tr><td>Nov 2022</td><td>ChatGPT launch</td><td>Fastest consumer product adoption in history</td></tr>
+<tr><td>Aug 2025</td><td>GPT-5</td><td>Current frontier model (as of this course)</td></tr>
+</tbody>
+</table></div>
+<div class="box trap"><b>Exam / Interview Trap</b><p><strong>Q: "What's the difference between BERT and GPT?"</strong><br/>
+  A: BERT is an <em>encoder</em> — it reads text bidirectionally to build rich representations, best for classification and understanding tasks. GPT is a <em>decoder</em> — it generates text left-to-right, best for generation. BERT reads the whole sentence at once; GPT only uses what came before. Both are transformers; the architecture difference is encoder-only vs. decoder-only.</p></div>
+<div class="box p4"><b>Connection → <a href="#m15-1">The Problem Classical NLP Hit</a></b><p>This history leads to that module.</p></div>
+
+<div class="check"><b>Check yourself</b><details><summary>Name one thing TF-IDF cannot capture.</summary><p>Word order and meaning in context: "bank" has the same vector in every sentence.</p></details><details><summary>Why does that limit sentiment or search?</summary><p>Different meanings and negations look identical, so the model cannot tell "not good" from "good".</p></details><></><></></div>
 </article>

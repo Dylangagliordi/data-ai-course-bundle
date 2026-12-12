@@ -1,6 +1,6 @@
 <article class="module" id="m12-8" data-ch="12" data-t="SARIMA — Theory">
 <p class="crumb">Chapter 12 · Time-series forecasting</p><h1>SARIMA — Theory</h1>
-<p class="needs">Needs: <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></p>
+<p class="needs">Needs: <a href="#m12-1">Time series from zero: stationarity, ACF, and ARIMA</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Read the notation SARIMA(p,d,q)(P,D,Q)s</li><li>Explain what each of AR, I and MA contributes</li></ul></div>
 <p>SARIMA (Seasonal AutoRegressive Integrated Moving Average) is the most flexible classical time-series model. It combines three mechanisms — autoregression, differencing, and moving average — with a seasonal layer on top. SARIMA is the standard capstone method for seasonal forecasting.</p>
 <h3>Building Up to SARIMA</h3>
@@ -75,6 +75,6 @@ In practice: if only PACF cuts off → pure AR. If only ACF cuts off → pure MA
 
 <p><strong>Step 3 — Fit candidate models</strong><br/>Try a small grid of (p, q) combinations. Compare AIC/BIC. Lower is better.</p>
 <p><strong>Step 4 — Check residuals</strong><br/>Fit is acceptable when residuals look like white noise: ACF/PACF of residuals shows no significant spikes; Ljung-Box p-value &gt; 0.05.</p>
-<div class="box p4"><b>Connection → <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>Stationarity and the ACF/PACF from m1-6a are how you choose the orders.</p></div>
+<div class="box p4"><b>Connection → <a href="#m12-1">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>Stationarity and the ACF/PACF from m1-6a are how you choose the orders.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>What does the "I" in ARIMA do?</summary><p>Differencing: it subtracts the previous value (d times) to remove trend and make the series stationary.</p></details><details><summary>What does s mean in the seasonal part?</summary><p>The season length, for example 12 for monthly data with a yearly pattern.</p></details></div>
 </article>

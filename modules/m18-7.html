@@ -1,6 +1,6 @@
-<article class="module" id="m18-7" data-ch="18" data-t="NLP vs. GenAI — Predictive vs. Generative Thinking">
+<article class="module" data-ch="18" data-t="NLP vs. GenAI — Predictive vs. Generative Thinking" id="m18-7">
 <p class="crumb">Chapter 18 · NLP deep dive</p><h1>NLP vs. GenAI — Predictive vs. Generative Thinking</h1>
-<p class="needs">Needs: <a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m16-12">Prompt vs RAG vs fine-tune: a decision rule</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Contrast predictive NLP with generative AI</li><li>Choose which fits a task</li></ul></div>
 <div class="box analogy"></div>
 <p>This module covers one of the most practically important conceptual frameworks for anyone building NLP systems today — a framework developed by the team that makes spaCy, the library you've been using throughout this course.</p>
@@ -8,7 +8,6 @@
 <b>The key insight from explosion.ai:</b> "When all you have is ChatGPT, all problems look like LLM problems." There's a critical difference between using AI for <em>communication</em> vs. using it for <em>computation</em>.
 </div>
 <h3>The Generative vs. Predictive Distinction</h3>
-
 <h3>🗣 Generative AI (Computers ↔ Humans)</h3>
 <p>ChatGPT, Claude, Gemini. The <em>output</em> is text meant to be read and evaluated by a human. The human is the final judge of correctness.</p>
 <p><strong>Examples:</strong></p>
@@ -19,7 +18,6 @@
 <li>Explain why this code is failing</li>
 </ul>
 <p>The human reads the output and decides if it's good. Quality is subjective.</p>
-
 <h3>🔧 Predictive AI / Classical NLP (Computers ↔ Computers)</h3>
 <p>NER, classification, extraction, clustering. The <em>output</em> is a structured prediction fed directly into another system. No human reads it — it goes straight into a database or triggers an action.</p>
 <p><strong>Examples:</strong></p>
@@ -30,7 +28,6 @@
 <li>Flag this sensor reading as ANOMALY or NORMAL</li>
 </ul>
 <p>The output is a label, a list, a score. Quality is objective and measurable (precision/recall/F1).</p>
-
 <h3>Why This Distinction Matters for Production Systems</h3>
 <pre><code># Scenario: Classify pipeline work orders as URGENT or ROUTINE
 
@@ -87,25 +84,18 @@ pipeline.fit(X, y)
 </ul>
 </div>
 <h3>The Six Qualities of Production NLP (Explosion.ai)</h3>
-
 <h3>🧩 Modular</h3>
 <p>Each component does one thing well and can be replaced independently. The NER model and the sentiment model are separate units, not one monolithic LLM call.</p>
-
 <h3>🔍 Transparent</h3>
 <p>You can inspect what the system is doing at every step. Black-box LLMs fail here — you can't audit why they made a particular prediction.</p>
-
 <h3>📊 Explainable</h3>
 <p>You can explain predictions to stakeholders. "It was classified URGENT because it matched these keywords at these TF-IDF weights" vs. "the neural network said so."</p>
-
 <h3>🔒 Data-Private</h3>
 <p>Proprietary text never leaves your infrastructure. Critical for regulated industries (FERC-regulated natural gas pipelines have strict data handling rules).</p>
-
 <h3>✅ Reliable</h3>
 <p>Deterministic output. Same input → same output. No "hallucinations." You can write unit tests for your NLP pipeline.</p>
-
 <h3>💰 Affordable</h3>
 <p>Runs on a CPU. Free to infer. A logistics company processing 1M documents/day can't pay $30K/day in API fees.</p>
-
 <blockquote>
 "Working prototypes are the best arguments." — Explosion.ai<br/><br/>
 <small>Don't debate whether an LLM or a classical model is better in the abstract. Build both. Measure them. The one with better F1 on your test set wins, regardless of its provenance.</small>

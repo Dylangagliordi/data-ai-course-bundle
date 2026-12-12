@@ -1,14 +1,14 @@
 <article class="module" data-ch="1" data-t="Applying scalers without leakage" id="m1-5h">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Applying scalers without leakage: scikit-learn, pandas, SciPy and one pipeline</h1>
-<p class="needs">Needs: <a href="#m1-5g">1.5g</a>, <a href="#m1-5e">1.5e</a>, <a href="#m2-3">2.3</a></p>
+<p class="needs">Needs: <a href="#m1-5">1.5g</a>, <a href="#m1-5e">1.5e</a>, <a href="#m2-3">2.3</a></p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Explain that a fitted scaler is just a small set of stored numbers, and name what each one stores.</li>
 <li>Show with numbers how scaling before the split leaks test information into training.</li>
 <li>Choose between pandas/NumPy, scikit-learn, SciPy and big-data tools for scaling, and know each one's default gotchas.</li>
 <li>Build a leak-free pipeline that applies a different scaler to each column group, and report cluster centers back in real units.</li>
 </ul></div>
-<p>Modules <a href="#m1-5f">1.5f</a> and <a href="#m1-5g">1.5g</a> were about the math. People use different Python libraries for scaling not because the math differs, but because they sit at different stages of the workflow: quick exploration, leak-proof modeling, statistical reporting, or very large data. This module is about the stage that goes wrong most often in real projects: <b>fit versus transform</b>.</p>
+<p>Modules <a href="#m1-5">1.5f</a> and <a href="#m1-5">1.5g</a> were about the math. People use different Python libraries for scaling not because the math differs, but because they sit at different stages of the workflow: quick exploration, leak-proof modeling, statistical reporting, or very large data. This module is about the stage that goes wrong most often in real projects: <b>fit versus transform</b>.</p>
 <h2>A fitted scaler is a handful of numbers</h2>
 <p>Scaling has the same two parts every time: <b>learn</b> some statistics, then <b>apply</b> a formula. scikit-learn makes the split explicit with two methods, and keeps what it learned on the object:</p>
 <div class="tbl"><table>
@@ -91,7 +91,7 @@ print(pd.DataFrame(centers, columns=num).round(0))
 <span class="c"># A new posting is scaled with the SAME stored numbers before it gets a label:</span>
 new_label = km.predict(scaler.transform(new_posting[num]))</code></pre>
 <h2>All the scalers side by side</h2>
-<p>This script runs every method on the same column so you can check the hand calculations from Module <a href="#m1-5g">1.5g</a>:</p>
+<p>This script runs every method on the same column so you can check the hand calculations from Module <a href="#m1-5">1.5g</a>:</p>
 <pre><code>import numpy as np
 from sklearn.preprocessing import (StandardScaler, MinMaxScaler, MaxAbsScaler,
                                    RobustScaler, PowerTransformer,

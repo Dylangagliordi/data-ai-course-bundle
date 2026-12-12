@@ -1,6 +1,6 @@
-<article class="module" id="m19-7" data-ch="19" data-t="Z-Scores and the Standard Normal Table">
+<article class="module" data-ch="19" data-t="Z-Scores and the Standard Normal Table" id="m19-7">
 <p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Z-Scores and the Standard Normal Table</h1>
-<p class="needs">Needs: <a href="#m1-5f">Standardization from the ground up</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m1-5">Standardization from the ground up</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Convert values to z-scores</li><li>Read a standard normal table or function</li></ul></div>
 <h3>Converting to Z-Scores</h3>
 <div class="math">Z-Score Formula
@@ -18,7 +18,6 @@ Positive z → above mean. Negative z → below mean.</div>
 </div>
 <h3>Reading the Z-Table</h3>
 <p>The Z-table gives the area to the <strong>left</strong> of a given z-value under N(0,1).</p>
-
 <h3>Key Z-Table Areas to Know</h3>
 <div class="tbl"><table>
 <tr><th>Z-value</th><th>Area LEFT of z</th><th>Area RIGHT of z</th><th>Common Use</th></tr>
@@ -29,7 +28,6 @@ Positive z → above mean. Negative z → below mean.</div>
 <tr><td>z = 1.96</td><td>0.975</td><td>0.025</td><td>95% CI critical value z*</td></tr>
 <tr><td>z = 2.576</td><td>0.995</td><td>0.005</td><td>99% CI critical value z*</td></tr>
 </table></div>
-
 <h3>Area Calculations</h3>
 <ul>
 <li><strong>Area to LEFT of z:</strong> read directly from table</li>
@@ -38,17 +36,15 @@ Positive z → above mean. Negative z → below mean.</div>
 <li><strong>Area OUTSIDE interval [z₁, z₂]:</strong> 1 − area between</li>
 </ul>
 <div class="box analogy"><b>From STA 296 Test 2</b>
-
 <p>Area to left of z = −1.52 → look up → <strong>0.064</strong></p>
 <p>Area to right of z = −0.47 → 1 − area left = 1 − 0.3192 = <strong>0.681</strong></p>
 <p>Area between z = 0.51 and z = 2.79 → (area left of 2.79) − (area left of 0.51) = 0.9974 − 0.6950 = <strong>0.302</strong></p>
 </div>
 <h3>Converting Non-Standard Normal to Z</h3>
 <div class="box analogy"><b>From Test 2</b>
-
 <p>Area to left of 32 on N(45, 8): z = (32−45)/8 = −1.625 → table → <strong>0.052</strong></p>
 <p>Area to right of 12 on N(9.4, 1.2): z = (12−9.4)/1.2 = 2.167 → 1 − 0.985 = <strong>0.015</strong></p>
 </div>
-<div class="box p4"><b>Connection → <a href="#m1-5f">Standardization from the ground up</a></b><p>Z-scores are the standardisation of m1-5f.</p></div>
+<div class="box p4"><b>Connection → <a href="#m1-5">Standardization from the ground up</a></b><p>Z-scores are the standardisation of m1-5f.</p></div>
 <div class="check"><b>Check yourself</b><details><summary>x = 70, mean 60, SD 5. z-score?</summary><p>(70−60)/5 = 2.</p></details><details><summary>What proportion is above z = 1.96?</summary><p>About 2.5%.</p></details></div>
 </article>

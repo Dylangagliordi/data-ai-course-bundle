@@ -1,6 +1,6 @@
-<article class="module" id="m23-2" data-ch="23" data-t="JSON from scratch: the shape of data in motion">
+<article class="module" data-ch="23" data-t="JSON from scratch: the shape of data in motion" id="m23-2">
 <p class="crumb">Chapter 23 · Automation and n8n from the ground up</p><h1>JSON from scratch: the shape of data in motion</h1>
-<p class="needs">Needs: <a href="#m23-1">What automation is: do this whenever that happens</a>, <a href="#m1-1">Data as a table</a></p>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a> See also, later: <a href="#m23-1">What automation is: do this whenever that happens</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Read and write JSON objects, arrays and nested values.</li><li>Write the path to any value, like lead.address.city.</li><li>Spot the five most common JSON mistakes.</li></ul></div>
 <h2>The plain idea</h2><p>Apps send each other data as text. <b>JSON</b> (JavaScript Object Notation) is the most common format. It is a way to write labeled values so both sides read them the same way. You already know a table: columns have names and each row fills them in. JSON writes one row like this:</p><pre><code>{
   "name": "Ava Smith",

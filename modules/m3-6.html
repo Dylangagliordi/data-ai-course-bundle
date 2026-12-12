@@ -1,10 +1,10 @@
-<article class="module" id="m3-6" data-ch="3" data-t="Testing and diagnostics">
+<article class="module" data-ch="3" data-t="Testing and diagnostics" id="m3-6">
 <p class="crumb">Chapter 3 · Regression</p>
 <h1>Train/test splits, overfitting and diagnostics</h1>
-<p class="needs">Needs: <a href="#m3-3">3.3</a>, <a href="#m3-5">3.5</a></p>
+<p class="needs">Needs: <a href="#m3-9">3.3</a>, <a href="#m3-5">3.5</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain overfitting and how a test set catches it.</li><li>Read a residual plot and list the four assumptions.</li></ul></div>
 <h2>Overfitting</h2>
-<p>A model that's too flexible memorizes the noise in its training rows. It scores beautifully on data it has seen and poorly on new data. The fix is to hold some rows back:</p>
+<p>A model that's too flexible memorizes the noise in its training rows. It scores beautifully on data it has seen and poorly on new data. The fix is to hold some rows back:</p><div class="box analogy"><b>Analogy: a mechanic's checklist</b><p>A car that starts is not necessarily safe. Diagnostics are the checklist after the model "runs": are the residuals random, is the spread even, is the model scored on data it has not seen?</p></div>
 <pre><code>from sklearn.model_selection import train_test_split
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)</code></pre>
 <p>Fit on train, score on test. If train R² is 0.80 and test R² is 0.35, you've overfit. For time series you split by time instead: train on the past, test on the future, never shuffle.</p>
@@ -24,4 +24,4 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 </ul>
 <pre><code>resid = y_test - model.predict(X_test)
 sns.scatterplot(x=model.predict(X_test), y=resid); plt.axhline(0, color='gray')</code></pre>
-</article>
+<h2>Reading a residual plot</h2><p>Plot residuals (vertical) against predicted values (horizontal).</p><ul><li><b>A shapeless cloud around zero</b>: good.</li><li><b>A curve</b> (residuals positive at both ends, negative in the middle): the relationship is not straight; add a squared term or transform a variable.</li><li><b>A funnel</b> (spread grows left to right): errors get bigger for bigger predictions; consider modelling the logarithm of y.</li><li><b>A few points far from the rest</b>: outliers worth investigating before trusting the slope.</li></ul><div class="box trap"><b>Trap: scoring the model on the data it learned from</b><p>Training R² always flatters. A model can memorise noise and score 0.95 on its own data and 0.3 on new data. Hold out a test set, or use cross-validation (see honest evaluation).</p></div><div class="check"><b>Check yourself</b><details><summary>Residuals form a U shape. What does that tell you?</summary><p>The true relationship curves; a straight line is the wrong form.</p></details><details><summary>Train R² is 0.80 and test R² is 0.35. What happened?</summary><p>Overfitting: the model learned patterns that do not generalise.</p></details></div></article>

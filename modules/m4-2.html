@@ -1,9 +1,9 @@
-<article class="module" id="m4-2" data-ch="4" data-t="The k-means algorithm">
+<article class="module" data-ch="4" data-t="The k-means algorithm" id="m4-2">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>The k-means algorithm, step by step</h1>
 <p class="needs">Needs: <a href="#m4-1">4.1</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Run k-means by hand on a small example.</li><li>Explain why it stops.</li></ul></div>
-<p>You choose <b>k</b>, the number of clusters. Then:</p>
+<p>You choose <b>k</b>, the number of clusters. Then:</p><div class="box analogy"><b>Analogy: choosing where to put ice-cream stands</b><p>Put k stands on a beach. Every sunbather walks to the nearest stand. Then move each stand to the middle of its own crowd. Repeat: people re-pick the nearest stand, stands move again, until nobody switches. That is k-means.</p></div>
 <ol>
 <li><b>Initialize:</b> place k centroids somewhere (for example, at k randomly chosen rows).</li>
 <li><b>Assign:</b> give every point to its nearest centroid.</li>
@@ -21,11 +21,11 @@
 </table></div>
 <p>Even from a bad start, it found the obvious answer in two rounds.</p>
 <div class="lab" id="lab-km"><div class="lab-head"><b>Lab · k-means stepper</b><span>Step through assign and update. Tap the plot to add points.</span></div><div class="lab-body">
-<svg id="kmSvg" viewBox="0 0 560 360" role="img" aria-label="K-means clustering of two-dimensional points"></svg>
+<svg aria-label="K-means clustering of two-dimensional points" id="kmSvg" role="img" viewbox="0 0 560 360"></svg>
 <div class="controls">
-<label>k <select id="kmK"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<label>start <select id="kmInit"><option value="pp" selected>k-means++</option><option value="rand">random rows</option></select></label>
-<label>data <select id="kmData"><option value="blobs" selected>3 clear blobs</option><option value="five">5 blobs</option><option value="overlap">overlapping</option><option value="moons">two crescents</option><option value="uneven">big + small</option></select></label>
+<label>k <select id="kmK"><option>2</option><option selected="">3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>start <select id="kmInit"><option selected="" value="pp">k-means++</option><option value="rand">random rows</option></select></label>
+<label>data <select id="kmData"><option selected="" value="blobs">3 clear blobs</option><option value="five">5 blobs</option><option value="overlap">overlapping</option><option value="moons">two crescents</option><option value="uneven">big + small</option></select></label>
 </div>
 <div class="controls">
 <button class="btn primary" id="kmStep" type="button">Step</button>
@@ -37,8 +37,8 @@
 <div class="readout" id="kmOut"></div>
 </div></div>
 <p>Things to try: set k = 4 on "3 clear blobs" and watch it split a real group in half (k-means always gives you exactly k clusters, even when that's wrong). Switch start to "random rows" and press "New start" a few times: sometimes you'll get a worse final answer. Then try "two crescents," where k-means fails no matter what (Module 4.5 explains why).</p>
-<div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: thinking k-means finds the best answer</b><p>It finds an answer where nothing changes, which depends on where the centroids started. A bad start can settle into a worse grouping. That is why libraries rerun it several times from different starts (n_init) and keep the best, as the next module explains.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>Run k-means on 0, 1, 10, 11, 20, 21 with k = 3, starting centroids 0, 1 and 10.</summary><p>Assign: {0}, {1}, {10, 11, 20, 21}. Update: 0, 1, 15.5. Assign again: 10 is 9 from centroid 1 but 5.5 from 15.5, so nothing moves. It stops at {0}, {1}, {10, 11, 20, 21}, even though the obvious answer is {0, 1}, {10, 11}, {20, 21}. A bad start got it stuck. Module 4.3 measures how much worse this is.</p></details>
 <details><summary>Why is k-means guaranteed to stop?</summary><p>Each assign step and each update step can only lower (or keep) the total squared distance, and there are only finitely many ways to assign points. So it can't go on forever. It can stop at a mediocre answer, though (next module).</p></details>
-</div>
+<details><summary>Points 2, 4, 10, 12 with k = 2 and centroids starting at 2 and 4. What are the clusters after one round?</summary><p>Assign: 2 to 2; 4 to 4; 10 and 12 to 4. Update: centroids 2 and (4+10+12)/3 ≈ 8.67. Next round: 2 and 4 go to 2 (4 is 2 from 2, 4.67 from 8.67); 10 and 12 to 8.67, then centroids 3 and 11 and it stops.</p></details><details><summary>Why does the algorithm always stop?</summary><p>Each round can only lower or keep the total squared distance, and there are finitely many ways to assign points, so it cannot keep improving for ever.</p></details></div>
 </article>

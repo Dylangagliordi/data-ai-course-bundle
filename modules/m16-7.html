@@ -1,6 +1,6 @@
-<article class="module" id="m16-7" data-ch="16" data-t="Memory math: weights + KV cache">
+<article class="module" data-ch="16" data-t="Memory math: weights + KV cache" id="m16-7">
 <p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Memory math: weights + KV cache</h1>
-<p class="needs">Needs: <a href="#m9-16">Quantization, GGUF, and local deployment</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m9-16">Quantization, GGUF, and local deployment</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute weight memory and KV-cache memory</li><li>Decide whether a model fits a GPU</li></ul></div>
 <p>To run fast, the model and its working memory must fit in GPU memory (VRAM). Two things take space.</p>
 <h3>1. Weights</h3>
@@ -15,18 +15,17 @@
 <tr><td><strong>Total GiB</strong></td><td><strong>6.23</strong></td><td><strong>5.76</strong></td><td><strong>5.51</strong></td></tr>
 <tr><td>Fits 6 GiB?</td><td>No (spills to RAM)</td><td>Barely</td><td>Yes</td></tr></table></div>
 <p>The overhead figure is an assumption (CUDA context plus compute buffers varies by software and version); use the calculator to test your own numbers, then confirm with nvidia-smi on the real machine.</p>
-
 <div class="lab" id="lab-vram"><div class="lab-head"><b>Lab · VRAM calculator</b><span>Defaults are Llama-3.1-8B on a 6 GiB card. Edit any number.</span></div><div class="lab-body">
 <div class="controls">
-<label>Parameters (B) <input type="number" id="vc-p" value="8.03" step="0.01" min="0.1"></label>
-<label>Bits per weight <input type="number" id="vc-b" value="4.85" step="0.05" min="1"></label>
-<label>Layers <input type="number" id="vc-l" value="32" min="1"></label>
-<label>KV heads <input type="number" id="vc-h" value="8" min="1"></label>
-<label>Head dim <input type="number" id="vc-d" value="128" min="1"></label>
-<label>Context (tokens) <input type="number" id="vc-c" value="8192" min="1"></label>
+<label>Parameters (B) <input id="vc-p" min="0.1" step="0.01" type="number" value="8.03"/></label>
+<label>Bits per weight <input id="vc-b" min="1" step="0.05" type="number" value="4.85"/></label>
+<label>Layers <input id="vc-l" min="1" type="number" value="32"/></label>
+<label>KV heads <input id="vc-h" min="1" type="number" value="8"/></label>
+<label>Head dim <input id="vc-d" min="1" type="number" value="128"/></label>
+<label>Context (tokens) <input id="vc-c" min="1" type="number" value="8192"/></label>
 <label>KV cache <select id="vc-t"><option value="2">fp16</option><option value="1.0625">q8_0</option><option value="0.5625">q4_0</option></select></label>
-<label>Overhead (GiB) <input type="number" id="vc-o" value="0.7" step="0.1" min="0"></label>
-<label>Card VRAM (GiB) <input type="number" id="vc-v" value="6" step="0.5" min="1"></label>
+<label>Overhead (GiB) <input id="vc-o" min="0" step="0.1" type="number" value="0.7"/></label>
+<label>Card VRAM (GiB) <input id="vc-v" min="1" step="0.5" type="number" value="6"/></label>
 </div>
 <div class="readout" id="vc-out"></div>
 </div></div>

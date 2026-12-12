@@ -1,7 +1,7 @@
 {
  "id": "n8n",
  "title": "Automation and n8n",
- "part": "E",
+ "part": "T7",
  "aliases": [
   "n8n",
   "automation",
@@ -16,7 +16,7 @@
   "json"
  ],
  "tagline": "Make apps talk to each other and do repetitive work for you.",
- "intro": "Automation thinking, JSON, APIs, webhooks, then n8n from first workflow to credentials, error handling and AI inside workflows.",
+ "intro": "Build a working workflow in the first fifteen minutes, then learn each idea when the workflow needs it: expressions and JSON when you map a field, HTTP when you call an API, safety and error handling before anything goes live.",
  "levels": {
   "basics": {
    "title": "Just enough to use it",
@@ -33,46 +33,47 @@
  },
  "foundations": [
   {
-   "id": "auto",
-   "title": "What automation is",
-   "know": "You can describe trigger, logic and action.",
-   "why": "The shape of every workflow.",
+   "id": "first",
+   "title": "A first working workflow",
+   "know": "You have built a workflow that reacts to a form.",
+   "why": "Seeing it run first makes every later idea concrete.",
    "levels": {
     "basics": [
+     "m23-0",
      "m23-1"
     ],
-    "working": [
-     "m10-1"
-    ],
+    "working": [],
     "deep": []
    }
   },
   {
+   "id": "n8n",
+   "title": "Nodes, items and expressions",
+   "know": "You can map a field from one node into another.",
+   "why": "The core skill in any workflow tool.",
+   "levels": {
+    "basics": [
+     "m23-6",
+     "m23-7"
+    ],
+    "working": [],
+    "deep": [
+     "m10-1"
+    ]
+   }
+  },
+  {
    "id": "json",
-   "title": "JSON",
-   "know": "You can read nested JSON.",
-   "why": "Every API speaks it.",
+   "title": "JSON, when mapping needs it",
+   "know": "You can read nested JSON in a node's output.",
+   "why": "Every node's data is JSON underneath.",
    "levels": {
     "basics": [
      "m23-2"
     ],
     "working": [
-     "m25-3"
+     "m36-1"
     ],
-    "deep": []
-   }
-  },
-  {
-   "id": "http",
-   "title": "APIs and requests",
-   "know": "You can explain a request and response.",
-   "why": "How apps talk.",
-   "levels": {
-    "basics": [
-     "m23-3",
-     "m23-4"
-    ],
-    "working": [],
     "deep": []
    }
   },
@@ -90,29 +91,37 @@
    }
   },
   {
-   "id": "n8n",
-   "title": "n8n itself",
-   "know": "You can build and test a workflow.",
-   "why": "The tool.",
+   "id": "http",
+   "title": "Calling an API",
+   "know": "You can call an API with a key and read the response.",
+   "why": "How workflows reach other apps.",
    "levels": {
     "basics": [
-     "m23-6",
-     "m23-7",
-     "m23-8"
+     "m23-4"
     ],
     "working": [
-     "m10-4"
+     "m23-3"
     ],
-    "deep": [
-     "m10-5",
-     "m10-8"
-    ]
+    "deep": []
+   }
+  },
+  {
+   "id": "build",
+   "title": "A real business workflow",
+   "know": "You can send a lead to a sheet and an alert.",
+   "why": "Your first workflow someone would pay for.",
+   "levels": {
+    "basics": [
+     "m23-8"
+    ],
+    "working": [],
+    "deep": []
    }
   },
   {
    "id": "safe",
-   "title": "Safety and errors",
-   "know": "You store keys safely and handle failures.",
+   "title": "Safety and failure",
+   "know": "You store keys safely and handle errors.",
    "why": "Automations fail silently otherwise.",
    "levels": {
     "basics": [],
@@ -120,14 +129,12 @@
      "m23-9",
      "m23-10"
     ],
-    "deep": [
-     "m10-11"
-    ]
+    "deep": []
    }
   },
   {
    "id": "ai",
-   "title": "AI in workflows",
+   "title": "AI inside a workflow",
    "know": "You can call a model and validate its output.",
    "why": "Where automation gets smart.",
    "levels": {
@@ -136,8 +143,21 @@
      "m23-11",
      "m32-1"
     ],
+    "deep": []
+   }
+  },
+  {
+   "id": "host",
+   "title": "Self-hosting",
+   "know": "You can run n8n in Docker and reach it privately.",
+   "why": "Control, cost and privacy.",
+   "levels": {
+    "basics": [],
+    "working": [],
     "deep": [
-     "m16-11"
+     "m36-2",
+     "m10-5",
+     "m10-15"
     ]
    }
   }
@@ -164,8 +184,8 @@
    }
   ],
   "first_task": {
-   "text": "Read your first JSON.",
-   "module": "m23-2"
+   "text": "Build a form that labels requests hot or normal, by clicking.",
+   "module": "m23-0"
   }
  },
  "history": {

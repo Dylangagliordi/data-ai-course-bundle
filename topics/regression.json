@@ -1,7 +1,7 @@
 {
  "id": "regression",
  "title": "Regression",
- "part": "C",
+ "part": "T5",
  "aliases": [
   "regression",
   "linear regression",
@@ -64,7 +64,6 @@
    "why": "A line always exists; is it any good?",
    "levels": {
     "basics": [
-     "m3-3",
      "m3-9"
     ],
     "working": [],

@@ -1,0 +1,33 @@
+<article class="module" data-ch="36" data-t="Choosing the tool, with break-even arithmetic" id="m36-6">
+<p class="crumb">Chapter 36 · Foundations shelf</p><h1>Choosing the tool, with break-even arithmetic</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Match a task to Excel, SQL, Python, BI or automation using five questions.</li><li>Compute when automating a repeated task pays for itself.</li><li>Avoid both traps: automating too early and repeating by hand forever.</li></ul></div>
+<p class="needs">Needs: <a href="#m0-9">How the pieces fit</a> See also, later: <a href="#m24-8">Excel versus other data tools</a>.</p>
+<h2>The plain idea</h2>
+<p>Every tool in this course can total revenue by region. The right choice depends on where the data lives, how big it is, how often the task repeats, who needs the result, and how much setup time you can afford. The last two are arithmetic.</p>
+<div class="box analogy"><b>Analogy: walking, cycling or driving</b><p>For a trip to the corner shop you walk; buying a car to save two minutes is silly. For a daily 20-kilometre commute, the car (or bike) pays for itself quickly. Tools are the same: setup cost against time saved per trip, times the number of trips.</p></div>
+<h2>Five questions</h2>
+<div class="tbl"><table><tr><th>Question</th><th>Points towards</th></tr><tr><td>Where does the data live?</td><td>In a database: SQL. In files: Excel or Python. In apps with APIs: automation.</td></tr><tr><td>How big is it?</td><td>Under about 100,000 rows: anything. Millions: SQL or Python.</td></tr><tr><td>How often will this run?</td><td>Once: whatever you know best. Every week: something repeatable (Power Query, SQL, Python, n8n).</td></tr><tr><td>Who uses the result?</td><td>People who edit numbers: Excel. Many people watching the same metrics: BI. A system: automation.</td></tr><tr><td>What does it need beyond totals?</td><td>Models, text, statistics: Python. Decisions that trigger actions: automation.</td></tr></table></div>
+<h2>Break-even arithmetic</h2>
+<p>A weekly report takes 45 minutes by hand in Excel. Automating it (Power Query plus a scheduled refresh, or a short Python script) takes 6 hours to build and about 5 minutes a week to keep an eye on.</p>
+<div class="math">Time saved per week   = 45 − 5        = 40 minutes
+Setup                 = 6 hours        = 360 minutes
+Break-even            = 360 / 40       = 9 weeks
+Saved in a year       = 52 × 40 − 360  = 1,720 minutes ≈ 29 hours</div>
+<p>After 9 weeks the automation is ahead, and over a year it saves about 29 hours. If the report were needed only four more times, it would never pay back: 4 × 40 = 160 minutes saved, less than the 360 spent.</p>
+<pre><code>def break_even_weeks(manual_min, upkeep_min, setup_hours):
+    saved = manual_min - upkeep_min
+    return float("inf") if saved &lt;= 0 else setup_hours * 60 / saved
+
+print(break_even_weeks(45, 5, 6))
+print(break_even_weeks(10, 5, 6))</code></pre>
+<pre><code>9.0
+72.0</code></pre>
+<p>A 10-minute task saving only 5 minutes a week takes 72 weeks to pay back a 6-hour build: usually not worth it, unless the manual version is error-prone.</p>
+<div class="box trap"><b>Trap: ignoring errors and the cost of change</b><p>The arithmetic counts time, not mistakes. A manual copy-paste that goes wrong once a quarter can cost more than all the time it takes, which favours automation sooner. On the other side, a report whose requirements change every month will keep breaking its automation, which favours waiting until the format settles.</p></div>
+<div class="box connect"><b>Connection → every track</b><p>The same reasoning chooses between a PivotTable and SQL (<a href="#m24-8">Excel versus other data tools</a>), a script and n8n (<a href="#m23-1">What automation is</a>), and a cloud model and a local one (<a href="#m16-7">Memory math</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A daily task takes 15 minutes by hand; automating takes 4 hours with 1 minute a day of upkeep. Break-even in days?</summary><p>Saved 14 minutes a day; 240 / 14 ≈ 17 days.</p></details>
+<details><summary>You need one chart from a 2,000-row export, once. Which tool?</summary><p>Whatever you know best, probably a spreadsheet. Nothing repeats, so setup time is pure cost.</p></details>
+<details><summary>Give one reason to automate before the break-even point is reached.</summary><p>The manual process makes costly errors, or the task must run when nobody is available.</p></details>
+</div>
+</article>

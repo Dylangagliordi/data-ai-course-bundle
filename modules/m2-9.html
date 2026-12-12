@@ -1,7 +1,7 @@
-<article class="module" id="m2-9" data-ch="2" data-t="Chart Selection Framework">
-<p class="crumb">Chapter 2 · Python toolkit</p><h1>Chart Selection Framework</h1>
-<p class="needs">Needs: <a href="#m2-4">Plotting what you model</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Match a chart type to the question being asked</li><li>Spot when a chart choice hides the comparison</li></ul></div>
+<article class="module" data-ch="2" data-t="Choosing and polishing a chart" id="m2-9">
+<p class="crumb">Chapter 2 · Python toolkit</p><h1>Choosing and polishing a chart</h1>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m2-4">Plotting what you model</a>.</p>
+<div class="objectives"><b>Objectives</b><ul><li>Match a chart type to the question being asked</li><li>Spot when a chart choice hides the comparison</li><li>Apply the core rules for honest, readable charts</li><li>Fix a chart that exaggerates or hides a difference</li></ul></div>
 <p>The most common charting mistake is picking a visualization before knowing what question you are answering. This module gives you a decision framework so you always start with the question.</p>
 <h3>The Core Question</h3>
 <p>Before drawing any chart, ask: <em>"What comparison am I making?"</em> There are five types of data comparisons:</p>
@@ -55,7 +55,6 @@ ax.set_title('Feature Correlation Matrix', fontsize=14, fontweight='bold')
 plt.tight_layout()
 plt.show()</code></pre>
 <div class="box analogy"><b>Plain-English Example: Reading Correlation Values</b>
-
 <p>Correlation ranges from −1 to +1. Use this anchor table to interpret heatmap cells:</p>
 <pre><code>+0.9  → very strong positive: as experience ↑, salary ↑ almost in lockstep
 +0.5  → moderate positive: more experience tends to mean higher salary, with exceptions
@@ -66,5 +65,74 @@ plt.show()</code></pre>
 <p>Two things to watch for in the heatmap: (1) the diagonal is always <code>1.00</code> — every variable is perfectly correlated with itself; (2) the matrix is symmetric — the cell at row A, column B equals the cell at row B, column A. So you only need to read the triangle above (or below) the diagonal. A cell like <code>0.72</code> at <em>years_exp × salary_min</em> means: in this dataset, more experienced job postings tend strongly to pay more — but it's not a guarantee for any single row.</p>
 </div>
 <div class="box p4"><b>Connection → <a href="#m2-4">Plotting what you model</a></b><p>Chapter 2 plotting shows how to draw; this module decides what to draw.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Which chart for the distribution of one numeric variable, and which for the relationship between two numeric variables?</summary><p>A histogram or box plot for one distribution; a scatter plot for two numeric variables.</p></details><details><summary>A pie chart has 14 slices. What is wrong and what replaces it?</summary><p>People cannot compare many angles. Use a sorted horizontal bar chart, or group the small slices into "other".</p></details></div>
+<h2>Visualization Best Practices</h2>
+<p>The DataCamp and HBS sources in the docx both cover data visualization principles. This module distills the rules that apply directly to presentation slides.</p>
+<h4>The Three Layers of a Good Chart</h4>
+<ol>
+<li><strong>Data layer</strong> — the marks (bars, points, lines) that represent your data</li>
+<li><strong>Annotation layer</strong> — titles, labels, axis labels, legend</li>
+<li><strong>Style layer</strong> — colors, fonts, gridlines, background</li>
+</ol>
+<p>Most beginner charts fail on Layer 2 — missing or vague axis labels, no title, no units.</p>
+<h4>Title Formula</h4>
+<p>Every chart title should state <em>what the chart shows and what the audience should take away</em>:</p>
+<ul>
+<li>❌ Weak: "Salary Chart"</li>
+<li>❌ Weak: "Data Analyst Salaries"</li>
+<li>✓ Strong: "Remote Data Analysts Earn 23% More Than On-Site (AI Jobs 2026)"</li>
+<li>✓ Strong: "Three Distinct Salary Clusters Identified Across 4,200 DA Job Postings"</li>
+</ul>
+<h4>Axis Labels — Always Include Units</h4>
+<pre><code>ax.set_xlabel('Years of Experience', fontsize=12)
+ax.set_ylabel('Annual Salary (USD)', fontsize=12)  # ← include unit
+
+# Format y-axis as dollar amounts
+import matplotlib.ticker as mtick
+ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda x, _: f'\${x/1000:.0f}K'))</code></pre>
+<h4>Color Rules</h4>
+<ul>
+<li><strong>Categorical data (clusters, work settings)</strong>: use qualitative palette — <code>tab10</code>, <code>Set1</code>, <code>Paired</code></li>
+<li><strong>Sequential data (low to high)</strong>: use sequential palette — <code>Blues</code>, <code>viridis</code>, <code>plasma</code></li>
+<li><strong>Diverging data (negative to positive)</strong>: use diverging palette — <code>RdYlBu</code>, <code>coolwarm</code></li>
+<li><strong>Use ≤ 7 colors</strong>: beyond 7 colors, human perception struggles to distinguish them</li>
+<li><strong>Color should encode information</strong>: do not use color just for decoration</li>
+</ul>
+<h4>Saving Presentation-Quality Figures</h4>
+<pre><code>plt.savefig('chart_name.png',
+            dpi=150,            # 150 dpi is fine for slides; use 300 for print
+            bbox_inches='tight', # prevents label clipping
+            facecolor='white')   # explicit white background for slides</code></pre>
+<h4>The "Data-Ink Ratio" Principle</h4>
+<p>Every element on a chart uses cognitive bandwidth. Remove anything that does not carry information:</p>
+<ul>
+<li>Remove top and right border spines (<code>ax.spines[['top','right']].set_visible(False)</code>)</li>
+<li>Remove gridlines if the exact values are labeled on bars</li>
+<li>Remove 3D effects — they distort perception</li>
+<li>Avoid excessive decimal places on axis labels</li>
+<li>Avoid pie charts with 6+ slices</li>
+</ul>
+<pre><code>fig, ax = plt.subplots(figsize=(8, 5))
+# ... your plot code ...
+
+# Clean up chart borders
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.yaxis.grid(True, alpha=0.5, linestyle='--')  # subtle gridlines
+ax.set_axisbelow(True)   # gridlines behind bars</code></pre>
+<h4>Annotation — Adding Insight Directly on the Chart</h4>
+<pre><code>fig, ax = plt.subplots(figsize=(8, 5))
+# ... scatter plot with clusters ...
+
+# Annotate a specific point
+ax.annotate('Highest-paying cluster',
+            xy=(8, 155000),          # point to annotate
+            xytext=(10, 170000),     # text position
+            arrowprops=dict(arrowstyle='-&gt;', color='black'),
+            fontsize=10)
+
+# Add a horizontal reference line
+ax.axhline(y=100000, color='gray', lw=1.5, linestyle='--',
+           label='$100K Benchmark')
+ax.legend()</code></pre>
+<div class="check"><b>Check yourself</b><details><summary>Which chart for the distribution of one numeric variable, and which for the relationship between two numeric variables?</summary><p>A histogram or box plot for one distribution; a scatter plot for two numeric variables.</p></details><details><summary>A pie chart has 14 slices. What is wrong and what replaces it?</summary><p>People cannot compare many angles. Use a sorted horizontal bar chart, or group the small slices into "other".</p></details>&lt;&gt;&lt;&gt;</div>
 </article>

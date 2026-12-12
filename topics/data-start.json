@@ -89,6 +89,21 @@
    }
   },
   {
+   "id": "formats",
+   "title": "Files and formats",
+   "know": "You know CSV, Excel, JSON and Parquet apart.",
+   "why": "Every tool reads one of them.",
+   "levels": {
+    "basics": [
+     "m36-1"
+    ],
+    "working": [
+     "m23-2"
+    ],
+    "deep": []
+   }
+  },
+  {
    "id": "tools",
    "title": "Your first tools",
    "know": "You have used a spreadsheet and opened a notebook.",
@@ -119,6 +134,25 @@
     "deep": [
      "m30-1",
      "m1-0e"
+    ]
+   }
+  },
+  {
+   "id": "work",
+   "title": "Working like an analyst",
+   "know": "You can scope a question and write a one-page answer.",
+   "why": "What employers and clients pay for.",
+   "levels": {
+    "basics": [
+     "m36-3",
+     "m36-4"
+    ],
+    "working": [
+     "m36-6",
+     "m36-5"
+    ],
+    "deep": [
+     "m36-2"
     ]
    }
   }

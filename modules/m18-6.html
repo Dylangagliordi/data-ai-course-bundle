@@ -1,6 +1,6 @@
-<article class="module" id="m18-6" data-ch="18" data-t="Coreference Resolution &amp; Word Sense Disambiguation">
+<article class="module" data-ch="18" data-t="Coreference Resolution &amp; Word Sense Disambiguation" id="m18-6">
 <p class="crumb">Chapter 18 · NLP deep dive</p><h1>Coreference Resolution &amp; Word Sense Disambiguation</h1>
-<p class="needs">Needs: <a href="#m15-5">Attention: Looking Around for Context</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m15-5">Attention: Looking Around for Context</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Define coreference resolution and word-sense disambiguation</li><li>Explain why both are hard</li></ul></div>
 <div class="box analogy"></div>
 <p>These two tasks represent some of the hardest unsolved problems in NLP — where machines still lag significantly behind humans.</p>
@@ -37,7 +37,6 @@ and requested additional documentation. The company complied within 30 days."""
 </div>
 <h3>Word Sense Disambiguation (WSD)</h3>
 <p>Many words have multiple meanings. WSD is the task of identifying which sense a word is used in based on context.</p>
-
 <strong>Examples from IBM's NLP documentation:</strong>
 <ul>
 <li><strong>"pen"</strong> in "He used a <em>pen</em> to sign the document" → writing instrument</li>
@@ -50,7 +49,6 @@ and requested additional documentation. The company complied within 30 days."""
 <p>
     WSD matters for: search relevance (don't return fishing results when user searches "bass guitar"), translation (the German word varies by sense), NER (is "Apple" the company or the fruit?), sentiment (did the reviewer say the movie was "sick" = bad or "sick" = great?)
   </p>
-
 <pre><code>from nltk.wsd import lesk
 from nltk.tokenize import word_tokenize
 import nltk

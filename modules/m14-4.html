@@ -1,17 +1,14 @@
-<article class="module" id="m14-4" data-ch="14" data-t="Random Forest Step 1: Bootstrapping">
-<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Random Forest Step 1: Bootstrapping</h1>
+<article class="module" data-ch="14" data-t="How a forest votes: bootstrapping, feature subsets, averaging" id="m14-4">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>How a forest votes: bootstrapping, feature subsets, averaging</h1>
 <p class="needs">Needs: <a href="#m1-6c">Bootstrap and resampling: inference without assumptions</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Describe bootstrap sampling and why trees get different data</li><li>Compute the share of unique rows in a bootstrap sample</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Describe bootstrap sampling and why trees get different data</li><li>Compute the share of unique rows in a bootstrap sample</li><li>Explain why each split sees only a random subset of features</li><li>State how it reduces correlation between trees</li><li>Describe how a forest votes or averages</li><li>Explain why averaging reduces variance</li></ul></div>
 <p>The "random" in Random Forest starts here</p>
-
 <h3>The Problem Bootstrapping Solves</h3>
 <p>If every tree in the forest saw the exact same training data and used the same splitting logic, they'd all produce identical trees. That's not an ensemble — it's just one tree replicated hundreds of times. The whole point of a Random Forest is that many <em>diverse</em> trees, each with a slightly different view of the data, collectively produce better predictions than any single tree alone.</p>
 <p>Bootstrapping is how that diversity is created.</p>
-
 <h3>How Bootstrapping Works</h3>
 <p>For each tree, the algorithm creates a new training pool by randomly sampling rows from your dataset — <strong>with replacement</strong>. "With replacement" means the same row can be picked more than once.</p>
 <div class="box analogy"><b>Plain-English: "With Replacement" vs "Without Replacement"</b>
-
 <p><strong>Without replacement</strong> (like a normal train/test split): You shuffle a deck of 100 cards and deal 80 to train, 20 to test. Each card lands in exactly one pile. No card appears twice.</p>
 <p><strong>With replacement</strong> (bootstrapping): You have 100 cards face-down. You pick one, write down what it is, then <em>put it back and reshuffled</em>. Pick again. Some cards will be drawn 2–3 times; others never. After 100 draws, you have a 100-card "hand" with duplicates — this is one tree's training dataset.</p>
 <p>Why does this matter? Each tree sees a subtly different "version" of reality. Tree #1 might see Customer 42's data three times (reinforcing whatever it learned from them) while never seeing Customer 77. This row-level diversity is the first ingredient that makes the forest more than the sum of its trees.</p>
@@ -22,14 +19,12 @@
   — Tree #1's dataset: 63 unique rows on average (the rest are duplicates)</div>
 <div class="math">P(a specific row is NOT selected for a tree) ≈ (1 - 1/N)^N → e⁻¹ ≈ 36.8%</div>
 <div class="box analogy"><b>Plain-English: Where Does 36.8% Come From?</b>
-
 <p>Imagine a bowl with 100 numbered balls (your 100 training rows). To build one tree's dataset, you draw a ball, write down its number, then <em>put it back</em>. You do this 100 times. What's the chance Ball #7 is never drawn?</p>
 <p>Each draw has a 99/100 = 0.99 chance of <em>not</em> being Ball #7. After 100 independent draws:<br/>
     P(Ball #7 never drawn) = 0.99 × 0.99 × … (100 times) = 0.99¹⁰⁰ ≈ <strong>0.366 = 36.6%</strong></p>
 <p>As N → ∞, this approaches exactly (1 − 1/e) ≈ <strong>36.8%</strong> — which is where the formula comes from. It's just the probability of never being sampled over N draws with replacement.</p>
 </div>
 <p>This means roughly <strong>36.8% of your rows</strong> are left out of any given tree. These leftover rows are called <strong>Out-of-Bag (OOB) data</strong> — and they serve a critical purpose (covered in Module 12.3).</p>
-
 <h3>Why This Creates Diversity</h3>
 <p>Because each tree is trained on a different bootstrapped sample:</p>
 <ul>
@@ -40,5 +35,66 @@
 <p>Each tree becomes a different "expert" with slightly different blind spots and strengths. When they vote together, their individual errors cancel out — this is what makes the forest more accurate than any individual tree.</p>
 <div class="box trap">Bootstrapping is ONLY happening within the training data. You still hold back a separate Test dataset to evaluate final model performance. These are two completely separate splits — covered in depth in Module 12.3.</div>
 <div class="box p4"><b>Connection → <a href="#m1-6c">Bootstrap and resampling: inference without assumptions</a></b><p>Same resampling idea, now used to build a model ensemble.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What is a bootstrap sample?</summary><p>n rows drawn with replacement from n rows, so some rows repeat and others are left out.</p></details><details><summary>About what share of rows appears in a given bootstrap sample?</summary><p>About 63.2%; the remaining ~36.8% are out-of-bag.</p></details></div>
+<h2>Random Forest Step 2: Feature Subsets</h2>
+
+
+
+<p>The second source of diversity in the forest</p>
+<h4>The Problem Feature Subsets Solve</h4>
+<p>Suppose your dataset has 20 features, and one is incredibly predictive — say, credit score for loan default prediction. If every tree gets to see all 20 features at every split, they all immediately split on credit score first. Despite different bootstrapped rows, the trees would all look almost identical at the top levels of the tree. Still not diverse enough.</p>
+<p>Solution: at every split point, the tree only gets to see a randomly selected <em>subset</em> of features — not all of them.</p>
+<h4>The Math Standard</h4>
+<div class="math">Classification (predicting a category): m = √M features per split
+Regression (predicting a number):     m = M/3 features per split
+
+Where M = total number of features in your dataset</div>
+<p>So if you have 25 features and you're doing regression:</p>
+<ul>
+<li>At each split, the tree randomly picks <code>25/3 ≈ 8</code> features to consider</li>
+<li>It finds the best split from those 8 only — ignoring the other 17 at that node</li>
+<li>At the next split down, it randomly picks a different set of 8</li>
+</ul>
+<div class="box analogy"><b>Plain-English: Why √M for Classification, M/3 for Regression?</b>
+<p>These are empirical rules — discovered by researchers running thousands of experiments, not derived from a formula. But the logic makes sense:</p>
+<p><strong>Classification (√M):</strong> Category labels are sharp — either right or wrong. You need enough features to find a meaningful split, but not so many that every tree picks the same dominant feature. √M is aggressive randomness: with 100 features, each split only sees 10. This forces maximum diversity in which features each tree learns from.</p>
+<p><strong>Regression (M/3):</strong> Continuous targets have gradients — slightly wrong predictions still carry information. Regression trees need a bit more signal per split to find meaningful thresholds in continuous space. M/3 is less aggressive than √M: with 100 features, each split sees ~33. This balances diversity with enough features to make a good numeric prediction.</p>
+<p>Practical rule: start with these defaults. If your model is underfitting (too simple), try increasing <code>max_features</code>. If it's overfitting (high train, low test), try decreasing it.</p>
+</div>
+<div class="box analogy"><b>Effect on the dominant feature:</b> Even if credit score is the most powerful predictor, some splits in some trees will be made without it being available. Those trees learn to use other signals. This forces the forest to discover relationships in the data that a single-feature-dominant tree would have completely overlooked.</div>
+<h4>Combining Both Sources of Diversity</h4>
+<p>Between bootstrapping (different rows) and feature subsets (different columns at each split), every tree in the forest has seen a genuinely unique slice of the problem. Some trees will be weaker individually — but averaged together, the ensemble is stronger than any single tree.</p>
+<div class="box trap"><b>Common trap</b><p>This two-layer randomness is why the technique is called <em>Random</em> Forest. The randomness isn't a bug — it's the core design principle. Removing the randomness and giving all trees the same data with all features turns it into a standard (and much weaker) decision tree ensemble called Bagging.</p></div>
+<div class="box p4"><b>Connection → <a href="#m14-4">Random Forest Step 1: Bootstrapping</a></b><p>Bootstrapping varies rows; feature subsets vary columns.</p></div>
+
+<h2>Random Forest Step 5: Voting &amp; Averaging</h2>
+
+
+
+<p>How the forest combines hundreds of trees into one prediction</p>
+<h4>The Ensemble Output</h4>
+<p>After all trees are built, a new data point enters the forest. It runs down every tree simultaneously, following each tree's threshold rules until it lands in a leaf. Each tree outputs one prediction. The forest then aggregates those predictions.</p>
+<h4>Classification: Majority Vote</h4>
+<p>Each tree casts one vote for the class it predicts. The class with the most votes wins.</p>
+<div class="box analogy"><b>Example:</b> 100 trees are classifying whether a customer will churn.<br/>
+  — 72 trees vote "Churn"<br/>
+  — 28 trees vote "Stay"<br/>
+  — Forest output: "Churn" (72% majority)<br/><br/>
+  Some implementations also output the vote proportions (72% Churn, 28% Stay) as a confidence/probability score.</div>
+<h4>Regression: Mean Average</h4>
+<p>Each tree outputs the average price (or value) of the training points in its matching leaf box. The forest averages all those individual tree outputs.</p>
+<div class="math">Forest Prediction = (Tree₁ output + Tree₂ output + … + Treeₙ output) / n</div>
+<div class="box analogy"><b>Example:</b> 3 trees predicting house price for a new 2,500 sq ft house.<br/>
+  — Tree #1 output: $450k (landed in a "big houses" leaf)<br/>
+  — Tree #2 output: $400k (this tree saw fewer big houses, more moderate ones)<br/>
+  — Tree #3 output: $420k<br/>
+  — Forest prediction: ($450k + $400k + $420k) / 3 = $423.3k</div>
+<h4>Why Averaging Works — The Wisdom of Crowds Math</h4>
+<p>Each individual tree makes its own unique errors (overfit to its bootstrapped sample, missed certain features). But the errors are <em>uncorrelated</em> — different trees make different mistakes. When you average uncorrelated errors together, they cancel out. The signal (the true underlying pattern) reinforces across trees, while the noise averages away.</p>
+<div class="math">Variance of average of n independent estimates = σ²/n
+
+As n (number of trees) increases, prediction variance shrinks.</div>
+<p>This is the mathematical reason why more trees generally means better performance — up to a point where the law of diminishing returns kicks in (usually around 100–500 trees for most problems).</p>
+<div class="box p4"><b>Connection → <a href="#m1-2">Center and spread</a></b><p>Averaging many noisy estimates shrinks their spread, the same standard-error logic as sample means.</p></div>
+
+<div class="check"><b>Check yourself</b><details><summary>What is a bootstrap sample?</summary><p>n rows drawn with replacement from n rows, so some rows repeat and others are left out.</p></details><details><summary>About what share of rows appears in a given bootstrap sample?</summary><p>About 63.2%; the remaining ~36.8% are out-of-bag.</p></details><></><></><></><></></div>
 </article>

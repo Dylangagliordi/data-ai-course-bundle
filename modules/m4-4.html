@@ -1,10 +1,10 @@
-<article class="module" id="m4-4" data-ch="4" data-t="Choosing k">
+<article class="module" data-ch="4" data-t="Choosing k" id="m4-4">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>Choosing k: the elbow and the silhouette</h1>
 <p class="needs">Needs: <a href="#m4-3">4.3</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Read an elbow plot.</li><li>Compute a silhouette value by hand and interpret the average.</li><li>Combine metrics with business judgment.</li></ul></div>
 <h2>The elbow method</h2>
-<p>Fit k-means for k = 1, 2, 3, … and plot inertia against k. Inertia drops fast at first (each new cluster splits a real group) and then flattens (new clusters just slice existing groups). The bend, the <b>elbow</b>, is a candidate k. Real data often has no clear elbow, which is why you need a second opinion.</p>
+<p>Fit k-means for k = 1, 2, 3, … and plot inertia against k. Inertia drops fast at first (each new cluster splits a real group) and then flattens (new clusters just slice existing groups). The bend, the <b>elbow</b>, is a candidate k. Real data often has no clear elbow, which is why you need a second opinion.</p><div class="box analogy"><b>Analogy: a party seating plan</b><p>A good table is one where each guest feels closer to their own table than to the next one over. The silhouette asks every guest that question and averages the answers.</p></div>
 <h2>The silhouette score</h2>
 <p>For each point i:</p>
 <div class="math">a(i) = average distance from i to the other points in its own cluster     (cohesion)
@@ -26,7 +26,7 @@ s(i) = ( b(i) − a(i) ) / max( a(i), b(i) )</div>
 <tr><td>below 0.25</td><td>Little separation. Normal for text; see Module 7.4</td></tr>
 </table></div>
 <div class="lab" id="lab-elbow"><div class="lab-head"><b>Lab · elbow and silhouette</b><span>Computed live on the data from the k-means stepper</span></div><div class="lab-body">
-<svg id="elSvg" viewBox="0 0 560 300" role="img" aria-label="Inertia and silhouette by number of clusters"></svg>
+<svg aria-label="Inertia and silhouette by number of clusters" id="elSvg" role="img" viewbox="0 0 560 300"></svg>
 <div class="controls"><button class="btn primary" id="elRun" type="button">Compute for k = 2 to 8</button><span class="needs" style="margin:0">Change the dataset in the stepper above, then recompute.</span></div>
 <div class="readout" id="elOut"></div>
 </div></div>
@@ -42,8 +42,8 @@ fig, ax = plt.subplots(1, 2, figsize=(10, 3.5))
 ax[0].plot(scores.k, scores.inertia, marker='o'); ax[0].set_title('Elbow (inertia)')
 ax[1].plot(scores.k, scores.silhouette, marker='o'); ax[1].set_title('Silhouette')
 plt.show()</code></pre>
-<div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: letting one metric choose k</b><p>The elbow is often vague and the silhouette can favour two big, obvious groups that tell the business nothing new. Short-list two or three values of k with the metrics, then choose by whether the groups are stable and useful to the person who asked.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>A point has a = 4 and b = 3. What's its silhouette, and what does it mean?</summary><p>s = (3 − 4) / 4 = −0.25. It's closer on average to another cluster than its own: probably misassigned.</p></details>
 <details><summary>Why can't you use the silhouette for k = 1?</summary><p>b(i) needs another cluster to compare against. With one cluster there is none.</p></details>
-</div>
+<details><summary>Clusters {1, 2, 3} and {10, 11, 12}. What is the silhouette of point 1?</summary><p>a = average distance to 2 and 3 = 1.5. b = average distance to 10, 11, 12 = 10. s = (10 − 1.5) / 10 = 0.85.</p></details><details><summary>A point has s = −0.2. What does that suggest?</summary><p>It is on average closer to another cluster than to its own: probably assigned to the wrong cluster, or on a border.</p></details></div>
 </article>

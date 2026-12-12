@@ -1,6 +1,6 @@
-<article class="module" id="m16-10" data-ch="16" data-t="Distillation and self-improvement loops">
-<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Distillation and self-improvement loops</h1>
-<div class="objectives"><b>Objectives</b><ul><li>Describe teacher-student distillation</li><li>Describe a self-improvement loop and its risks</li></ul></div>
+<article class="module" data-ch="16" data-t="Distillation: teacher to student" id="m16-10">
+<p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Distillation: teacher to student</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Describe teacher-student distillation</li><li>Describe a self-improvement loop and its risks</li><li>Explain what a teacher model and a student model are in distillation.</li><li>Describe what a "reasoning trace" is and why it matters for the student's training.</li><li>Interpret the DeepSeek-R1-0528 case study numbers.</li></ul></div>
 <p><strong>Teacher–student distillation:</strong> a big model writes high-quality answers for your task; a small model is fine-tuned on those (prompt, answer) pairs. The student is not smarter in general; it copies the teacher's behavior on the narrow task, using weights small enough to run locally.</p>
 <div class="tbl"><table><tr><th>Loop</th><th>Where the "good" signal comes from</th><th>Typical weakness</th></tr>
 <tr><td>Distillation (SFT)</td><td>Teacher outputs</td><td>Inherits teacher's mistakes; license/terms of the teacher matter</td></tr>
@@ -11,5 +11,44 @@
 <p>Unattended self-training can degrade a model (training on your own output narrows its distribution; "model collapse") or exploit a weak checker (reward hacking, <a href="#m16-3">10c.3</a>). Safeguards: a <strong>deterministic verifier</strong> (unit tests, exact-match, compiler), a <strong>held-out test set</strong> the loop never trains on, a KL leash or small learning rate, and keeping the previous checkpoint to roll back.</p>
 <div class="box analogy"><b>Teacher terms matter.</b> Using an open-weight model as teacher is governed by its license. Using a closed model's outputs to train a competing model can violate its terms of service. Check terms before generating a large dataset.</div>
 <div class="box p4"><b>Connection → Chapter 3 (train/test split)</b>The held-out test set that protects a self-training loop is the train/test split from Chapter 3 doing the same job: catching a model that looks great on data it has seen.</div>
-<div class="check"><b>Check yourself</b><details><summary>Why is a unit-test checker a safer reward than a model judge for code?</summary><p>It is deterministic and not fooled by fluent wrong answers; a judge model has its own biases and can be gamed.</p></details><details><summary>Your loop's training accuracy rises each night while accuracy on a held-out set falls. Diagnose it.</summary><p>Overfitting or reward hacking against the training verifier; the model is learning quirks of the checked set, not the skill. Stop, restore the last good checkpoint, widen or harden the verifier.</p></details></div>
+<h2>Knowledge distillation: teacher to student</h2>
+
+
+
+
+<p><b>Knowledge distillation</b> is a training technique where a large, expensive model (the <em>teacher</em>) generates detailed examples of its own reasoning, and a small model (the <em>student</em>) trains on those examples to learn the same patterns at a fraction of the compute cost.</p>
+<h3>Why reasoning traces, not just answers</h3>
+<p>If you train a student model only on input → final answer pairs, it learns the mapping but not the intermediate reasoning. Training on the teacher's full reasoning trace — the chain of intermediate steps that led to the answer — teaches the student <em>how to think about the problem</em>, not just what the answer was.</p>
+<div class="math">Teacher model (e.g. DeepSeek-R1: 671B parameters):
+  Input: math problem
+  Output: &lt;think&gt;
+    Let's denote the two integers as x and y.
+    We know x + y = 15 and x × y = 54.
+    Solving the system: x² − 15x + 54 = 0
+    Discriminant: 225 − 216 = 9
+    x = (15 ± 3) / 2  →  x = 9, y = 6
+  &lt;/think&gt;
+  Answer: 9 and 6.
+
+Student model (e.g. Qwen3-8B: 8B parameters):
+  Trained on (problem, full reasoning trace, answer) triples
+  Learns to produce &lt;think&gt; blocks of its own
+  At inference: generates similar intermediate reasoning → higher accuracy</div>
+<h3>The DeepSeek-R1-0528-Qwen3-8B case study</h3>
+<p>This distilled model is a worked example of how much distillation can achieve:</p>
+<div class="math">Teacher:  DeepSeek-R1  (671B parameters, state-of-art math reasoning)
+Student:  Qwen3-8B    (8B parameters — ~84× smaller by parameter count)
+
+AIME 2024 benchmark (competition math, 30 problems):
+  Student (distilled):   86% ≈ 25.8 / 30 problems correct
+  Comparison baseline:   GPT-4o scores roughly 9-13 / 30 on the same set
+
+What this means:
+  An 8B model, runnable on a laptop GPU, beats a frontier API-based
+  model on competition math — because it was trained on the teacher's
+  reasoning traces rather than just human-labeled examples.</div>
+<div class="box analogy"><b>Analogy</b><p>Imagine learning calculus from two sources. Source A gives you a textbook with worked problems showing only the final answer: ∫2x dx = x² + C. Source B gives you a master mathematician's scratch paper, showing every substitution, every check, every dead end they crossed out. Source B teaches you calculus; source A teaches you to recognize calculus answers. Distillation gives the student source B.</p></div>
+<div class="box trap"><b>Trap: distillation is not the same as fine-tuning on outputs</b><p>Fine-tuning on outputs means: take a student model, give it examples of (input, final answer), update weights. Distillation on reasoning traces means: give the student the full intermediate chain. The word "distillation" is sometimes used loosely to mean either. When evaluating claims about a small model's performance, check whether training used reasoning traces or just final answers — the difference in resulting capability is substantial.</p></div>
+
+<div class="check"><b>Check yourself</b><details><summary>Why is a unit-test checker a safer reward than a model judge for code?</summary><p>It is deterministic and not fooled by fluent wrong answers; a judge model has its own biases and can be gamed.</p></details><details><summary>Your loop's training accuracy rises each night while accuracy on a held-out set falls. Diagnose it.</summary><p>Overfitting or reward hacking against the training verifier; the model is learning quirks of the checked set, not the skill. Stop, restore the last good checkpoint, widen or harden the verifier.</p></details><></><></></div>
 </article>

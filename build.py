@@ -165,7 +165,7 @@ def build(public):
         for ids in re.findall(r'data-tasks="([^"]*)"',t):
             for s in ids.split(','):
                 if s not in allsim: errors.append(f'{i} uses unknown simulator task {s}')
-    data={'title':course['title'],'short':course.get('short',course['title']),'parts':course.get('parts',[]),'stack':course.get('stack',[]),'featured':course.get('featured',[]),'history':course.get('history',[]),
+    data={'aliases':{a:b for a,b in course.get('aliases',{}).items() if b in body},'title':course['title'],'short':course.get('short',course['title']),'parts':course.get('parts',[]),'stack':course.get('stack',[]),'featured':course.get('featured',[]),'history':course.get('history',[]),
           'chapters':chapters,'mods':mods,'paths':paths,'topics':topics,'labs':labs,'sims':SIMS,'shop':SHOPDATA,'build':{'version':ver,'date':today,'private':not public}}
     dj=json.dumps(data,separators=(',',':'),ensure_ascii=False).replace('</','<\\/')
     arts='\n'.join(body[i] for c in chapters for i in c['modules'])

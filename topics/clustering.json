@@ -1,7 +1,7 @@
 {
  "id": "clustering",
  "title": "Clustering",
- "part": "C",
+ "part": "T5",
  "aliases": [
   "clustering",
   "clusters",
@@ -54,7 +54,7 @@
      "m1-5"
     ],
     "working": [
-     "m1-5f"
+     "m1-5"
     ],
     "deep": []
    }
@@ -90,8 +90,7 @@
      "m5-1",
      "m5-2",
      "m5-3",
-     "m5-4",
-     "m5-5"
+     "m5-4"
     ],
     "deep": []
    }

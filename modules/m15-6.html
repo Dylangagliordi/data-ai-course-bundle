@@ -1,6 +1,6 @@
-<article class="module" id="m15-6" data-ch="15" data-t="The Transformer Architecture">
+<article class="module" data-ch="15" data-t="The Transformer Architecture" id="m15-6">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>The Transformer Architecture</h1>
-<p class="needs">Needs: <a href="#m9-2">The forward pass</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m9-1">The forward pass</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>List the parts of a transformer block</li><li>Explain why transformers train in parallel</li></ul></div>
 <p>The transformer (introduced in the 2017 paper "Attention Is All You Need") is the architecture that all modern LLMs are built on. It solved the core problem of earlier RNN-based models: RNNs processed words one at a time sequentially, which was slow and lost long-range context. Transformers process all tokens simultaneously and can attend to any position directly.</p>
 <h3>A transformer block: the repeating unit</h3>
@@ -53,6 +53,6 @@
 <tr><td>Claude 3.5</td><td>2024</td><td>Unknown</td><td>Unknown</td><td>Top reasoning, long context</td></tr>
 </table></div>
 <p>*GPT-4 architecture is not publicly disclosed; estimates vary widely.</p>
-<div class="box p4"><b>Connection → <a href="#m9-2">The forward pass</a></b><p>A transformer is a longer forward pass of the same kind.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Name the two main sub-layers of a transformer block.</summary><p>Self-attention and a feed-forward network (with residual connections and normalisation).</p></details><details><summary>Why do transformers train faster than RNNs?</summary><p>They process all tokens in a sequence in parallel instead of one step at a time.</p></details></div>
+<div class="box p4"><b>Connection → <a href="#m9-1">The forward pass</a></b><p>A transformer is a longer forward pass of the same kind.</p></div>
+<div class="box trap"><b>Trap: "bigger context window" means it reads everything equally well</b><p>Models can accept very long inputs but often use information in the middle of a long prompt less reliably than the start and end. Put the most important instructions and facts where they cannot be missed, and test with your real documents.</p></div><div class="check"><b>Check yourself</b><details><summary>Name the two main sub-layers of a transformer block.</summary><p>Self-attention and a feed-forward network (with residual connections and normalisation).</p></details><details><summary>Why do transformers train faster than RNNs?</summary><p>They process all tokens in a sequence in parallel instead of one step at a time.</p></details><details><summary>What are the two main sub-layers repeated in each transformer block?</summary><p>Self-attention (mixing information between positions) and a feed-forward network (processing each position).</p></details></div>
 </article>

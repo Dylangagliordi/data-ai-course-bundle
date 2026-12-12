@@ -1,7 +1,7 @@
 {
  "id": "local-ai",
  "title": "Running AI locally",
- "part": "D",
+ "part": "T6",
  "aliases": [
   "local ai",
   "local llm",
@@ -38,9 +38,8 @@
    "why": "The thing you download.",
    "levels": {
     "basics": [
-     "m9-10",
-     "m16-1",
-     "m16-2"
+     "m16-2",
+     "m16-1"
     ],
     "working": [],
     "deep": []
@@ -82,11 +81,9 @@
    "levels": {
     "basics": [],
     "working": [
-     "m16-9",
-     "m9-15"
+     "m16-9"
     ],
     "deep": [
-     "m9-14",
      "m16-10"
     ]
    }
@@ -101,7 +98,6 @@
     "working": [],
     "deep": [
      "m16-3",
-     "m16-4",
      "m16-5",
      "m16-6",
      "m16-13"

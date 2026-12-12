@@ -1,8 +1,8 @@
-<article class="module" id="m9-1" data-ch="9" data-t="What is a model parameter?">
+<article class="module" data-ch="9" data-t="A model, its parameters and the forward pass" id="m9-1">
 <p class="crumb">Chapter 9 · How AI training works</p>
-<h1>What is a model parameter?</h1>
+<h1>A model, its parameters and the forward pass</h1>
 <p class="needs">Needs: <a href="#m3-1">3.1</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Define "parameter" and "weight" from scratch.</li><li>Identify the parameters in a linear regression you already know.</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Define "parameter" and "weight" from scratch.</li><li>Identify the parameters in a linear regression you already know.</li><li>Explain what a "forward pass" is in one sentence.</li><li>Trace a prediction through a tiny two-layer network by hand.</li></ul></div>
 <p>Every model you've seen in this course has numbers inside it that it figures out from data. Those numbers are called <b>parameters</b> (or <b>weights</b> in neural-network terminology). Before the model is trained, they're just placeholders. After training, they encode everything the model "knows."</p>
 <h2>Parameters you already know</h2>
 <p>In linear regression:</p>
@@ -12,7 +12,23 @@
 <p>A large language model (GPT-4, Claude) works exactly like this, except instead of 3 parameters it has tens of billions. Each one is a number, stored as a floating-point value, in a massive grid of arrays called the model's <b>weight matrices</b>.</p>
 <p>Training a neural network means finding the best values for all of those weights simultaneously. The machinery that does it is what this chapter builds up to, piece by piece.</p>
 <div class="box analogy"><b>Analogy</b><p>A thermostat has one parameter: the setpoint. A simple recipe has a few (temperature, time, ratios). A neural network has the same kind of thing — numbers you can dial — just orders of magnitude more of them, all optimized together.</p></div>
-<div class="check"><b>Check yourself</b>
+<h2>The forward pass</h2>
+<p>A <b>forward pass</b> is a single run through the model: you feed in an input, the model's current parameters do some math, and you get a prediction out. It's called "forward" because information flows in one direction — from input to output — without anything going backward yet.</p>
+<h3>Worked example: a tiny neural network</h3>
+<p>Suppose you want to predict salary from two inputs: years of experience (x₁ = 3) and remote flag (x₂ = 1). The network has one hidden "neuron" and four weights (w₁, w₂ on the hidden layer; w₃, bias b on the output). Start with arbitrary guesses: w₁ = 0.5, w₂ = 0.2, w₃ = 1.0, b = 10.</p>
+<div class="math">Step 1 — hidden layer:
+  h = w₁ × x₁ + w₂ × x₂
+  h = 0.5 × 3 + 0.2 × 1 = 1.7
+
+Step 2 — activation (ReLU: replace negative values with 0):
+  h = max(0, 1.7) = 1.7      (positive, so unchanged)
+
+Step 3 — output layer:
+  ŷ = w₃ × h + b
+  ŷ = 1.0 × 1.7 + 10 = 11.7   ($117K)</div>
+<p>The true salary is $95K (ŷ = 9.5 in $10K units). The model is off by $22K. This error drives what happens next.</p>
+<div class="box analogy"><b>Analogy</b><p>The forward pass is like filling out a form: you plug in your inputs at the top and read the answer at the bottom. The form itself (the weights) doesn't change while you're filling it out.</p></div>
+<div class="box trap"><b>Trap: thinking parameters are rules someone wrote</b><p>Nobody chooses a network's weights; training sets them to whatever lowers the loss. That is why they are hard to read, and why behaviour must be tested rather than inspected.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>Name the parameters in k-means after training is complete.</summary><p>The k centroid positions — one (x, y) coordinate (or d-dimensional vector) per cluster. Everything the model "knows" is encoded in those k vectors.</p></details>
-</div>
+&lt;&gt;<details><summary>In y = 2 + 3x, which numbers are parameters?</summary><p>2 and 3, the intercept and slope.</p></details><details><summary>What is a forward pass?</summary><p>Feeding an input through the model, layer by layer, to get a prediction.</p></details></div>
 </article>

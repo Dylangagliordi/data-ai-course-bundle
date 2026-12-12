@@ -1,8 +1,8 @@
-<article class="module" id="m4-7" data-ch="4" data-t="K-means in Python">
+<article class="module" data-ch="4" data-t="K-means in Python" id="m4-7">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>K-means in Python, start to finish (numeric data)</h1>
 <p class="needs">Needs: Chapter 4, <a href="#m2-3">2.3</a></p>
-<p>A complete, numeric-feature example on the jobs file. (The text version is in Module 8.1.)</p>
+<p>A complete, numeric-feature example on the jobs file. (The text version is in Module 8.1.)</p><div class="box analogy"><b>Analogy: a recipe card</b><p>The steps never change: choose features, scale, try several k, fit, profile. Only the ingredients (your columns) differ from project to project.</p></div>
 <pre><code>import pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
@@ -32,4 +32,14 @@ print(d['cluster'].value_counts())
 sns.scatterplot(data=d, x='years_exp', y='salary_min', hue='cluster', style='cluster', palette='tab10')
 plt.show()</code></pre>
 <div class="box trap"><b>Trap</b><p><code>salary_min</code> and <code>salary_max</code> are highly correlated, so together they effectively count salary twice in the distance. That's a choice; make it on purpose (or use their midpoint instead).</p></div>
-</article>
+<h2>A small version you can run anywhere</h2><p>The full example above needs the jobs file. This one runs as it is, on six made-up customers measured on two features, and shows the same steps.</p><pre><code>import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+X = np.array([[1, 1], [1.5, 2], [2, 1.5], [8, 8], [8.5, 9], [9, 8]])
+km = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X)
+print(km.labels_)
+print(np.round(km.cluster_centers_, 3))
+print(round(km.inertia_, 3), round(silhouette_score(X, km.labels_), 3))</code></pre><pre><code>[1 1 1 0 0 0]
+[[8.5   8.333]
+ [1.5   1.5  ]]
+2.167 0.895</code></pre><p>Check by hand: the first group's centroid is the mean of (1, 1), (1.5, 2), (2, 1.5), which is (1.5, 1.5). Its squared distances are 0.5, 0.25 and 0.25, total 1.0; the second group's total is 1.167; inertia 2.167. The labels came out as 1 for the first group and 0 for the second: the numbers are arbitrary.</p><div class="check"><b>Check yourself</b><details><summary>In the small example, why are the labels [1 1 1 0 0 0] and not [0 0 0 1 1 1]?</summary><p>Label numbers are arbitrary; they depend on the random start. Only which points share a label matters.</p></details><details><summary>What does n_init=10 do?</summary><p>Runs k-means from 10 different starts and keeps the one with the lowest inertia.</p></details><details><summary>What is the silhouette of 0.895 telling you?</summary><p>The two groups are tight and far apart: points are much closer to their own cluster than to the other.</p></details></div></article>

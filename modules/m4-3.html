@@ -1,13 +1,13 @@
-<article class="module" id="m4-3" data-ch="4" data-t="Inertia and good starts">
+<article class="module" data-ch="4" data-t="Inertia and good starts" id="m4-3">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>What k-means optimizes: inertia, local minima, k-means++</h1>
 <p class="needs">Needs: <a href="#m4-2">4.2</a>, <a href="#m1-2">1.2</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Define inertia (WCSS) and compute it.</li><li>Explain why <code>n_init</code> and k-means++ exist.</li></ul></div>
 <h2>Inertia</h2>
-<p>K-means is trying to minimize one number: the total squared distance from each point to its own centroid. It's called <b>inertia</b> in scikit-learn, and <b>WCSS</b> (within-cluster sum of squares) in textbooks.</p>
+<p>K-means is trying to minimize one number: the total squared distance from each point to its own centroid. It's called <b>inertia</b> in scikit-learn, and <b>WCSS</b> (within-cluster sum of squares) in textbooks.</p><div class="box analogy"><b>Analogy: rubber bands</b><p>Imagine a rubber band from every point to its centroid. Inertia is the total stretch, squared. K-means keeps moving centroids and reassigning points to slacken the bands; it stops when no move slackens them further.</p></div>
 <div class="math">inertia = Σ over clusters  Σ over points in that cluster  (distance to centroid)²</div>
 <p>Worked example from 4.2: clusters {1, 2, 3} (centroid 2) and {10, 11, 12} (centroid 11). Squared distances: 1, 0, 1, 1, 0, 1. Inertia = <b>4</b>. This is the same "sum of squares" idea as regression's SSE: k-means is the clustering version of least squares.</p>
-<div class="box p4"><b>Connection → gradient descent</b><p>K-means inertia is a loss function: a single number measuring "how wrong" the current cluster assignment is. Each iteration of k-means — reassign points, move centroids, repeat — is doing the same thing gradient descent does in neural networks: take a step that reduces the loss. K-means just uses a smarter update rule (move each centroid to the mean of its assigned points) rather than following the derivative. Both are iterative optimization on a loss function. <a href="#m9-7">Module 9.7</a> makes this explicit.</p></div>
+<div class="box p4"><b>Connection → gradient descent</b><p>K-means inertia is a loss function: a single number measuring "how wrong" the current cluster assignment is. Each iteration of k-means — reassign points, move centroids, repeat — is doing the same thing gradient descent does in neural networks: take a step that reduces the loss. K-means just uses a smarter update rule (move each centroid to the mean of its assigned points) rather than following the derivative. Both are iterative optimization on a loss function. <a href="#m9-6">Module 9.7</a> makes this explicit.</p></div>
 <h2>Local minima</h2>
 <p>K-means only ever moves downhill from where it starts. A bad start can trap it in a <b>local minimum</b>: a solution where no single step helps, but a completely different arrangement would be much better. The "Check yourself" in 4.2 ended in one: its stuck answer has inertia 0 + 0 + (5.5² + 4.5² + 4.5² + 5.5²) = <b>101</b>, while the obvious three pairs have inertia 6 × 0.5² = <b>1.5</b>.</p>
 <h2>The two fixes scikit-learn uses</h2>
@@ -17,4 +17,4 @@
 </ul>
 <pre><code>KMeans(n_clusters=6, init='k-means++', n_init=10, random_state=42)</code></pre>
 <div class="box trap"><b>Trap</b><p>Inertia always goes down as k goes up. With k = n (every point its own cluster) inertia is 0. So "lowest inertia" can't be how you pick k. That's the next module.</p></div>
-</article>
+<div class="check"><b>Check yourself</b><details><summary>Clusters {1, 3} and {10, 14}. What is the inertia?</summary><p>Centroids 2 and 12. Squared distances 1, 1, 4, 4. Inertia = 10.</p></details><details><summary>Why does scikit-learn default to running k-means several times?</summary><p>Each run can stop at a different local minimum depending on the start; keeping the run with the lowest inertia protects against a bad start.</p></details></div></article>

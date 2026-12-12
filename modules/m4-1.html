@@ -1,4 +1,4 @@
-<article class="module" id="m4-1" data-ch="4" data-t="What a cluster is">
+<article class="module" data-ch="4" data-t="What a cluster is" id="m4-1">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>What a cluster is</h1>
 <p class="needs">Needs: <a href="#m0-2">0.2</a>, <a href="#m1-4">1.4</a>, <a href="#m1-5">1.5</a></p>
@@ -17,4 +17,4 @@
 <li><b>Summarizing:</b> 900 postings become 5 described groups a manager can read.</li>
 <li><b>Feature engineering:</b> the Kaggle Feature Engineering course has a whole lesson on using k-means cluster labels as a new feature for a later model.</li>
 </ul>
-</article>
+<div class="box trap"><b>Trap: describing a cluster by its number</b><p>Cluster 0, 1 and 2 are labels the algorithm picks at random; run it again and the same group can come back as cluster 2. Describe clusters by what their members share ("small, frequent buyers"), never by their number.</p></div><div class="check"><b>Check yourself</b><details><summary>Three customers have (orders, spend) of (2, 4), (4, 6) and (6, 2). What is their centroid?</summary><p>(4, 4): the mean of 2, 4, 6 is 4, and the mean of 4, 6, 2 is 4.</p></details><details><summary>Cohesion and separation pull in different directions as you add clusters. Why?</summary><p>More clusters make each one tighter (better cohesion) but put clusters closer together (worse separation).</p></details><details><summary>Why can a centroid be a point that no real customer matches?</summary><p>It is an average. The mean of (2, 4) and (6, 8) is (4, 6) even if nobody sits at (4, 6).</p></details></div></article>

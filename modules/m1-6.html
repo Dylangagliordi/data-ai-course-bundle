@@ -1,4 +1,4 @@
-<article class="module" id="m1-6" data-ch="1" data-t="Lines and squared error">
+<article class="module" data-ch="1" data-t="Lines and squared error" id="m1-6">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Lines, slopes and squared error</h1>
 <p class="needs">Needs: <a href="#m1-2">1.2</a></p>
@@ -23,7 +23,7 @@
 <tr><th colspan="4">SSE</th><th class="n">29</th></tr>
 </table></div>
 <p>Why square instead of just adding? Positive and negative misses would cancel out, and squaring makes one big miss count more than several small ones. Regression's whole job, next chapter, is to find the b₀ and b₁ that make SSE as small as possible.</p>
-<div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: reading the intercept as meaningful when x = 0 is impossible</b><p>An intercept of 60 for zero years is fine; an intercept for a house of zero square metres is not a real prediction, just where the line crosses the axis.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>For <code>y = 10 + 2x</code>, predict y at x = 7. If the actual is 20, what's the residual?</summary><p>Predicted 24. Residual 20 − 24 = −4 (the line over-predicted).</p></details>
-</div>
+<details><summary>Line salary = 60 + 6 × years. Predicted salary at 3 years?</summary><p>60 + 18 = 78 (thousand).</p></details><details><summary>A 5-year posting pays 84. What is the residual?</summary><p>Actual 84 minus predicted 90 = −6.</p></details></div>
 </article>

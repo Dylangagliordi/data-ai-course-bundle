@@ -1,11 +1,11 @@
-<article class="module" data-ch="10" data-t="The Med Spa Vertical: Why This Market Is the Agency Standard" id="m10-10">
+<article class="module" data-ch="10" data-t="Picking a niche: a worked med spa example" id="m10-10">
 <p class="crumb">Chapter 10 · AI Agency</p>
-<h1>The Med Spa Vertical: Why This Market Is the Agency Standard</h1>
+<h1>Picking a niche: a worked med spa example</h1>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Explain why med spas are the preferred starting vertical for AI agencies</li>
 <li>Name the eight core services an AI agency delivers to a med spa client</li>
 <li>Describe what makes med spa economics favorable for premium agency pricing</li>
-</ul></div>
+<li>Trace the 7-step automated patient journey from first contact to rebooking</li><li>Calculate the ROI of no-show recovery and front desk automation for a typical med spa</li><li>Match each of the three pricing tiers to the right client profile</li></ul></div>
 <p class="needs">Needs: <a href="#m10-1">Module 10.1</a>, <a href="#m10-8">Module 10.8</a></p>
 <h2>Why med spas specifically</h2>
 <p>An AI agency can serve any business with repeated customer interactions and an operational workflow. So why start with med spas? Four reasons:</p>
@@ -33,9 +33,53 @@
 <p>A front desk coordinator at a med spa earns $18–22/hour. A full-time equivalent (40 hrs/week) costs $37,440–45,760/year before benefits. Your agency delivers the receptionist function (24/7 response to DMs and SMS, appointment booking, reminders, review requests) for $497–997/month = $5,964–11,964/year. It doesn't call in sick, doesn't miss a 2am lead inquiry, and doesn't have a tone problem on bad days. The economics aren't close.</p></div>
 <div class="box trap"><b>Trap: treating "med spa" as a monolithic client</b>
 <p>Med spas vary enormously: a single-NP solo practice (3 treatment rooms, $50K/month revenue) has completely different operational needs and budget tolerance than a multi-location franchise (12 treatment rooms across 3 locations, $400K/month revenue). Price your Starter tier ($1,500 setup + $297–497/mo) at solo practices. Price your Full-Scale tier ($7,500–12,000 setup + $1,500–2,500/mo) at multi-location operators. Never pitch a solo NP with enterprise pricing — and never undersell a multi-location operator who wants enterprise capability.</p></div>
+<h2>Med Spa Workflow and Pricing: From Patient Journey to Signed Contract</h2>
+
+
+
+
+<h3>The 7-step automated patient journey</h3>
+<p>Every med spa patient follows a predictable journey. The AI agency automates each step, compressing response times from hours to seconds and ensuring no patient falls through the cracks.</p>
+<div class="math">
+<p><b>Step 1 — Lead In:</b> Potential patient submits a Facebook lead form, DMs on Instagram, or texts the practice number. Trigger: webhook or Twilio incoming SMS fires n8n workflow. Response time: &lt;30 seconds.</p>
+<p><b>Step 2 — AI Qualifies:</b> n8n AI Agent node reads the message, classifies intent (booking / pricing / general), and responds with a personalized message that gathers the information needed to book: interested service, preferred dates, any contraindications. Human front desk response time: 2–24 hours. Automated: 15–30 seconds.</p>
+<p><b>Step 3 — Books Consult:</b> GHL calendar integration checks availability and sends the booking link (or books directly). Confirmation SMS sent. CRM contact updated. No human involved.</p>
+<p><b>Step 4 — Reminders:</b> Two automated reminder sequences: 48-hour reminder ("Your Botox consult is Thursday at 2pm at [Spa Name]. Reply C to confirm or R to reschedule.") and 2-hour reminder ("Just a reminder — see you in 2 hours!" + parking/arrival instructions). Confirmation responses update CRM status.</p>
+<p><b>Step 5 — No-Show Recovery:</b> If patient does not show, n8n fires within 2 hours: a compassionate re-engagement message offering a discounted rebooking or alternative time. 30–40% of no-shows rebook when contacted within the same day.</p>
+<p><b>Step 6 — Review Request:</b> 24 hours post-visit, n8n sends a personalized review request: "We hope you're loving your results! Would you mind sharing your experience?" + direct Google/Yelp link. High satisfaction → public review. Low satisfaction signals caught before they reach Yelp.</p>
+<p><b>Step 7 — Rebooking Loop:</b> 10–12 weeks post-visit (Botox wears off; filler needs maintenance), n8n sends a personalized re-engagement message: "It's been about 3 months since your last visit — want to get on the schedule before our next busy week?" Automated LTV maintenance.</p>
+</div>
+<h3>ROI math: what this is worth to the client</h3>
+<div class="math">
+<p><b>No-show recovery:</b></p>
+<p>Typical med spa: 25 appointments/week, 15% no-show rate = 3.75 no-shows/week.</p>
+<p>Recovery rate with automated same-day outreach: 30–40%. Call it 1 recovery/week.</p>
+<p>Average visit value: $600.</p>
+<p>Monthly recovery value: 4 recoveries × $600 = $2,400/month.</p>
+<p>Agency retainer (HIPAA-Ready tier): $697–997/month.</p>
+<p>ROI: $2,400 recovered ÷ $697 cost = 3.4× return in month 1 from no-show recovery alone.</p>
+<p><b>Front desk hours saved:</b></p>
+<p>Manual response to 100 leads/month: 2 minutes each = 200 minutes = 3.3 hours/month at $22/hour = $73/month in front desk labor. That's the small number. The bigger number is opportunity cost: front desk staff answering routine SMS qualify 60–80% less effectively than an AI Agent with intent classification. High-intent leads that sit unanswered for 4 hours while the front desk handles walk-ins convert at half the rate. The labor savings is a rounding error; the conversion improvement is the value.</p>
+<p><b>Rebooking loop LTV:</b></p>
+<p>If the rebooking sequence brings back 10% of past clients each quarter who would not have rebooked otherwise:</p>
+<p>100 clients in database × 10% = 10 additional visits/quarter.</p>
+<p>10 visits × $700 average = $7,000/quarter = $28,000/year in incremental revenue from one sequence.</p>
+<p>That is a number you can say in a sales call. "Our rebooking automation has the potential to generate $28,000 in incremental annual revenue for a practice your size, based on typical re-engagement rates."</p>
+</div>
+<h3>The three pricing tiers</h3>
+<div class="tbl"><table>
+<tr><th>Tier</th><th>Setup fee</th><th>Monthly retainer</th><th>Client profile</th><th>What's included</th></tr>
+<tr><td><b>Starter</b></td><td>$1,500</td><td>$297–497/mo</td><td>Solo NP, 1 location, &lt;$50K/mo revenue</td><td>Lead qualification, booking, reminders, review requests. No HIPAA-specific configuration.</td></tr>
+<tr><td><b>HIPAA-Ready</b></td><td>$3,500–5,000</td><td>$697–997/mo</td><td>Established single location, 2–3 providers, $50–150K/mo revenue</td><td>All Starter features + HIPAA-compliant infrastructure (Azure OpenAI, BAA chain documentation, PHI isolation), AI receptionist, no-show recovery, treatment recommendations.</td></tr>
+<tr><td><b>Full-Scale</b></td><td>$7,500–12,000</td><td>$1,500–2,500/mo</td><td>Multi-location, 5+ providers, $150K+/mo revenue</td><td>All HIPAA-Ready features + multi-location workflow management, analytics dashboard, demand forecasting, custom integrations, monthly reporting on KPIs.</td></tr>
+</table></div>
+<div class="box analogy"><b>Why setup fees exist</b>
+<p>The setup fee is not an arbitrary charge. It covers: (1) VPS provisioning and Docker deployment (2–3 hours), (2) workflow build in n8n (8–20 hours depending on complexity), (3) CRM integration and GHL configuration (4–8 hours), (4) HIPAA documentation for HIPAA-Ready tier (BAA execution, security review, 2–3 hours), and (5) testing, QA, and launch (3–5 hours). At a reasonable agency rate of $150–200/hour, a HIPAA-Ready build is 20–30 hours × $150 = $3,000–4,500 in labor. The $3,500–5,000 setup fee covers costs with thin margin. The monthly retainer is where recurring revenue accumulates.</p></div>
+<div class="box trap"><b>Trap: underpricing to win the first client</b>
+<p>New agency builders often offer their first client a heavily discounted rate to "prove the concept." The problems: (1) you will spend 30–40 hours on the build; at $150/hour that is $4,500–6,000 in time cost. A $500 setup fee does not cover this. (2) The discounted client becomes a reference for future pricing expectations. When the second client hears what you charge the first, they expect the same discount. (3) Low pricing signals low confidence in the product. Med spa owners who run $500–3,000 services understand value pricing. Charge your real rate from client one. If needed, offer a performance guarantee: "If we don't recover at least 3 no-shows in the first 60 days, I'll refund your first month's retainer." That is a risk transfer, not a price cut.</p></div>
 
 <div class="check"><b>Check yourself</b>
 <details><summary>Why does high transaction value ($600–900 average visit) make the agency ROI story easy to tell? Give a specific example.</summary><p>At $600/visit, a single recovered no-show covers a $497/month retainer. Example pitch: "If your practice has 20 appointments/week and a 15% no-show rate (industry average), that's 3 no-shows per week = $1,800/week in potential lost revenue. Our automated no-show recovery sequence (48hr + 2hr reminder + same-day rebooking offer) recovers an average of 1–2 of those per week. At 1 recovery/week = $600/week = $2,400/month recovered. Our retainer is $697/month. The math works in the first month." The high transaction value means even a small improvement in no-show recovery creates a multiple of the agency's cost. This makes the ROI justification a first-principles numbers exercise, not a belief exercise.</p></details>
 <details><summary>Which three of the eight med spa services require HIPAA-aware implementation, and what specifically makes them HIPAA-relevant?</summary><p>(1) AI Receptionist: handles name + appointment details over SMS/DMs — name combined with appointment type (e.g., "Your Botox consult is confirmed") constitutes PHI because it links an identifiable person to a healthcare service. (2) No-Show Recovery: appointment records (who had an appointment for what service, whether they attended) are PHI under HIPAA. (3) Treatment Recommendation: accesses and processes treatment history — what services a patient has received — which is PHI. The other five services either don't process PHI (lead qualification deals with pre-patient leads who have no treatment relationship yet) or use data that isn't PHI at that stage (review generation sends a generic request, not a treatment-specific one).</p></details>
-</div>
+<></><></></div>
 </article>

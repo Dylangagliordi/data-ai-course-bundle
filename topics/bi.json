@@ -1,7 +1,7 @@
 {
  "id": "bi",
  "title": "BI dashboards: Power BI and Tableau",
- "part": "B",
+ "part": "T1",
  "aliases": [
   "bi",
   "power bi",
@@ -53,8 +53,7 @@
      "m27-1"
     ],
     "working": [
-     "m2-9",
-     "m2-10"
+     "m2-9"
     ],
     "deep": []
    }

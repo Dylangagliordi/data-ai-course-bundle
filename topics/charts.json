@@ -1,7 +1,7 @@
 {
  "id": "charts",
  "title": "Charts and data stories",
- "part": "A",
+ "part": "T1",
  "aliases": [
   "charts",
   "chart",
@@ -63,7 +63,7 @@
    "levels": {
     "basics": [],
     "working": [
-     "m2-10",
+     "m2-9",
      "m24-7"
     ],
     "deep": []

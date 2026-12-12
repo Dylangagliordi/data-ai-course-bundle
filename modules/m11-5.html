@@ -1,6 +1,6 @@
 <article class="module" data-ch="11" data-t="EDA Workflow" id="m11-5">
 <p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>EDA Workflow</h1>
-<p class="needs">Needs: <a href="#m8-1">The full pipeline</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m8-1">The full pipeline</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Follow a repeatable EDA sequence</li><li>Write down the questions EDA raises for modelling</li></ul></div>
 <p>Exploratory Data Analysis (EDA) is not a formal procedure — it is a conversation with the data. You are looking for patterns, anomalies, and relationships that will inform your modeling decisions. This module gives you a repeatable workflow.</p>
 <h3>The EDA Workflow (5 Phases)</h3>
@@ -82,6 +82,5 @@ g = sns.pairplot(sample, hue='cluster', plot_kws={'alpha': 0.5, 's': 20})
 g.figure.suptitle('Pair Plot — DA Job Features by Cluster', y=1.02)
 plt.tight_layout()
 plt.show()</code></pre>
-
 <div class="check"><b>Check yourself</b><details><summary>Put these in order: outliers, shape and types, bivariate relationships, missingness, univariate distributions.</summary><p>Shape and types, missingness, univariate distributions, bivariate relationships, outliers (and anomalies), then write the questions to test.</p></details><details><summary>Why do EDA on the training data only?</summary><p>Choices made after looking at the test set leak information about it into your model.</p></details></div>
 </article>

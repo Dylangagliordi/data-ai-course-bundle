@@ -1,7 +1,7 @@
 {
  "id": "time-series",
  "title": "Time series and forecasting",
- "part": "C",
+ "part": "T5",
  "aliases": [
   "time series",
   "forecast",
@@ -96,7 +96,7 @@
      "m12-9"
     ],
     "deep": [
-     "m1-6a"
+     "m12-1"
     ]
    }
   },

@@ -1,9 +1,8 @@
-<article class="module" id="ma-4" data-ch="22" data-t="B — Formula Reference Card">
-<p class="crumb">Appendix</p><h1>B — Formula Reference Card</h1>
-<p class="needs">Needs: <a href="#ma-2">Cheat sheet</a></p>
+<article class="module" data-ch="22" data-t="Formula reference and cheat sheet" id="ma-4">
+<p class="crumb">Appendix</p><h1>Formula reference and cheat sheet</h1>
+<p class="needs">Needs: <a href="#ma-4">Cheat sheet</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Find any course formula quickly</li><li>Check units and symbols</li></ul></div>
 <h3>Descriptive Statistics</h3>
-
 <div class="math">Meanμ = (1/n) × Σxᵢ</div>
 <div class="math">Variance (population)σ² = (1/n) × Σ(xᵢ − μ)²</div>
 <div class="math">Standard Deviationσ = √σ²</div>
@@ -11,7 +10,6 @@
 <div class="math">IQRIQR = Q3 − Q1
 Outlier bounds: [Q1 − 1.5×IQR, Q3 + 1.5×IQR]</div>
 <div class="math">Coefficient of VariationCV = (σ / μ) × 100%</div>
-
 <div class="math">Pearson Correlationr = Σ[(xᵢ−x̄)(yᵢ−ȳ)] / [n × σₓ × σᵧ]</div>
 <div class="math">CovarianceCov(X,Y) = E[(X−μₓ)(Y−μᵧ)]</div>
 <div class="math">Skewness (interpreted)&gt; 0: right skew (tail to right)
@@ -19,30 +17,22 @@ Outlier bounds: [Q1 − 1.5×IQR, Q3 + 1.5×IQR]</div>
 <div class="math">Percentile (Nᵗʰ)index = (N/100) × n
 round up → that element</div>
 <div class="math">68-95-99.7 Rule±1σ: ~68% | ±2σ: ~95% | ±3σ: ~99.7%</div>
-
 <h3>Probability</h3>
-
 <div class="math">Bayes' TheoremP(A|B) = P(B|A) × P(A) / P(B)</div>
 <div class="math">Binomial PMFP(X=k) = C(n,k) × pᵏ × (1−p)ⁿ⁻ᵏ</div>
 <div class="math">Expected Value (discrete)E[X] = Σ xᵢ × P(xᵢ)</div>
-
 <div class="math">Conditional ProbabilityP(A|B) = P(A∩B) / P(B)</div>
 <div class="math">Poisson PMFP(X=k) = (λᵏ × e⁻λ) / k!
 Mean = Variance = λ</div>
 <div class="math">Law of Total ProbabilityP(A) = Σ P(A|Bᵢ) × P(Bᵢ)</div>
-
 <h3>Hypothesis Testing</h3>
-
 <div class="math">t-statistic (one sample)t = (x̄ − μ₀) / (s / √n)</div>
 <div class="math">t-statistic (two sample)t = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂)</div>
 <div class="math">Chi-square statisticχ² = Σ [(O − E)² / E]</div>
-
 <div class="math">Standard Error of MeanSE = σ / √n   (or s/√n)</div>
 <div class="math">Confidence Interval (mean)x̄ ± t* × (s / √n)</div>
 <div class="math">Cohen's d (effect size)d = (μ₁ − μ₂) / s_pooled</div>
-
 <h3>Regression</h3>
-
 <div class="math">Simple Linear Regressionŷ = β₀ + β₁x
 β₁ = Cov(X,Y)/Var(X) = r × (σᵧ/σₓ)</div>
 <div class="math">R² (Coefficient of Determination)R² = 1 − RSS/TSS
@@ -50,57 +40,68 @@ RSS = Σ(yᵢ−ŷᵢ)²  TSS = Σ(yᵢ−ȳ)²</div>
 <div class="math">Adjusted R²1 − [(1−R²)(n−1)/(n−p−1)]
 p = number of predictors</div>
 <div class="math">MAEMAE = (1/n) × Σ|yᵢ − ŷᵢ|</div>
-
 <div class="math">RMSERMSE = √[(1/n) × Σ(yᵢ−ŷᵢ)²]</div>
 <div class="math">Ridge (L2) penaltyLoss = RSS + α × Σβⱼ²</div>
 <div class="math">Lasso (L1) penaltyLoss = RSS + α × Σ|βⱼ|</div>
 <div class="math">Log-target interpretationln(ŷ) = β₀ + β₁x
 → 1 unit increase in x
 → β₁ × 100% change in y</div>
-
 <h3>Classification Metrics</h3>
-
 <div class="math">PrecisionP = TP / (TP + FP)</div>
 <div class="math">Recall (Sensitivity)R = TP / (TP + FN)</div>
 <div class="math">F1 ScoreF1 = 2×P×R / (P+R)</div>
 <div class="math">Accuracy= (TP+TN) / (TP+FP+FN+TN)</div>
-
 <div class="math">Specificity= TN / (TN + FP)</div>
 <div class="math">Logistic Sigmoidp = 1 / (1 + e⁻ᶻ)  where z = β₀ + Σβᵢxᵢ</div>
 <div class="math">Log-Loss (cross-entropy)= −(1/n) × Σ[y log(p) + (1−y)log(1−p)]</div>
 <div class="math">Gini ImpurityG = 1 − Σpᵢ²</div>
-
 <h3>Clustering</h3>
-
 <div class="math">K-Means Inertia (WCSS)WCSS = Σᵢ Σₓ∈Cᵢ ||x − μᵢ||²</div>
 <div class="math">Euclidean Distanced = √[Σ(aᵢ − bᵢ)²]</div>
-
 <div class="math">Silhouette Score (per point)s = (b − a) / max(a, b)
 a = avg dist same cluster
 b = avg dist nearest other cluster</div>
 <div class="math">Manhattan Distanced = Σ|aᵢ − bᵢ|</div>
-
 <h3>NLP</h3>
-
 <div class="math">TF-IDFTF(t,d) = count(t,d) / total_words(d)
 IDF(t) = log(N / df(t))
 TF-IDF(t,d) = TF × IDF</div>
 <div class="math">Cosine Similaritycos(A,B) = (A·B) / (||A|| × ||B||)</div>
-
 <div class="math">Self-Attention (Transformers)Attention(Q,K,V) = softmax(QKᵀ/√dk) × V</div>
 <div class="math">VADER Compound Threshold≥ 0.05 → POSITIVE
 ≤ −0.05 → NEGATIVE
 else → NEUTRAL</div>
-
 <h3>Time Series</h3>
-
 <div class="math">Simple Moving AverageSMA_t = (1/k) × Σᵢ₌₀ᵏ⁻¹ Y_{t-i}</div>
 <div class="math">Exponential SmoothingL_t = α × Y_t + (1−α) × L_{t-1}
 0 &lt; α &lt; 1</div>
-
 <div class="math">MAPEMAPE = (1/n) × Σ |Aᵢ−Fᵢ|/|Aᵢ| × 100%</div>
 <div class="math">Differencing (make stationary)Y'_t = Y_t − Y_{t-d}
 d=1: 1st diff (removes trend)</div>
-<div class="box p4"><b>Connection → <a href="#ma-2">Cheat sheet</a></b><p>The cheat sheet has concepts; this card has formulas.</p></div>
+<div class="box p4"><b>Connection → <a href="#ma-4">Cheat sheet</a></b><p>The cheat sheet has concepts; this card has formulas.</p></div>
+<h2>Cheat sheet</h2>
+
+
+<div class="tbl"><table>
+<tr><th>Method</th><th>Key settings</th><th>Scale first?</th><th>Judge it with</th><th>Code</th></tr>
+<tr><td>Linear regression</td><td>features, log target?</td><td>Optional</td><td>Test R², MAE/RMSE, residual plot</td><td><code>smf.ols('y ~ x1 + C(cat)', d).fit()</code></td></tr>
+<tr><td>Logistic regression</td><td>features</td><td>Helps</td><td>Accuracy, precision, recall</td><td><code>LogisticRegression().fit(X, y)</code></td></tr>
+<tr><td>K-means</td><td>k, n_init, random_state</td><td>Yes (not TF-IDF)</td><td>Elbow, silhouette, interpretability, ARI</td><td><code>KMeans(k, n_init=10, random_state=42)</code></td></tr>
+<tr><td>Hierarchical</td><td>linkage, cut</td><td>Yes</td><td>Dendrogram gaps, silhouette</td><td><code>linkage(X, 'ward')</code>, <code>fcluster</code></td></tr>
+<tr><td>DBSCAN</td><td>eps, min_samples, metric</td><td>Yes (haversine for maps)</td><td>Noise share, cluster sizes, does it make sense on the map</td><td><code>DBSCAN(eps=km/6371, metric='haversine')</code></td></tr>
+<tr><td>TF-IDF</td><td>stopwords, ngram_range, min_df, max_df</td><td>Built in (L2)</td><td>Top terms make sense</td><td><code>TfidfVectorizer(...)</code></td></tr>
+<tr><td>LDA</td><td>n_components</td><td>Uses counts</td><td>Topics are labelable</td><td><code>LatentDirichletAllocation(6)</code></td></tr>
+</table></div>
+<h3>Formulas</h3>
+<div class="math">mean        x̄ = Σxᵢ / n
+SD          √( Σ(xᵢ − x̄)² / n )
+z-score     (x − x̄) / SD
+Euclidean   √ Σ(aᵢ − bᵢ)²
+cosine      A·B / (|A||B|)
+OLS slope   Σ(x − x̄)(y − ȳ) / Σ(x − x̄)²       intercept ȳ − b₁x̄
+R²          1 − SSE / SST
+inertia     Σ (distance to own centroid)²
+silhouette  (b − a) / max(a, b)
+IDF         ln((1 + n) / (1 + df)) + 1</div>
 <div class="check"><b>Check yourself</b><details><summary>Where do you look for the formula for lift?</summary><p>In this card under association rules: lift = confidence ÷ support of the consequent.</p></details><details><summary>Why keep formulas next to symbol definitions?</summary><p>Most mistakes come from using the wrong symbol or population versus sample version.</p></details></div>
 </article>

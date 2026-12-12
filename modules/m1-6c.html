@@ -1,7 +1,7 @@
-<article class="module" id="m1-6c" data-ch="1" data-t="Bootstrap and resampling: inference without assumptions">
+<article class="module" data-ch="1" data-t="Bootstrap and resampling: inference without assumptions" id="m1-6c">
 <p class="crumb">Chapter 1 · Math foundations</p>
 <h1>Bootstrap and resampling: inference without assumptions</h1>
-<p class="needs">Needs: <a href="#m1-5b">1.5b</a> (hypothesis testing), <a href="#m1-0d">1.0d</a> (parametric vs non-parametric)</p>
+<p class="needs">Needs: <a href="#m1-0d">1.0d</a> See also, later: <a href="#m1-5b">1.5b</a>.</p>
 <div class="objectives"><b>Objectives</b><ul>
 <li>Explain the core idea of the bootstrap: treat your sample as a stand-in for the population.</li>
 <li>Build bootstrap confidence intervals by resampling with replacement.</li>
@@ -65,7 +65,7 @@ Algorithm:
    c. Compute the same statistic on the permuted groups: perm_diff_p
 
 4. p-value = fraction of permuted differences as extreme as the observed one:
-   p_value = mean(|perm_diffs| >= |observed_diff|)  # two-tailed
+   p_value = mean(|perm_diffs| &gt;= |observed_diff|)  # two-tailed
 
 Python:
   group_a = np.array([7, 9, 11, 8, 12])
@@ -77,7 +77,7 @@ Python:
   for _ in range(10_000):
       rng.shuffle(combined)
       perm_diffs.append(np.mean(combined[:len(group_a)]) - np.mean(combined[len(group_a):]))
-  p_value = np.mean(np.abs(perm_diffs) >= np.abs(observed))
+  p_value = np.mean(np.abs(perm_diffs) &gt;= np.abs(observed))
   print(f'Observed diff: {observed:.2f}, p-value: {p_value:.4f}')</div>
 <h2>When to use resampling instead of parametric tests</h2>
 <div class="math">Use bootstrap CIs when:

@@ -1,4 +1,4 @@
-<article class="module" id="m15-2" data-ch="15" data-t="Tokens: How Text Becomes Numbers">
+<article class="module" data-ch="15" data-t="Tokens: How Text Becomes Numbers" id="m15-2">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Tokens: How Text Becomes Numbers</h1>
 <p class="needs">Needs: <a href="#m7-7">Tokenization — Splitting Text into Meaningful Units</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Describe how text is split into tokens and mapped to IDs</li><li>Explain why token count, not word count, sets cost</li></ul></div>
@@ -13,5 +13,5 @@
 </div>
 <p>The model only ever sees these integer IDs. Everything that follows — embeddings, attention, predictions — operates on these numbers.</p>
 <div class="box p4"><b>Connection → <a href="#m7-7">Tokenization — Splitting Text into Meaningful Units</a></b><p>Same decision, learned sub-word units instead of rules.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Is a token always a word?</summary><p>No. Tokens are often word pieces; a long or rare word may be several tokens.</p></details><details><summary>Why does token count matter for cost and limits?</summary><p>APIs bill and context windows are measured in tokens, so verbose or non-English text can cost more.</p></details></div>
+<div class="box trap"><b>Trap: counting words when the model counts tokens</b><p>Limits and prices are in tokens, not words. Common words are one token; rare words, names, numbers and many non-English words split into several. Estimate with the provider's tokenizer before assuming a document fits or what it costs.</p></div><div class="check"><b>Check yourself</b><details><summary>Is a token always a word?</summary><p>No. Tokens are often word pieces; a long or rare word may be several tokens.</p></details><details><summary>Why does token count matter for cost and limits?</summary><p>APIs bill and context windows are measured in tokens, so verbose or non-English text can cost more.</p></details><details><summary>Why might a long product code cost more tokens than a common word of the same length?</summary><p>The tokenizer has no single piece for it, so it splits it into several smaller pieces.</p></details></div>
 </article>

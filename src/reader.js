@@ -10,6 +10,7 @@ function ls(k, d){ try { var v = localStorage.getItem(k); return v === null ? d 
 function lset(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 var done = {}; try { done = JSON.parse(ls(KEY, "{}")) || {}; } catch(e){ done = {}; }
 function save(){ lset(KEY, JSON.stringify(done)); }
+var ALIAS = DATA.aliases || {}; (function(){ var ch = false; Object.keys(ALIAS).forEach(function(a){ if (done[a]){ done[ALIAS[a]] = 1; delete done[a]; ch = true; } }); if (ch) save(); var l = ls(LAST, ""); if (ALIAS[l]) lset(LAST, ALIAS[l]); })();
 var activePath = null; try { activePath = sessionStorage.getItem(PATHK); } catch(e){}
 var tier = ls(TIERK, "MSO");
 function $(id){ return document.getElementById(id); }
@@ -273,6 +274,7 @@ function route(){
   if (id.indexOf("topic-") === 0 && topicById(id.slice(6))){ showPage(renderTopic, id.slice(6), topicById(id.slice(6)).title); return; }
   if (id === "practice"){ showPage(renderPractice, null, "Practice"); return; }
   if (id === "paths" || id === "topics" || id === "contents"){ showLaunch(); var e0 = $(id); if (e0) e0.scrollIntoView(); return; }
+  if (ALIAS[id] && byId[ALIAS[id]]){ location.replace("#" + ALIAS[id]); return; }
   if (!id || !byId[id]){ showLaunch(); return; }
   showApp(); pv.hidden = true;
   var target = byId[id]; lset(LAST, id);

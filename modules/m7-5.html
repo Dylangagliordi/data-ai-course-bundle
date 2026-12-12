@@ -1,9 +1,9 @@
-<article class="module" id="m7-5" data-ch="7" data-t="LDA topics vs clusters">
+<article class="module" data-ch="7" data-t="LDA topics vs clusters" id="m7-5">
 <p class="crumb">Chapter 7 · Text into numbers</p>
 <h1>LDA topics vs k-means clusters</h1>
 <p class="needs">Needs: <a href="#m7-4">7.4</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain the difference between a topic and a cluster.</li><li>Fit LDA and label topics.</li></ul></div>
-<p><b>Latent Dirichlet Allocation (LDA)</b> assumes each document is a <em>mixture</em> of topics and each topic is a mixture of words. A posting might be 70% "cloud engineering," 30% "ML." K-means gives each posting exactly one label (hard assignment); LDA gives proportions (soft assignment).</p>
+<p><b>Latent Dirichlet Allocation (LDA)</b> assumes each document is a <em>mixture</em> of topics and each topic is a mixture of words. A posting might be 70% "cloud engineering," 30% "ML." K-means gives each posting exactly one label (hard assignment); LDA gives proportions (soft assignment).</p><div class="box analogy"><b>Analogy: a playlist versus a mood</b><p>Clustering puts each song in one playlist. A topic model says each song is a mix of moods: 70% upbeat, 30% nostalgic. LDA treats every document as a blend of topics, not a member of one group.</p></div>
 <div class="tbl"><table>
 <tr><th></th><th>K-means on TF-IDF</th><th>LDA</th></tr>
 <tr><td>Input</td><td>TF-IDF weights</td><td>Raw word counts (CountVectorizer)</td></tr>
@@ -23,4 +23,4 @@ import pyLDAvis, pyLDAvis.lda_model        <span class="c"># pip install pyLDAvi
 pyLDAvis.enable_notebook()
 pyLDAvis.lda_model.prepare(lda, C, cv)</code></pre>
 <p>In pyLDAvis, each circle is a topic; distance between circles shows how different topics are, and the bar chart on the right shows each topic's words. Give every topic a business label ("Topic 2: Cloud Data Engineering"). A nice slide move: compare your k-means clusters and LDA topics. If both methods find a similar group, that group is probably real.</p>
-</article>
+<div class="box trap"><b>Trap: treating topic labels as facts</b><p>LDA returns lists of words; the names ("pricing", "delivery") are your interpretation, and different runs or numbers of topics can reshuffle them. Report topics as "groups of words that appear together", with examples.</p></div><div class="check"><b>Check yourself</b><details><summary>What is the key difference between a k-means cluster and an LDA topic?</summary><p>A document belongs to exactly one cluster but is a mixture of several topics.</p></details><details><summary>Why might you prefer clusters over topics for a report?</summary><p>They are simpler to explain and act on: each document has one label.</p></details><details><summary>What input does LDA usually take?</summary><p>Word counts (bag of words), not TF-IDF weights.</p></details></div></article>

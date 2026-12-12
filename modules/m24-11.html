@@ -1,7 +1,7 @@
-<article class="module" id="m24-11" data-ch="24" data-t="Power Query: clean once, refresh forever">
+<article class="module" data-ch="24" data-t="Power Query: clean once, refresh forever" id="m24-11">
 <p class="crumb">Chapter 24 · Excel from zero to confident</p><h1>Power Query: clean once, refresh forever</h1>
 <div class="objectives"><b>Objectives</b><ul><li>Explain what Power Query does that formulas do not: recorded, repeatable cleaning steps.</li><li>Walk through a realistic clean-up: headers, types, trimming, splitting, unpivoting and merging.</li><li>Decide when Power Query is the right tool and when to move to SQL or Python.</li></ul></div>
-<p class="needs">Needs: <a href="#m24-3">Clean, tidy data</a>. Helpful: <a href="#m17-3">JOINs</a> for the merge step.</p>
+<p class="needs">Needs: <a href="#m24-3">Clean, tidy data</a> See also, later: <a href="#m17-3">JOINs</a>.</p>
 <h2>The plain idea</h2>
 <p>Every month the same messy export arrives: extra header rows, numbers stored as text, " north " with stray spaces, months spread across columns. Fixing it by hand takes an hour, every month, and the fixes are invisible to anyone checking your work. <b>Power Query</b> records each cleaning step as you click. Next month you drop in the new file and press Refresh: all the steps run again in seconds, in order, the same way.</p>
 <div class="box analogy"><b>Analogy: a recorded recipe instead of cooking from memory</b><p>Cooking from memory, you forget a step now and then and nobody can check what you did. A written recipe can be followed by anyone, any number of times, and you can see exactly where the salt went in. Power Query's list of Applied Steps is that recipe.</p></div>

@@ -1,10 +1,9 @@
-<article class="module" id="m15-4" data-ch="15" data-t="The Core Task: Predict the Next Word">
+<article class="module" data-ch="15" data-t="The Core Task: Predict the Next Word" id="m15-4">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>The Core Task: Predict the Next Word</h1>
-<p class="needs">Needs: <a href="#m9-3">Loss functions</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m9-3">Loss functions</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>State the training task of an LLM</li><li>Explain how one simple task yields many abilities</li></ul></div>
 <p>Here's the most surprising thing about LLMs: they're trained on one absurdly simple task.</p>
 <div class="box analogy"><b>The Core Training Task</b>
-
 <p>Given all the words so far, predict the next one.</p>
 </div>
 <p>That's it. The training data is just text — Wikipedia, books, Reddit, GitHub, news articles, scientific papers. For each position in that text, the model sees all the previous words and must predict the next one. It's scored by how well it guesses (using a loss function called cross-entropy, minimized via backpropagation from Chapter 9).</p>
@@ -22,5 +21,5 @@
 <p>The question then becomes: how do you build a model that can get good at this task? The model needs to understand <em>context</em> — "The cat sat on the ___" is easy. But "In quantum mechanics, the wave function represents the probability amplitude of a particle's state, and when observed, it ___" requires understanding a whole chain of technical concepts. The model needs to look back at every previous word and decide which ones matter for predicting the next.</p>
 <p>This is exactly what the attention mechanism solves.</p>
 <div class="box p4"><b>Connection → <a href="#m9-3">Loss functions</a></b><p>The loss is cross-entropy on the next-token probabilities.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does an LLM predict during pre-training?</summary><p>The next token given all previous tokens.</p></details><details><summary>Why is no human labelling needed?</summary><p>The next word in any text is the label, so the internet itself is the dataset.</p></details></div>
+<h2>Next-word prediction with numbers</h2><p>After "The shop sold three", a model might give: pens 0.40, notebooks 0.25, bags 0.15, every other word 0.20 together. Generating text means picking a word from these probabilities, adding it, and predicting again. Choosing the top word every time (greedy) is predictable; sampling with a higher <b>temperature</b> flattens the probabilities, so less likely words get picked more often.</p><div class="box trap"><b>Trap: confusing likely with true</b><p>The model picks words that are likely given its training text and your prompt. A false but common-sounding sentence can be very likely. That is why fluent answers still need checking.</p></div><div class="check"><b>Check yourself</b><details><summary>What does an LLM predict during pre-training?</summary><p>The next token given all previous tokens.</p></details><details><summary>Why is no human labelling needed?</summary><p>The next word in any text is the label, so the internet itself is the dataset.</p></details><details><summary>With probabilities pens 0.40, notebooks 0.25, bags 0.15, what does greedy decoding pick?</summary><p>Pens, the single most likely word.</p></details></div>
 </article>

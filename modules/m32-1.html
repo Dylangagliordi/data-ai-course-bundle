@@ -1,7 +1,7 @@
-<article class="module" id="m32-1" data-ch="32" data-t="Using LLMs well: prompts, structured output, evaluation and cost">
+<article class="module" data-ch="32" data-t="Using LLMs well: prompts, structured output, evaluation and cost" id="m32-1">
 <p class="crumb">Chapter 32 · Using LLMs well: prompts, RAG and agents</p><h1>Using LLMs well: prompts, structured output, evaluation and cost</h1>
 <div class="objectives"><b>Objectives</b><ul><li>Write a prompt with role, task, context, constraints and output format.</li><li>Ask for structured output (JSON) and validate it in code before trusting it.</li><li>Evaluate a prompt on a small test set and estimate what it costs to run.</li></ul></div>
-<p class="needs">Needs: <a href="#m15-10">What an LLM actually is</a> and <a href="#m25-3">Dictionaries and rows of data</a>.</p>
+<p class="needs">Needs: <a href="#m25-3">Dictionaries and rows of data</a> See also, later: <a href="#m15-10">What an LLM actually is</a>.</p>
 <h2>The plain idea</h2>
 <p>A large language model predicts likely text. It does not look things up unless you give it the facts, it does not know your business unless you tell it, and it sounds equally confident when it is wrong. Using one well means three habits: give it everything it needs in the prompt, make it answer in a shape your code can check, and measure how often it is right before you rely on it.</p>
 <div class="box analogy"><b>Analogy: a brilliant new temp on day one</b><p>Fast, well-read, eager, and knows nothing about your company. A vague request gets a confident guess. A clear brief with examples, the relevant documents and the exact format you want gets excellent work, which you still spot-check.</p></div>

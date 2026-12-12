@@ -3,7 +3,7 @@
 <h1>Cleaning text, stopwords and n-grams</h1>
 <p class="needs">Needs: <a href="#m2-1">2.1</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Build a cleaning function and justify each step.</li><li>Choose and defend custom stopwords.</li><li>Make an n-gram chart.</li></ul></div>
-<p> This module is the first half.</p>
+<p> This module is the first half.</p><div class="box analogy"><b>Analogy: washing vegetables before cooking</b><p>Raw text has dirt: HTML, links, odd capitals, punctuation. Cleaning removes what would spoil every later step, but scrub too hard and you lose flavour, such as the + in C++.</p></div>
 <h2>Cleaning</h2>
 <pre><code>import re
 def clean(t):
@@ -24,7 +24,6 @@ sub['clean'] = sub['description_text'].apply(clean)</code></pre>
 </ul>
 <h2>Custom stopwords: the part you must justify</h2>
 <p>Job postings are full of words that appear everywhere and separate nothing: "experience," "team," "work," "role," "opportunity," "company." Adding these as custom stopwords helps clusters form around real differences. But removing a word like "remote" or "years" could destroy meaning your question needs. The rule:</p>
-
 <pre><code>from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 doc_share = {w: sub['clean'].str.contains(rf'\b{w}\b').mean()
              for w in ['experience', 'team', 'work', 'role', 'company', 'remote', 'years']}
@@ -38,7 +37,7 @@ cv = CountVectorizer(stop_words=stop, ngram_range=(2, 2), min_df=5)
 counts = cv.fit_transform(sub['clean'])
 top = pd.Series(counts.sum(axis=0).A1, index=cv.get_feature_names_out()).nlargest(20)
 top.sort_values().plot.barh(figsize=(7, 6), title='Top 20 bigrams'); plt.show()</code></pre>
-<div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: cleaning away meaning</b><p>Removing all punctuation turns C++ and C# into c; removing numbers loses "5+ years". Decide each cleaning step from the question, and look at examples before and after.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>Your question is "which entry-level postings are remote?" Should "remote" and "entry" be stopwords?</summary><p>No. They're central to the question, so they stay, even if they're common.</p></details>
-</div>
+<details><summary>Why lower-case text before counting words?</summary><p>So Python and python count as the same word.</p></details><details><summary>What is a bigram?</summary><p>A pair of adjacent words, such as "machine learning".</p></details></div>
 </article>

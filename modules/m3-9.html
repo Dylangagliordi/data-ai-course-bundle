@@ -1,7 +1,7 @@
-<article class="module" id="m3-9" data-ch="3" data-t="The 5 Error Metrics">
-<p class="crumb">Chapter 3 · Regression</p><h1>The 5 Error Metrics</h1>
-<p class="needs">Needs: <a href="#m3-3">How good is the fit?</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Compute SSE, MSE, RMSE, MAE and MAPE on the same predictions</li><li>State each metric's units and when it breaks</li></ul></div>
+<article class="module" data-ch="3" data-t="How good is the fit: R², RMSE, MAE and MAPE" id="m3-9">
+<p class="crumb">Chapter 3 · Regression</p><h1>How good is the fit: R², RMSE, MAE and MAPE</h1>
+<p class="needs">Needs: <a href="#m3-9">How good is the fit?</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compute SSE, MSE, RMSE, MAE and MAPE on the same predictions</li><li>State each metric's units and when it breaks</li><li>Compute and interpret R².</li><li>Pick between RMSE and MAE.</li></ul></div>
 <p>There are five standard error metrics for evaluating regression models. You must know all five — their formulas, units, ranges, and what they are good for.</p>
 <h3>The Five Metrics — Full Definitions</h3>
 <div class="math">1.  SSE  = Σ(yᵢ − ŷᵢ)²                              # Sum of Squared Errors
@@ -14,7 +14,6 @@
 
 5.  MAPE = (100/n) × Σ|yᵢ − ŷᵢ| / |yᵢ|              # Mean Absolute Percentage Error</div>
 <div class="box analogy"><b>Simple Example — All 5 Metrics on the Same 4 Predictions</b>
-
 <p>You built a model to predict apartment rent ($). Four test cases:</p>
 <div class="tbl"><table>
 <tr><th>Actual (y)</th><th>Predicted (ŷ)</th><th>Error (y−ŷ)</th><th>|Error|</th><th>Error²</th><th>|Error|/|y|</th></tr>
@@ -113,6 +112,27 @@ metrics = all_regression_metrics(y, y_hat, label="Simple OLS: Salary ~ Experienc
 <tr><td>Reporting how much variance your model explains</td><td>R²</td><td>Intuitive: "explains X% of variance"</td></tr>
 </tbody>
 </table></div>
-<div class="box p4"><b>Connection → <a href="#m3-3">How good is the fit?</a></b><p>R² says how much variance is explained; these five metrics say how large the errors are in real units.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Which metrics are in the same units as y, and which are in squared units?</summary><p>RMSE and MAE are in y's units. SSE and MSE are in squared units.</p></details><details><summary>Actual values include zeros. Which metric fails and why?</summary><p>MAPE: it divides each error by the actual value, so zeros are undefined and tiny actuals blow it up.</p></details></div>
+<div class="box p4"><b>Connection → <a href="#m3-9">How good is the fit?</a></b><p>R² says how much variance is explained; these five metrics say how large the errors are in real units.</p></div>
+<h2>How good is the fit?</h2>
+
+
+
+
+<h3>R², "share of variation explained"</h3>
+<p>Start with the dumbest possible model: predict ȳ for everyone. Its squared error is the <b>total sum of squares</b>, SST = Σ(yᵢ − ȳ)². Your line's error is SSE. R² is the fraction of that baseline error your line removed:</p>
+<div class="math">R² = 1 − SSE / SST</div>
+<p>In the worked example, SST = 6.25 + 0.25 + 0.25 + 6.25 = 13 and SSE = 0.2, so R² = 1 − 0.2 / 13 ≈ <b>0.985</b>. Experience "explains" 98.5% of the variation in these four salaries.</p>
+<ul>
+<li>R² = 0: no better than guessing the average.</li>
+<li>R² = 1: perfect predictions.</li>
+<li>Real job-posting data: an R² of 0.2 to 0.5 for salary is normal. People are messy.</li>
+</ul>
+<div class="box trap"><b>Trap</b><p>R² always goes up when you add features, even useless ones. With several features, report <b>adjusted R²</b>, which penalizes extra features, and always check performance on a test set (Module 3.6).</p></div>
+<h3>Error in the target's own units</h3>
+<div class="math">MAE  = (1/n) Σ |yᵢ − ŷᵢ|        average size of a miss
+RMSE = √[ (1/n) Σ (yᵢ − ŷᵢ)² ]  like MAE but punishes big misses more</div>
+<p>Worked example: MAE = (0.1 + 0.3 + 0.3 + 0.1) / 4 = 0.2, so $2K. RMSE = √(0.2 / 4) ≈ 0.22, so about $2.2K. Read: "our predictions are typically off by about $2K."</p>
+<p>RMSE ≥ MAE always. A big gap between them means a few large misses. <b>MAPE</b> (mean absolute <em>percentage</em> error) is MAE expressed as a percent of the actual value, handy for comparing across scales but undefined when an actual is 0.</p>
+
+<div class="check"><b>Check yourself</b><details><summary>Which metrics are in the same units as y, and which are in squared units?</summary><p>RMSE and MAE are in y's units. SSE and MSE are in squared units.</p></details><details><summary>Actual values include zeros. Which metric fails and why?</summary><p>MAPE: it divides each error by the actual value, so zeros are undefined and tiny actuals blow it up.</p></details><></></div>
 </article>

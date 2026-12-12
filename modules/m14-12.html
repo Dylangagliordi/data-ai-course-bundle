@@ -1,16 +1,14 @@
-<article class="module" id="m14-12" data-ch="14" data-t="Code: Linear Regression vs Random Forest on the Same Data">
-<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Code: Linear Regression vs Random Forest on the Same Data</h1>
-<p class="needs">Needs: <a href="#m14-3">Do All Models Start Linear Mathematically?</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Compare linear regression and a random forest on the same data</li><li>Observe extrapolation behaviour</li></ul></div>
+<article class="module" data-ch="14" data-t="Forest versus regression on the same data" id="m14-12">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Forest versus regression on the same data</h1>
+<p class="needs">Needs: <a href="#m14-1">Do All Models Start Linear Mathematically?</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Compare linear regression and a random forest on the same data</li><li>Observe extrapolation behaviour</li><li>Trace one house through a tiny forest end to end</li><li>Report the final averaged prediction</li></ul></div>
 <p>Seeing how the models think differently through Python output</p>
-
 <h3>The Scenario</h3>
 <p>Give both models the same three training points — including a sudden spike at X=3 — and ask them to predict both within the training range (X=1,2,3) and beyond it (X=4). The divergence reveals their mathematical difference.</p>
 <div class="math">Training data:
 X = 1 → y = 10   (small, low)
 X = 2 → y = 20   (medium, still low)
 X = 3 → y = 100  (sudden spike!)</div>
-
 <h3>The Code</h3>
 <pre>import numpy as np
 from sklearn.linear_model import LinearRegression
@@ -33,7 +31,6 @@ pred_rf = forest_model.predict(X_test)
 
 for x, lr, rf in zip([1,2,3,4], pred_lr, pred_rf):
     print(f"X={x}  |  Linear: {lr:.1f}  |  RF: {rf:.1f}")</pre>
-
 <h3>Output Breakdown — Each Prediction Explained</h3>
 <div class="tbl"><table>
 <tr><th>X Input</th><th>True Y</th><th>Linear Reg.</th><th>Random Forest</th></tr>
@@ -42,7 +39,6 @@ for x, lr, rf in zip([1,2,3,4], pred_lr, pred_rf):
 <tr><td>X = 3</td><td>100</td><td>88.3 (close)</td><td>75.0 (pulled down)</td></tr>
 <tr><td>X = 4</td><td>Unknown</td><td>133.3 (extrapolates ↑)</td><td>75.0 (ceiling — can't go higher)</td></tr>
 </table></div>
-
 <h3>Why Each Model Produced These Numbers</h3>
 <h3>Linear Regression — Distorted by the Spike</h3>
 <p>Linear Regression is forced to draw ONE straight line through all three points. Because of the massive spike to 100 at X=3, the best-fit line tilts sharply upward. To preserve a straight line from low-left to high-right, the starting point of the line gets dragged below zero — that's why X=1 predicts -1.7, even though the real answer is 10. The model sacrificed accuracy at X=1 and X=2 to fit the overall slope.</p>
@@ -51,6 +47,64 @@ for x, lr, rf in zip([1,2,3,4], pred_lr, pred_rf):
 <h3>Extrapolation (X=4)</h3>
 <p>Linear Regression applies its slope and predicts 133.3 — it has no concept of a ceiling. Random Forest has no training data at X=4, so it assigns X=4 to the highest-valued region it knows (the X=3 box) and predicts 75.0. It literally cannot output anything higher than it saw in training.</p>
 <div class="box trap">Neither model is "right" here — the best model depends entirely on what the true relationship is. If the data truly keeps rising past X=3, Linear Regression is better. If X=3 was an outlier and the relationship normally plateaus, Random Forest is better. <strong>Knowing your data's real underlying shape is what determines model selection.</strong></div>
-<div class="box p4"><b>Connection → <a href="#m14-3">Do All Models Start Linear Mathematically?</a></b><p>Shows the earlier claim in output.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Predict at X = 4 beyond training data X = 1..3: which model keeps trending?</summary><p>Linear regression extrapolates the line; the forest returns roughly the last leaf value.</p></details><details><summary>Which would you use for forecasting growth beyond past values?</summary><p>A model that can extrapolate (linear or a time-series model), not a plain forest.</p></details></div>
+<div class="box p4"><b>Connection → <a href="#m14-1">Do All Models Start Linear Mathematically?</a></b><p>Shows the earlier claim in output.</p></div>
+<h2>Full Worked Example: House Price Prediction</h2>
+
+
+
+<p>Tracing one data point through every step of a Random Forest end-to-end</p>
+<h4>Setup</h4>
+<p>Goal: predict house prices. Features: Square Footage and Has a Pool (Yes/No). We have 4 total houses.</p>
+<div class="tbl"><table>
+<tr><th>House</th><th>Sq Footage</th><th>Pool?</th><th>Price</th><th>Role</th></tr>
+<tr><td>House 1</td><td>1,000 sq ft</td><td>No</td><td>$150k</td><td>Training</td></tr>
+<tr><td>House 2</td><td>2,000 sq ft</td><td>Yes</td><td>$300k</td><td>Training</td></tr>
+<tr><td>House 3</td><td>3,000 sq ft</td><td>No</td><td>$450k</td><td>Training</td></tr>
+<tr><td>House 4</td><td>2,500 sq ft</td><td>No</td><td>$430k</td><td>Test (held back)</td></tr>
+</table></div>
+<h4>Step 1: Global Split</h4>
+<p>Before training begins, we hold back House 4 as our test set. The model never sees it during training.</p>
+<div class="box analogy">Training data: Houses 1, 2, 3<br/>
+  Test data (locked away): House 4 — will be used only to calculate final R²</div>
+<h4>Step 2: Bootstrapping for Tree #1</h4>
+<p>Tree #1 randomly samples 3 rows from our 3 training houses, with replacement.</p>
+<div class="box analogy">Random draw: House 1, House 1, House 3<br/>
+  — House 1 appears twice (got picked twice by chance)<br/>
+  — House 3 appears once<br/>
+  — House 2 is left out → House 2 is OOB for Tree #1</div>
+<h4>Step 3: Finding the Best Split for Tree #1</h4>
+<p>Tree #1 has: House 1 ($150k), House 1 ($150k), House 3 ($450k). It randomly selects Square Footage as the feature to test.</p>
+<p>It tests the threshold: "Is Square Footage &gt; 2,000?"</p>
+<div class="math">Left box  (≤ 2,000): House 1, House 1 → prices: $150k, $150k → mean = $150k, MSE = 0
+Right box (&gt; 2,000): House 3        → price: $450k         → mean = $450k, MSE = 0</div>
+<p>Both resulting groups are perfectly pure (MSE = 0). Tree #1 locks this split in and both boxes become leaf nodes.</p>
+<div class="box analogy">Tree #1's rule: "If Sq Ft ≤ 2,000 → predict $150k. If Sq Ft &gt; 2,000 → predict $450k."</div>
+<h4>Step 4: Tree #2 and Tree #3 Build Differently</h4>
+<div class="box analogy">Tree #2 bootstrap: House 2, House 2, House 3<br/>
+  Tree #2 might split on Pool feature first → different tree structure<br/><br/>
+  Tree #3 bootstrap: House 1, House 2, House 2<br/>
+  Tree #3 produces yet another structure based on this mix</div>
+<p>Now we have three trees, each with slightly different rules built from slightly different training views.</p>
+<h4>Step 5: Predicting House 4 (2,500 sq ft, No Pool)</h4>
+<p>House 4 runs through all three trees:</p>
+<div class="tbl"><table>
+<tr><th>Tree</th><th>Rule Applied</th><th>Prediction</th></tr>
+<tr><td>Tree #1</td><td>Sq Ft 2,500 &gt; 2,000 → goes right → leaf: $450k</td><td>$450k</td></tr>
+<tr><td>Tree #2</td><td>No Pool → lower range → leaf: $400k</td><td>$400k</td></tr>
+<tr><td>Tree #3</td><td>Saw more $300k houses → intermediate leaf</td><td>$420k</td></tr>
+</table></div>
+<div class="math">Forest Prediction = ($450k + $400k + $420k) / 3 = $423.3k</div>
+<p>House 4's actual price: $430k. The forest predicted $423.3k — close!</p>
+<h4>Step 6: Calculating R²</h4>
+<p>R² measures how well the predictions track the actual values, compared to just guessing the mean every time.</p>
+<div class="math">R² = 1 − (SSresiduals / SStotal)
+
+SSresiduals = (430 − 423.3)² = 44.9  (how far our prediction was from actual)
+SStotal     = variance of actual prices (how spread out prices are overall)
+
+The closer to 1.0, the better the model vs. just guessing the mean.</div>
+<p>With only one test point, R² here is illustrative — in practice you'd have many test points and the SSresiduals and SStotal would sum across all of them.</p>
+<div class="box p4"><b>Connection → <a href="#m14-4">Random Forest Step 5: Voting &amp; Averaging</a></b><p>Applies the combination rule to a concrete case.</p></div>
+
+<div class="check"><b>Check yourself</b><details><summary>Predict at X = 4 beyond training data X = 1..3: which model keeps trending?</summary><p>Linear regression extrapolates the line; the forest returns roughly the last leaf value.</p></details><details><summary>Which would you use for forecasting growth beyond past values?</summary><p>A model that can extrapolate (linear or a time-series model), not a plain forest.</p></details><></><></></div>
 </article>

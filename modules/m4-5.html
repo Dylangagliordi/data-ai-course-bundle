@@ -1,4 +1,4 @@
-<article class="module" id="m4-5" data-ch="4" data-t="When k-means fails">
+<article class="module" data-ch="4" data-t="When k-means fails" id="m4-5">
 <p class="crumb">Chapter 4 · K-means clustering</p>
 <h1>Assumptions and failure modes</h1>
 <p class="needs">Needs: <a href="#m4-4">4.4</a></p>
@@ -15,4 +15,4 @@
 <tr><td>No real groups at all</td><td>K-means still returns k clusters</td><td>Check silhouette; ask whether the clusters mean anything</td></tr>
 </table></div>
 <div class="box analogy"><b>Why straight boundaries?</b><p>Each point goes to its nearest centroid. The border between two centroids is the set of points equally far from both, which is a straight line (a flat plane in more dimensions). So k-means carves space into convex cells, like a stained-glass window. Anything curved gets sliced wrong.</p></div>
-</article>
+<div class="check"><b>Check yourself</b><details><summary>Your data has income in dollars (0 to 200,000) and age in years (18 to 80). What happens if you run k-means without scaling?</summary><p>Distances are dominated by income, so clusters split almost only on income. Scale first.</p></details><details><summary>Which method would you try for crescent-shaped groups?</summary><p>DBSCAN, or hierarchical clustering with single linkage, which follow shapes instead of drawing straight boundaries.</p></details></div></article>

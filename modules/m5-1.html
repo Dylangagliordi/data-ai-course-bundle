@@ -1,9 +1,9 @@
-<article class="module" id="m5-1" data-ch="5" data-t="Building a hierarchy">
+<article class="module" data-ch="5" data-t="Building a hierarchy" id="m5-1">
 <p class="crumb">Chapter 5 · Hierarchical clustering</p>
 <h1>Building a hierarchy, bottom up</h1>
 <p class="needs">Needs: <a href="#m1-4">1.4</a>, <a href="#m4-1">4.1</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Run agglomerative clustering by hand.</li><li>Explain why you don't choose k up front.</li></ul></div>
-<p><b>Agglomerative</b> ("gathering together") hierarchical clustering doesn't ask for k. It builds a whole family tree of merges:</p>
+<p><b>Agglomerative</b> ("gathering together") hierarchical clustering doesn't ask for k. It builds a whole family tree of merges:</p><div class="box analogy"><b>Analogy: merging teams at a company</b><p>Start with everyone working alone. Repeatedly pair up the two people or teams who work most closely, until the whole company is one team. The record of who merged when, and how close they were, is the tree.</p></div>
 <ol>
 <li>Start with every point as its own cluster.</li>
 <li>Find the two closest clusters and merge them.</li>
@@ -21,4 +21,4 @@
 </table></div>
 <p>Cut anywhere between heights 4 and 8 and you get two clusters, {1, 2, 6, 7} and {15}. Cut between 1 and 4 and you get three: {1, 2}, {6, 7}, {15}.</p>
 <p>There's also a <b>divisive</b> (top-down) version that starts with one cluster and splits. It's rarely used in practice; "hierarchical clustering" almost always means agglomerative.</p>
-</article>
+<div class="box trap"><b>Trap: thinking the tree tells you the number of clusters</b><p>The tree shows every possible grouping. You still choose the cut, and different cuts are all "correct". Look for a big jump in merge height, then check the groups make sense.</p></div><div class="check"><b>Check yourself</b><details><summary>Points 1, 2, 6, 7, 15 with single linkage. At what height does 15 join?</summary><p>8: the closest member of the big cluster to 15 is 7, and 15 − 7 = 8.</p></details><details><summary>Why does hierarchical clustering not need k up front?</summary><p>It builds the whole sequence of merges; you choose the number of clusters afterwards by where you cut.</p></details></div></article>

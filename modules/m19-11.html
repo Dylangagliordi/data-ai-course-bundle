@@ -1,7 +1,7 @@
-<article class="module" id="m19-11" data-ch="19" data-t="Difference in Two Proportions">
-<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Difference in Two Proportions</h1>
+<article class="module" data-ch="19" data-t="Comparing two groups: proportions and means" id="m19-11">
+<p class="crumb">Chapter 19 · Statistical inference from the ground up</p><h1>Comparing two groups: proportions and means</h1>
 <p class="needs">Needs: <a href="#m1-5c">Comparison tests: when and why</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Compare two proportions with a CI or test</li><li>Interpret a CI that contains zero</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Compare two proportions with a CI or test</li><li>Interpret a CI that contains zero</li><li>Compare two means with a t-CI and t-test</li><li>Compute the standard error of the difference</li></ul></div>
 <p>Often we compare two groups: does treatment work better than control? Are men and women different on some outcome?</p>
 <h3>Two Proportions vs Two Groups</h3>
 <ul>
@@ -21,7 +21,6 @@ SE_pool = √[ p̂_pool(1−p̂_pool) × (1/n₁ + 1/n₂) ]</div>
 <div class="math">95% CI for p₁ − p₂
 (p̂₁ − p̂₂) ± z* × SE</div>
 <div class="box analogy"><b>From STA 296 Final Review</b>
-
 <p>Female students: 124/1923 with &gt;$6K debt → p̂_f = 0.0645</p>
 <p>Male students: 61/1236 with &gt;$6K debt → p̂_m = 0.0494</p>
 <p>SE = √[0.0645(0.9355)/1923 + 0.0494(0.9506)/1236] = √[0.0000314 + 0.0000380] ≈ 0.0263</p>
@@ -39,11 +38,40 @@ Mean = p₁ − p₂
 
 SE = √[ p₁(1−p₁)/n₁ + p₂(1−p₂)/n₂ ]</div>
 <div class="box analogy"><b>From Final Review Q29-31</b>
-
 <p>Population A: p=0.45, n=50. Population B: p=0.38, n=40.</p>
 <p>Mean of p̂₁−p̂₂: 0.45 − 0.38 = <strong>0.07</strong></p>
 <p>SE = √[0.45(0.55)/50 + 0.38(0.62)/40] = √[0.00495 + 0.00589] = √0.01084 ≈ <strong>0.1041</strong></p>
 </div>
 <div class="box p4"><b>Connection → <a href="#m1-5c">Comparison tests: when and why</a></b><p>This module fills in the two-proportion case.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Interval for p₁−p₂ is (−0.02, 0.08). Conclusion?</summary><p>Zero is plausible, so the data do not show a difference at 95%.</p></details><details><summary>Why use a pooled proportion in the test but not in the CI?</summary><p>Under H₀ the proportions are equal, so pooling is correct; the CI makes no such assumption.</p></details></div>
+<h2>Difference in Two Means</h2>
+
+
+
+<h4>T-CI and T-Test for Two Means</h4>
+<div class="math">SE for x̄₁ − x̄₂
+SE = √[ s₁²/n₁  +  s₂²/n₂ ]
+
+CI: (x̄₁ − x̄₂) ± t* × SE
+
+Test statistic: t = (x̄₁ − x̄₂) / SE</div>
+<div class="box analogy"><b>From STA 296 Final Review Q42-43</b>
+<p>Facebook friends: Male (n=68, x̄=678.9, s=317.6), Female (n=91, x̄=616.1, s=330.6)</p>
+<p>SE = √[317.6²/68 + 330.6²/91] = √[1483.6 + 1200.9] = √2684.5 ≈ 51.81</p>
+<p>95% CI for μ_male − μ_female: (678.9−616.1) ± t* × 51.81 = 62.8 ± t*(51.81)</p>
+<p>Using t* ≈ 1.995 (df ≈ 67): 62.8 ± 103.4 = <strong>(−40.56, 166.16)</strong></p>
+<p>Since 0 is in the interval → no significant difference in mean Facebook friends at 5% level.</p>
+</div>
+<h4>Sampling Distribution of x̄₁ − x̄₂</h4>
+<div class="math">Distribution of Differences in Sample Means
+Mean of (x̄₁ − x̄₂) = μ₁ − μ₂
+
+SE = √[ σ₁²/n₁ + σ₂²/n₂ ]</div>
+<div class="box analogy"><b>From Final Review Q32-33</b>
+<p>Population A: μ=85, σ=15, n=100. Population B: μ=78, σ=12, n=60.</p>
+<p>Mean of x̄₁−x̄₂: 85 − 78 = <strong>7</strong></p>
+<p>SE = √[15²/100 + 12²/60] = √[2.25 + 2.40] = √4.65 ≈ <strong>2.156</strong></p>
+</div>
+<div class="box p4"><b>Connection → <a href="#m1-5c">Comparison tests: when and why</a></b><p>Welch's t-test is what this formula gives.</p></div>
+
+<div class="check"><b>Check yourself</b><details><summary>Interval for p₁−p₂ is (−0.02, 0.08). Conclusion?</summary><p>Zero is plausible, so the data do not show a difference at 95%.</p></details><details><summary>Why use a pooled proportion in the test but not in the CI?</summary><p>Under H₀ the proportions are equal, so pooling is correct; the CI makes no such assumption.</p></details><></><></></div>
 </article>

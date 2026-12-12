@@ -1,0 +1,38 @@
+<article class="module" data-ch="36" data-t="Command line basics: the five commands you need" id="m36-2">
+<p class="crumb">Chapter 36 · Foundations shelf</p><h1>Command line basics: the five commands you need</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Open a terminal and know where you are in your files.</li><li>Use pwd, ls, cd, mkdir and a program check, and know what each part of each command does.</li><li>Verify that each command worked, and recover from the usual mistakes.</li></ul></div>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m35-1">git</a>, <a href="#m10-5">Docker</a>.</p>
+<h2>The plain idea</h2>
+<p>The command line (also called the terminal or shell) is a window where you type instructions to your computer instead of clicking. Many data tools are installed, started and fixed this way. You do not need many commands: five cover most of what this course asks.</p>
+<div class="box analogy"><b>Analogy: giving directions in a building</b><p>Clicking through folders is walking around a building and opening doors. The command line is standing in one room and saying "which room am I in?", "what is in here?", "go to the room called data". Same building, but you speak instead of walk.</p></div>
+<h2>Open a terminal</h2>
+<ul><li><b>Mac:</b> open Terminal (search for it with Cmd + Space).</li><li><b>Windows:</b> open PowerShell from the Start menu. The commands below work there too, except where noted.</li><li><b>Google Colab:</b> start a code cell with <code>!</code>, as in <code>!pwd</code>, to run a shell command.</li></ul>
+<p>You type after the <b>prompt</b> (often ending in <code>$</code> or <code>&gt;</code>) and press Enter.</p>
+<h2>The five commands, piece by piece</h2>
+<p>The outputs below are from a real run on a Linux computer; your folder names will differ.</p>
+<pre class="nr"><code>pwd</code></pre>
+<pre class="nr"><code>/tmp/cli-demo</code></pre>
+<p><b>pwd</b> = "print working directory": the folder you are in now. Every other command acts relative to it. <i>Verify:</i> it prints a path.</p>
+<pre class="nr"><code>mkdir data</code></pre>
+<p><b>mkdir</b> = "make directory"; <b>data</b> is the name of the new folder. It prints nothing when it works. <i>Verify:</i> the next command lists it.</p>
+<pre class="nr"><code>ls</code></pre>
+<pre class="nr"><code>data</code></pre>
+<p><b>ls</b> = "list": what is in the current folder. <code>ls -l</code> adds sizes and dates (<code>-l</code> is an option meaning "long format"). On Windows PowerShell, <code>ls</code> also works (it is a shortcut for <code>Get-ChildItem</code>).</p>
+<pre class="nr"><code>cd data
+pwd</code></pre>
+<pre class="nr"><code>/tmp/cli-demo/data</code></pre>
+<p><b>cd</b> = "change directory", followed by where to go. <code>cd ..</code> goes up one level (two dots mean "the folder above"); <code>cd ~</code> goes to your home folder. <i>Verify:</i> pwd shows the new location.</p>
+<pre class="nr"><code>python3 --version</code></pre>
+<pre class="nr"><code>Python 3.13.18</code></pre>
+<p>Typing a program's name runs it; <b>--version</b> is an option that asks it to print its version and stop. This is how you check something is installed. On Windows the command is often <code>python</code> or <code>py</code> instead of <code>python3</code>. If you see "command not found" or "not recognized", it is not installed or not on the computer's search path.</p>
+<h2>Installing a Python package</h2>
+<pre class="nr"><code>python3 -m pip install pandas</code></pre>
+<p><b>-m pip</b> means "run the pip module of this Python", which guarantees the package goes into the same Python you will use. <b>install pandas</b> names what to get. <i>Verify:</i> <code>python3 -c "import pandas; print(pandas.__version__)"</code> prints a version number instead of an error.</p>
+<div class="box trap"><b>Trap: running a command in the wrong folder, and spaces in names</b><p>"No such file or directory" usually means you are in a different folder than you think: run <code>pwd</code> and <code>ls</code> before anything else. Folder names with spaces must be quoted, <code>cd "My Data"</code>, or the shell reads two separate words. And never paste a command you do not understand from the internet, especially one starting with <code>sudo</code> or containing <code>rm</code> (remove): the shell does exactly what it is told, with no undo.</p></div>
+<div class="box connect"><b>Connection → git, Docker and local AI</b><p>Every git command (<a href="#m35-1">Git from zero</a>), the Docker commands that self-host n8n (<a href="#m10-5">Docker</a>), and the tools that run models on your own machine (<a href="#m9-16">Quantization and local deployment</a>) are typed here.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>You are in /Users/ana/projects and type <code>cd ..</code>. Where are you now?</summary><p>/Users/ana, one level up.</p></details>
+<details><summary>How do you check whether git is installed?</summary><p>Run <code>git --version</code>. A version number means yes; "command not found" means no.</p></details>
+<details><summary>A script fails with "No such file or directory: orders.csv". What do you run first?</summary><p><code>pwd</code> to see where you are, then <code>ls</code> to see whether orders.csv is in that folder.</p></details>
+</div>
+</article>

@@ -8,9 +8,9 @@
    "modules": [
     "m0-8",
     "m0-9",
-    "m0-1",
     "m0-2",
     "m0-6",
+    "m0-1",
     "m0-3",
     "m0-5",
     "m0-7"
@@ -18,8 +18,8 @@
    "history": "Courses like this one descend from 1960s programmed-instruction ideas: small steps, active practice and instant feedback. The three lenses come from how good teachers explain anything: what it is for, how it works, and where it came from."
   },
   {
-   "n": 1,
-   "title": "Data and measurement",
+   "n": 36,
+   "title": "Foundations shelf",
    "topic": "data-start",
    "modules": [
     "m1-1",
@@ -28,85 +28,18 @@
     "m1-0c",
     "m1-2",
     "m1-0d",
-    "m1-3",
-    "m1-4",
-    "m1-5",
-    "m1-5f",
-    "m1-5g",
-    "m1-5h",
-    "m1-6"
-   ],
-   "history": "Stanley Smith Stevens proposed the four levels of measurement in 1946. Least squares, the idea behind 'lines and squared error', was published by Legendre in 1805 and argued for by Gauss soon after. Tables of rows and columns go back to ancient ledgers; Codd made them mathematical in 1970."
-  },
-  {
-   "n": 26,
-   "title": "Probability and causal thinking",
-   "topic": "probability",
-   "modules": [
     "m26-1",
     "m26-2",
-    "m1-6f",
-    "m1-6i",
-    "m1-6j"
+    "m36-1",
+    "m23-2",
+    "m23-3",
+    "m36-2",
+    "m36-3",
+    "m36-4",
+    "m36-5",
+    "m36-6"
    ],
-   "history": "Probability began with letters between Pascal and Fermat about gambling in 1654. Bayes' rule was published after Thomas Bayes' death, in 1763. Randomised experiments were formalised by Ronald Fisher in the 1920s and 1930s, and modern causal inference grew from work by Rubin (1970s) and Pearl (1990s)."
-  },
-  {
-   "n": 19,
-   "title": "Statistical inference from zero",
-   "topic": "statistics",
-   "modules": [
-    "m19-1",
-    "m19-2",
-    "m19-3",
-    "m19-5",
-    "m19-6",
-    "m19-7",
-    "m19-4",
-    "m19-8",
-    "m19-9",
-    "m19-10",
-    "m19-11",
-    "m19-12",
-    "m19-13",
-    "m1-5b",
-    "m1-5c",
-    "m1-5d",
-    "m1-5e",
-    "m1-6c",
-    "m1-6d",
-    "m1-5a"
-   ],
-   "history": "William Gosset published the t-test in 1908 under the pen name 'Student' while working for the Guinness brewery. Fisher popularised p-values in the 1920s; Neyman and Pearson added confidence intervals and power in the 1930s. Bradley Efron introduced the bootstrap in 1979, once computers made resampling cheap."
-  },
-  {
-   "n": 11,
-   "title": "Cleaning data and building features",
-   "topic": "cleaning",
-   "modules": [
-    "m11-1",
-    "m11-2",
-    "m11-3",
-    "m11-4",
-    "m11-5",
-    "m11-6",
-    "m11-7",
-    "m11-8",
-    "m11-9"
-   ],
-   "history": "John Tukey's 1977 book Exploratory Data Analysis made 'look at the data first' respectable. Hadley Wickham's 2014 paper 'Tidy Data' gave a name to one-row-per-observation layouts. Practitioners still report that cleaning takes most of an analyst's time."
-  },
-  {
-   "n": 27,
-   "title": "Charts and data stories",
-   "topic": "charts",
-   "modules": [
-    "m27-1",
-    "m2-9",
-    "m2-10",
-    "m2-4"
-   ],
-   "history": "William Playfair invented the line, bar and pie chart between 1786 and 1801. Florence Nightingale used charts to argue for hospital reform in 1858. Edward Tufte's 1983 book The Visual Display of Quantitative Information set the modern rules for honest charts."
+   "history": "The shelf gathers ideas that every track leans on. Tables of rows and columns go back to ancient ledgers; JSON was popularised in the early 2000s; the command line is older than the mouse, dating from 1960s time-sharing computers."
   },
   {
    "n": 24,
@@ -133,6 +66,28 @@
    "history": "VisiCalc (1979) was the first spreadsheet program for personal computers and sold Apple IIs to businesses. Lotus 1-2-3 (1983) took over, then Microsoft Excel (1985 on the Mac). Dynamic arrays such as FILTER and UNIQUE arrived in Microsoft 365 around 2019 to 2020."
   },
   {
+   "n": 27,
+   "title": "Charts and data stories",
+   "topic": "charts",
+   "modules": [
+    "m27-1",
+    "m2-9"
+   ],
+   "history": "William Playfair invented the line, bar and pie chart between 1786 and 1801. Florence Nightingale used charts to argue for hospital reform in 1858. Edward Tufte's 1983 book The Visual Display of Quantitative Information set the modern rules for honest charts."
+  },
+  {
+   "n": 29,
+   "title": "BI dashboards: Power BI and Tableau",
+   "topic": "bi",
+   "modules": [
+    "m17-11",
+    "m17-12",
+    "m17-13",
+    "m17-14"
+   ],
+   "history": "Business intelligence as a term was used by IBM researcher Hans Peter Luhn in 1958. Tableau grew out of Stanford research (Polaris) and launched in 2003. Microsoft released Power BI as a standalone product in 2015, building on Excel's Power Pivot."
+  },
+  {
    "n": 17,
    "title": "SQL from zero to confident",
    "topic": "sql",
@@ -147,6 +102,19 @@
     "m28-3"
    ],
    "history": "Edgar Codd described the relational model at IBM in 1970. Donald Chamberlin and Raymond Boyce designed SEQUEL, later SQL, in 1974. Oracle shipped the first commercial SQL database in 1979, and SQL became an ANSI standard in 1986. Window functions were standardised in SQL:2003."
+  },
+  {
+   "n": 30,
+   "title": "Databases, storage and pipelines",
+   "topic": "data-modelling",
+   "modules": [
+    "m30-1",
+    "m30-2",
+    "m1-0e",
+    "m1-0f",
+    "m1-0g"
+   ],
+   "history": "Codd's relational model (1970) and Peter Chen's entity-relationship diagrams (1976) still shape how data is stored. Bill Inmon and Ralph Kimball defined the data warehouse in the 1990s. Columnar formats such as Parquet (2013) and cloud warehouses such as Snowflake made analytics storage cheap."
   },
   {
    "n": 25,
@@ -171,9 +139,10 @@
     "m2-8",
     "m2-7",
     "m2-2",
+    "m2-4",
     "m2-3",
-    "m2-11",
-    "m17-15"
+    "m17-15",
+    "m2-11"
    ],
    "history": "Wes McKinney began pandas in 2008 at a hedge fund because Python lacked R-style data frames. NumPy (2006) unified earlier array libraries. scikit-learn began in 2007 as a Google Summer of Code project and set the fit/predict pattern most libraries copy."
   },
@@ -190,16 +159,67 @@
    "history": "Notebooks trace back to Mathematica (1988). IPython (2001) became Jupyter in 2014, and Google Colab opened to the public in 2017. Linus Torvalds wrote git in 2005 to manage Linux. AI coding assistants became mainstream after GitHub Copilot's 2021 preview."
   },
   {
-   "n": 29,
-   "title": "BI dashboards: Power BI and Tableau",
-   "topic": "bi",
+   "n": 11,
+   "title": "Cleaning data and building features",
+   "topic": "cleaning",
    "modules": [
-    "m17-11",
-    "m17-12",
-    "m17-13",
-    "m17-14"
+    "m11-1",
+    "m11-2",
+    "m11-3",
+    "m11-4",
+    "m11-5",
+    "m11-6",
+    "m11-7",
+    "m11-8",
+    "m11-9"
    ],
-   "history": "Business intelligence as a term was used by IBM researcher Hans Peter Luhn in 1958. Tableau grew out of Stanford research (Polaris) and launched in 2003. Microsoft released Power BI as a standalone product in 2015, building on Excel's Power Pivot."
+   "history": "John Tukey's 1977 book Exploratory Data Analysis made 'look at the data first' respectable. Hadley Wickham's 2014 paper 'Tidy Data' gave a name to one-row-per-observation layouts. Practitioners still report that cleaning takes most of an analyst's time."
+  },
+  {
+   "n": 19,
+   "title": "Statistical inference from zero",
+   "topic": "statistics",
+   "modules": [
+    "m1-5a",
+    "m19-1",
+    "m19-2",
+    "m19-3",
+    "m19-6",
+    "m19-7",
+    "m1-6c",
+    "m19-4",
+    "m19-8",
+    "m19-9",
+    "m1-5b",
+    "m19-10",
+    "m1-5c",
+    "m19-11",
+    "m1-5d",
+    "m1-5e",
+    "m1-6d"
+   ],
+   "history": "William Gosset published the t-test in 1908 under the pen name 'Student' while working for the Guinness brewery. Fisher popularised p-values in the 1920s; Neyman and Pearson added confidence intervals and power in the 1930s. Bradley Efron introduced the bootstrap in 1979, once computers made resampling cheap."
+  },
+  {
+   "n": 31,
+   "title": "Experiments and A/B testing",
+   "topic": "ab-testing",
+   "modules": [
+    "m31-1",
+    "m31-2"
+   ],
+   "history": "Fisher's 1935 book The Design of Experiments came from agricultural field trials. Online A/B testing became routine at companies like Google and Amazon in the early 2000s; Google ran a famous test of 41 shades of blue for links around 2009."
+  },
+  {
+   "n": 26,
+   "title": "Causal thinking",
+   "topic": "probability",
+   "modules": [
+    "m1-6f",
+    "m1-6i",
+    "m1-6j"
+   ],
+   "history": "Probability began with letters between Pascal and Fermat about gambling in 1654. Bayes' rule was published after Thomas Bayes' death, in 1763. Randomised experiments were formalised by Ronald Fisher in the 1920s and 1930s, and modern causal inference grew from work by Rubin (1970s) and Pearl (1990s)."
   },
   {
    "n": 20,
@@ -221,21 +241,33 @@
    "history": "JMP was created by John Sall at SAS Institute and released in 1989 for the Macintosh, aimed at point-and-click exploratory statistics."
   },
   {
+   "n": 1,
+   "title": "Rows as points: distance, scaling and lines",
+   "topic": "clustering",
+   "modules": [
+    "m1-3",
+    "m1-4",
+    "m1-5",
+    "m1-5h",
+    "m1-6"
+   ],
+   "history": "Stanley Smith Stevens proposed the four levels of measurement in 1946. Least squares, the idea behind 'lines and squared error', was published by Legendre in 1805 and argued for by Gauss soon after. Tables of rows and columns go back to ancient ledgers; Codd made them mathematical in 1970."
+  },
+  {
    "n": 3,
    "title": "Regression",
    "topic": "regression",
    "modules": [
     "m3-1",
     "m3-2",
-    "m3-3",
+    "m3-9",
     "m3-4",
     "m3-5",
     "m3-6",
+    "m3-11",
     "m3-7",
     "m3-8",
-    "m3-9",
     "m3-10",
-    "m3-11",
     "m3-12"
    ],
    "history": "Legendre published least squares in 1805. Francis Galton coined 'regression' in the 1880s after noticing that children of very tall parents tended to be less extreme ('regression to the mean'). Logistic regression was developed by David Cox in 1958."
@@ -246,16 +278,9 @@
    "topic": "ml-models",
    "modules": [
     "m14-1",
-    "m14-2",
-    "m14-3",
-    "m14-4",
-    "m14-5",
     "m14-6",
-    "m14-7",
-    "m14-8",
+    "m14-4",
     "m14-9",
-    "m14-10",
-    "m14-11",
     "m14-12",
     "m14-13"
    ],
@@ -284,8 +309,7 @@
     "m5-1",
     "m5-2",
     "m5-3",
-    "m5-4",
-    "m5-5"
+    "m5-4"
    ],
    "history": "Hierarchical clustering grew out of numerical taxonomy in biology in the 1950s and 1960s. Joe Ward published his minimum-variance linkage in 1963."
   },
@@ -308,7 +332,6 @@
    "topic": "time-series",
    "modules": [
     "m12-1",
-    "m1-6a",
     "m12-2",
     "m12-3",
     "m12-4",
@@ -324,29 +347,14 @@
    "history": "Exponential smoothing was developed by Robert Brown and Charles Holt in the 1950s for inventory forecasting. George Box and Gwilym Jenkins published the ARIMA method in 1970. Rob Hyndman's work in the 2000s made honest forecast evaluation standard practice."
   },
   {
-   "n": 31,
-   "title": "Experiments and A/B testing",
-   "topic": "ab-testing",
-   "modules": [
-    "m31-1",
-    "m31-2"
-   ],
-   "history": "Fisher's 1935 book The Design of Experiments came from agricultural field trials. Online A/B testing became routine at companies like Google and Amazon in the early 2000s; Google ran a famous test of 41 shades of blue for links around 2009."
-  },
-  {
    "n": 13,
    "title": "Association rules and market baskets",
    "topic": "ml-models",
    "modules": [
-    "m13-1",
     "m13-2",
     "m13-3",
     "m13-4",
-    "m13-5",
-    "m13-6",
-    "m13-7",
-    "m13-8",
-    "m13-9"
+    "m13-5"
    ],
    "history": "Rakesh Agrawal and colleagues at IBM introduced association rule mining in 1993 and the Apriori algorithm in 1994, motivated by supermarket barcode data. FP-Growth followed in 2000."
   },
@@ -377,8 +385,7 @@
     "m7-5",
     "m7-10",
     "m7-11",
-    "m7-12",
-    "m7-13"
+    "m7-12"
    ],
    "history": "Hans Peter Luhn used word frequencies to index documents at IBM in the 1950s. Karen Spärck Jones introduced inverse document frequency in 1972. Latent Dirichlet Allocation (LDA) was published in 2003."
   },
@@ -387,10 +394,8 @@
    "title": "NLP deep dive",
    "topic": "nlp",
    "modules": [
-    "m18-1",
     "m18-2",
     "m18-3",
-    "m18-4",
     "m18-5",
     "m18-6",
     "m18-7",
@@ -407,37 +412,22 @@
    "topic": "nlp",
    "modules": [
     "m8-1",
-    "m8-2",
-    "m8-3"
+    "m8-2"
    ],
    "history": "The capstone combines ideas from 1957 (k-means), 1972 (IDF weighting) and 2003 (topic models): most 'new' analytics pipelines are old ideas wired together."
   },
   {
-   "n": 9,
-   "title": "How neural networks learn",
+   "n": 32,
+   "title": "Using LLMs well: prompts, RAG and agents",
    "topic": "llm-agents",
    "modules": [
-    "m9-1",
-    "m9-2",
-    "m9-3",
-    "m9-4",
-    "m9-5",
-    "m9-6",
-    "m9-7",
-    "m9-8",
-    "m9-9",
-    "m9-10",
-    "m9-11",
-    "m9-12",
-    "m9-13",
-    "m9-14",
-    "m9-15",
-    "m9-16",
-    "m9-17",
-    "m9-18",
-    "m9-19"
+    "m32-1",
+    "m16-12",
+    "m16-11",
+    "m10-13",
+    "m9-18"
    ],
-   "history": "Frank Rosenblatt built the perceptron in 1958. Backpropagation was popularised by Rumelhart, Hinton and Williams in 1986. In 2012 AlexNet, trained on GPUs, won the ImageNet contest by a wide margin and started the deep-learning boom."
+   "history": "Retrieval-augmented generation was named in a 2020 paper by Lewis and colleagues. The ReAct pattern (reason, then act with a tool) was published in 2022. Tool use and structured output became standard model features during 2023 and 2024."
   },
   {
    "n": 15,
@@ -452,38 +442,40 @@
     "m15-6",
     "m15-7",
     "m15-8",
-    "m15-9",
     "m15-10"
    ],
    "history": "Claude Shannon modelled English as next-letter prediction in 1948. The 2017 paper 'Attention Is All You Need' introduced the transformer. GPT-3 (2020) showed that scale alone produced new abilities, and ChatGPT (2022) brought chat interfaces to the public."
   },
   {
-   "n": 32,
-   "title": "Using LLMs well: prompts, RAG and agents",
+   "n": 9,
+   "title": "How neural networks learn",
    "topic": "llm-agents",
    "modules": [
-    "m32-1",
-    "m16-12",
-    "m16-11",
-    "m10-13"
+    "m9-1",
+    "m9-3",
+    "m9-4",
+    "m9-6",
+    "m9-11",
+    "m9-19"
    ],
-   "history": "Retrieval-augmented generation was named in a 2020 paper by Lewis and colleagues. The ReAct pattern (reason, then act with a tool) was published in 2022. Tool use and structured output became standard model features during 2023 and 2024."
+   "history": "Frank Rosenblatt built the perceptron in 1958. Backpropagation was popularised by Rumelhart, Hinton and Williams in 1986. In 2012 AlexNet, trained on GPUs, won the ImageNet contest by a wide margin and started the deep-learning boom."
   },
   {
    "n": 16,
    "title": "Running AI locally",
    "topic": "local-ai",
    "modules": [
-    "m16-1",
     "m16-2",
     "m16-3",
-    "m16-4",
     "m16-5",
-    "m16-6",
     "m16-7",
     "m16-8",
+    "m9-9",
+    "m9-16",
     "m16-9",
     "m16-10",
+    "m16-1",
+    "m16-6",
     "m16-13",
     "m16-14",
     "m16-15"
@@ -495,32 +487,20 @@
    "title": "Automation and n8n from the ground up",
    "topic": "n8n",
    "modules": [
+    "m23-0",
     "m23-1",
-    "m23-2",
-    "m23-3",
-    "m23-4",
-    "m23-5",
     "m23-6",
     "m23-7",
+    "m23-5",
+    "m23-4",
     "m23-8",
     "m23-9",
     "m23-10",
-    "m23-11"
+    "m23-11",
+    "m10-5",
+    "m10-15"
    ],
    "history": "Roy Fielding described REST in his 2000 dissertation. Douglas Crockford popularised JSON in the early 2000s. Webhooks were named by Jeff Lindsay in 2007. Zapier launched in 2011 and n8n in 2019, as an open, self-hostable alternative."
-  },
-  {
-   "n": 30,
-   "title": "Databases, storage and pipelines",
-   "topic": "data-modelling",
-   "modules": [
-    "m30-1",
-    "m30-2",
-    "m1-0e",
-    "m1-0f",
-    "m1-0g"
-   ],
-   "history": "Codd's relational model (1970) and Peter Chen's entity-relationship diagrams (1976) still shape how data is stored. Bill Inmon and Ralph Kimball defined the data warehouse in the 1990s. Columnar formats such as Parquet (2013) and cloud warehouses such as Snowflake made analytics storage cheap."
   },
   {
    "n": 33,
@@ -540,24 +520,19 @@
     "m10-1",
     "m10-2",
     "m10-3",
-    "m10-4",
-    "m10-5",
-    "m10-6",
-    "m10-7",
     "m10-8",
-    "m10-9",
     "m10-10",
     "m10-11",
-    "m10-12",
+    "m10-14",
+    "m10-6",
+    "m10-7",
+    "m10-9",
     "m10-7a",
     "m10-9a",
-    "m10-10a",
     "m10-10b",
     "m10-11a",
     "m10-12a",
     "m10-12b",
-    "m10-14",
-    "m10-15",
     "m10-16",
     "m10-17",
     "m10-18"
@@ -582,14 +557,13 @@
   },
   {
    "n": 22,
-   "title": "Reference: glossary, cheat sheets, code",
+   "title": "Reference: glossary, formulas, code",
    "topic": "data-start",
    "modules": [
     "ma-1",
-    "ma-2",
     "ma-4",
-    "ma-5",
     "ma-6",
+    "ma-5",
     "ma-3",
     "ma-7",
     "ma-8"
@@ -618,7 +592,35 @@
   "m10-17",
   "m10-18",
   "m16-14",
-  "m16-15"
+  "m16-15",
+  "m20-1",
+  "m20-2",
+  "m20-3",
+  "m20-4",
+  "m20-5",
+  "m20-6",
+  "m20-7",
+  "m20-8",
+  "m20-9",
+  "m20-10",
+  "m20-11",
+  "m10-7",
+  "m10-10b",
+  "m10-11a",
+  "m10-12a",
+  "m10-12b",
+  "m10-6",
+  "m9-11",
+  "m16-6",
+  "m9-19",
+  "m16-13",
+  "m16-1",
+  "m2-11",
+  "m3-12",
+  "ma-5",
+  "m7-12",
+  "m3-10",
+  "m18-11"
  ],
  "path_order": [
   "first-analyst",
@@ -653,68 +655,87 @@
    ]
   },
   {
-   "id": "A",
-   "title": "Data foundations",
+   "id": "shelf",
+   "title": "Foundations shelf",
    "chapters": [
-    1,
-    26,
-    19,
-    11,
-    27
+    36
    ]
   },
   {
-   "id": "B",
-   "title": "Tools you will use",
+   "id": "T1",
+   "title": "1 · Spreadsheets and dashboards",
    "chapters": [
     24,
+    27,
+    29
+   ]
+  },
+  {
+   "id": "T2",
+   "title": "2 · SQL and data systems",
+   "chapters": [
     17,
+    30
+   ]
+  },
+  {
+   "id": "T3",
+   "title": "3 · Python and pandas",
+   "chapters": [
     25,
     2,
     35,
-    29,
+    11
+   ]
+  },
+  {
+   "id": "T4",
+   "title": "4 · Statistics and experiments",
+   "chapters": [
+    19,
+    31,
+    26,
     20
    ]
   },
   {
-   "id": "C",
-   "title": "Analysis and machine learning",
+   "id": "T5",
+   "title": "5 · Analysis and machine learning",
    "chapters": [
+    1,
     3,
     14,
     4,
     5,
     6,
     12,
-    31,
     13,
-    34
+    34,
+    7,
+    18,
+    8
    ]
   },
   {
-   "id": "D",
-   "title": "Text, language models and AI",
+   "id": "T6",
+   "title": "6 · LLMs, agents and local AI",
    "chapters": [
-    7,
-    18,
-    8,
-    9,
-    15,
     32,
+    15,
+    9,
     16
    ]
   },
   {
-   "id": "E",
-   "title": "Automation and data systems",
+   "id": "T7",
+   "title": "7 · Automation",
    "chapters": [
-    23,
-    30
+    23
    ]
   },
   {
-   "id": "F",
-   "title": "Business and career",
+   "id": "T8",
+   "title": "8 · Business and career",
    "chapters": [
     33,
     10,
@@ -722,7 +743,7 @@
    ]
   },
   {
-   "id": "G",
+   "id": "ref",
    "title": "Reference",
    "chapters": [
     22
@@ -866,5 +887,48 @@
    "y": "2022",
    "t": "Chat assistants go mainstream"
   }
- ]
+ ],
+ "aliases": {
+  "m9-2": "m9-1",
+  "m9-5": "m9-4",
+  "m9-7": "m9-6",
+  "m9-8": "m9-6",
+  "m16-4": "m16-3",
+  "m9-12": "m16-3",
+  "m9-13": "m16-3",
+  "m15-9": "m16-3",
+  "m9-15": "m16-9",
+  "m10-10a": "m16-9",
+  "m9-14": "m16-10",
+  "m9-10": "m16-2",
+  "m9-17": "m16-11",
+  "m13-1": "m13-2",
+  "m13-7": "m13-3",
+  "m13-6": "m13-4",
+  "m13-9": "m13-4",
+  "m13-8": "m13-5",
+  "m14-7": "m14-6",
+  "m14-5": "m14-4",
+  "m14-8": "m14-4",
+  "m14-2": "m14-1",
+  "m14-3": "m14-1",
+  "m14-10": "m14-9",
+  "m14-11": "m14-12",
+  "m1-5f": "m1-5",
+  "m1-5g": "m1-5",
+  "m19-13": "m1-5a",
+  "m19-12": "m19-11",
+  "m19-5": "m19-3",
+  "m3-3": "m3-9",
+  "m2-10": "m2-9",
+  "m18-4": "m15-3",
+  "m18-1": "m15-1",
+  "m1-6a": "m12-1",
+  "m10-4": "m23-6",
+  "m10-12": "m10-10",
+  "m5-5": "m5-4",
+  "m7-13": "m8-1",
+  "m8-3": "m8-2",
+  "ma-2": "ma-4"
+ }
 }

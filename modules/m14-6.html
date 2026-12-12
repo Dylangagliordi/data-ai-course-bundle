@@ -1,13 +1,11 @@
-<article class="module" id="m14-6" data-ch="14" data-t="Random Forest Step 3: The Splitting Math">
-<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>Random Forest Step 3: The Splitting Math</h1>
+<article class="module" data-ch="14" data-t="How one tree grows: splits and stopping" id="m14-6">
+<p class="crumb">Chapter 14 · Model selection and random forests</p><h1>How one tree grows: splits and stopping</h1>
 <p class="needs">Needs: <a href="#m3-2">Least squares</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Compute Gini impurity and the best split by hand</li><li>Explain variance reduction for regression trees</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Compute Gini impurity and the best split by hand</li><li>Explain variance reduction for regression trees</li><li>List stopping rules for a tree</li><li>Explain how depth limits trade bias for variance</li></ul></div>
 <p>Gini Impurity and Variance Reduction from scratch</p>
-
 <h3>The Core Question at Every Split</h3>
 <p>The tree has a pool of data points and a subset of features. It needs to make a cut. It tests every possible threshold on every available feature and asks: <strong>"Which cut makes the resulting two groups most internally similar (most pure)?"</strong></p>
 <p>Purity is measured differently depending on the task.</p>
-
 <h3>For Classification: Gini Impurity</h3>
 <p>When you're predicting a category (Yes/No, Churn/Stay, Default/Pay), the algorithm uses Gini Impurity to measure how "mixed" a group is.</p>
 <div class="math">Gini Impurity = 1 − Σ(pᵢ)²
@@ -22,7 +20,6 @@ Gini = 1 − (0.70² + 0.30²) = 1 − (0.49 + 0.09) = 1 − 0.58 = 0.42</div>
 Gini = 1 − (1.0²) = 1 − 1.0 = 0  ← Perfect purity!</div>
 <div class="box analogy">Gini = 0 → perfect purity (all items are the same class). Gini = 0.5 → maximally mixed (50/50 split between two classes). The algorithm picks the split with the greatest weighted Gini reduction across both resulting groups.</div>
 <div class="box analogy"><b>Comparing Two Candidate Splits: Weighted Gini in Action</b>
-
 <p>The algorithm tests every possible threshold and picks the one with the lowest <strong>weighted Gini</strong> — a weighted average of impurity across both resulting groups, weighted by group size. Here's two splits competing:</p>
 <p><strong>Dataset:</strong> 10 loans — 6 Default (D), 4 Pay (P).<br/>Starting node Gini = 1 − (0.6² + 0.4²) = <strong>0.48</strong> (fairly mixed).</p>
 <p><strong>Split A (income &gt; $50k):</strong><br/>
@@ -36,13 +33,11 @@ Gini = 1 − (1.0²) = 1 − 1.0 = 0  ← Perfect purity!</div>
 <p><strong>Split B wins (0.16 &lt; 0.318).</strong> Credit score &gt; 600 is chosen because it perfectly isolates all 5 defaults on one side, nearly halving the weighted impurity vs. Split A.</p>
 </div>
 <div class="box analogy"><b>Memory Hook: Why Lower Gini = Better</b>
-
 <p>The formula <code>1 − Σ(pᵢ)²</code> feels backward at first — lower numbers mean "better." Here's the key to remembering it:</p>
 <p>Σ(pᵢ)² is the sum of squared probabilities. When a group is <strong>pure</strong> (all one class), one pᵢ = 1.0 and the rest = 0. So Σ(pᵢ)² = 1.0 — its maximum. Subtract from 1: Gini = 1 − 1 = <strong>0</strong>.</p>
 <p>When a group is <strong>perfectly mixed</strong> (50/50 between 2 classes), each pᵢ = 0.5. So Σ(pᵢ)² = 0.5² + 0.5² = 0.5. Gini = 1 − 0.5 = <strong>0.5</strong>.</p>
 <p>Think of it as: "How much is left after I account for the chance two random picks agree?" A pure group → two picks always agree → nothing left over → Gini = 0.</p>
 </div>
-
 <h3>For Regression: Variance Reduction (MSE)</h3>
 <p>When you're predicting a continuous number (price, revenue, temperature), purity means low variance — all the values in a group should be close to each other.</p>
 <div class="math">MSE = (1/n) × Σ(yᵢ − ȳ)²
@@ -56,7 +51,6 @@ Group A MSE = [(150−176.7)² + (200−176.7)² + (180−176.7)²] / 3
 Group B mean = $423.3k
 Group B MSE = [(400−423.3)² + (450−423.3)² + (420−423.3)²] / 3 ≈ 388.9</div>
 <p>Both groups have low internal variance — the split separated cheap houses from expensive ones cleanly. The algorithm computes the weighted MSE of both groups combined and picks the threshold that minimizes it most.</p>
-
 <h3>The Test-Every-Threshold Process</h3>
 <p>For a feature like "square footage" with values [800, 1200, 1800, 2500, 3200], the algorithm tests:</p>
 <ul>
@@ -67,5 +61,28 @@ Group B MSE = [(400−423.3)² + (450−423.3)² + (420−423.3)²] / 3 ≈ 388.
 </ul>
 <p>The threshold that produces the lowest combined impurity (or highest impurity reduction) wins. That becomes the actual split point stored in the tree.</p>
 <div class="box p4"><b>Connection → <a href="#m3-2">Least squares</a></b><p>Variance reduction is the squared-error idea applied to splitting.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Gini for a node with 50% class A and 50% class B?</summary><p>1 − (0.5² + 0.5²) = 0.5, the maximum for two classes.</p></details><details><summary>What does the tree choose at each split?</summary><p>The feature and threshold that most reduce impurity (or variance) in the child nodes, weighted by size.</p></details></div>
+<h2>Random Forest Step 4: Tree Termination</h2>
+
+
+
+<p>When does a tree stop splitting?</p>
+<h4>The Problem</h4>
+<p>If a tree keeps splitting forever, it will eventually create a separate leaf box for every single training point — perfectly memorizing the training data with zero predictive ability on new data. This is called <strong>overfitting</strong>.</p>
+<p>Stopping rules prevent this. They tell the tree when to stop growing and return a prediction.</p>
+<h4>Common Stopping Conditions</h4>
+<div class="tbl"><table>
+<tr><th>Parameter</th><th>What It Controls</th><th>Effect</th></tr>
+<tr><td><code>max_depth</code></td><td>Maximum number of split levels (e.g., stop after 10 layers deep)</td><td>Prevents trees from getting too specific — higher depth = more complex, more overfitting risk</td></tr>
+<tr><td><code>min_samples_leaf</code></td><td>Minimum number of data points that must remain in a leaf box</td><td>If a split would produce a box with fewer than 5 points, don't make the split — prevents hyper-specific rules</td></tr>
+<tr><td><code>min_samples_split</code></td><td>Minimum points required in a node before it can be split further</td><td>Stops splitting when a region has too few samples to be statistically meaningful</td></tr>
+<tr><td><code>max_features</code></td><td>Number of features considered at each split (Step 2)</td><td>Also serves as regularization — fewer features per split = simpler, more generalizable trees</td></tr>
+</table></div>
+<h4>What a Leaf Node Contains</h4>
+<p>When a node hits a stopping condition, it becomes a leaf. Every data point that lands in that leaf at prediction time gets the same output:</p>
+<div class="box analogy"><b>Classification leaf</b>The majority class of all training points in that box.<br/>E.g., "8 out of 10 training points here were 'Default' → predict Default"</div>
+<div class="box analogy"><b>Regression leaf</b>The mean (average) of all training values in that box.<br/>E.g., "Training prices in this box: $410k, $430k, $420k → predict $420k"</div>
+<div class="box trap"><b>Common trap</b><p>This is WHY Random Forest can't extrapolate. The prediction is always the average of training values that landed in the same leaf box. If no training point ever had a price above $500k, no leaf box contains prices above $500k, so the model can never output a prediction above $500k.</p></div>
+<div class="box p4"><b>Connection → <a href="#m3-6">Testing and diagnostics</a></b><p>Overfitting here is the same train/test gap from regression diagnostics.</p></div>
+
+<div class="check"><b>Check yourself</b><details><summary>Gini for a node with 50% class A and 50% class B?</summary><p>1 − (0.5² + 0.5²) = 0.5, the maximum for two classes.</p></details><details><summary>What does the tree choose at each split?</summary><p>The feature and threshold that most reduce impurity (or variance) in the child nodes, weighted by size.</p></details><></><></></div>
 </article>

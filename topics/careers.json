@@ -1,7 +1,7 @@
 {
  "id": "careers",
  "title": "Careers, projects and interviews",
- "part": "F",
+ "part": "T8",
  "aliases": [
   "career",
   "careers",
@@ -41,6 +41,20 @@
    "levels": {
     "basics": [
      "m21-1"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
+   "id": "biz2",
+   "title": "Scoping and recommending",
+   "know": "You can scope a question and write a one-page recommendation.",
+   "why": "The core of the job.",
+   "levels": {
+    "basics": [
+     "m36-3",
+     "m36-4"
     ],
     "working": [],
     "deep": []

@@ -1,4 +1,4 @@
-<article class="module" id="m2-3" data-ch="2" data-t="The scikit-learn pattern">
+<article class="module" data-ch="2" data-t="The scikit-learn pattern" id="m2-3">
 <p class="crumb">Chapter 2 · Python toolkit</p>
 <h1>The scikit-learn pattern: fit, transform, predict</h1>
 <p class="needs">Needs: <a href="#m2-2">2.2</a></p>
@@ -25,7 +25,7 @@ pipe = make_pipeline(StandardScaler(), KMeans(n_clusters=4, n_init=10, random_st
 labels = pipe.fit_predict(X)</code></pre>
 <h2><code>random_state</code></h2>
 <p>K-means, train/test splits and several other tools use randomness. Setting <code>random_state=42</code> (any fixed number) makes results repeatable, so your slides match your notebook every time you rerun it.</p>
-<div class="check"><b>Check yourself</b>
+<div class="box trap"><b>Trap: fitting the scaler on all the data</b><p>Calling fit on the full dataset before splitting lets test-set information leak into training. Fit on the training set only, then transform both.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>What's the difference between <code>fit_transform</code> and <code>fit_predict</code>?</summary><p><code>fit_transform</code> returns transformed data (a scaler or vectorizer). <code>fit_predict</code> returns an answer for each row (a cluster label).</p></details>
-</div>
+<details><summary>What is the difference between fit and transform?</summary><p>fit learns parameters from data (means, centroids, coefficients); transform or predict uses them on data.</p></details><details><summary>Why is it easy to swap KMeans for another model?</summary><p>Every scikit-learn estimator shares the same create, fit, predict/transform pattern.</p></details></div>
 </article>

@@ -1,8 +1,8 @@
-<article class="module" data-ch="1" data-t="Scaling features" id="m1-5">
+<article class="module" data-ch="1" data-t="Scaling features: why, and every method by hand" id="m1-5">
 <p class="crumb">Chapter 1 · Math foundations</p>
-<h1>Scaling: why units can wreck a distance</h1>
+<h1>Scaling features: why, and every method by hand</h1>
 <p class="needs">Needs: <a href="#m1-2">1.2</a>, <a href="#m1-4">1.4</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Show how one big-unit column can dominate distance.</li><li>Standardize a value with a z-score; min-max scale a value.</li><li>Know when to scale.</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Show how one big-unit column can dominate distance.</li><li>Standardize a value with a z-score; min-max scale a value.</li><li>Know when to scale.</li><li>Say what subtracting the mean does and what dividing by the standard deviation does, as two separate jobs.</li><li>Run the full seven-step chain (five steps for the standard deviation, two for the z-score) on [10, 20, 30] by hand.</li><li>Show why a z-score puts bedrooms and square feet on one ruler.</li></ul></div>
 <h2>The problem</h2>
 <p>Three postings, described by salary (dollars) and years of experience:</p>
 <div class="tbl"><table>
@@ -34,10 +34,258 @@
 <li><b>Optional</b> for plain linear regression: the predictions don't change, only the size of the coefficients. Scaling helps if you want to compare coefficient sizes.</li>
 <li><b>Careful with latitude/longitude</b>: they're already in the same units, and for DBSCAN on a map you use a special distance (haversine) instead (Module 6.1).</li>
 </ul>
-<div class="box analogy"><b>Go deeper: why this formula works, and what else is on the menu</b><p>Three follow-up modules open this one up. <a href="#m1-5f">1.5f</a> takes z = (x − mean) / SD apart into its two jobs and shows which model families care about units. <a href="#m1-5g">1.5g</a> works min-max, robust, log, Box-Cox, quantile and L2 by hand and says when to pick each. <a href="#m1-5h">1.5h</a> shows how to apply them without leaking test data.</p></div>
+<div class="box analogy"><b>Go deeper: why this formula works, and what else is on the menu</b><p>Three follow-up modules open this one up. <a href="#m1-5">1.5f</a> takes z = (x − mean) / SD apart into its two jobs and shows which model families care about units. <a href="#m1-5">1.5g</a> works min-max, robust, log, Box-Cox, quantile and L2 by hand and says when to pick each. <a href="#m1-5h">1.5h</a> shows how to apply them without leaking test data.</p></div>
+<h2>Standardization from the ground up</h2>
+
+
+
+
+<p>Module <a href="#m1-5">1.5</a> gave you the formula <code>z = (x − mean) / SD</code> and showed it flip a distance answer. This module opens the formula up. If you can say <em>why</em> each half is there, you can predict what every other scaler in <a href="#m1-5">Module 1.5g</a> does before you read it.</p>
+<h3>One formula, two separate jobs</h3>
+<div class="math">z = (x − mean) / SD
+
+Job 1 — subtract the mean:  move where zero is.       (re-centers the column)
+Job 2 — divide by the SD:   change what one step is.  (re-units the column)</div>
+<p>Keep the jobs apart in your head. Job 1 never changes how spread out the values are. Job 2 never changes where the middle sits relative to the points. Each fixes a different problem.</p>
+<h3>Job 1: why subtract the mean</h3>
+<p>Take three test scores: <b>[10, 20, 30]</b>. The mean is 20. Subtracting it from 10 gives −10, and that one number says two things at once: <b>distance</b> (10 is 10 units from average) and <b>direction</b> (the minus sign says below average). Thirty gives +10: same distance, opposite direction.</p>
+<div class="math">10 − 20 = −10     (10 units below average)
+20 − 20 =   0     (exactly average)
+30 − 20 = +10     (10 units above average)</div>
+<p>Every value gets the <em>same</em> subtraction, so nothing moves relative to anything else. The gap from 10 to 20 is still 10, and the gap from 20 to 30 is still 10. Only the reference point changed: from "distance from zero" to "distance from average."</p>
+<div class="box analogy"><b>Analogy: elevation</b><p>A mountain hut sits at 2,000 m above sea level. Hikers near it are at 1,990 m, 2,000 m and 2,010 m. If you only care how they compare to the hut, you re-label them −10, 0, +10 m "relative to the hut." Nobody climbed or fell; you moved the zero of the ruler. Subtracting the mean slides the whole number line so that "average" becomes zero.</p></div>
+<p>Because the mean of the shifted column is now exactly 0, every positive number is above average and every negative one is below. That sign convention is what lets later steps compare columns that had very different averages.</p>
+<h3>What standard deviation is (before we divide by it)</h3>
+<p>The standard deviation (SD) is the <b>typical distance of values from the mean</b>: the "normal-sized step" away from average in that column. Two columns can share a mean and still have very different step sizes:</p>
+<div class="tbl"><table>
+<tr><th>Column</th><th class="n">Mean</th><th class="n">SD</th><th>What it says</th></tr>
+<tr><td>[19, 20, 21]</td><td class="n">20</td><td class="n">0.82</td><td>Tightly clustered; a step of 1 is already normal</td></tr>
+<tr><td>[0, 20, 40]</td><td class="n">20</td><td class="n">16.33</td><td>Widely scattered; a step of 16 is normal</td></tr>
+</table></div>
+<p>Module <a href="#m1-2">1.2</a> derived the recipe. Here it is again on [10, 20, 30], numbered so the z-score steps can continue the count:</p>
+<div class="math">Step 1  mean                      (10 + 20 + 30) / 3        = 20
+Step 2  deviations                10−20, 20−20, 30−20       = −10, 0, +10
+        (they always sum to 0, so you cannot average them directly)
+Step 3  square each               100, 0, 100               (negatives can't cancel positives)
+Step 4  average the squares       200 / 3                   = 66.67   ← variance
+Step 5  square root               √66.67                    = 8.16    ← SD
+        (back to the original units: "points," not "points squared")</div>
+<p>That is the <em>population</em> version (divide by N). The <em>sample</em> version divides step 4 by N − 1: 200 / 2 = 100, and the SD is 10. Which one your tool uses matters, and we will come back to it.</p>
+<h3>Job 2: why divide by the SD</h3>
+<p>After Job 1 the numbers are centered, but they are still stuck in their original units (points, dollars, square feet). Dividing by the SD replaces "points" with "typical steps." Picture a house-price model with two features:</p>
+<div class="tbl"><table>
+<tr><th>Feature</th><th class="n">Mean</th><th class="n">SD</th><th class="n">This house</th><th class="n">After subtracting mean</th><th class="n">After dividing by SD</th></tr>
+<tr><td>Bedrooms</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td class="n">+1</td><td class="n"><b>+1.0</b></td></tr>
+<tr><td>Square feet</td><td class="n">2,000</td><td class="n">500</td><td class="n">2,500</td><td class="n">+500</td><td class="n"><b>+1.0</b></td></tr>
+</table></div>
+<p>After Job 1 alone, an algorithm sees +500 beside +1 and concludes square footage matters 500 times more. After Job 2 both are +1.0: "one typical step above average." The units (bedrooms, square feet) are gone and one shared ruler remains.</p>
+<div class="box analogy"><b>Analogy: one currency</b><p>Dividing by the SD is a currency conversion. Dollars, euros and yen can't be added until you convert them to one currency. Each column's own SD is its exchange rate into "typical steps." Once every column is quoted in steps, no column can win just by having big numbers.</p></div>
+<p>Dividing by the SD also turns a raw gap into a measure of <em>unusualness</em>. Ten points above average is not impressive or shocking by itself:</p>
+<div class="math">Class A: SD = 10    +10 / 10 = +1.0   (one normal step above average)
+Class B: SD = 2     +10 /  2 = +5.0   (five normal steps: extraordinary)</div>
+<div class="tbl"><table>
+<tr><th>z-score</th><th>Reading</th></tr>
+<tr><td>0</td><td>Exactly average</td></tr>
+<tr><td>between −1 and +1</td><td>Ordinary: the middle of the column</td></tr>
+<tr><td>beyond ±2 (or ±3)</td><td>Stands out as unusually low or high for this column</td></tr>
+</table></div>
+<h3>The seven steps, start to finish</h3>
+<p>Steps 1–5 produced the mean and SD. Standardizing is just two more:</p>
+<div class="math">Step 6  subtract the mean (reuse step 2):   −10, 0, +10
+Step 7  divide each by the SD (8.16):       −10/8.16, 0/8.16, +10/8.16
+                                          = −1.22,    0.00,    +1.22
+
+Result: [−1.22, 0.00, +1.22]
+  new mean = (−1.22 + 0 + 1.22) / 3 = 0
+  new SD   = 1   (rerun steps 1–5 on the result and you get exactly 1.0)</div>
+<pre><code>import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+x = np.array([10, 20, 30], dtype=float)
+
+mean = x.mean()                 <span class="c"># step 1  -&gt; 20.0</span>
+dev  = x - mean                 <span class="c"># step 2  -&gt; [-10, 0, 10]</span>
+var  = (dev ** 2).mean()        <span class="c"># steps 3-4 -&gt; 66.67 (divides by N)</span>
+sd   = np.sqrt(var)             <span class="c"># step 5  -&gt; 8.165</span>
+z    = dev / sd                 <span class="c"># steps 6-7</span>
+
+print(z.round(2))                <span class="c"># [-1.22  0.    1.22]</span>
+print(z.mean().round(10), z.std())  <span class="c"># 0.0  1.0   population SD of z is exactly 1</span>
+print(z.std(ddof=1))             <span class="c"># 1.2247  sample SD of z is NOT 1</span>
+
+<span class="c"># scikit-learn does the same thing and also REMEMBERS the two numbers</span>
+sc = StandardScaler().fit(x.reshape(-1, 1))
+print(sc.mean_, sc.scale_)       <span class="c"># [20.] [8.16496581]</span>
+print(sc.transform(x.reshape(-1, 1)).ravel().round(2))</code></pre>
+<div class="box trap"><b>Trap: "SD = 1" depends on N versus N − 1</b><p>scikit-learn's <code>StandardScaler</code> divides by N, so its output has population SD of exactly 1. pandas <code>.std()</code> divides by N − 1 by default, so pandas on the <em>same</em> scaled column reports 1.22 here. Neither is wrong; they answer slightly different questions. On 3 rows the gap is large; on 3,000 rows it is invisible. Never "fix" it by rescaling again.</p></div>
+<h3>Which models actually care about units?</h3>
+<p>Scaling only matters when an algorithm treats a bigger number as a bigger signal. Here is the full map, with where each lives in this course:</p>
+<div class="tbl"><table>
+<tr><th>Model family</th><th>Does raw scale change the result?</th><th>Why</th></tr>
+<tr><td>K-means, hierarchical, DBSCAN, nearest neighbors (<a href="#m4-5">4.5</a>, <a href="#m4-7">4.7</a>)</td><td><b>Yes</b></td><td>Distance sums squared differences; the biggest-unit column wins</td></tr>
+<tr><td>PCA (<a href="#m1-6b">1.6b</a>)</td><td><b>Yes</b></td><td>Directions are picked by variance; a big-unit column has huge variance and takes over</td></tr>
+<tr><td>Gradient-descent models: logistic regression, neural nets (<a href="#m9-4">9.5</a>)</td><td><b>Yes</b> (speed and stability)</td><td>One learning rate has to suit every weight at once (worked below)</td></tr>
+<tr><td>Ridge / lasso penalties</td><td><b>Yes</b></td><td>The penalty is on coefficient size, and coefficient size depends on units</td></tr>
+<tr><td>Plain OLS (<a href="#m3-2">3.2</a>)</td><td>Predictions: <b>no</b>. Coefficients: <b>yes</b></td><td>Rescaling a column just rescales its own slope</td></tr>
+<tr><td>Trees, random forests, boosting (<a href="#m1-0d">1.0d</a>)</td><td><b>No</b></td><td>They split on thresholds, which survive any order-preserving rescaling</td></tr>
+</table></div>
+<h4>Plain OLS: same predictions, different coefficients</h4>
+<p>Suppose the fitted line is <code>salary = 60 + 6 · years</code> (in $K). Standardize years (mean 4, SD 3), so <code>years = 4 + 3z</code>:</p>
+<div class="math">salary = 60 + 6 · (4 + 3z) = 84 + 18 · z
+
+intercept 84 → predicted salary at AVERAGE experience (z = 0)
+slope     18 → $18K per ONE SD of experience (vs. $6K per raw year)</div>
+<p>Every prediction is identical; only the units of the slope changed. That is why standardized slopes are used to <em>compare</em> features: "+1 SD of years" and "+1 SD of skills" are the same size of step.</p>
+<h4>Ridge and lasso: the penalty is not unit-free</h4>
+<p>A feature measured in dollars has a tiny coefficient (say 0.006 per dollar); the same feature in thousands has a coefficient of 6. The penalty squares the coefficient: 0.006² = 0.000036 versus 6² = 36. Identical information, a million-fold different penalty. Standardize first so the penalty treats every column the same.</p>
+<h4>Gradient descent: one learning rate, two feature sizes</h4>
+<p>Take the loss for one weight on a feature of size x: <code>L(w) = (x · w)²</code>. Its slope is <code>2x²w</code>, so one update of Module <a href="#m9-4">9.5</a> is:</p>
+<div class="math">w ← w − η · 2x²w = w · (1 − 2ηx²)
+
+Converges only if |1 − 2ηx²| &lt; 1, i.e. η &lt; 1/x²
+
+Feature A, standardized (x ≈ 1):    η must be &lt; 1
+Feature B, raw square feet (x ≈ 1,000): η must be &lt; 0.000001
+
+Pick η = 0.0000004 so B is stable:
+  B's weight shrinks by ×0.2 per step      → converged in a handful of steps
+  A's weight shrinks by ×0.9999992 per step → ~5.8 MILLION steps to get from 1 to 0.01
+
+Pick η = 0.4 so A is fast (×0.2 per step):
+  B's factor = 1 − 2(0.4)(1,000,000) = −799,999 → the weight explodes</div>
+<p>When columns live on different scales, no single learning rate works for all of them. Standardizing makes every weight's "curvature" about the same, so one η fits all. This is the same gradient descent as Module <a href="#m9-4">9.5</a>; the only new ingredient is that the feature's size multiplies the slope.</p>
+<div class="box trap"><b>Trap: standardizing does not make data normal, and does not remove outliers</b><p>Subtracting and dividing are linear: they re-label the axis but keep the shape. A right-skewed salary column is still right-skewed after z-scoring (Module <a href="#m1-0b">1.0b</a>); it just now has mean 0 and SD 1. An extreme outlier also inflates the SD itself, which squashes everyone else toward 0. Both problems have their own tools in <a href="#m1-5">Module 1.5g</a>.</p></div>
+<div class="box p4"><b>Connection → Module 1.5 and the flip you saw there</b><p>In Module <a href="#m1-5">1.5</a>, posting A moved from "closest to B" to "closest to C" once salary and years were z-scored. You can now say exactly why: dividing by SD ($15K for salary, 3 for years) made one step of salary and one step of experience the same size, so the 1-year-versus-6-year gap stopped being drowned by a $5,000 gap. And because of the gradient-descent table above, the same z-scoring is also what lets a logistic regression in Chapter 3 or a network in Chapter 9 train in sane time.</p></div>
+
+<h2>The scaler family: every method by hand</h2>
+
+
+
+
+<p>Module <a href="#m1-5">1.5f</a> showed that z-scoring is two jobs: re-center, then re-unit. Every other scaler is the same two-part rhythm with different ingredients: <b>(1) learn a few summary numbers from the data, (2) plug every value into a formula that uses them</b>. Once you see that rhythm, the whole menu stops looking like fifteen unrelated tricks.</p>
+<h3>Four families, one rhythm</h3>
+<div class="tbl"><table>
+<tr><th>Family</th><th>Methods</th><th>Learns from the data</th><th>Changes the shape?</th></tr>
+<tr><td><b>1. Linear rescaling</b></td><td>Standard (z-score), min-max, MaxAbs, mean normalization</td><td>mean + SD / min + max / max |x| / mean + range</td><td>No: same shape, new axis labels</td></tr>
+<tr><td><b>2. Outlier-resistant</b></td><td>Robust scaler</td><td>median + IQR</td><td>No</td></tr>
+<tr><td><b>3. Distribution reshaping</b></td><td>Log / log1p, Box-Cox, Yeo-Johnson, quantile transform</td><td>nothing / a power λ / ranks</td><td><b>Yes</b>: bends the shape</td></tr>
+<tr><td><b>4. Row-wise normalization</b></td><td>L1 and L2 unit-vector normalization</td><td>each row's own length</td><td>Rescales each row, not each column</td></tr>
+</table></div>
+<p>Families 1–3 work <b>down a column</b> (one feature, all rows). Family 4 works <b>across a row</b> (one sample, all features). That one difference decides almost everything about when each is allowed, and we will return to it.</p>
+<h3>Family 1: linear rescaling</h3>
+<p>These shift and stretch the axis. The relative spacing between points never changes, so histograms keep their shape.</p>
+<h4>Min-max scaling: squash into [0, 1]</h4>
+<div class="math">x_scaled = (x − min) / (max − min)
+
+[10, 20, 30]:   min 10, max 30, range 20
+  subtract min:  0, 10, 20      divide by 20:  0.0, 0.5, 1.0
+
+Same formula with an outlier, [10, 20, 30, 100]:
+  range 90  →  0.00, 0.11, 0.22, 1.00
+  The three normal points are crushed into the bottom 22% of the scale.</div>
+<p>Use it when the algorithm wants a bounded window and the column has hard limits and few outliers: pixel intensities (0–255), 1–5 survey ratings, percentages. The weakness is in the example above: min and max are the two most outlier-exposed statistics there are.</p>
+<h4>MaxAbs scaling: keep the zeros</h4>
+<div class="math">x_scaled = x / max(|x|)
+
+[0, −10, 0, 20]:   max |x| = 20
+  0/20 = 0.0,  −10/20 = −0.5,  0/20 = 0.0,  20/20 = 1.0      →  [0.0, −0.5, 0.0, 1.0]</div>
+<p>Notice what it refuses to do: it never subtracts anything. Zeros stay exactly zero. In a sparse table (word counts, TF-IDF, one-hot columns) almost every cell is 0, and a matrix library stores <em>only</em> the non-zeros. Subtracting a mean would turn every zero into a non-zero number, destroying that sparsity and exploding memory. (scikit-learn will refuse to center a sparse matrix for exactly this reason unless you pass <code>with_mean=False</code>.)</p>
+<h4>Mean normalization: centered and bounded</h4>
+<div class="math">x_scaled = (x − mean) / (max − min)
+
+[10, 20, 30]:            mean 20, range 20  →  −0.5, 0.0, +0.5
+[10, 20, 30, 100]:       mean 40, range 90  →  −0.33, −0.22, −0.11, +0.67</div>
+<p>It borrows Job 1 from z-scoring (center at the mean) and the denominator from min-max (the range). It is mostly seen in textbooks and hand-coded gradient descent; scikit-learn has no class for it, and in practice z-score is the usual choice.</p>
+<h3>Family 2: outlier-resistant scaling</h3>
+<p>Mean, SD, min and max are all dragged by extreme values (the SD squares them). The robust scaler swaps them for the <b>median</b> and the <b>IQR</b> (75th minus 25th percentile), which only care about the middle 50% of the data.</p>
+<div class="math">x_scaled = (x − median) / IQR
+
+Column: [10, 20, 30, 40, 1000]
+  median = 30      Q1 = 20      Q3 = 40      IQR = 40 − 20 = 20     (the 1000 is ignored)
+
+  (10 − 30)/20   = −1.0
+  (20 − 30)/20   = −0.5
+  (30 − 30)/20   =  0.0
+  (40 − 30)/20   = +0.5
+  (1000 − 30)/20 = +48.5          →  [−1.0, −0.5, 0.0, +0.5, +48.5]
+
+The same column z-scored (mean 220, SD 390):
+  [−0.54, −0.51, −0.49, −0.46, +2.00]
+  The four normal points are squeezed into a band 0.08 wide.</div>
+<p>The robust scaler keeps the four ordinary values cleanly spread (0.5 apart) and still shows the outlier clearly, as 48.5 steps from the middle. It does <em>not</em> remove the outlier; it just stops it from distorting the ruler.</p>
+<div class="box trap"><b>Trap: "the" IQR is a convention, especially on tiny columns</b><p>Quartiles have no single definition. For [10, 20, 30, 100], linear interpolation (the NumPy and scikit-learn default) gives Q1 = 17.5 and Q3 = 47.5, so IQR = 30; the median-of-halves method gives 15 and 65, so IQR = 50. Neither convention gives 32.5, a figure that appears in one popular worked example. The robust scores for that column are therefore [−0.5, −0.17, +0.17, +2.5] in scikit-learn. On real datasets with hundreds of rows the conventions agree closely; on four rows, always say which one you used.</p></div>
+<h3>Family 3: reshaping the distribution</h3>
+<p>Stretching an axis cannot fix a column whose <em>shape</em> is the problem. A right-skewed salary or page-view column (Module <a href="#m1-0b">1.0b</a>) needs a curve that compresses the long tail.</p>
+<h4>Log transformation: multiplication becomes addition</h4>
+<div class="math">log₁₀(x) asks: "10 to what power gives x?"
+
+[10, 100, 1000, 100000]  →  [1, 2, 3, 5]
+
+Each ×10 becomes a +1 step. The 100,000 spike is pulled in line with the rest.
+Zeros or negatives: log is undefined. For zeros use log(1 + x), written log1p.</div>
+<p>Because it only works on positive numbers, the log suits strictly positive, multi-order-of-magnitude data: income, prices, page views, populations. It also turns percentage growth into steady steps, which is exactly why the log-target models of Module <a href="#m3-5">3.5</a> give coefficients that read as percent changes. A small fact worth owning: natural log and log₁₀ differ only by a constant factor (ln x = 2.303 · log₁₀ x). Since a z-score erases any constant factor, the base stops mattering the moment you standardize afterward.</p>
+<h4>Box-Cox and Yeo-Johnson: let the data pick the curve</h4>
+<div class="math">Box-Cox (x &gt; 0):    (x^λ − 1) / λ         and ln(x) when λ = 0
+
+λ =  1   no bend (just a shift)
+λ = 0.5  square-root-like
+λ =  0   log
+λ = −1   reciprocal
+
+[1, 4, 9, 16] with λ = 0.5:
+  (√1−1)/0.5 = 0,  (√4−1)/0.5 = 2,  (√9−1)/0.5 = 4,  (√16−1)/0.5 = 6   →  [0, 2, 4, 6]</div>
+<p>That evenly spaced result is a coincidence of using perfect squares. In practice nobody picks λ by eye: the algorithm searches for the λ that makes the transformed data look most bell-shaped (maximum likelihood). On [1, 4, 9, 16] SciPy actually settles on λ ≈ 0.33 and returns [0, 1.76, 3.23, 4.54].</p>
+<p><b>Yeo-Johnson</b> is Box-Cox's extension for columns containing zeros or negatives (profit and loss, net cash flow). For x ≥ 0 it uses ((x + 1)^λ − 1) / λ; for negative x it uses a mirrored formula so the exponent never breaks. Example: x = 3, λ = 0.5 gives (√4 − 1) / 0.5 = 2.0. Rule: Box-Cox if every value is above 0; Yeo-Johnson otherwise.</p>
+<h4>Quantile transformation: keep only the rank</h4>
+<div class="math">[10, 12, 15, 900]  →  ranks 0, 1, 2, 3  →  divide by the top rank (3)
+
+  [0.00, 0.33, 0.67, 1.00]       (uniform output)
+
+The 900 is treated exactly like a "4th place" value. The gaps 10→12 (2), 12→15 (3)
+and 15→900 (885) all become 0.33.</div>
+<p>It neutralizes outliers completely and can map to a uniform or a bell-shaped (normal) output. The price is that real distances are thrown away. Use it for wild, multimodal or outlier-riddled columns where only order matters; be cautious with linear models and anything distance-based on the transformed values.</p>
+<div class="box analogy"><b>Analogy: a race result sheet</b><p>Quantile transformation replaces finishing <em>times</em> with finishing <em>places</em>. Whether the winner beat second place by 0.1 seconds or by an hour, they are both "1st" and "2nd." Great for ranking, useless if you wanted to know how big the margin was.</p></div>
+<h3>Family 4: row-wise (unit-vector) normalization</h3>
+<p>Everything above scales a column. L2 normalization scales each <b>row</b> so its arrow has length 1:</p>
+<div class="math">Row [3, 4]:    length = √(3² + 4²) = 5     →  [3/5, 4/5] = [0.6, 0.8]
+Row [30, 40]:  length = √(30² + 40²) = 50  →  [0.6, 0.8]       check: 0.36 + 0.64 = 1
+
+L1 version divides by the sum of absolute values instead:  [3, 4] → [3/7, 4/7] = [0.43, 0.57]</div>
+<p>A short review and a long review that mention apples and bananas in the same proportions become the <em>same</em> vector. This is the exact problem from Module <a href="#m1-4">1.4</a>, where D1 = (2, 1, 0) and D3 = (4, 2, 0) were "the same posting at different lengths" and Euclidean distance was fooled:</p>
+<div class="math">D1 = (2, 1, 0)   length √5  = 2.236   →  (0.894, 0.447, 0)
+D3 = (4, 2, 0)   length √20 = 4.472   →  (0.894, 0.447, 0)     distance D1–D3 = 0
+D2 = (0, 1, 1)   length √2  = 1.414   →  (0, 0.707, 0.707)
+
+Euclidean distance D1–D2 after normalizing = 1.169
+cosine similarity D1–D2 (from Module 1.4)  = 0.316
+Check: 2 × (1 − 0.316) = 1.368,  √1.368 = 1.169   ✓   (for unit vectors, distance² = 2(1 − cosine))</div>
+<p>So after L2 normalization, plain Euclidean distance and cosine similarity give the <em>same ranking</em>. That is why scikit-learn's <code>TfidfVectorizer</code> normalizes rows by default (Module <a href="#m7-2">7.2</a>) and why high-dimensional text distances behave as they do in Module <a href="#m7-4">7.4</a>.</p>
+<div class="box trap"><b>Trap: row-wise and column-wise answer different questions</b><p>Z-scoring a <em>column</em> asks "is this posting unusual for this feature?" L2-normalizing a <em>row</em> asks "what is this posting's mix of features, ignoring its overall size?" Applying the wrong one silently changes the question. Also note: because a row is normalized using only its own numbers, nothing is learned from other rows, so there is no train/test leakage risk with this one (Module <a href="#m1-5h">1.5h</a>).</p></div>
+<h3>Choosing: match the problem, then the algorithm</h3>
+<div class="tbl"><table>
+<tr><th>What the data looks like</th><th>Typical examples</th><th>Reach for</th></tr>
+<tr><td>Clean, roughly symmetric, continuous</td><td>Heights, test scores, temperatures</td><td>Standard scaler</td></tr>
+<tr><td>Hard bounds, few outliers</td><td>Pixels 0–255, 1–5 ratings, percentages</td><td>Min-max</td></tr>
+<tr><td>Heavy outliers or sensor glitches</td><td>Network traffic, erratic transactions, raw IoT logs</td><td>Robust scaler</td></tr>
+<tr><td>Sparse, mostly zeros</td><td>Word counts, TF-IDF, one-hot columns</td><td>MaxAbs (or no centering)</td></tr>
+<tr><td>Right-skewed, positive, many orders of magnitude</td><td>Income, house prices, page views, populations</td><td>Log or log1p</td></tr>
+<tr><td>Skewed, with zeros or negatives</td><td>Profit and loss, net cash flow</td><td>Yeo-Johnson</td></tr>
+<tr><td>Wild, multimodal, only order matters</td><td>Irregular behavior scores</td><td>Quantile transform</td></tr>
+<tr><td>Items of very different size, compared by direction</td><td>Documents of different lengths</td><td>L2 row normalization</td></tr>
+</table></div>
+<h4>Chaining: fix the shape first, then the scale</h4>
+<p>The most common real recipe is two steps, in this order: a reshaper, then a linear scaler.</p>
+<div class="math">Incomes: [30K, 45K, 60K, 90K, 1,200K]
+
+z-score only:         [−0.56, −0.52, −0.49, −0.43, +2.00]   (four people crushed together)
+log10 first:          [4.48, 4.65, 4.78, 4.95, 6.08]
+then z-score:         [−0.90, −0.59, −0.37, −0.06, +1.92]   (spacing restored, same ruler as other features)</div>
+<p>Log first, because a linear scaler can never fix skew. Standardize second, because the log output is in "log-dollars" and needs to share a ruler with columns like years of experience.</p>
+<h4>When you do not scale at all</h4>
+<p>Tree-based models (decision trees, random forests, XGBoost, LightGBM) split on thresholds, and any order-preserving transform leaves every row on the same side of every threshold. Salary &gt; $90,000 is the same split as log₁₀(salary) &gt; 4.954. This is the reason trees ignore skew (Module <a href="#m1-0d">1.0d</a>) and do not need scaling. Plain OLS also does not need it for its predictions (Module <a href="#m1-5">1.5f</a>), though it helps coefficient comparison.</p>
 
 <div class="check"><b>Check yourself</b>
 <details><summary>A salary of $120K when the mean is $90K and SD is $15K. z-score?</summary><p>(120 − 90) / 15 = 2.0. Two SDs above average.</p></details>
 <details><summary>You cluster postings on salary_max and number of skills listed without scaling. What happens?</summary><p>The clusters will basically be salary bands. Skill count, measured in single digits, will have almost no effect on distance.</p></details>
-</div>
+<></><></><></><></><></><></><></><></><></></div>
 </article>

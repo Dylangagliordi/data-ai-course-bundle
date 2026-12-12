@@ -1,6 +1,6 @@
-<article class="module" id="m15-7" data-ch="15" data-t="Pre-Training vs Fine-Tuning">
+<article class="module" data-ch="15" data-t="Pre-Training vs Fine-Tuning" id="m15-7">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Pre-Training vs Fine-Tuning</h1>
-<p class="needs">Needs: <a href="#m9-15">LoRA and catastrophic forgetting</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m16-9">LoRA and catastrophic forgetting</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Contrast pre-training and fine-tuning</li><li>Choose which phase changes a behaviour</li></ul></div>
 <p>Training an LLM happens in two distinct phases:</p>
 <ol><li>
@@ -8,12 +8,11 @@
   </li><li>
 <strong>Fine-tuning:</strong> Take the pre-trained model and continue training it on a smaller, curated dataset of (prompt, desired_response) pairs. This teaches the model <em>how to respond to instructions</em> rather than just completing text. The model already knows everything from pre-training — fine-tuning just teaches it the format and style of being a helpful assistant. (Chapter 16 opens this up: <a href="https://claude.ai/artifact/9ZQHNWs8yLjZCNWXvBGcuz" rel="noopener" target="_blank">how it works, what it costs, and how to do it yourself</a>.)
   </li></ol>
-
 <div class="box analogy">
 <b>Analogy for pre-training vs fine-tuning:</b><br/>
   Pre-training = going to school for 12 years. You absorb enormous amounts of information — history, science, math, language, culture. You didn't learn any of it to become a customer service rep specifically.<br/>
   Fine-tuning = a 3-week onboarding program at your first job. You already know how to read, write, reason, and communicate. The onboarding just teaches you <em>this company's</em> specific processes, tone, and what good responses look like here.
 </div>
-<div class="box p4"><b>Connection → <a href="#m9-15">LoRA and catastrophic forgetting</a></b><p>Fine-tuning efficiently is where LoRA enters.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Which phase is far more expensive and why?</summary><p>Pre-training: trillions of tokens and thousands of GPUs for weeks; fine-tuning uses small curated sets.</p></details><details><summary>You want a model to answer in your company's tone. Which phase?</summary><p>Fine-tuning (or a good system prompt); pre-training already gave general language ability.</p></details></div>
+<div class="box p4"><b>Connection → <a href="#m16-9">LoRA and catastrophic forgetting</a></b><p>Fine-tuning efficiently is where LoRA enters.</p></div>
+<div class="box trap"><b>Trap: fine-tuning to add facts</b><p>Fine-tuning mostly changes behaviour and style. To give a model your current facts (prices, policies), retrieval that puts documents in the prompt is usually cheaper, easier to update and easier to check.</p></div><div class="check"><b>Check yourself</b><details><summary>Which phase is far more expensive and why?</summary><p>Pre-training: trillions of tokens and thousands of GPUs for weeks; fine-tuning uses small curated sets.</p></details><details><summary>You want a model to answer in your company's tone. Which phase?</summary><p>Fine-tuning (or a good system prompt); pre-training already gave general language ability.</p></details><details><summary>A model must answer in your company's tone and format every time. Pre-training, fine-tuning or prompting?</summary><p>Start with prompting and examples; fine-tune if prompting cannot make it consistent. Pre-training is far beyond what this needs.</p></details></div>
 </article>

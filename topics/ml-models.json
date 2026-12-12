@@ -1,7 +1,7 @@
 {
  "id": "ml-models",
  "title": "Model selection and machine learning",
- "part": "C",
+ "part": "T5",
  "aliases": [
   "machine learning",
   "ml",
@@ -37,8 +37,7 @@
    "why": "It decides the model family.",
    "levels": {
     "basics": [
-     "m14-1",
-     "m14-2"
+     "m14-1"
     ],
     "working": [],
     "deep": []
@@ -68,11 +67,8 @@
     "basics": [],
     "working": [
      "m14-4",
-     "m14-5",
      "m14-6",
-     "m14-7",
-     "m14-8",
-     "m14-10"
+     "m14-9"
     ],
     "deep": []
    }
@@ -85,7 +81,6 @@
    "levels": {
     "basics": [],
     "working": [
-     "m14-11",
      "m14-12",
      "m14-13"
     ],
@@ -101,11 +96,10 @@
     "basics": [],
     "working": [],
     "deep": [
-     "m13-1",
      "m13-2",
      "m13-3",
      "m13-5",
-     "m13-9"
+     "m13-4"
     ]
    }
   }

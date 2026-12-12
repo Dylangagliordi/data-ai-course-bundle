@@ -1,8 +1,8 @@
-<article class="module" id="m9-6" data-ch="9" data-t="Backpropagation and the chain rule">
+<article class="module" data-ch="9" data-t="Backpropagation, optimizers and the unifying picture" id="m9-6">
 <p class="crumb">Chapter 9 · How AI training works</p>
-<h1>Backpropagation: computing all the derivatives at once</h1>
-<p class="needs">Needs: <a href="#m9-5">9.5</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Explain what backpropagation is in plain English.</li><li>Apply the chain rule to find how a weight deep in the network affects the loss.</li></ul></div>
+<h1>Backpropagation, optimizers and the unifying picture</h1>
+<p class="needs">Needs: <a href="#m9-4">9.5</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what backpropagation is in plain English.</li><li>Apply the chain rule to find how a weight deep in the network affects the loss.</li><li>Explain what stochastic means in SGD.</li><li>Describe what Adam adds over plain gradient descent.</li><li>State one sentence that connects every model in this course.</li><li>Place any new model you encounter inside this framework.</li></ul></div>
 <p>Gradient descent needs dL/dw for every weight. With a neural network that has many layers, each weight is buried inside a chain of functions. <b>Backpropagation</b> is the algorithm for computing all those derivatives efficiently, by working backwards from the output toward the inputs.</p>
 <h2>The chain rule</h2>
 <p>If y depends on u and u depends on x:</p>
@@ -15,7 +15,7 @@
   dL/dw₃ = (dL/dŷ) × h          = 4.4 × 1.7 = 7.48
   dL/db   = (dL/dŷ) × 1          = 4.4
 
-Hidden layer (chain rule, through ReLU which = 1 since h > 0):
+Hidden layer (chain rule, through ReLU which = 1 since h &gt; 0):
   dL/dh   = (dL/dŷ) × w₃        = 4.4 × 1.0  = 4.4
   dL/dw₁ = (dL/dh) × x₁         = 4.4 × 3    = 13.2
   dL/dw₂ = (dL/dh) × x₂         = 4.4 × 1    = 4.4</div>
@@ -26,7 +26,49 @@ w₃ ← 1.0 − 0.01 × 7.48 = 0.925
 b  ← 10  − 0.01 × 4.4  = 9.956</div>
 <p>Run the forward pass again: h = 0.368×3 + 0.156×1 = 1.260; ŷ = 0.925×1.260 + 9.956 = 11.12. Loss = (9.5 − 11.12)² = 2.62. Down from 4.84 — one step of training improved the model.</p>
 <div class="box analogy"><b>Analogy</b><p>Backprop is like asking "who is responsible for this wrong prediction?" at every step. The output layer looks at the error and says "I'm 4.4 to blame per unit." Then it passes that blame backwards to the hidden layer: "and you caused 4.4 of my output per unit." Each weight accumulates its share of blame and updates accordingly.</p></div>
-<div class="check"><b>Check yourself</b>
+<h2>SGD, Adam, and practical variants</h2>
+<h3>Vanilla gradient descent revisited</h3>
+<p>Pure gradient descent computes the loss on the <em>entire</em> dataset, computes one gradient, and takes one step. With a million rows, that's expensive: you need to touch every row just to take one step.</p>
+<h3>Stochastic gradient descent (SGD)</h3>
+<p><b>Stochastic gradient descent</b> takes a random subset of rows (a <b>mini-batch</b>, typically 32–512 rows) and uses that to estimate the gradient. It's noisier but orders of magnitude faster:</p>
+<div class="math">For each mini-batch:
+  1. Forward pass on the mini-batch
+  2. Compute loss on the mini-batch
+  3. Backprop to get gradients
+  4. Update all weights: w ← w − η × gradient
+  5. Repeat with the next mini-batch</div>
+<p>One pass through the full dataset is called an <b>epoch</b>. You train for many epochs until the loss stops improving on held-out data (the validation set).</p>
+<h3>Adam</h3>
+<p><b>Adam</b> (Adaptive Moment Estimation) is a smarter variant that keeps a running estimate of two things for each weight:</p>
+<ul>
+<li>The <b>average gradient</b> so far (momentum: don't change direction every step if the gradient keeps pointing the same way).</li>
+<li>The <b>average squared gradient</b> so far (use a smaller step size for weights that have been getting large gradients, and a larger step size for weights that have been getting small gradients).</li>
+</ul>
+<p>In practice: Adam trains faster than SGD for most architectures, requires less learning-rate tuning, and is the default optimizer for transformers and most deep learning. Plain SGD (with momentum) is still preferred for some computer vision tasks.</p>
+<div class="box p4"><b>The same loop, in every model you've studied</b><p>K-means: pick random centroids (like a mini-batch start), assign points, move centroids to minimize inertia, repeat until nothing changes. That's iterative optimization on a loss function (inertia), without an explicit gradient because the update rule (move to the mean) has an exact closed form.<br/><br/>OLS regression: also minimizes a loss (SSE). It also has a closed-form solution — one step gets you to the global minimum — so gradient descent is unnecessary. The formula you derived in Module 3.2 IS the gradient of SSE set to zero and solved.<br/><br/>Neural networks (and logistic regression): loss function exists, no closed form, so we iterate with backprop + gradient descent until the loss plateaus.<br/><br/>The unifying picture: every trained model is an optimizer finding parameters that minimize a loss. The methods differ only in whether a closed form exists and how the gradient is computed.</p></div>
+<h2>The unifying picture</h2>
+<p>Everything this course has covered is a special case of the same process:</p>
+<div class="math">Find parameters that minimize a loss function.</div>
+<p>What varies is (a) what the parameters are, (b) what the loss is, and (c) how you minimize it. Here's the whole course in a table:</p>
+<div class="tbl"><table>
+<tr><th>Model</th><th>Parameters</th><th>Loss function</th><th>How minimized</th></tr>
+<tr><td><b>OLS regression</b></td><td>Slopes and intercept (b₀, b₁, …)</td><td>SSE — sum of squared errors</td><td>Closed-form formula (derivative = 0 solved analytically)</td></tr>
+<tr><td><b>K-means</b></td><td>Centroid positions (k vectors)</td><td>Inertia — sum of squared distances to centroids</td><td>Iterative E-M loop (assign, then move centroids to means); no gradient needed</td></tr>
+<tr><td><b>Logistic regression</b></td><td>Slopes and intercept (same as OLS)</td><td>Cross-entropy loss</td><td>Gradient descent (no closed form because of the sigmoid)</td></tr>
+<tr><td><b>Neural network</b></td><td>All weights in all layers (millions)</td><td>MSE or cross-entropy</td><td>Backprop + SGD/Adam (gradient descent at scale)</td></tr>
+</table></div>
+<h3>The same SSE, three times</h3>
+<p>Look at just the loss column:</p>
+<ul>
+<li>OLS regression minimizes <code>Σ(y − ŷ)²</code> over slopes and intercept.</li>
+<li>K-means minimizes <code>Σ(point − centroid)²</code> over centroid positions.</li>
+<li>A neural network with MSE loss minimizes <code>Σ(y − ŷ)²</code> over weights — same formula as OLS, but with many more parameters and no closed form.</li>
+</ul>
+<p>They're all squared-error minimization. The methods differ only because OLS is simple enough to solve in one shot, k-means has an efficient iterative trick, and neural networks need the full gradient-descent machinery.</p>
+<h3>Why this matters for your career</h3>
+<p>When you encounter a new model — XGBoost, a recommendation system, a Gaussian mixture model — the first question to ask is always: "What loss is it minimizing, and how?" Once you can answer that, you understand the model at its core. Everything else is implementation details.</p>
+<div class="box analogy"><b>Analogy</b><p>A GPS, a physical compass, and asking someone for directions are all different methods of solving the same problem: minimize the distance between you and your destination. Understanding that common structure means you can evaluate any navigation method quickly, rather than treating each as an entirely new thing to learn.</p></div>
+<div class="box trap"><b>Trap: thinking backpropagation is a different way of learning</b><p>It is just an efficient way to compute every slope with the chain rule. The learning itself is still gradient descent: move each weight a little against its slope.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>Why is it called "back" propagation?</summary><p>Because you compute derivatives starting from the loss (at the output, the "back" of the network) and work your way forward toward the inputs. The forward pass went left to right; the backward pass goes right to left.</p></details>
-</div>
+&lt;&gt;&lt;&gt;<details><summary>What does "stochastic" mean in SGD?</summary><p>Each step uses a small random batch of data instead of all of it.</p></details><details><summary>What does Adam add?</summary><p>Per-weight step sizes that adapt using running averages of past gradients.</p></details></div>
 </article>

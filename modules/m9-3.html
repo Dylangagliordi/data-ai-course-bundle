@@ -1,7 +1,7 @@
-<article class="module" id="m9-3" data-ch="9" data-t="Loss functions">
+<article class="module" data-ch="9" data-t="Loss functions" id="m9-3">
 <p class="crumb">Chapter 9 · How AI training works</p>
 <h1>Loss functions: measuring how wrong you are</h1>
-<p class="needs">Needs: <a href="#m9-2">9.2</a>, <a href="#m1-6">1.6</a></p>
+<p class="needs">Needs: <a href="#m9-1">9.2</a>, <a href="#m1-6">1.6</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute mean squared error and cross-entropy loss on a tiny example.</li><li>Explain why we square the error instead of just taking the absolute value.</li></ul></div>
 <p>After a forward pass, you have a prediction and a true answer. A <b>loss function</b> (also called a <b>cost function</b>) is a single number that measures how wrong the prediction is. Training is defined as: find the parameters that make the loss as small as possible.</p>
 <h2>Mean squared error (regression)</h2>
@@ -21,5 +21,5 @@ L = −log(0.3) ≈ 1.20</div>
 <div class="box trap"><b>Trap: loss vs. accuracy</b><p>Accuracy (percent correct) is what you care about, but it's not differentiable — you can't take its derivative. Loss is what you actually minimize during training. After training you evaluate using accuracy.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>What's the MSE for a model that predicts [3, 5, 7] when truth is [2, 5, 8]?</summary><p>Errors: 1, 0, −1. Squared: 1, 0, 1. Mean = 2/3 ≈ 0.67.</p></details>
-</div>
+<details><summary>Predictions 3 and 5, actual 4 and 4. What is the MSE?</summary><p>((4−3)² + (4−5)²) / 2 = 1.</p></details><details><summary>Why square errors rather than just adding them?</summary><p>Positive and negative errors would cancel; squaring makes every error count and punishes large ones more.</p></details></div>
 </article>

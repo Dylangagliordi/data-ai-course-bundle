@@ -1,9 +1,9 @@
-<article class="module" id="m3-5" data-ch="3" data-t="Multiple regression">
+<article class="module" data-ch="3" data-t="Multiple regression" id="m3-5">
 <p class="crumb">Chapter 3 · Regression</p>
 <h1>Multiple regression and categorical features</h1>
 <p class="needs">Needs: <a href="#m3-2">3.2</a>, <a href="#m1-1">1.1</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Interpret a coefficient "holding other features constant."</li><li>One-hot encode a categorical column and read dummy coefficients.</li></ul></div>
-<p>With more than one feature, the line becomes a flat surface (a plane, or a hyperplane in many dimensions), but the idea is identical: minimize SSE.</p>
+<p>With more than one feature, the line becomes a flat surface (a plane, or a hyperplane in many dimensions), but the idea is identical: minimize SSE.</p><div class="box analogy"><b>Analogy: adjusting a recipe one ingredient at a time</b><p>A multiple regression coefficient answers: if I add one more spoon of sugar and keep every other ingredient the same, how does the taste change? Holding the others fixed is the whole point, and the source of most misreadings.</p></div>
 <div class="math">ŷ = b₀ + b₁x₁ + b₂x₂ + … + b_p x_p</div>
 <p>The key phrase is <b>"holding the others constant."</b> In <code>salary = 58 + 5.5·years + 7·remote</code>, the 7 means: compare two postings with the <em>same</em> years requirement; the remote one is predicted $7K higher. This is the main reason to use multiple regression: it untangles effects that are mixed together in a simple comparison.</p>
 <h2>Dummy (one-hot) variables</h2>
@@ -21,5 +21,5 @@
 <div class="box trap"><b>Trap: multicollinearity</b><p>If two features move almost in lockstep (salary_min and salary_max, or "years required" and "senior in title"), the model can't tell their effects apart. Coefficients become unstable and can even flip sign. Check the correlation heatmap and keep one of a highly correlated pair.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>A model gives <code>remote</code> a coefficient of −3 (in $K), but remote postings have a higher average salary. Contradiction?</summary><p>Not necessarily. The coefficient holds other features constant. Remote postings might be more senior on average; once seniority is held fixed, remote could be slightly lower. Simple averages and multiple-regression coefficients answer different questions.</p></details>
-</div>
+<details><summary>A model gives price = 50 + 2 × size + 10 × garage. What does the 2 mean?</summary><p>Each extra unit of size adds 2 to the predicted price, for houses with the same garage value.</p></details><details><summary>Why can a coefficient's sign differ between simple and multiple regression?</summary><p>In multiple regression it is measured holding other predictors fixed; a variable correlated with another can look positive alone and negative once the other is controlled for.</p></details></div>
 </article>

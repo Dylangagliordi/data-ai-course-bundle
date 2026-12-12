@@ -1,0 +1,23 @@
+<article class="module" id="m36-3" data-ch="36" data-t="Asking the right question: scoping with a stakeholder">
+<p class="crumb">Chapter 36 · Foundations shelf</p><h1>Asking the right question: scoping with a stakeholder</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Turn a vague request into a question with a decision, a metric, a grain and a deadline.</li><li>Use five scoping questions in a short conversation.</li><li>Do a first cut of the answer by hand and know when the data is too small to say much.</li></ul></div>
+<p class="needs">Needs: <a href="#m1-1">Data as a table</a> and <a href="#m1-2">Center and spread</a>.</p>
+<h2>The plain idea</h2>
+<p>Most failed analyses answered a question nobody asked. "Can you look at sales?" is not a question; it is the start of a conversation. Scoping turns it into something you can answer and someone can act on, before you open a tool.</p>
+<div class="box analogy"><b>Analogy: a doctor's first questions</b><p>"I feel bad" is where a doctor starts, not where they stop. Where does it hurt, since when, what changed, what have you tried? Five minutes of questions decide which test to run. Scoping is those five minutes.</p></div>
+<h2>Five scoping questions</h2>
+<ol><li><b>What decision will this inform?</b> If no decision changes, the analysis is a curiosity. "Whether to restock North" is a decision.</li><li><b>What would you do if the answer were A? And if it were B?</b> If both answers lead to the same action, you do not need the analysis.</li><li><b>Which number, exactly?</b> Revenue or profit? Orders or customers? Including refunds?</li><li><b>Per what, over what period?</b> The grain (per region, per week) and the window (this quarter versus last).</li><li><b>By when, and how sure must it be?</b> A rough answer today can beat a perfect one next month.</li></ol>
+<h2>Worked example: "Why did sales drop in March?"</h2>
+<p>The manager of the course's sample shop asks this. After the five questions, the scoped version is: <i>"Which region or product accounts for the fall in revenue from February to March, so we can decide where to focus next month's promotion? Revenue as recorded, by region, February versus March, needed by Friday."</i></p>
+<p>First cut, by hand, from the shop's eight orders:</p>
+<div class="tbl"><table><tr><th>Region</th><th class="n">February</th><th class="n">March</th><th class="n">Change</th></tr><tr><td>North</td><td class="n">60</td><td class="n">0</td><td class="n">−60</td></tr><tr><td>East</td><td class="n">30</td><td class="n">50</td><td class="n">+20</td></tr><tr><td>South</td><td class="n">30</td><td class="n">36</td><td class="n">+6</td></tr><tr><td>Total</td><td class="n">120</td><td class="n">86</td><td class="n">−34</td></tr></table></div>
+<p>Check: −60 + 20 + 6 = −34, the total change. The whole fall is North: February's 60 was a single Bag order (1006), and North had no March orders at all. East and South grew.</p>
+<p>The honest answer includes the caveat: with three orders a month per region, one order can move a region from 60 to 0. This is a reason to ask whether that February order was unusual, not proof that North is in decline. Saying so is part of answering the question well.</p>
+<div class="box trap"><b>Trap: answering the question as asked</b><p>"Why did sales drop?" invites a story. Without scoping, you might build a dashboard of every metric by every dimension, and still not say what to do. Agree on the decision and the number first, then analyse only what moves that decision.</p></div>
+<div class="box connect"><b>Connection → every track's project</b><p>The SQL version of this table is a GROUP BY with a CASE for the month (<a href="#m17-5">Answering a business question</a>); the write-up is <a href="#m36-4">a one-page recommendation</a>. Interviewers test exactly this skill (<a href="#m21-6">Interview case framework</a>).</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A manager asks "Can you pull the customer data?" Which scoping question do you ask first?</summary><p>What decision it will inform. That decides which customers, which fields and which period.</p></details>
+<details><summary>Using the shop data, what is the change in Pen revenue from January to March?</summary><p>January Pen: 25 + 10 = 35. March Pen: 50. Change +15.</p></details>
+<details><summary>Why is "North fell by 60" a weak basis for closing the North sales team?</summary><p>It rests on one order. With so few orders, one sale swings the total; you would need more months or more orders before calling it a trend.</p></details>
+</div>
+</article>

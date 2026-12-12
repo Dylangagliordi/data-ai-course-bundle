@@ -1,10 +1,9 @@
-<article class="module" id="m15-5" data-ch="15" data-t="Attention: Looking Around for Context">
+<article class="module" data-ch="15" data-t="Attention: Looking Around for Context" id="m15-5">
 <p class="crumb">Chapter 15 · LLMs from the inside</p><h1>Attention: Looking Around for Context</h1>
 <p class="needs">Needs: <a href="#m1-4">Distance and similarity</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Describe attention as weighting other words by relevance</li><li>Explain why it fixes "bank" ambiguity</li></ul></div>
 <p>The word "attention" in this context means: <strong>when processing a word, how much should the model focus on each other word in the sequence?</strong></p>
 <div class="box analogy"><b>The Reading Analogy</b>
-
 <p>When you read "The bank near the river flooded," your brain pays extra attention to "river" when it processes "bank" — because "river" resolves the ambiguity. When you read "She deposited money at the bank," your brain pays attention to "deposited" and "money" instead. You automatically focus on the most relevant words based on the context.</p>
 <p>Attention mechanisms give a neural network this same ability: for each word being processed, compute a score for how relevant every other word is, and use those scores to build a richer representation of the current word.</p>
 </div>
@@ -34,5 +33,7 @@
 </ul>
 <p>The outputs of all heads are concatenated and projected back to the original dimension size. This lets the model simultaneously capture many different types of linguistic relationships.</p>
 <div class="box p4"><b>Connection → <a href="#m1-4">Distance and similarity</a></b><p>Attention weights come from dot-product similarity.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>What does attention compute for each word?</summary><p>A weighted mix of the other words' representations, with weights based on relevance.</p></details><details><summary>How can the model tell river bank from money bank?</summary><p>Attention pulls in "river" or "loan" context, changing the representation of "bank".</p></details></div>
+<h2>Attention weights with numbers</h2><p>For the word "it" in "The bag broke because it was cheap", attention scores each earlier word. Say the raw scores for bag, broke and because are 2, 1 and 0. Softmax turns scores into weights that add to 1:</p><div class="math">weights = e^score / Σ e^score
+e² = 7.389, e¹ = 2.718, e⁰ = 1, total 11.107
+bag 0.665 · broke 0.245 · because 0.090</div><p>So "it" takes two-thirds of its new meaning from "bag". Real models do this for every word against every other word, in many parallel "heads", at every layer.</p><div class="box trap"><b>Trap: thinking attention is understanding</b><p>Attention is a weighted average of word vectors, learned because it predicts text well. It often lines up with what a person would link, but it is a mechanism, not a guarantee the model resolved the meaning correctly.</p></div><div class="check"><b>Check yourself</b><details><summary>What does attention compute for each word?</summary><p>A weighted mix of the other words' representations, with weights based on relevance.</p></details><details><summary>How can the model tell river bank from money bank?</summary><p>Attention pulls in "river" or "loan" context, changing the representation of "bank".</p></details><details><summary>Scores 2, 1, 0 give weights 0.665, 0.245, 0.090. What happens to the weights if every score increases by 5?</summary><p>Nothing: softmax depends only on differences between scores.</p></details></div>
 </article>

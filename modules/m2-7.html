@@ -1,6 +1,6 @@
-<article class="module" id="m2-7" data-ch="2" data-t="Pandas — String Methods &amp; Regex Extraction">
+<article class="module" data-ch="2" data-t="Pandas — String Methods &amp; Regex Extraction" id="m2-7">
 <p class="crumb">Chapter 2 · Python toolkit</p><h1>Pandas — String Methods &amp; Regex Extraction</h1>
-<p class="needs">Needs: <a href="#m7-1">Cleaning text, n-grams</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m7-1">Cleaning text, n-grams</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Filter and clean text columns with the .str methods</li><li>Extract a number or pattern from messy strings with a regular expression</li></ul></div>
 <p>Many real-world columns are stored as unstructured text. Extracting numeric values from strings — years of experience, salary ranges, skill mentions — is a core data-cleaning skill in this course.</p>
 <h3>The <code>str</code> Accessor</h3>
@@ -76,7 +76,6 @@ df['salary_tier'] = pd.cut(df['salary_min'],
 
 df['salary_tier'].value_counts()</code></pre>
 <div class="box analogy"><b>Plain-English Example: pd.cut Interval Notation</b>
-
 <p>The notation <code>(left, right]</code> means: <em>exclude</em> the left edge, <em>include</em> the right edge. With <code>bins=[0, 70000, 120000, float('inf')]</code> here's exactly which bucket each salary lands in:</p>
 <pre><code># Bucket "Low":  (0,      70000] → includes 70000, excludes 0
 # Bucket "Mid":  (70000, 120000] → includes 120000, excludes 70000

@@ -1,7 +1,7 @@
 {
  "id": "llm-agents",
  "title": "LLMs and agents",
- "part": "D",
+ "part": "T6",
  "aliases": [
   "llm",
   "llms",
@@ -52,6 +52,19 @@
    }
   },
   {
+   "id": "resp",
+   "title": "Using AI responsibly",
+   "know": "You check, log and protect data when using AI.",
+   "why": "Trust and integrity.",
+   "levels": {
+    "basics": [
+     "m36-5"
+    ],
+    "working": [],
+    "deep": []
+   }
+  },
+  {
    "id": "what",
    "title": "What an LLM is",
    "know": "You can explain next-token prediction.",
@@ -89,15 +102,12 @@
     "basics": [],
     "working": [
      "m9-1",
-     "m9-2",
      "m9-3",
-     "m9-5"
+     "m9-4"
     ],
     "deep": [
      "m9-4",
-     "m9-6",
-     "m9-7",
-     "m9-8"
+     "m9-6"
     ]
    }
   },
@@ -115,7 +125,7 @@
     "deep": [
      "m15-7",
      "m15-8",
-     "m15-9"
+     "m16-3"
     ]
    }
   },

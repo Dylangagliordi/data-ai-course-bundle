@@ -1,6 +1,6 @@
-<article class="module" id="m5-4" data-ch="5" data-t="Hierarchical vs k-means">
+<article class="module" data-ch="5" data-t="Hierarchical versus k-means, and the code" id="m5-4">
 <p class="crumb">Chapter 5 · Hierarchical clustering</p>
-<h1>Hierarchical vs k-means: when to use which</h1>
+<h1>Hierarchical versus k-means, and the code</h1>
 <p class="needs">Needs: Chapters 4 and 5</p>
 <div class="tbl"><table>
 <tr><th></th><th>K-means</th><th>Hierarchical (agglomerative)</th></tr>
@@ -12,5 +12,26 @@
 <tr><td>Distances</td><td>Euclidean only</td><td>Any (Ward needs Euclidean)</td></tr>
 <tr><td>Best for</td><td>Large data, a known rough k, round groups</td><td>Small data, exploring how groups nest, showing structure visually</td></tr>
 </table></div>
-<p>A common workflow combines them: run hierarchical on a sample to see the structure and pick k, then run k-means on the full data with that k.</p>
-</article>
+<p>A common workflow combines them: run hierarchical on a sample to see the structure and pick k, then run k-means on the full data with that k.</p><div class="box analogy"><b>Analogy: a quick survey and a census</b><p>Hierarchical clustering on a sample is the survey: it shows the structure and suggests k. K-means on the full data is the census: fast at scale once you know what to count.</p></div>
+<h2>Hierarchical in Python</h2>
+<h3>SciPy: the tree and the dendrogram</h3>
+<pre><code>from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
+
+Z = linkage(X, method='ward')            <span class="c"># X scaled, numeric. Each row of Z = one merge</span>
+plt.figure(figsize=(10, 4))
+dendrogram(Z, truncate_mode='lastp', p=30)   <span class="c"># show only the last 30 merges so it's readable</span>
+plt.axhline(y=12, color='gray', ls='--')     <span class="c"># your cut</span>
+plt.show()
+
+labels = fcluster(Z, t=5, criterion='maxclust')   <span class="c"># cut to exactly 5 clusters (labels start at 1)</span>
+<span class="c"># or: fcluster(Z, t=12, criterion='distance')     # cut at height 12</span></code></pre>
+<p>Each row of <code>Z</code> is [cluster a, cluster b, merge height, size of new cluster], the same four columns you'd write in a hand-worked table.</p>
+<h3>scikit-learn: just the labels</h3>
+<pre><code>from sklearn.cluster import AgglomerativeClustering
+agg = AgglomerativeClustering(n_clusters=5, linkage='ward')
+labels = agg.fit_predict(X)</code></pre>
+<h3>On text (cosine distance)</h3>
+<pre><code>Xs = tfidf_matrix[:150].toarray()                       <span class="c"># a sample; trees get unreadable past ~150 leaves</span>
+Z = linkage(Xs, method='average', metric='cosine')     <span class="c"># Ward can't use cosine</span>
+dendrogram(Z, labels=sub['title'].iloc[:150].str[:30].tolist(), leaf_font_size=6)</code></pre>
+<div class="box trap"><b>Trap: running hierarchical clustering on very large data</b><p>It compares every pair of points, so memory grows with the square of the row count. On 100,000 rows that is about 5 billion pairs. Sample first, or use k-means.</p></div><div class="check"><b>Check yourself</b><details><summary>Which method would you pick for 300 rows when you want to show how groups nest?</summary><p>Hierarchical: it is fine at that size and the dendrogram shows nesting.</p></details><details><summary>What does fcluster(Z, 2, 'maxclust') return for the five-point example?</summary><p>Labels putting 1, 2, 6, 7 in one cluster and 15 in another: [1 1 1 1 2].</p></details></div></article>

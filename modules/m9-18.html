@@ -1,7 +1,7 @@
-<article class="module" id="m9-18" data-ch="9" data-t="API vs. subscription economics and LangGraph cost routing">
+<article class="module" data-ch="9" data-t="API vs. subscription economics and LangGraph cost routing" id="m9-18">
 <p class="crumb">Chapter 9 · How AI training works</p>
 <h1>API vs. subscription economics and LangGraph cost routing</h1>
-<p class="needs">Needs: <a href="#m9-9">9.9</a>, <a href="#m9-17">9.17</a>, <a href="#m1-6j">1.6j</a></p>
+<p class="needs">Needs: <a href="#m16-11">9.17</a>, <a href="#m1-6j">1.6j</a> See also, later: <a href="#m9-9">9.9</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Explain when per-token API pricing wins over flat-rate subscriptions, and vice versa.</li><li>Explain why automation violates consumer subscription Terms of Service and how providers enforce it.</li><li>Implement LangGraph cost routing that assigns different models to different nodes based on task type.</li><li>Name at least three free-tier API alternatives for high-volume low-stakes inference.</li></ul></div>
 <h2>Two pricing models, two different assumptions about the user</h2>
 <p>Every AI provider offers at least two ways to access a model: a <b>subscription</b> (flat monthly fee) and an <b>API</b> (pay per token). They are not just different prices for the same thing. They embed fundamentally different assumptions about who is on the other end:</p>

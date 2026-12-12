@@ -1,7 +1,7 @@
-<article class="module" id="m12-1" data-ch="12" data-t="What Time-Series Is">
-<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>What Time-Series Is</h1>
-<p class="needs">Needs: <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Explain why time-ordered data breaks the independence assumption</li><li>Name trend, seasonality and noise in a series</li></ul></div>
+<article class="module" data-ch="12" data-t="What a time series is: trend, seasonality, stationarity" id="m12-1">
+<p class="crumb">Chapter 12 · Time-series forecasting</p><h1>What a time series is: trend, seasonality, stationarity</h1>
+<p class="needs">Needs: <a href="#m12-1">Time series from zero: stationarity, ACF, and ARIMA</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why time-ordered data breaks the independence assumption</li><li>Name trend, seasonality and noise in a series</li><li>Explain what makes time series data different from regular tabular data, and why that breaks standard methods.</li><li>Define stationarity and test for it using the ADF test.</li><li>Read an ACF and PACF plot to identify ARIMA orders.</li><li>Build, fit, and forecast with ARIMA and SARIMA in Python.</li></ul></div>
 <p>All of Chapter 3's regression assumed that observations are <em>independent</em> — the salary of one person gives no information about the salary of the next. Time-series data breaks that assumption fundamentally. In time-series data, observations are ordered in time, and tomorrow's value is closely related to today's.</p>
 <h3>Defining Characteristics</h3>
 <ul>
@@ -22,7 +22,6 @@
 <h3>Additive vs. Multiplicative Decomposition</h3>
 <p>When seasonal fluctuations are <strong>constant in size</strong> regardless of the trend level, use the <strong>additive</strong> model: Y = T + S + I. When seasonal fluctuations <strong>grow proportionally</strong> with the trend (a stock that goes from $10 to $100 has bigger swings when it's higher), use the <strong>multiplicative</strong> model: Y = T × S × I.</p>
 <div class="box analogy"><b>Plain-English Example: Additive vs. Multiplicative</b>
-
 <p>Imagine a retail store whose December holiday spike adds <strong>$500 in extra sales</strong> every year, regardless of whether the store's overall trend is $1,000/month or $10,000/month. That fixed $500 is <em>additive</em> — the spike size doesn't change with the base level.<br/><br/>
 Now imagine a competing store whose December spike is always <strong>50% above its usual monthly sales</strong>. When it was doing $1,000/month, the spike was +$500. Now it does $10,000/month, so the spike is +$5,000. The bigger the base, the bigger the spike. That's <em>multiplicative</em>.<br/><br/>
 Quick test: plot your data. If the seasonal peaks look the same height across all years → additive. If the peaks keep getting taller as the overall trend rises → multiplicative.</p>
@@ -39,6 +38,149 @@ Quick test: plot your data. If the seasonal peaks look the same height across al
 
   Cross-sectional data (Chapter 3) predicts y from x measured at one point in time — different observations across people, companies, or products. Time-series data predicts y_t from y_{t−1}, y_{t−2}, time index, and external variables measured across time for the same entity. The same stock, the same company — just moving through time.
 </div>
-<div class="box p4"><b>Connection → <a href="#m1-6a">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>m1-6a gives the statistics (stationarity, ACF); this chapter builds the forecasting toolkit on top.</p></div>
-<div class="check"><b>Check yourself</b><details><summary>Why is ordinary regression a poor fit for raw time-series data?</summary><p>Observations are ordered and neighbours are correlated, so errors are not independent; standard errors and tests are then unreliable.</p></details><details><summary>Sales rise every December. Is that trend or seasonality?</summary><p>Seasonality: a pattern that repeats at a fixed period. Trend is a long-run rise or fall.</p></details></div>
+<div class="box p4"><b>Connection → <a href="#m12-1">Time series from zero: stationarity, ACF, and ARIMA</a></b><p>m1-6a gives the statistics (stationarity, ACF); this chapter builds the forecasting toolkit on top.</p></div>
+<h2>Time series from zero: stationarity, ACF, and ARIMA</h2>
+
+
+
+
+<p>Imagine you have 365 rows in a dataset, one per day, recording the closing price of a stock. At first glance it looks like any other spreadsheet: rows and columns. But this data has a hidden structure that breaks every method you've learned so far: <b>the rows are not independent of each other</b>. Yesterday's price directly influences today's price. The assumption of independence — the foundation of t-tests, regression, and chi-square — is violated by design.</p>
+<p>Time series analysis is the branch of statistics built specifically for data where order matters and the past predicts the future.</p>
+<h3>What makes time series different</h3>
+<div class="math">Regular tabular data:  Row 503 tells you nothing about row 504. The rows are exchangeable.
+                       Shuffling the rows doesn't change what the data means.
+
+Time series data:      Row 503 is yesterday. Row 504 is today. Yesterday's value
+                       directly predicts today's value. Shuffling destroys the meaning.
+
+Consequences:
+  - Standard regression assumes independent errors; time series errors are autocorrelated
+    (each error is correlated with the previous error)
+  - Standard t-tests on time-series means give false significance
+  - You can't do a random train/test split; you must split on time (train on past, test on future)</div>
+<h3>Stationarity: the core concept</h3>
+<p>Almost every time series model assumes the data is <b>stationary</b>. This is the single most important concept to understand before anything else.</p>
+<div class="math">A time series is stationary if its statistical properties don't change over time:
+
+  1. Constant mean (no upward or downward trend)
+  2. Constant variance (not getting more or less volatile over time)
+  3. No seasonality (no repeating patterns at fixed intervals)
+
+Stationary:     Random noise around a flat line. Mean = 0, variance = 1, always.
+Non-stationary: Stock prices (they drift up over time — mean changes).
+                Ice cream sales (spikes every summer — seasonal pattern).
+                Crypto prices 2020–2021 (variance exploded — non-constant variance).</div>
+<div class="box analogy"><b>Analogy: Why stationarity matters</b><p>Imagine trying to predict tomorrow's weather if the climate itself was randomly changing every day — not just day-to-day variation, but the underlying rules of weather changing. You couldn't build a model, because the patterns you learned from last year no longer apply. Stationarity is the assumption that the "rules" of the series are stable. Models trained on stationary data can be applied to future time points.</p></div>
+<h3>Testing for stationarity: the ADF test</h3>
+<div class="math">Augmented Dickey-Fuller (ADF) test:
+  H₀: the series has a unit root (is non-stationary — has a trend or random walk)
+  H₁: the series is stationary
+
+  p &lt; 0.05 → reject H₀ → series IS stationary (counterintuitive direction — remember it!)
+  p &gt; 0.05 → fail to reject H₀ → series is NON-stationary → you need to transform it
+
+Python:
+  from statsmodels.tsa.stattools import adfuller
+  result = adfuller(df['price'])
+  print(f'ADF statistic: {result[0]:.3f}')
+  print(f'p-value: {result[1]:.4f}')</div>
+<h3>Making non-stationary data stationary: differencing</h3>
+<div class="math">Differencing: instead of modeling the raw value, model the CHANGE between periods
+
+  First difference:  Δy_t = y_t - y_{t-1}  (today minus yesterday)
+  Example: stock prices are non-stationary, but daily RETURNS (Δprice/price) usually are.
+
+  If first difference is still non-stationary: take the second difference
+  Δ²y_t = Δy_t - Δy_{t-1}
+
+Log transformation before differencing: if variance grows over time (heteroscedastic),
+  take log(y) first, then difference. This stabilizes variance AND removes trend.
+  ln(y_t) - ln(y_{t-1}) = ln(y_t / y_{t-1}) ≈ percentage change
+
+Python:
+  df['price_diff'] = df['price'].diff()          # first difference
+  df['log_return'] = np.log(df['price']).diff()  # log-differenced</div>
+<h3>Autocorrelation: how the past predicts the future</h3>
+<div class="math">Autocorrelation at lag k = correlation of the series with itself, shifted k periods
+
+  Lag 1: correlation between y_t and y_{t-1} (today vs. yesterday)
+  Lag 7: correlation between y_t and y_{t-7} (today vs. same day last week)
+  Lag 52: correlation between y_t and y_{t-52} (this week vs. this week last year)
+
+ACF plot (Autocorrelation Function): shows autocorrelation at every lag
+  - Bars inside the shaded band: not statistically significant (just noise)
+  - Bars outside the band: real autocorrelation at that lag
+
+PACF plot (Partial Autocorrelation Function): shows the DIRECT correlation at each lag,
+  removing the influence of intervening lags
+  - Lag 2 PACF = correlation of y_t and y_{t-2}, after removing the effect of lag 1
+
+Python:
+  from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+  fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+  plot_acf(df['price_diff'].dropna(), ax=axes[0], lags=30)
+  plot_pacf(df['price_diff'].dropna(), ax=axes[1], lags=30)
+  plt.tight_layout()</div>
+<h3>ARIMA: the core forecasting model</h3>
+<p>ARIMA stands for AutoRegressive Integrated Moving Average. Each word is a component:</p>
+<div class="math">AR(p) — AutoRegressive: today's value is a weighted sum of the last p values
+  y_t = φ₁ y_{t-1} + φ₂ y_{t-2} + ... + φ_p y_{t-p} + ε_t
+  How to find p: look at the PACF plot — p = number of significant spikes
+
+I(d) — Integrated: number of times we differenced to achieve stationarity
+  d = 0: data was already stationary
+  d = 1: one round of differencing (most common)
+  d = 2: two rounds (rare)
+
+MA(q) — Moving Average: today's value depends on the last q FORECAST ERRORS (not the values)
+  y_t = ε_t + θ₁ ε_{t-1} + θ₂ ε_{t-2} + ... + θ_q ε_{t-q}
+  How to find q: look at the ACF plot — q = number of significant spikes
+
+Putting it together: ARIMA(p, d, q)
+  ARIMA(1, 1, 1): one AR term, once differenced, one MA term
+  ARIMA(0, 1, 0): random walk (yesterday's value is the best prediction for today)
+
+Python:
+  from statsmodels.tsa.arima.model import ARIMA
+  model = ARIMA(df['price'], order=(1, 1, 1))
+  result = model.fit()
+  print(result.summary())
+  forecast = result.forecast(steps=30)  # predict 30 periods ahead</div>
+<h3>Choosing p, d, q automatically</h3>
+<div class="math">Manual approach: plot ACF (find q) + PACF (find p) on the differenced series
+
+Automatic approach: use AIC/BIC to compare models
+  AIC = -2 × log-likelihood + 2k   (k = number of parameters)
+  BIC = -2 × log-likelihood + k×ln(n)
+  Lower AIC/BIC = better model (balances fit vs. complexity)
+
+  from pmdarima import auto_arima
+  model = auto_arima(df['price'], seasonal=False, stepwise=True, information_criterion='aic')
+  print(model.summary())</div>
+<h3>SARIMA: adding seasonality</h3>
+<div class="math">SARIMA(p, d, q)(P, D, Q)[m]:
+  The first (p, d, q) handles short-term autocorrelation (same as ARIMA)
+  The second (P, D, Q) handles the SEASONAL pattern
+  m = seasonal period (m=12 for monthly data with yearly seasonality; m=7 for daily with weekly)
+
+Example: monthly ice cream sales
+  SARIMA(1, 1, 1)(1, 1, 1)[12]
+  Regular: account for month-to-month correlation
+  Seasonal: account for the yearly summer spike (lag 12 autocorrelation)
+
+  model = auto_arima(df['sales'], seasonal=True, m=12)</div>
+<h3>Evaluating forecast accuracy</h3>
+<div class="math">Time-series train/test split: ALWAYS split on time, not randomly
+  train = df[df['date'] &lt; '2024-01-01']
+  test  = df[df['date'] &gt;= '2024-01-01']
+
+Metrics:
+  MAE  = mean(|actual - predicted|)      — average absolute error (interpretable units)
+  RMSE = sqrt(mean((actual-predicted)²)) — penalizes large errors more
+  MAPE = mean(|actual-predicted|/actual) — percentage error (scale-independent)
+
+Baseline to beat: naïve forecast (predict tomorrow = today's value)
+  If your ARIMA barely beats the naïve forecast, the data may not be predictable.</div>
+
+<div class="check"><b>Check yourself</b><details><summary>Why is ordinary regression a poor fit for raw time-series data?</summary><p>Observations are ordered and neighbours are correlated, so errors are not independent; standard errors and tests are then unreliable.</p></details><details><summary>Sales rise every December. Is that trend or seasonality?</summary><p>Seasonality: a pattern that repeats at a fixed period. Trend is a long-run rise or fall.</p></details><></><></></div>
 </article>

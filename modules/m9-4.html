@@ -1,8 +1,8 @@
-<article class="module" id="m9-4" data-ch="9" data-t="Derivatives and the direction of descent">
+<article class="module" data-ch="9" data-t="Derivatives and gradient descent" id="m9-4">
 <p class="crumb">Chapter 9 · How AI training works</p>
-<h1>Derivatives: which direction makes the loss worse?</h1>
+<h1>Derivatives and gradient descent</h1>
 <p class="needs">Needs: <a href="#m9-3">9.3</a></p>
-<div class="objectives"><b>Objectives</b><ul><li>Interpret a derivative as "slope" on a loss curve.</li><li>Explain how the sign of a derivative tells you which direction to move a parameter.</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Interpret a derivative as "slope" on a loss curve.</li><li>Explain how the sign of a derivative tells you which direction to move a parameter.</li><li>Write out the gradient descent update rule.</li><li>Show how learning rate controls step size, and what happens when it's too big or too small.</li></ul></div>
 <p>Suppose you have one parameter w and you want to minimize a loss function L(w). Picture L as a curved valley. The derivative dL/dw is the slope at your current position:</p>
 <ul>
 <li>If the slope is <b>positive</b>, moving w to the right makes L go up. So you should move w to the <em>left</em>.</li>
@@ -17,7 +17,27 @@ At w = −2:  slope = −4 (negative) →  move w right (increase it)
 At w = 0:   slope = 0  →  minimum found</div>
 <p>At every point, moving in the opposite direction of the slope reduces L. This is true for any smooth function, with any number of parameters.</p>
 <div class="box analogy"><b>Analogy</b><p>You're hiking in fog and can only feel the slope under your feet. If the ground slopes up to your right, step left. If it slopes up to your left, step right. Keep doing that and you'll reach a valley — a local minimum. This is literally gradient descent.</p></div>
-<div class="check"><b>Check yourself</b>
+<h2>Gradient descent</h2>
+<p><b>Gradient descent</b> is the iterative algorithm that makes parameters better one step at a time:</p>
+<div class="math">new weight = old weight − η × (derivative of loss with respect to that weight)
+
+w ← w − η × (dL/dw)</div>
+<p>The η (eta) is the <b>learning rate</b>: how big a step to take. It's the most critical hyperparameter in deep learning.</p>
+<h3>Worked example: one parameter, three steps</h3>
+<div class="math">L = w²    dL/dw = 2w    start: w = 4    η = 0.2
+
+Step 1:  w = 4 − 0.2 × 2(4)   = 4 − 1.6  = 2.4    L = 5.76
+Step 2:  w = 2.4 − 0.2 × 2(2.4) = 2.4 − 0.96 = 1.44   L = 2.07
+Step 3:  w = 1.44 − 0.2 × 2(1.44) = 1.44 − 0.576 = 0.864  L = 0.75
+… converging toward w = 0, the true minimum.</div>
+<h3>Learning rate too big or too small</h3>
+<div class="tbl"><table>
+<tr><th>η too small</th><th>η just right</th><th>η too large</th></tr>
+<tr><td>Takes thousands of steps. Slow to train. Gets stuck in flat regions.</td><td>Converges smoothly to a good solution.</td><td>Overshoots the minimum. Loss bounces around or explodes to infinity.</td></tr>
+</table></div>
+<p>In practice, you try several values on a small dataset, watch the loss curve, and pick the largest η that still converges smoothly. Modern optimizers (next module) adjust η automatically per parameter.</p>
+<div class="box analogy"><b>Analogy</b><p>Learning rate is stride length in the hiking analogy. Tiny steps: you'll get there, eventually, but it'll take all day. Huge steps: you jump over the valley entirely and end up on the wrong side.</p></div>
+<div class="box trap"><b>Trap: a learning rate that is too big or too small</b><p>Too big and each step overshoots the valley floor, so the loss bounces or explodes; too small and training crawls. Plot the loss over steps: it should fall steadily.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>L = (w − 5)². At w = 2, which direction should you move w?</summary><p>dL/dw = 2(w−5) = 2(−3) = −6. Slope is negative, so move w to the right (increase it toward 5). The minimum is at w = 5.</p></details>
-</div>
+&lt;&gt;<details><summary>Loss L(w) = (w − 3)². At w = 5 the slope is 2(w − 3) = 4. With learning rate 0.1, what is the next w?</summary><p>5 − 0.1 × 4 = 4.6, a step towards 3.</p></details><details><summary>What does a negative slope tell you to do?</summary><p>Increase w, because moving right lowers the loss.</p></details></div>
 </article>

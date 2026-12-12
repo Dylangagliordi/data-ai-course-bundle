@@ -1,7 +1,7 @@
-<article class="module" id="m30-2" data-ch="30" data-t="Warehouses, lakes and star schemas">
+<article class="module" data-ch="30" data-t="Warehouses, lakes and star schemas" id="m30-2">
 <p class="crumb">Chapter 30 · Databases, storage and pipelines</p><h1>Warehouses, lakes and star schemas</h1>
 <div class="objectives"><b>Objectives</b><ul><li>Tell a database, a data warehouse, a data lake and a lakehouse apart.</li><li>Read a star schema: one fact table surrounded by dimension tables.</li><li>Explain ETL versus ELT and why analytics moved to the second.</li></ul></div>
-<p class="needs">Needs: <a href="#m30-1">How companies store data</a>. Helpful: <a href="#m1-0e">ETL and data pipelines</a>.</p>
+<p class="needs">Needs: <a href="#m30-1">How companies store data</a> See also, later: <a href="#m1-0e">ETL and data pipelines</a>.</p>
 <h2>The plain idea</h2>
 <p>As a company grows, data arrives from many places: the shop, the ad platforms, email, support tickets. Analysts need it in one place, tidy, and fast to query, without slowing any of the source systems. That place is a <b>data warehouse</b> (tidy tables, built for SQL) or a <b>data lake</b> (cheap storage of raw files of any kind), and increasingly a mix of both.</p>
 <div class="box analogy"><b>Analogy: a supermarket and its stockroom</b><p>The stockroom (lake) takes deliveries in whatever boxes they arrive in: cheap, flexible, messy. The shop floor (warehouse) has everything unpacked, labelled and shelved by aisle: easy to find, but someone had to do the unpacking. A lakehouse is a stockroom organised well enough that you can shop in it.</p></div>

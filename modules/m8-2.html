@@ -1,6 +1,6 @@
-<article class="module" id="m8-2" data-ch="8" data-t="Presenting it">
+<article class="module" data-ch="8" data-t="Present the project, then practise" id="m8-2">
 <p class="crumb">Chapter 8 · Capstone</p>
-<h1>Presenting clustering to a business audience</h1>
+<h1>Present the project, then practise</h1>
 <p class="needs">Needs: <a href="#m8-1">8.1</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Structure the clustering slides.</li><li>Write limitations that show you understand the method.</li></ul></div>
 <h2>A three-slide clustering section</h2>
@@ -10,7 +10,7 @@
 <li><b>What it means for a job seeker.</b> The SVD scatter, plus the takeaway: which cluster matches your group's target role, what skills define it, where those postings concentrate (link to your DBSCAN / map slides).</li>
 </ol>
 <h2>Saying it out loud</h2>
-<p>Avoid "the algorithm found 6 types of jobs." Prefer "grouping postings by the words they use gives six recognizable types." The first implies the groups are facts; the second is honest that they're a lens.</p>
+<p>Avoid "the algorithm found 6 types of jobs." Prefer "grouping postings by the words they use gives six recognizable types." The first implies the groups are facts; the second is honest that they're a lens.</p><div class="box analogy"><b>Analogy: a museum label</b><p>A museum label tells you what you are looking at and why it matters in three lines. Each results slide should do the same for one chart.</p></div>
 <h2>Limitations, done well</h2>
 <ul>
 <li><b>Clusters are model constructs</b>: different features, stopwords or k give different groups. We checked stability across random seeds (ARI = ...).</li>
@@ -20,4 +20,14 @@
 <li><b>Postings ≠ hires</b>: one job may be posted many times; counts measure advertising, not openings filled.</li>
 <li><b>Snapshot</b>: one summer of postings; the market moves.</li>
 </ul>
-</article>
+<h2>Practice problems</h2>
+<ol>
+<li><b>Hand math (1.2, 1.4, 1.5).</b> For postings (salary 70K, 1 yr), (95K, 5 yr), (100K, 6 yr), compute all pairwise Euclidean distances raw, then after z-scoring each column. Which pair changes the most?</li>
+<li><b>Regression (3.2 to 3.8).</b> Regress <code>log(salary_max)</code> on <code>years_exp</code> and <code>is_remote</code> in your subset. Interpret both coefficients in percent, give the test-set MAE in dollars, and make a residual plot. Is there a funnel?</li>
+<li><b>K-means numeric (4.7).</b> Cluster postings on scaled salary midpoint, years_exp and number of skills. Pick k with elbow and silhouette, name each cluster, and run a stability check.</li>
+<li><b>Hierarchical (5.5).</b> Take 100 postings, build a Ward dendrogram on the same features, and see whether a cut at your k-means k falls in a big gap.</li>
+<li><b>Text (7.1 to 7.4).</b> Build TF-IDF with and without your custom stopwords. Do the top terms per cluster get more interpretable? Does the silhouette change?</li>
+<li><b>Similarity (7.3).</b> Write a two-sentence "dream job" description, vectorize it with <code>tfidf.transform</code>, and list the 10 most similar postings. Which cluster are they in?</li>
+<li><b>Map (6.1).</b> Run DBSCAN with 50 km and 150 km radii. How do the hubs change? Which radius tells a clearer story?</li>
+</ol>
+<div class="box trap"><b>Trap: presenting the method instead of the finding</b><p>Slides that walk through every step bury the answer. Lead with what the clusters are and what to do about them; put the method in a backup slide.</p></div><div class="check"><b>Check yourself</b><details><summary>What goes on the slide people remember?</summary><p>The table of clusters with plain-language names, sizes and their key differences.</p></details><details><summary>Where do the elbow and silhouette charts belong?</summary><p>On a short method slide, after the finding.</p></details><details><summary>Why name clusters in business language?</summary><p>So the audience can act on them without decoding cluster numbers.</p></details></div></article>

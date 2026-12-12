@@ -1,10 +1,10 @@
-<article class="module" id="m7-2" data-ch="7" data-t="TF-IDF">
+<article class="module" data-ch="7" data-t="TF-IDF" id="m7-2">
 <p class="crumb">Chapter 7 · Text into numbers</p>
 <h1>TF-IDF: turning documents into vectors</h1>
 <p class="needs">Needs: <a href="#m7-1">7.1</a>, <a href="#m1-3">1.3</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Compute TF, IDF and TF-IDF for a small example.</li><li>Explain why rare words get more weight.</li></ul></div>
 <h2>Bag of words</h2>
-<p>The simplest conversion: one column per word in the vocabulary, and each cell counts how often that word appears in that document. Word order is thrown away (hence "bag"). The problem: every posting says "data," so raw counts are dominated by words that don't distinguish anything.</p>
+<p>The simplest conversion: one column per word in the vocabulary, and each cell counts how often that word appears in that document. Word order is thrown away (hence "bag"). The problem: every posting says "data," so raw counts are dominated by words that don't distinguish anything.</p><div class="box analogy"><b>Analogy: a highlighter that skips common words</b><p>Reading a stack of job ads, you would not highlight "the" or "we": they are everywhere. You would highlight "Tableau" in the one ad that mentions it twice. TF-IDF is that highlighter: frequent in this document, rare across the others, means important.</p></div>
 <h2>TF-IDF</h2>
 <p><b>Term frequency × inverse document frequency.</b> A word gets a high weight in a document if it's frequent <em>in that document</em> but rare <em>across documents</em>.</p>
 <div class="math">TF(word, doc)  = count of the word in the doc
@@ -41,4 +41,4 @@ X.shape</code></pre>
 <li><code>max_features</code>: keep only the most frequent terms, to cap dimensions.</li>
 </ul>
 <p>Rows come out with length 1 (<code>norm='l2'</code> is the default), which is why you don't need a StandardScaler for TF-IDF.</p>
-</article>
+<div class="box trap"><b>Trap: comparing TF-IDF scores across different vocabularies</b><p>A word's IDF depends on the whole collection. Add or remove documents and every score changes. Fit the vectorizer once on the collection you analyse, and transform new documents with that same fitted vectorizer.</p></div><div class="check"><b>Check yourself</b><details><summary>A word appears in every document. What is its IDF in the basic formula log(N / df)?</summary><p>log(N / N) = log(1) = 0, so it gets no weight.</p></details><details><summary>Why weight by rarity at all?</summary><p>Words in every document cannot tell documents apart; rare words carry the distinguishing information.</p></details><details><summary>What does the TF-IDF lab show when you add the same word to every document?</summary><p>Its weight falls towards zero everywhere.</p></details></div></article>

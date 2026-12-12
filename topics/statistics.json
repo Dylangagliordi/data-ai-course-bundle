@@ -1,7 +1,7 @@
 {
  "id": "statistics",
  "title": "Statistics and inference",
- "part": "A",
+ "part": "T4",
  "aliases": [
   "statistics",
   "stats",
@@ -97,8 +97,7 @@
    "why": "How sure you are matters as much as the estimate.",
    "levels": {
     "basics": [
-     "m19-3",
-     "m19-5"
+     "m19-3"
     ],
     "working": [
      "m19-4",
@@ -119,8 +118,7 @@
      "m1-5b",
      "m19-10",
      "m19-11",
-     "m19-12",
-     "m19-13",
+     "m1-5a",
      "m1-5c"
     ],
     "deep": []

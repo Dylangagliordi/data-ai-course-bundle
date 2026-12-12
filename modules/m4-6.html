@@ -3,7 +3,7 @@
 <h1>Interpreting and naming clusters</h1>
 <p class="needs">Needs: <a href="#m4-4">4.4</a>, <a href="#m2-1">2.1</a></p>
 <div class="objectives"><b>Objectives</b><ul><li>Profile clusters in original units.</li><li>Give clusters business names and check they're stable.</li></ul></div>
-<p>Cluster numbers (0, 1, 2…) mean nothing. Your job after fitting is to turn them into a story.</p>
+<p>Cluster numbers (0, 1, 2…) mean nothing. Your job after fitting is to turn them into a story.</p><div class="box analogy"><b>Analogy: naming neighbourhoods</b><p>A city map divided into zones is useless until someone writes "old town", "student area" and "business district" on it. Profiling clusters is walking each zone and writing the name that fits what you see.</p></div>
 <h2>1. Size</h2>
 <pre><code>sub['cluster'] = km.labels_
 sub['cluster'].value_counts().sort_index()</code></pre>
@@ -27,5 +27,4 @@ profile</code></pre>
 <pre><code>from sklearn.metrics import adjusted_rand_score
 km2 = KMeans(n_clusters=5, n_init=10, random_state=7).fit(X)
 adjusted_rand_score(km.labels_, km2.labels_)</code></pre>
-
-</article>
+<div class="box trap"><b>Trap: names that describe the average, not the difference</b><p>"Customers who buy online" is a bad name if every cluster buys online. Name each cluster by what sets it apart from the others, and check a few real members actually fit the name.</p></div><div class="check"><b>Check yourself</b><details><summary>A cluster holds 6 of 700 customers. What should you check before naming it a segment?</summary><p>Whether it is a real group or outliers and duplicates: look at the six rows.</p></details><details><summary>Why profile clusters in original units rather than scaled ones?</summary><p>Scaled values (z-scores) are unreadable to stakeholders; "median spend $40" means something, "spend 0.7" does not.</p></details></div></article>

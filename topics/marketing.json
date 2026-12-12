@@ -1,7 +1,7 @@
 {
  "id": "marketing",
  "title": "Marketing analytics and AI for a small brand",
- "part": "F",
+ "part": "T8",
  "aliases": [
   "marketing",
   "ads",
@@ -88,7 +88,7 @@
     ],
     "deep": [
      "m10-8",
-     "m10-12",
+     "m10-10",
      "m10-14"
     ]
    }

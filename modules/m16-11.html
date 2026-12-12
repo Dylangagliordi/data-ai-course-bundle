@@ -1,6 +1,6 @@
-<article class="module" id="m16-11" data-ch="16" data-t="Agents: the model is not the system">
+<article class="module" data-ch="16" data-t="Agents: the model is not the system" id="m16-11">
 <p class="crumb">Chapter 16 · Local AI deep dive</p><h1>Agents: the model is not the system</h1>
-<div class="objectives"><b>Objectives</b><ul><li>Separate model from harness</li><li>List what an agent loop adds</li></ul></div>
+<div class="objectives"><b>Objectives</b><ul><li>Separate model from harness</li><li>List what an agent loop adds</li><li>Describe the orchestrator-worker pattern and explain why each component is assigned its role.</li><li>Explain the economic logic of combining a cloud frontier model with a local specialist.</li><li>Describe what the Hermes Agent is and how it integrates into an agentic stack.</li></ul></div>
 <p>An <strong>agent harness</strong> is software around a model: it gives the model tools (terminal, files, browser, search), runs a loop (think → call a tool → read the result → continue), and stores memory. The same weights inside a good harness can do much more than in a plain chat box, because mistakes become visible (an error message) and fixable.</p>
 <div class="box analogy">Analogy<p>A talented writer in a locked room with no feedback versus the same writer with a computer, a compiler and a reviewer. Same brain, very different results.</p></div>
 <h3>Two different things called "Hermes"</h3>
@@ -12,5 +12,105 @@
 <p>3</p><p><strong>Train weights on the agent's logs.</strong> Export successful trajectories, filter, then fine-tune an adapter on rented hardware (<a href="#m16-9">10c.9</a>–<a href="#m16-13">10c.13</a>).</p>
 <div class="box trap"><b>Reality check for small cards.</b> Agent harnesses send long instructions and tool descriptions on every turn, so context length is a real cost. On a 6 GiB card running an 8B model (<a href="#m16-7">10c.7</a>), plan for modest context, simple tasks, and a stronger hosted model for hard steps. Whether a given 8B model calls tools reliably in a given harness is something to test, not assume.</div>
 <div class="box p4"><b>Connection → Capstone pipeline (Chapter 7)</b>A multi-step data pipeline (clean → vectorize → cluster → name clusters) is already an agent's job description: each step is a tool call with a checkable output.</div>
-<div class="check"><b>Check yourself</b><details><summary>Is "Hermes Agent" a model? What is the difference from a Hermes model?</summary><p>No. It is the harness (loop, tools, memory, scheduler). A Hermes model is the weights that harness may call, among many other choices.</p></details><details><summary>Rank the three self-improvement methods by cost and by risk of making the system worse.</summary><p>Cost: text-file memory (lowest) &lt; prompt optimization &lt; weight training. Risk of silent damage is highest for weight training because changes are hard to inspect; text edits are readable and reversible.</p></details></div>
+<h2>LangGraph, the agency model, and production AI systems</h2>
+
+
+
+
+<p>Everything in Chapter 9 converges here: a production AI system that combines a cloud frontier model for high-ambiguity reasoning with a local fine-tuned specialist for high-volume verifiable execution.</p>
+<h3>The orchestrator-worker architecture</h3>
+<div class="math">Orchestrator ("Brain"):
+  Model:    Claude Fable 5.2 / GPT-4o (cloud, frontier)
+  Tasks:    ambiguous planning, novel problem decomposition,
+            understanding client intent, breaking work into sub-tasks
+  Token volume:  LOW (a few hundred tokens per job, to frame the problem)
+  Cost:     $$$  (but low volume means manageable spend)
+
+Worker ("Hands"):
+  Model:    Qwen3-8B fine-tuned locally via LoRA (Module 9.15)
+  Tasks:    SQL generation, invoice parsing, ticket classification,
+            any verifiable-output task (Module 9.13)
+  Token volume:  HIGH (thousands of tokens per job, all the execution)
+  Cost:     $0 marginal (runs on own hardware)
+
+Total API cost reduction: 80–95% vs. routing all tokens through the frontier API</div>
+<h3>Why each layer gets its tasks</h3>
+<p>The assignment follows the Verifier Wall (Module 9.13) exactly:</p>
+<ul>
+<li><b>Inside the wall</b> (verifiable outputs) → Worker. SQL queries can be verified by running them. Invoice fields can be verified by cross-checking totals. These go to the cheap local specialist.</li>
+<li><b>Outside the wall</b> (unverifiable outputs) → Orchestrator. "What does this client actually need?" and "How do I decompose this into verifiable sub-tasks?" have no automated verifier. They require the breadth and judgment that only massive pre-training provides. These go to the frontier model.</li>
+</ul>
+<div class="box analogy"><b>Analogy</b><p>A law firm has partners and junior associates. Partners handle client intake, strategic advice, and anything requiring judgment about novel legal situations. Associates handle document review, brief formatting, and standard filings — high-volume, pattern-based work. The firm doesn't pay partner rates for document review; it doesn't send associates into novel case strategy. The LangGraph pattern is the same org chart applied to AI tokens.</p></div>
+<pre><code>from langgraph.graph import StateGraph, END
+from langchain_openai import ChatOpenAI
+from langchain_community.llms import Ollama
+
+<span class="c"># Orchestrator: cloud frontier model (pays per token, used sparingly)</span>
+orchestrator = ChatOpenAI(model="claude-fable-5-2", base_url="https://api.anthropic.com")
+
+<span class="c"># Worker: local fine-tuned model (zero marginal cost, unlimited volume)</span>
+worker = Ollama(model="qwen3-8b-sql-specialist", base_url="http://localhost:11434")
+
+def orchestrate(state):
+    <span class="c"># Brain: understand intent, plan sub-tasks, classify task type</span>
+    plan = orchestrator.invoke([
+        ("system", "You are a planning agent. Decompose the user's request "
+                   "into verifiable sub-tasks and assign each to 'worker' or 'human'."),
+        ("human", state["user_request"])
+    ])
+    return {"plan": plan.content, "current_task": plan.content}
+
+def execute(state):
+    <span class="c"># Hands: execute verifiable tasks at zero marginal API cost</span>
+    result = worker.invoke(state["current_task"])
+    return {"result": result}
+
+graph = StateGraph(dict)
+graph.add_node("orchestrate", orchestrate)
+graph.add_node("execute", execute)
+graph.add_edge("orchestrate", "execute")
+graph.add_edge("execute", END)
+graph.set_entry_point("orchestrate")
+
+app = graph.compile()</code></pre>
+<h3>The Hermes Agent: persistent memory and multi-channel integration</h3>
+<p>The Hermes Agent is an MIT-licensed agentic framework that adds three capabilities beyond raw LangGraph: persistent memory (writes reusable markdown "skill files" it can call in future sessions), a learning loop (improves on each run), and multi-channel presence (connects to Telegram, Discord, Slack, WhatsApp, and email). The key requirements:</p>
+<div class="math">Hermes Agent requirements:
+  Context window:   64K+ tokens (Qwen3-8B-Instruct satisfies this)
+  Local endpoint:   http://localhost:11434/v1  (Ollama or llama.cpp server)
+  Memory:           writes .md skill files to disk between sessions
+  Channels:         Telegram, Discord, Slack, WhatsApp, Email (via webhooks)
+
+In the agency model, Hermes becomes the worker layer's runtime:
+  Client sends invoice via Telegram → Hermes receives
+  Hermes routes to orchestrator for intent classification
+  Orchestrator delegates to local SQL/extraction specialist
+  Specialist processes, Hermes returns structured result to client
+  Hermes writes the interaction to its skill files for future reference</div>
+<div class="box trap"><b>Trap: Hermes works via OAuth — raw LangGraph does not, for consumer accounts</b><p>Hermes Agent authenticates to cloud providers using the official <b>device-code OAuth flow</b> — the same flow used by approved CLIs like GitHub's <code>gh</code> tool. This matters because consumer subscription tiers (Claude Pro, ChatGPT Plus) are priced on the assumption that a human is typing at human speed. A raw LangGraph script firing 50 API calls per minute violates this assumption and the accompanying Terms of Service, because it uses an API key the account was not provisioned to have. Providers detect this via OAuth client-ID fingerprinting and traffic pattern analysis. Hermes sidesteps this by presenting as a bounded interactive session through the approved OAuth path, so it is rate-limited rather than dollar-billed (and not banned). The practical constraint: Anthropic (Claude) restricts this heavily — Hermes works cleanly with OpenAI/Codex and xAI endpoints, but Claude routes nearly all third-party client traffic through its API tier, not through OAuth device-code flows. The choice of frontier model in the orchestrator layer is therefore partly a ToS compatibility decision, not just a capability one. See <a href="#m9-18">Module 9.18</a> for the full decision matrix: when to use API, when consumer OAuth works, and what free-tier alternatives (Groq, Gemini Flash, OpenRouter) cover the gap.</p></div>
+<h3>The agency business model: economics</h3>
+<div class="math">Infrastructure cost (one-time / monthly):
+  Hardware:   RTX 4090 workstation ≈ $3,000 one-time (or cloud GPU rental)
+  Power:      ~$30-50/month running inference full time
+  LoRA retraining monthly: 1–2 GPU-hours ≈ $3-5 at cloud GPU rates
+
+Revenue model:
+  Monthly retainer per client:  $500 – $2,500
+  (comparable to what clients would pay in pure API costs for the same volume)
+
+Value propositions:
+  1. Cost: client pays retainer; you absorb zero marginal token cost
+  2. Privacy: client data never leaves your hardware (no cloud API logging)
+  3. Specialization: monthly LoRA updates adapt the model to their workflows
+  4. Speed: local inference latency is 2–5× lower than cloud round-trip
+
+The monthly LoRA flywheel:
+  Month 1: deploy base specialist, collect client interactions
+  Month 2: retrain LoRA on Month 1 interactions (≈$3 compute cost)
+  Month 3: model is better at client's specific patterns
+  Result: the model improves every month while the retainer stays fixed</div>
+<div class="box p4"><b>Connection → the entire course in one system</b><p>This module is where everything connects. SQL (m0-4): the worker's primary skill. Clustering (Chapters 4–6): the orchestrator's planning might use similarity search over past interactions. Regression (Chapter 3): the LoRA training data quality assessment uses residual analysis to flag outlier interactions for human review. Goodhart's Law (m1-6j): the monthly LoRA flywheel must guard against optimizing client satisfaction scores at the expense of output quality. The Verifier Wall (m9-13): every routing decision between orchestrator and worker is a Verifier Wall judgment in real time.</p></div>
+<div class="box trap"><b>Trap: confusing "agentic" with "autonomous"</b><p>A LangGraph system is agentic — it decomposes tasks and routes them. It is not necessarily autonomous in an open-ended sense. The critical boundary is the Verifier Wall: the system is reliable and scalable in the domains where automated verification exists. Outside those domains, the orchestrator should flag for human review rather than proceeding. A well-designed agency system knows its own boundaries and escalates when it's outside them. An overconfident system — one that routes all tasks to the worker regardless of verifiability — produces confident, plausible, wrong outputs with no error signal. The same failure mode as an overfit model.</p></div>
+
+<div class="check"><b>Check yourself</b><details><summary>Is "Hermes Agent" a model? What is the difference from a Hermes model?</summary><p>No. It is the harness (loop, tools, memory, scheduler). A Hermes model is the weights that harness may call, among many other choices.</p></details><details><summary>Rank the three self-improvement methods by cost and by risk of making the system worse.</summary><p>Cost: text-file memory (lowest) &lt; prompt optimization &lt; weight training. Risk of silent damage is highest for weight training because changes are hard to inspect; text edits are readable and reversible.</p></details><></><></></div>
 </article>

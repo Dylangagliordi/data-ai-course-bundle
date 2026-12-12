@@ -1,6 +1,6 @@
-<article class="module" id="m11-2" data-ch="11" data-t="Handling Missing Values">
+<article class="module" data-ch="11" data-t="Handling Missing Values" id="m11-2">
 <p class="crumb">Chapter 11 · Data cleaning and feature engineering</p><h1>Handling Missing Values</h1>
-<p class="needs">Needs: <a href="#m1-5h">Applying scalers without leakage</a></p>
+<p class="needs">Needs: the earlier modules in this chapter. See also, later: <a href="#m1-5h">Applying scalers without leakage</a>.</p>
 <div class="objectives"><b>Objectives</b><ul><li>Distinguish MCAR, MAR and MNAR missingness</li><li>Choose a treatment and say what it costs</li></ul></div>
 <p>Missing values (NaN in pandas) must be handled before any algorithm runs — most sklearn estimators raise an error if they encounter NaN. The right strategy depends on <em>why</em> the value is missing and <em>how much</em> is missing.</p>
 <h3>Three Strategies</h3>
@@ -32,7 +32,6 @@ df_clean['company_size'] = df_clean['company_size'].fillna('Unknown')
 remaining = df_clean.isnull().sum().sum()
 print(f"Total missing after cleaning: {remaining}")</code></pre>
 <div class="box analogy"><b>ℹ Median vs Mean for Imputation</b>
-
 <ul>
 <li>Use <strong>median</strong> when the column is skewed (salary, house prices) — the median is not pulled by extreme values</li>
 <li>Use <strong>mean</strong> when the column is roughly symmetric (heights, test scores)</li>
@@ -40,7 +39,6 @@ print(f"Total missing after cleaning: {remaining}")</code></pre>
 </ul>
 </div>
 <div class="box analogy"><b>Why This Choice Actually Matters — Concrete Numbers</b>
-
 <p>Say you have 5 salaries with one missing: <code>[45K, 50K, 52K, 55K, NaN, 300K]</code></p>
 <ul>
 <li><strong>Mean</strong> = (45K + 50K + 52K + 55K + 300K) / 5 = <strong>100.4K</strong> — the $300K outlier drags the mean way up. Filling the missing value with 100K is misleading; none of the other 5 salaries are near 100K.</li>
