@@ -1,0 +1,154 @@
+<article class="module" id="m15-11" data-ch="15" data-t="What a model file holds: weights, shapes, and what changes when you chat">
+<p class="crumb">LLMs from the inside</p><h1>What a model file holds: weights, shapes, and what changes when you chat</h1>
+<p class="needs">Needs: <a href="#m9-1">A model, its parameters and the forward pass</a> · <a href="#m15-3">Embeddings</a> · <a href="#m15-4">Predict the next word</a> · <a href="#m15-6">The Transformer architecture</a> · <a href="#m1-0f">Rows versus columns</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why a model's weights are not a dataset (wide or otherwise), and what they are instead.</li><li>Read a weights file: named arrays, their shapes, their number type, and a header that says where each one sits.</li><li>Count a model's parameters from its shapes, and turn the count into memory at each precision.</li><li>Tell weights (fixed while you chat) from activations (new for every prompt), and say what training changes.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>A dataset is a collection of <b>records</b>: each row is one observation (an order, a customer) and each column one feature. A "wide" dataset just has many columns (<a href="#m1-0f">Rows versus columns</a>). Rows can be added, filtered, counted.</p>
+<p>A model's weights are not records of anything. They are the <b>settings of a machine</b>: the numbers that each multiplication step uses. There is no "row 17" meaning "training example 17". Instead there are a few hundred separate arrays, each with a name ("layer 3, attention, query"), a shape (768 × 768) and a number type (16-bit decimals). Pull one number out on its own and it means nothing; it only matters as part of its matrix, multiplied with what flows through.</p>
+
+<div class="box analogy"><b>Analogy</b><p>A dataset is a stack of receipts: each one stands on its own and you can count or sort them. Weights are the settings on a big mixing desk: thousands of knobs grouped into panels. Each knob's position only matters as part of the whole sound, and you can't sort the knobs or ask which receipt a knob came from. Playing music through the desk (chatting) doesn't move the knobs; only the engineer (training) does.</p></div>
+
+<h2>A tiny model, built in the open</h2>
+<p>The structure is the same at any size, so start with one small enough to print. Six tokens, four numbers per token, one layer:</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+vocab = ['&lt;end&gt;', 'the', 'shop', 'sold', 'pens', 'bags']   # a 6-token vocabulary
+d = 4                                                       # each token becomes 4 numbers
+
+# A model's weights: a few NAMED arrays of different shapes, not one table
+weights = {
+    'embed.weight':  rng.normal(0, 0.5, (len(vocab), d)).astype(np.float32),  # 6 x 4
+    'layer0.w_in':   rng.normal(0, 0.5, (d, 8)).astype(np.float32),           # 4 x 8
+    'layer0.w_out':  rng.normal(0, 0.5, (8, d)).astype(np.float32),           # 8 x 4
+    'lm_head.weight': rng.normal(0, 0.5, (d, len(vocab))).astype(np.float32), # 4 x 6
+}
+for name, w in weights.items():
+    print(f'{name:15} shape {str(w.shape):8} {w.size:3} numbers')
+print('total parameters:', sum(w.size for w in weights.values()))</code></pre>
+<pre><code>embed.weight    shape (6, 4)    24 numbers
+layer0.w_in     shape (4, 8)    32 numbers
+layer0.w_out    shape (8, 4)    32 numbers
+lm_head.weight  shape (4, 6)    24 numbers
+total parameters: 112</code></pre>
+<p>Four named arrays with different shapes, 112 numbers in total. A real model has the same kind of list, just longer: one set of arrays per layer, for attention (query, key, value, output) and for the feed-forward part (<a href="#m15-6">The Transformer architecture</a>).</p>
+
+<h2>What is physically in the file</h2>
+<p>The common file format for sharing weights, <b>safetensors</b>, is simple enough to write by hand: 8 bytes saying how long the header is, a JSON header listing every array's name, number type, shape and byte position, then all the numbers back to back. The same function that saves the file can read the header back:</p>
+<pre><code>import json
+import struct
+
+# Save in the safetensors layout: [8-byte header length][JSON header][raw bytes]
+def save(tensors, path):
+    header, offset, blobs = {}, 0, []
+    for name, t in tensors.items():
+        raw = t.tobytes()
+        header[name] = {'dtype': 'F32', 'shape': list(t.shape), 'data_offsets': [offset, offset + len(raw)]}
+        offset += len(raw)
+        blobs.append(raw)
+    head = json.dumps(header).encode()
+    with open(path, 'wb') as f:
+        f.write(struct.pack('&lt;Q', len(head)) + head + b''.join(blobs))
+
+def read_header(path):
+    with open(path, 'rb') as f:
+        n = struct.unpack('&lt;Q', f.read(8))[0]
+        return json.loads(f.read(n)), 8 + n
+
+save(weights, 'tiny.safetensors')
+header, data_start = read_header('tiny.safetensors')
+for name, info in header.items():
+    print(name, info['shape'], info['data_offsets'])
+import os
+print(os.path.getsize('tiny.safetensors'), 'bytes =', data_start, 'header +', 4 * sum(w.size for w in weights.values()), 'data')
+os.remove('tiny.safetensors')</code></pre>
+<pre><code>embed.weight [6, 4] [0, 96]
+layer0.w_in [4, 8] [96, 224]
+layer0.w_out [8, 4] [224, 352]
+lm_head.weight [4, 6] [352, 448]
+769 bytes = 321 header + 448 data</code></pre>
+<p>Check the arithmetic: 112 numbers × 4 bytes (32-bit floats) = 448 bytes of data, plus a 321-byte header and the 8-byte length = 769 bytes. A real model's file is the same layout with a header listing hundreds of arrays and gigabytes of numbers. Next to it usually sits a small <code>config.json</code> describing the architecture (number of layers, width, vocabulary size), which the loading code needs to know how to wire the arrays together. GGUF, the format used for running models locally, works the same way and adds room for quantized number types (<a href="#m9-16">Quantization and GGUF</a>).</p>
+
+<h2>How the numbers turn into an answer</h2>
+<p>Running the model is a chain of lookups and multiplications (<a href="#m9-1">the forward pass</a>):</p>
+<ol>
+<li><b>Look up.</b> Each token's id picks one row of the embedding matrix: the token becomes a list of numbers (<a href="#m15-3">Embeddings</a>).</li>
+<li><b>Multiply, switch, add.</b> Each layer multiplies those numbers by its weight matrices, passes them through a simple switch that turns negatives off (ReLU here), and adds the result back. In a real model, attention layers also mix in information from the other tokens (<a href="#m15-5">Attention</a>).</li>
+<li><b>Score.</b> The last token's numbers are multiplied by the output matrix, giving one score (a <b>logit</b>) per vocabulary token. Softmax turns scores into probabilities (<a href="#m15-4">Predict the next word</a>). Real vocabularies are large: GPT-2 has 50,257 tokens, Llama 3 has 128,256.</li>
+<li><b>Pick and repeat.</b> A token is chosen (the top one, or a sample, depending on temperature), added to the prompt, and the whole chain runs again.</li>
+</ol>
+<pre><code>def softmax(z):
+    e = np.exp(z - z.max())
+    return e / e.sum()
+
+def forward(token_ids):
+    x = weights['embed.weight'][token_ids]                 # 1. look up a row per token
+    h = np.maximum(0, x @ weights['layer0.w_in'])          # 2. multiply, then switch off negatives (ReLU)
+    x = x + h @ weights['layer0.w_out']                    #    and add the result back
+    logits = x[-1] @ weights['lm_head.weight']             # 3. one score per vocabulary token
+    return x, softmax(logits)
+
+before = {k: v.copy() for k, v in weights.items()}
+for prompt in [['the', 'shop'], ['the', 'shop', 'sold']]:
+    ids = [vocab.index(t) for t in prompt]
+    acts, probs = forward(ids)
+    best = vocab[int(probs.argmax())]
+    print(' '.join(prompt), '-&gt;', best, round(float(probs.max()), 3), '| activations shape', acts.shape)
+
+print('weights changed while chatting?', any(not np.array_equal(before[k], weights[k]) for k in weights))</code></pre>
+<pre><code>the shop -&gt; bags 0.26 | activations shape (2, 4)
+the shop sold -&gt; bags 0.339 | activations shape (3, 4)
+weights changed while chatting? False</code></pre>
+<p>The two prompts produce different <b>activations</b> (2 rows of numbers for two tokens, 3 rows for three) and different probabilities, but the weights are exactly as they were. That is the key split. <b>Weights</b> are fixed while you use the model. <b>Activations</b> are the temporary numbers created for your prompt and thrown away afterwards (apart from the KV cache that speeds up long chats, <a href="#m16-7">Memory math</a>).</p>
+
+<h2>What training changes</h2>
+<p>Training is the only thing that moves weights. Show the model a prompt and the right next token, measure how much probability it gave that token, and nudge every weight slightly in the direction that would have raised it (gradient descent, <a href="#m9-4">Gradient descent</a>). Here, one step on the output matrix alone:</p>
+<pre><code># One training step: the target after "the shop sold" is "pens"
+ids, target = [vocab.index(t) for t in ['the', 'shop', 'sold']], vocab.index('pens')
+acts, probs = forward(ids)
+print('P(pens) before:', round(float(probs[target]), 3))
+
+# Gradient of the loss -log P(pens) with respect to the output matrix only
+grad = np.outer(acts[-1], probs - np.eye(len(vocab))[target])
+weights['lm_head.weight'] -= 0.5 * grad                    # nudge every number a little
+
+acts, probs = forward(ids)
+print('P(pens) after: ', round(float(probs[target]), 3))
+print('numbers changed:', int((before['lm_head.weight'] != weights['lm_head.weight']).sum()), 'of', weights['lm_head.weight'].size)</code></pre>
+<pre><code>P(pens) before: 0.209
+P(pens) after:  0.414
+numbers changed: 24 of 24</code></pre>
+<p>One nudge took the probability of "pens" from 0.209 to 0.414, and all 24 numbers in that matrix moved a little. Real training repeats this billions of times across every matrix; fine-tuning repeats it on a smaller, focused set of examples (<a href="#m15-7">Pre-training versus fine-tuning</a>, <a href="#m16-9">Fine-tuning and LoRA</a>).</p>
+
+<h2>Size: count it from the shapes</h2>
+<p>Because every array has a known shape, the parameter count is arithmetic. For GPT-2 small (vocabulary 50,257, width 768, 12 layers, 1,024 positions), by hand: the token table is 50,257 × 768 = 38,597,376 numbers. Each layer's attention has four 768 × 768 matrices = 2,359,296, and its feed-forward part goes 768 → 3,072 → 768 = 4,718,592, plus small bias and normalisation vectors. In code:</p>
+<pre><code># GPT-2 small, counted from its shapes (vocab 50,257; width 768; 12 layers; 1,024 positions)
+V, d, L, ctx = 50257, 768, 12, 1024
+embed = V * d + ctx * d                                     # token + position tables
+attn = 4 * d * d + 4 * d                                    # query, key, value, output (+ biases)
+mlp = d * 4 * d + 4 * d + 4 * d * d + d                     # expand to 3,072, then back (+ biases)
+norms = 2 * 2 * d                                           # two layer norms per layer
+total = embed + L * (attn + mlp + norms) + 2 * d            # + the final layer norm
+print(f'{total:,} parameters')
+for name, nbytes in [('FP32', 4), ('BF16', 2), ('INT8', 1), ('INT4', 0.5)]:
+    print(f'{name}: {total * nbytes / 1e6:,.0f} MB')</code></pre>
+<pre><code>124,439,808 parameters
+FP32: 498 MB
+BF16: 249 MB
+INT8: 124 MB
+INT4: 62 MB</code></pre>
+<p>124,439,808 is exactly the published size of GPT-2 small. Memory follows directly: parameters × bytes per number. The same rule gives a 7-billion-parameter model about 14 GB in BF16 and about 3.5 GB at 4 bits, before the activations and KV cache (<a href="#m16-7">Memory math</a> does the full sum).</p>
+
+<div class="box trap"><b>Common trap: "the weights contain no training text at all"</b><p>It is true that weights are not a copy of the training data: a few gigabytes of numbers cannot hold the trillions of words a model reads, and there is no row per document. But it is wrong to conclude that nothing can come back out. Models do memorise some passages, especially ones repeated many times in training, and can reproduce them word for word. Researchers extracted hundreds of verbatim training sequences from GPT-2 in 2021, including some personal information, and found larger models memorise more. So: not a database, but not a guarantee of privacy either.</p></div>
+
+<div class="box connect"><b>Connection → running models yourself</b><p>Everything in <a href="#m16-7">Memory math</a> and <a href="#m9-16">Quantization and GGUF</a> follows from this page: the file is named arrays, size = parameters × bytes per number, and quantization changes the bytes per number. When a model "doesn't fit", the fix is fewer bytes per number or fewer numbers, never "compress the dataset".</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Why is a model's weights file not a "wide dataset"?</summary><p>A dataset's rows are records of observations. Weights are named arrays of learned settings, each with its own shape, used by multiplication; no row stands for a training example, and single numbers mean nothing on their own.</p></details>
+<details><summary>A model has 8 billion parameters. Roughly how much memory do the weights need in BF16, and at 4 bits?</summary><p>BF16 is 2 bytes per number: 8 × 2 = 16 GB. 4 bits is half a byte: about 4 GB. Activations and the KV cache come on top.</p></details>
+<details><summary>You chat with a model for an hour and it seems to "learn" your style. Did its weights change?</summary><p>No. Weights only change during training. What adapts is the context: your earlier messages are part of the prompt each time, so the activations differ. Start a new chat and that adaptation is gone, unless the app saves memories and puts them back into the prompt.</p></details>
+<details><summary>In the tiny model's file, how many bytes would the data take if the weights were stored in BF16 instead of 32-bit floats?</summary><p>112 numbers × 2 bytes = 224 bytes, half of 448. The header stays roughly the same size.</p></details>
+</div>
+<p><em>Facts checked 12 December 2026: GPT-2 small's size (computed above, matches the published 124M), the safetensors layout (8-byte length, JSON header, raw data), and training-data extraction from GPT-2 (Carlini et al., USENIX Security 2021).</em></p>
+</article>
