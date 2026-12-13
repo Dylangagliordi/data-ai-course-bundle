@@ -1,0 +1,95 @@
+<article class="module" id="m15-12" data-ch="15" data-t="Choosing the next token: greedy, temperature, top-k and top-p">
+<p class="crumb">LLMs from the inside</p><h1>Choosing the next token: greedy, temperature, top-k and top-p</h1>
+<p class="needs">Needs: <a href="#m15-4">The core task: predict the next word</a> · <a href="#m15-11">What a model file holds</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Turn a model's scores into probabilities by hand, with and without temperature.</li><li>Explain greedy choice, sampling, top-k and top-p, and what each does to the output.</li><li>Predict how a temperature setting changes an answer's variety and risk.</li><li>Pick sensible settings for factual work against creative work.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>A language model doesn't output a word. It outputs a <b>score for every token in its vocabulary</b> (the logits), and softmax turns those scores into probabilities (<a href="#m15-4">Predict the next word</a>). Something then has to <b>choose</b> one token. That choice is not part of the model's weights: it is a small rule applied afterwards, and its settings (temperature, top-k, top-p) are the knobs an app or API exposes.</p>
+<ul>
+<li><b>Greedy:</b> always take the highest-probability token. Same input, same output.</li>
+<li><b>Sampling:</b> draw a token at random in proportion to its probability. Likely words win most of the time, but not always.</li>
+<li><b>Temperature</b> reshapes the probabilities before drawing: below 1 makes the favourite more dominant, above 1 flattens the field.</li>
+<li><b>Top-k and top-p</b> cut off the unlikely tail before drawing, so a rare odd word can't be picked.</li>
+</ul>
+
+<div class="box analogy"><b>Analogy</b><p>Choosing a restaurant from a ranked list. Greedy always goes to number one. Sampling sometimes tries number two or three, in proportion to how good they are. Temperature is your mood: low means "stick with the favourite", high means "let's try anything". Top-k means "only consider the top 3"; top-p means "only consider the places that together make up 80% of my preference".</p></div>
+
+<h2>Worked by hand</h2>
+<p>Say the model's scores for the next word after "The shop mostly sells …" are pens 2.0, bags 1.0, mugs 0.5, notebooks 0.0, socks −1.0.</p>
+<div class="math">Softmax: e<sup>score</sup> ÷ sum of e<sup>score</sup><br>e<sup>2</sup> = 7.389, e<sup>1</sup> = 2.718, e<sup>0.5</sup> = 1.649, e<sup>0</sup> = 1, e<sup>−1</sup> = 0.368; sum = 13.124<br>P(pens) = 7.389 ÷ 13.124 = <b>0.563</b>; P(socks) = 0.368 ÷ 13.124 = <b>0.028</b><br><br>Temperature T divides every score first.<br>At T = 0.5 the scores become 4, 2, 1, 0, −2:<br>the gaps double and pens rises to 0.829.</div>
+<pre><code>import numpy as np
+
+words = ['pens', 'bags', 'mugs', 'notebooks', 'socks']
+logits = np.array([2.0, 1.0, 0.5, 0.0, -1.0])      # the model's raw scores for the next word
+
+def softmax(z):
+    e = np.exp(z - z.max())
+    return e / e.sum()
+
+for T in [1.0, 0.5, 2.0]:
+    p = softmax(logits / T)
+    print(f'T={T}:', {w: round(float(x), 3) for w, x in zip(words, p)})</code></pre>
+<pre><code>T=1.0: {'pens': 0.563, 'bags': 0.207, 'mugs': 0.126, 'notebooks': 0.076, 'socks': 0.028}
+T=0.5: {'pens': 0.829, 'bags': 0.112, 'mugs': 0.041, 'notebooks': 0.015, 'socks': 0.002}
+T=2.0: {'pens': 0.375, 'bags': 0.227, 'mugs': 0.177, 'notebooks': 0.138, 'socks': 0.084}</code></pre>
+<p>Read across: low temperature sharpens (socks falls to 0.002), high temperature flattens (socks rises to 0.084). Temperature never changes the <em>order</em> of the words, only how far apart they are.</p>
+
+<h2>Cutting the tail: top-k and top-p</h2>
+<p><b>Top-k</b> keeps the k most likely tokens and rescales them to add to 1. <b>Top-p</b> (also called nucleus sampling) keeps the smallest set of top tokens whose probabilities add up to at least p. Here pens + bags = 0.770 is short of 0.8, so mugs joins (0.896) and the last two are dropped:</p>
+<pre><code>def top_k(p, k):
+    keep = np.argsort(p)[::-1][:k]
+    q = np.zeros_like(p)
+    q[keep] = p[keep]
+    return q / q.sum()
+
+def top_p(p, threshold):
+    order = np.argsort(p)[::-1]
+    cum = np.cumsum(p[order])
+    n = int(np.searchsorted(cum, threshold) + 1)        # smallest set reaching the threshold
+    q = np.zeros_like(p)
+    q[order[:n]] = p[order[:n]]
+    return q / q.sum()
+
+p = softmax(logits)
+print('top-k=2 :', {w: round(float(x), 3) for w, x in zip(words, top_k(p, 2))})
+print('top-p=0.8:', {w: round(float(x), 3) for w, x in zip(words, top_p(p, 0.8))})</code></pre>
+<pre><code>top-k=2 : {'pens': 0.731, 'bags': 0.269, 'mugs': 0.0, 'notebooks': 0.0, 'socks': 0.0}
+top-p=0.8: {'pens': 0.629, 'bags': 0.231, 'mugs': 0.14, 'notebooks': 0.0, 'socks': 0.0}</code></pre>
+<p>Top-p adapts to the situation: when the model is confident, one or two tokens already reach p; when it's unsure, more stay in play. Top-k keeps the same number whatever the confidence.</p>
+
+<h2>What it does over many choices</h2>
+<p>Drawing the next word 1,000 times under each setting, with a fixed random seed so the counts repeat:</p>
+<pre><code>rng = np.random.default_rng(42)
+for name, probs in [('greedy', None), ('T=1', softmax(logits)), ('T=2', softmax(logits / 2)),
+                    ('T=1, top-p 0.8', top_p(softmax(logits), 0.8))]:
+    if probs is None:
+        picks = [words[int(np.argmax(logits))]] * 1000
+    else:
+        picks = [words[i] for i in rng.choice(len(words), size=1000, p=probs)]
+    counts = {w: picks.count(w) for w in words}
+    print(f'{name:15}', counts)</code></pre>
+<pre><code>greedy          {'pens': 1000, 'bags': 0, 'mugs': 0, 'notebooks': 0, 'socks': 0}
+T=1             {'pens': 561, 'bags': 199, 'mugs': 136, 'notebooks': 77, 'socks': 27}
+T=2             {'pens': 361, 'bags': 232, 'mugs': 171, 'notebooks': 141, 'socks': 95}
+T=1, top-p 0.8  {'pens': 648, 'bags': 213, 'mugs': 139, 'notebooks': 0, 'socks': 0}</code></pre>
+<p>Greedy picks pens every time. Plain sampling at T = 1 matches the probabilities (561 is close to 563). T = 2 picks socks 95 times. Top-p 0.8 never picks notebooks or socks. In a long answer this compounds: every token is a fresh draw, so one odd early pick sends the rest of the text down a different path.</p>
+
+<h2>Choosing settings</h2>
+<ul>
+<li><b>Extraction, classification, code, facts:</b> temperature 0 or close to it. You want the most likely answer and repeatable runs (<a href="#m32-1">Using LLMs well</a>).</li>
+<li><b>Writing, brainstorming, ad variations:</b> temperature around 0.7 to 1 with top-p around 0.9: varied but not unhinged.</li>
+<li><b>Several drafts to compare:</b> keep the prompt fixed, raise temperature, generate several, pick the best.</li>
+</ul>
+<p>Settings and defaults differ by provider, and some newer models fix or ignore some of these knobs, so check the current API documentation before relying on one.</p>
+
+<div class="box trap"><b>Common trap: "temperature 0 means identical answers every time"</b><p>Temperature 0 means greedy choice, which removes the deliberate randomness. But hosted models can still give slightly different outputs run to run, because of how the arithmetic is split across chips and batched with other users' requests: tiny rounding differences can flip a near-tie between two tokens, and everything after it changes. Treat temperature 0 as "as repeatable as the service allows", and test with repeated runs if exact repeatability matters.</p></div>
+
+<div class="box connect"><b>Connection → probability and evaluation</b><p>Sampling is drawing from a distribution, the same idea as <a href="#m19-3">sampling</a> in statistics: a single draw tells you little, many draws show the distribution. That's why AI evaluation runs each test several times and reports a rate, not a single output.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the difference between what the model computes and what the sampler decides?</summary><p>The model computes a score for every token (and so probabilities). The sampler, a separate rule with settings like temperature and top-p, picks one token from those probabilities.</p></details>
+<details><summary>Scores are A 1.0 and B 0.0. What is P(A) at temperature 1, and at temperature 0.5?</summary><p>T = 1: e<sup>1</sup> ÷ (e<sup>1</sup> + 1) = 2.718 ÷ 3.718 = 0.731. T = 0.5: scores become 2 and 0, so 7.389 ÷ 8.389 = 0.881.</p></details>
+<details><summary>Probabilities are 0.5, 0.3, 0.15, 0.05. Which tokens does top-p = 0.9 keep, and what are their new probabilities?</summary><p>0.5 + 0.3 = 0.8 is short of 0.9; adding 0.15 reaches 0.95, so the first three stay. Rescaled: 0.5/0.95 = 0.526, 0.3/0.95 = 0.316, 0.15/0.95 = 0.158.</p></details>
+<details><summary>An invoice-extraction prompt gives a different total on one run in twenty. Which setting do you check first?</summary><p>Temperature (and top-p): set it to 0 or near it for extraction. If differences persist at 0, they come from the service's arithmetic, so add a validation check (totals must match line items) rather than trusting one run.</p></details>
+</div>
+</article>

@@ -38,6 +38,43 @@ huggingface-cli download bartowski/Qwen3-32B-GGUF \
 <span class="c"># The model is now queryable at http://localhost:11434/v1</span>
 <span class="c"># (same interface as the OpenAI API)</span></code></pre>
 <div class="box p4"><b>Connection → MoE makes this more powerful than the parameter count suggests</b><p>A 27B dense model at Q4 fits in 24 GB VRAM. But a 284B MoE model (DeepSeek V4 Flash) with only 13B active parameters per token has approximately the same inference cost as a 13B dense model — and also fits (with more complex configuration). The effective capability you can run locally is not bounded by the total parameter count but by the active parameter count per token. MoE architecture (<a href="#m16-2">Open weights, base and instruct models</a>) is what makes running frontier-breadth knowledge on consumer hardware possible.</p></div>
+<h2>Quantization, worked</h2>
+<p>How does a weight become 8 or 4 bits? The simplest scheme (absmax): find the largest weight, give it the top whole number (127 for 8 bits, 7 for 4 bits), and scale everything else in proportion. Store the whole numbers plus the one scale; multiply back when computing. By hand: weights 0.03, −0.01 and 0.04 with 8 bits give scale = 0.04 ÷ 127 = 0.000315; 0.03 ÷ 0.000315 = 95.25, stored as 95, which comes back as 95 × 0.000315 = 0.02992, a rounding error of 0.00008. Four bits leave only 15 levels, so formats like Q4_K_M give each small block of weights its own scale, adding a little storage (here 16 bits shared by 32 weights, so 4.5 bits per weight):</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+w = rng.normal(0, 0.02, 4096).astype(np.float32)       # 4,096 weights, typical small values
+
+def int8_absmax(x):
+    scale = np.abs(x).max() / 127                      # map the biggest weight to 127
+    q = np.round(x / scale).astype(np.int8)            # what gets stored: whole numbers -127..127
+    return q.astype(np.float32) * scale                # what the model computes with
+
+def int4_blocks(x, block=32):
+    out = np.empty_like(x)
+    for i in range(0, len(x), block):
+        b = x[i:i + block]
+        scale = np.abs(b).max() / 7                    # 4 bits: whole numbers -7..7, one scale per block
+        out[i:i + block] = np.clip(np.round(b / scale), -7, 7) * scale
+    return out
+
+for name, deq, bits in [('int8, one scale', int8_absmax(w), 8),
+                        ('int4, block of 32', int4_blocks(w), 4 + 16 / 32)]:
+    err = np.abs(deq - w).mean() / np.abs(w).mean()
+    print(f'{name:18} {bits:4} bits/weight, average error {err:.1%} of a typical weight')</code></pre>
+<pre><code>int8, one scale       8 bits/weight, average error 1.0% of a typical weight
+int4, block of 32   4.5 bits/weight, average error 9.9% of a typical weight</code></pre>
+<p>Eight bits are nearly free (about 1% error); four bits cost roughly ten times more error, which the model mostly tolerates. Blocks matter most when a few weights are much larger than the rest, which real models have:</p>
+<pre><code># One outlier: a single weight 50x bigger than the rest
+w_out = w.copy()
+w_out[0] = 1.0
+for name, deq in [('int8, one scale', int8_absmax(w_out)), ('int4, block of 32', int4_blocks(w_out))]:
+    err = np.abs(deq[1:] - w_out[1:]).mean() / np.abs(w_out[1:]).mean()
+    zeros = int((deq[1:] == 0).sum())
+    print(f'{name:18} error {err:.1%}, weights rounded to zero: {zeros}')</code></pre>
+<pre><code>int8, one scale    error 12.3%, weights rounded to zero: 588
+int4, block of 32  error 10.5%, weights rounded to zero: 513</code></pre>
+<p>With one scale, a single outlier stretched the scale so far that 588 of the other weights rounded to zero, and error jumped from 1.0% to 12.3%. With blocks, the outlier only hurts the 31 weights sharing its block, and error barely moves. This is why the practical formats use blocks and keep sensitive layers at higher precision.</p>
 <div class="box trap"><b>Trap: confusing parameter count with capability</b><p>A 32B Q4 quantized model is not necessarily better than a 7B Q4 model at every task. For narrow specialized tasks where a 7B model has been distilled or fine-tuned, the 7B specialist often wins. Parameter count is breadth of knowledge; fine-tuning and distillation are depth in a specific domain. Match the model to the task: a small specialist beats a large generalist on the generalist's weaknesses.</p></div>
 <div class="check"><b>Check yourself</b>
 <details><summary>Estimate the VRAM needed to run a 13B parameter model at Q4 quantization.</summary><p>13 × 0.6 ≈ 7.8 GB. This fits comfortably in an RTX 3080 (10 GB) or 3090 (24 GB), and even in some laptop GPUs with 8 GB VRAM depending on the specific quantization scheme.</p></details>

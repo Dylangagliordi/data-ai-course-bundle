@@ -1,0 +1,78 @@
+<article class="module" id="m16-16" data-ch="16" data-t="The KV cache: why each new token doesn't redo the whole prompt">
+<p class="crumb">Local AI deep dive</p><h1>The KV cache: why each new token doesn't redo the whole prompt</h1>
+<p class="needs">Needs: <a href="#m15-5">Attention</a> · <a href="#m9-20">Matrix multiplication</a> · <a href="#m15-12">Choosing the next token</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what the keys and values in attention are, and why the old ones never change.</li><li>Show that caching them gives exactly the same output with far less work.</li><li>Count the saving as a prompt grows, by hand and in code.</li><li>Explain the cost of the cache: memory that grows with every token, and where that shows up in practice.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>A model writes one token at a time, and each new token runs the whole model again (<a href="#m15-12">Choosing the next token</a>). In each attention layer, every token is turned into three vectors by multiplying it with three weight matrices: a <b>query</b> ("what am I looking for?"), a <b>key</b> ("what do I contain?") and a <b>value</b> ("what do I pass on if chosen?"). The newest token's query is compared with the keys of all earlier tokens, and their values are mixed accordingly (<a href="#m15-5">Attention</a>).</p>
+<p>Here is the shortcut. An earlier token's key and value depend only on that token and the fixed weights, and in these models a token only looks backwards, so later tokens never change them. Recomputing them at every step is pure repetition. The <b>KV cache</b> stores each token's keys and values the first time they are made, and each new step computes only the new token's three vectors and reads the rest from memory.</p>
+
+<div class="box analogy"><b>Analogy</b><p>Writing minutes in a long meeting. Without a cache, every time someone speaks you re-read the whole transcript from the start and re-summarise every earlier point before adding the new one. With a cache, you keep your one-line summary of each earlier point and only write the summary of the newest remark. Same minutes, far less work, but the stack of summaries grows all meeting.</p></div>
+
+<h2>The saving, by hand</h2>
+<div class="math">One token's key and value: 2 × (d × d) = 2d² multiplications<br>Without a cache, step t redoes all t tokens: 2d² × t<br>Over n steps: 2d² × (1 + 2 + … + n) = 2d² × n(n+1)/2<br>With a cache, only the new token each step: 2d² × n<br>Ratio = (n + 1) / 2<br>6 tokens: 3.5 times less work; 1,000 tokens: 500.5 times less</div>
+
+<h2>Proof that the answer doesn't change</h2>
+<p>One attention head with 8 numbers per token, run over six tokens both ways:</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(1)
+d = 8                                            # numbers per token
+Wq, Wk, Wv = (rng.normal(0, 0.3, (d, d)) for _ in range(3))
+tokens = rng.normal(0, 1, (6, d))                # six tokens' vectors, arriving one at a time
+
+def attend(q, K, V):
+    s = K @ q / np.sqrt(d)                       # one score per earlier token
+    w = np.exp(s - s.max()); w /= w.sum()
+    return w @ V                                 # weighted mix of the values
+
+# Without a cache: at every step, recompute keys and values for the whole prompt so far
+work_plain, out_plain = 0, []
+for t in range(1, 7):
+    seq = tokens[:t]
+    K, V = seq @ Wk, seq @ Wv
+    work_plain += 2 * t * d * d                  # multiplications spent making K and V
+    out_plain.append(attend(tokens[t - 1] @ Wq, K, V))
+
+# With a cache: make the new token's key and value once, append, reuse the rest
+K_cache, V_cache, work_cached, out_cached = [], [], 0, []
+for t in range(1, 7):
+    x = tokens[t - 1]
+    K_cache.append(x @ Wk); V_cache.append(x @ Wv)
+    work_cached += 2 * d * d
+    out_cached.append(attend(x @ Wq, np.array(K_cache), np.array(V_cache)))
+
+print('same outputs:', np.allclose(out_plain, out_cached))
+print('K/V multiplications without cache:', work_plain, '| with cache:', work_cached)</code></pre>
+<pre><code>same outputs: True
+K/V multiplications without cache: 2688 | with cache: 768</code></pre>
+<p>The outputs are identical and the key/value work drops from 2,688 to 768 multiplications (8 × 8 × 2 × 21 against 8 × 8 × 2 × 6). The same formula at longer lengths:</p>
+<pre><code># The saving grows with length: K/V work for n tokens is d*d*2*(1+2+...+n) without a cache, d*d*2*n with one
+for n in [6, 100, 1000]:
+    plain = 2 * d * d * n * (n + 1) // 2
+    cached = 2 * d * d * n
+    print(f'{n:5} tokens: {plain:&gt;12,} vs {cached:&gt;9,}  ({plain / cached:.1f} times less work)')</code></pre>
+<pre><code>    6 tokens:        2,688 vs       768  (3.5 times less work)
+  100 tokens:      646,400 vs    12,800  (50.5 times less work)
+ 1000 tokens:   64,064,000 vs   128,000  (500.5 times less work)</code></pre>
+<p>This is why the first token of an answer takes noticeably longer than the rest. The model must first read the whole prompt and fill the cache (often called <b>prefill</b>); after that each new token is cheap by comparison (<b>decode</b>), limited mainly by how fast the weights and cache can be read from memory (<a href="#m16-8">Speed math</a>).</p>
+
+<h2>The price: memory</h2>
+<p>The cache holds a key and a value for every token, in every layer, for every key/value head. So it grows in a straight line with the length of the conversation, and it sits in the same scarce GPU memory as the weights. <a href="#m16-7">Memory math</a> works the numbers for an 8-billion-parameter model: 128 KiB per token, 1 GiB at 8,192 tokens. Three consequences:</p>
+<ul>
+<li><b>Long contexts cost memory, not just time.</b> A model that fits with a short prompt can run out of memory with a long one.</li>
+<li><b>Model designers shrink it.</b> Grouped-query attention lets several query heads share one key/value head (the 8-billion model above has 32 query heads but 8 key/value heads, a quarter of the cache). The cache can also be stored at 8 or 4 bits.</li>
+<li><b>Providers reuse it.</b> When many requests start with the same long text (a system prompt, a document), the service can keep that part's cache and skip recomputing it, which is why "prompt caching" makes repeated prefixes cheaper and faster.</li>
+</ul>
+
+<div class="box trap"><b>Common trap: thinking the cache is a memory of the conversation</b><p>The KV cache is a speed trick inside one generation run, not the model remembering you. It holds numbers derived from the current prompt, and it is thrown away or rebuilt when the prompt changes. Edit an early message and everything after it must be recomputed. Nothing in it changes the weights (<a href="#m15-11">What a model file holds</a>).</p></div>
+
+<div class="box connect"><b>Connection → running models yourself</b><p>When a local model slows down or crashes as a chat gets long, the cache is usually why. The fixes follow from this page and <a href="#m16-7">Memory math</a>: shorter context, a quantized cache, or a model with fewer key/value heads.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Why is it safe to reuse an earlier token's key and value?</summary><p>They depend only on that token and the fixed weights, and the model only looks backwards, so nothing that comes later can change them.</p></details>
+<details><summary>Without a cache, how many times more key/value work does generating 200 tokens take?</summary><p>(n + 1) / 2 = 201 / 2 = 100.5 times more.</p></details>
+<details><summary>A chat assistant answers the first message quickly but takes several seconds before it starts replying once a 50-page document is pasted in. Why?</summary><p>Prefill: before writing the first new token, the model must run the whole document through every layer and fill the cache. After that, each token is fast again.</p></details>
+<details><summary>Your local model fits at 4,000 tokens of context but runs out of memory at 32,000. Name two fixes.</summary><p>Quantize the KV cache (8-bit or 4-bit), or reduce the context length. A model with fewer key/value heads, or a smaller model, also works.</p></details>
+</div>
+</article>

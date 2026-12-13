@@ -1,0 +1,130 @@
+<article class="module" id="m15-13" data-ch="15" data-t="From training text to weight updates: examples, batches, loss and epochs">
+<p class="crumb">LLMs from the inside</p><h1>From training text to weight updates: examples, batches, loss and epochs</h1>
+<p class="needs">Needs: <a href="#m15-4">The core task: predict the next word</a> · <a href="#m9-4">Derivatives and gradient descent</a> · <a href="#m15-11">What a model file holds</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Turn raw text into training examples and count how many a text gives.</li><li>Compute the loss for one example by hand, and say what a loss number means.</li><li>Explain batches, steps and epochs, and watch the loss fall as weights update.</li><li>Explain why a model's loss can't reach zero, and what that says about the data.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>A training dataset is just a long stream of text. Training turns it into weight changes in four moves:</p>
+<ol>
+<li><b>Cut into examples.</b> Every position in the text becomes one question: "given the tokens before this point, what comes next?" No labels are needed; the text is its own answer key.</li>
+<li><b>Score.</b> Run the model on a small group of examples (a <b>batch</b>) and measure how much probability it gave each true next token. The <b>loss</b> summarises how wrong it was.</li>
+<li><b>Nudge.</b> Work out which direction each weight should move to lower that loss (the gradient) and move every weight a little (<a href="#m9-4">Gradient descent</a>). One nudge is one <b>step</b>.</li>
+<li><b>Repeat.</b> Go through the whole dataset batch by batch. One full pass is an <b>epoch</b>. Large language models often see most of their text only about once; small models and fine-tunes go through it several times.</li>
+</ol>
+<p>The data never gets stored in the model. What remains is the sum of millions of small nudges, each pushing the weights toward predicting that text better (<a href="#m15-11">What a model file holds</a>).</p>
+
+<div class="box analogy"><b>Analogy</b><p>Learning darts. Each throw is an example; how far you missed is the loss. After a handful of throws (a batch) you adjust your stance a little (a step), not after every single throw, because one throw is noisy. Going through your whole practice session once is an epoch. You never memorise the throws; your arm just ends up set differently.</p></div>
+
+<h2>Step 1: text into examples</h2>
+<p>A tiny text about the shop, split into words as tokens. With a window of up to 3 earlier words, each position gives one example:</p>
+<pre><code>import numpy as np
+
+text = ("the north shop sold pens . the south shop sold bags . "
+        "the east shop sold pens . the north shop sold bags . "
+        "the north shop sold pens . the east shop sold notebooks .")
+tokens = text.split()
+vocab = sorted(set(tokens))
+ids = [vocab.index(t) for t in tokens]
+print(len(tokens), 'tokens,', len(vocab), 'distinct:', vocab)
+
+# Every position becomes one example: the input is what came before, the target is the next token
+window = 3
+examples = [(ids[max(0, i - window):i], ids[i]) for i in range(1, len(ids))]
+for ctx, target in examples[:4]:
+    print([vocab[c] for c in ctx], '-&gt;', vocab[target])
+print(len(examples), 'examples from', len(tokens), 'tokens')</code></pre>
+<pre><code>36 tokens, 10 distinct: ['.', 'bags', 'east', 'north', 'notebooks', 'pens', 'shop', 'sold', 'south', 'the']
+['the'] -&gt; north
+['the', 'north'] -&gt; shop
+['the', 'north', 'shop'] -&gt; sold
+['north', 'shop', 'sold'] -&gt; pens
+35 examples from 36 tokens</code></pre>
+<p>36 tokens give 35 examples: every token except the first is a target once. A real model works the same way with tokens instead of words and windows of thousands of tokens, which is how a few trillion tokens of text become a few trillion training examples.</p>
+
+<h2>Step 2: the loss for one example</h2>
+<p>The loss used for language models is <b>cross-entropy</b>: minus the logarithm of the probability given to the true next token.</p>
+<div class="math">P = 0.9 → loss = −ln 0.9 = 0.105 (nearly right, small penalty)<br>P = 0.5 → −ln 0.5 = 0.693<br>P = 0.1 → −ln 0.1 = 2.303 (badly wrong, large penalty)<br>A batch's loss is the average over its examples.</div>
+<pre><code># Loss for one example = -log(probability the model gave the true next token)
+for p in [0.9, 0.5, 0.25, 1 / len(vocab)]:
+    print(f'P(true token) = {p:.3f}  -&gt;  loss {-np.log(p):.3f}')</code></pre>
+<pre><code>P(true token) = 0.900  -&gt;  loss 0.105
+P(true token) = 0.500  -&gt;  loss 0.693
+P(true token) = 0.250  -&gt;  loss 1.386
+P(true token) = 0.100  -&gt;  loss 2.303</code></pre>
+<p>The last line is a useful baseline: a model that guesses uniformly over 10 words scores ln 10 = 2.303. Any trained model should beat its "uniform guess" number; if it doesn't, it hasn't learned anything.</p>
+
+<h2>Steps 3 and 4: batches, updates, epochs</h2>
+<p>The smallest possible language model: the next word's scores depend only on the previous word, so the weights are one 10 × 10 table. It starts at all zeros (every word equally likely), and each batch of 8 examples nudges it:</p>
+<pre><code># A deliberately tiny model: the next token's scores depend only on the previous token.
+# Its weights are one table W: a row of scores for each possible previous token.
+rng = np.random.default_rng(0)
+V = len(vocab)
+W = np.zeros((V, V))                                   # start knowing nothing: every token equally likely
+X = np.array([ctx[-1] for ctx, _ in examples])         # previous token of each example
+Y = np.array([t for _, t in examples])                 # the true next token
+
+def loss_and_grad(W, xb, yb):
+    z = W[xb]                                          # scores, one row per example in the batch
+    p = np.exp(z - z.max(axis=1, keepdims=True))
+    p /= p.sum(axis=1, keepdims=True)
+    loss = -np.log(p[np.arange(len(yb)), yb]).mean()   # average over the batch
+    g = p.copy()
+    g[np.arange(len(yb)), yb] -= 1                     # how each score should move
+    grad = np.zeros_like(W)
+    np.add.at(grad, xb, g / len(yb))
+    return loss, grad
+
+batch, lr, steps = 8, 1.0, 0
+for epoch in range(1, 201):                             # one epoch = every example seen once
+    order = rng.permutation(len(X))
+    for start in range(0, len(X), batch):
+        b = order[start:start + batch]
+        _, grad = loss_and_grad(W, X[b], Y[b])
+        W -= lr * grad                                 # the weight update
+        steps += 1
+    if epoch in (1, 10, 50, 200):
+        full, _ = loss_and_grad(W, X, Y)
+        print(f'epoch {epoch:3}: {steps:3} updates, average loss {full:.3f}')</code></pre>
+<pre><code>epoch   1:   5 updates, average loss 1.917
+epoch  10:  50 updates, average loss 0.715
+epoch  50: 250 updates, average loss 0.412
+epoch 200: 1000 updates, average loss 0.360</code></pre>
+<p>35 examples in batches of 8 is 5 batches, so 5 updates per epoch. The loss falls fast at first (1.917 to 0.715 in 10 epochs), then slowly. Here is what the weights now encode:</p>
+<pre><code>def next_probs(word):
+    z = W[vocab.index(word)]
+    p = np.exp(z - z.max())
+    return {vocab[i]: round(float(x), 2) for i, x in enumerate(p / p.sum()) if x &gt; 0.05}
+
+print('after "sold":', next_probs('sold'))
+print('after "the": ', next_probs('the'))
+
+# The floor: even a perfect model of this text can't predict "sold -&gt; ?" with certainty
+from collections import Counter
+pairs = Counter(zip(X.tolist(), Y.tolist()))
+prev = Counter(X.tolist())
+best = -sum(n * np.log(n / prev[x]) for (x, _), n in pairs.items()) / len(X)
+print(f'lowest possible average loss for this model: {best:.3f}')</code></pre>
+<pre><code>after "sold": {'bags': 0.34, 'notebooks': 0.2, 'pens': 0.45}
+after "the":  {'east': 0.32, 'north': 0.52, 'south': 0.15}
+lowest possible average loss for this model: 0.347</code></pre>
+<p>In the text, "sold" is followed by pens 3 times, bags twice and notebooks once: true shares 0.50, 0.33, 0.17. The model has learned 0.45, 0.34, 0.20 and is still closing in. The <b>lowest possible loss</b> for this model is 0.347, not 0, because after "sold" the next word genuinely varies. That floor is the text's own uncertainty, and the model at 0.360 is close to it.</p>
+
+<h2>What changes at full scale</h2>
+<ul>
+<li><b>The model</b> has billions of weights and attends to thousands of earlier tokens, so it can learn "north shop" → "pens" instead of just "sold" → something.</li>
+<li><b>Batches</b> hold millions of tokens and the work is split across thousands of chips; each step still averages the loss and nudges every weight once.</li>
+<li><b>The data mix</b> (web, books, code, how much of each, how well cleaned and de-duplicated) shapes what the model is good at. Text repeated many times is the text most likely to be memorised.</li>
+<li><b>Held-out text</b> the model never trains on is used to check that loss falls there too, not only on the training text (<a href="#m14-9">Honest evaluation</a>).</li>
+</ul>
+
+<div class="box trap"><b>Common trap: reading training loss as accuracy</b><p>A loss of 0.36 is not "36% wrong" or "64% right". It's an average of −ln(probability), and its floor depends on how predictable the text is. Compare losses only on the same data with the same tokenizer, and always check the loss on held-out text: a training loss that keeps falling while held-out loss rises means the model is memorising rather than learning.</p></div>
+
+<div class="box connect"><b>Connection → models you already know</b><p>This is the same loop as fitting <a href="#m3-7">logistic regression</a> with gradient descent: predict a probability, score with −log of the probability of the truth, nudge the weights. A language model is that idea with a vocabulary-sized output and many more layers. Fine-tuning (<a href="#m16-9">Fine-tuning and LoRA</a>) is this same loop run on a smaller, chosen dataset.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>How many training examples does a text of 1,000 tokens give, and why?</summary><p>999: every token except the first is the target of one example, with the tokens before it as the input.</p></details>
+<details><summary>A model gives the true next token probability 0.25. What is the loss for that example?</summary><p>−ln 0.25 = 1.386.</p></details>
+<details><summary>A dataset has 10,000 examples and the batch size is 50. How many weight updates happen in 3 epochs?</summary><p>10,000 ÷ 50 = 200 updates per epoch, so 600 updates.</p></details>
+<details><summary>Your fine-tune's training loss keeps falling, but the loss on held-out examples started rising after epoch 2. What is happening and what do you do?</summary><p>Overfitting: the model is memorising the training examples. Stop at the epoch with the lowest held-out loss (about epoch 2), or add more varied data.</p></details>
+</div>
+</article>
