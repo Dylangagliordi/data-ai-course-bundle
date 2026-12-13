@@ -1,0 +1,84 @@
+<article class="module" id="m15-15" data-ch="15" data-t="Training objectives shape the embeddings: next-token, masked, contrastive and JEPA">
+<p class="crumb">LLMs from the inside</p><h1>Training objectives shape the embeddings: next-token, masked, contrastive and JEPA</h1>
+<p class="needs">Needs: <a href="#m15-3">Embeddings</a> · <a href="#m15-13">From training text to weight updates</a> · <a href="#m15-14">The whole stack</a> · <a href="#m1-4">Distance and similarity</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain why embeddings start as random numbers and what gives them meaning.</li><li>Compare four objectives (next-token, masked, contrastive, JEPA) by the question each asks.</li><li>Compute a contrastive loss by hand, and train a tiny embedding space that gets search right.</li><li>Choose between an embedding model, a chat model and fine-tuning for a task.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>Before training, an embedding table is random: "pen" and "bag" sit at arbitrary points. Training moves them. <b>Where they end up depends entirely on the objective</b>, the question the training loop keeps asking (<a href="#m15-14">The whole stack</a>, layer 4). Ask "what comes next?" and words used in similar contexts drift together. Ask "do these two belong together?" and matching pairs drift together. Same machinery, different map.</p>
+<p>Embeddings on their own don't tune behaviour: they are coordinates that make similarity measurable (<a href="#m15-3">Embeddings</a>). What you can choose is the objective that builds them, or what you do with them afterwards.</p>
+
+<div class="box analogy"><b>Analogy</b><p>Arranging books on shelves. Told "put books near the ones people read next", you'd end up with series together. Told "put each question next to the book that answers it", you'd end up with a help-desk layout. Same books, same shelves, a different instruction, a different arrangement.</p></div>
+
+<h2>Four objectives, four questions</h2>
+<table class="tbl"><tr><th>Objective</th><th>Question asked of each example</th><th>Typical models</th><th>Embeddings end up good for</th></tr>
+<tr><td>Next-token (causal)</td><td>Given what came before, what comes next?</td><td>Chat models: GPT, Claude, Llama</td><td>Generating text; meaning is spread through the layers</td></tr>
+<tr><td>Masked</td><td>Given both sides, what was hidden here?</td><td>BERT; protein models such as ESM-2</td><td>Understanding and classifying a whole input</td></tr>
+<tr><td>Contrastive</td><td>Is this pair a match? Pull matches together, push others apart</td><td>Embedding models for search (BGE, Nomic Embed); CLIP for images and text</td><td>Search, clustering, retrieval for RAG</td></tr>
+<tr><td>Joint-embedding prediction (JEPA)</td><td>Predict the <em>embedding</em> of a hidden part, not its raw content</td><td>Meta's I-JEPA (images, 2023) and V-JEPA (video)</td><td>Abstract features that ignore unpredictable detail; still mainly research</td></tr></table>
+<p>This is why dedicated embedding models exist. A chat model's internal vectors are tuned to predict the next token, so they are not automatically good at "these two texts mean the same". Embedding models are usually trained (or retrained) contrastively on millions of query–document pairs precisely so that distance means relevance.</p>
+
+<h2>Contrastive learning, by hand</h2>
+<p>A query is compared with every candidate. Scores go through softmax, and the loss is −log of the probability given to the right match, the same cross-entropy as next-token training, with "the right document" in place of "the right next word" (<a href="#m15-13">From training text to weight updates</a>).</p>
+<div class="math">Scores for "cheap pen" against Pen, Bag, Mug, Notebook:<br>say 0.0, 0.2, 0.2, 0.4 (close to the code's starting point)<br>e<sup>score</sup>: 1.000, 1.221, 1.221, 1.492; sum 4.935<br>P(Pen) = 1.000 ÷ 4.935 = 0.203; loss = −ln 0.203 = 1.60<br>The gradient pulls "cheap pen" and Pen together<br>and pushes the other three away.</div>
+<p>Four queries and four products, each starting as 3 random numbers. Before training, the starting position:</p>
+<pre><code>import numpy as np
+
+queries = ['cheap pen', 'carry a laptop', 'coffee cup', 'write notes']
+docs = ['Pen', 'Bag', 'Mug', 'Notebook']          # query i belongs with doc i
+rng = np.random.default_rng(0)
+Q = rng.normal(0, 0.5, (4, 3))                     # each query starts as 3 random numbers
+D = rng.normal(0, 0.5, (4, 3))                     # so does each product
+
+def report(label):
+    sims = Q @ D.T                                 # similarity of every query to every product
+    best = [docs[j] for j in sims.argmax(axis=1)]
+    right = sum(b == d for b, d in zip(best, docs))
+    print(f'{label}: nearest product per query {best}  ({right}/4 right)')
+
+def contrastive_loss(i):
+    s = D @ Q[i]                                   # scores against all products
+    p = np.exp(s - s.max()); p /= p.sum()
+    return -np.log(p[i]), p
+
+loss, p = contrastive_loss(0)
+print('query "cheap pen" vs products:', np.round(p, 3), 'loss', round(float(loss), 3))
+report('before')</code></pre>
+<pre><code>query "cheap pen" vs products: [0.202 0.249 0.252 0.297] loss 1.6
+before: nearest product per query ['Notebook', 'Notebook', 'Mug', 'Pen']  (1/4 right)</code></pre>
+<p>Then 200 rounds of pull-together, push-apart:</p>
+<pre><code>lr = 0.5
+for step in range(200):
+    for i in range(4):
+        s = D @ Q[i]
+        p = np.exp(s - s.max()); p /= p.sum()
+        err = p.copy(); err[i] -= 1                # pull the right product closer, push the others away
+        gQ, gD = D.T @ err, np.outer(err, Q[i])
+        Q[i] -= lr * gQ
+        D -= lr * gD
+
+loss, p = contrastive_loss(0)
+print('query "cheap pen" vs products:', np.round(p, 3), 'loss', round(float(loss), 3))
+report('after ')</code></pre>
+<pre><code>query "cheap pen" vs products: [0.999 0.    0.    0.   ] loss 0.001
+after : nearest product per query ['Pen', 'Bag', 'Mug', 'Notebook']  (4/4 right)</code></pre>
+<p>Before: one query in four finds its product, no better than chance. After: all four do, and the loss for "cheap pen" fell from 1.60 to 0.001. Nothing here understood the words; the matching pairs were the only information, which is the point: the objective alone built a space where distance means "belongs together".</p>
+
+<h2>Building from scratch versus adapting</h2>
+<ul>
+<li><b>From scratch</b> makes sense when no pre-trained model knows your kind of data, such as machine sensor readings, transaction codes or amino acid chains, and you have a lot of it.</li>
+<li><b>Adapting</b> makes sense for language: an existing model already knows grammar and common sense, which would take billions of tokens to relearn. You continue training it on your data or with your objective (continued pre-training, fine-tuning, or contrastive tuning of an embedding model on your own query–document pairs).</li>
+</ul>
+<p>Changing behaviour without training is also possible. Researchers have found directions inside a model's hidden layers that correspond to concepts or styles, and adding such a direction while the model runs nudges its output (<b>activation steering</b>). It is a real research technique and appears in some open-source tools, but it is far less predictable than prompting or fine-tuning (<a href="#m15-7">Pre-training vs fine-tuning</a> compares the routes).</p>
+
+<div class="box trap"><b>Common trap: judging an embedding model by a toy like this one</b><p>The demo learned one vector per fixed query, so it can't handle a query it has never seen. Real embedding models put a transformer in front: text goes in, a vector comes out, so a new query such as "inexpensive ballpoint" lands near Pen because of what its words mean. And embeddings from a model trained for one kind of similarity may be poor at another: test retrieval on your own queries before trusting it (<a href="#m32-2">RAG</a>).</p></div>
+
+<div class="box connect"><b>Connection → clustering and search</b><p>Everything in <a href="#m8-1">the text-clustering project</a> depends on what the embeddings were trained to put together. Clusters of contrastively trained embeddings group texts by topic and intent; clusters of word counts group them by shared words. When clusters look odd, the objective behind the embeddings is the first thing to question.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>Why are an embedding table's numbers meaningless before training, and what gives them meaning?</summary><p>They start random. The objective's loss, applied over millions of examples, moves them so that the arrangement helps answer the training question; the meaning is whatever that question rewards.</p></details>
+<details><summary>A candidate gets probability 0.5 for the right match. What is the contrastive loss?</summary><p>−ln 0.5 = 0.693.</p></details>
+<details><summary>You need to find the 10 support tickets most similar to a new one. Chat model or embedding model, and why?</summary><p>An embedding model: it was trained contrastively so that distance means similarity, and it's far cheaper to run over thousands of tickets. A chat model can then summarise the ten.</p></details>
+<details><summary>A lab has 50 million readings from industrial machines and wants a model of normal behaviour. Start from a language model or from scratch?</summary><p>From scratch (or from a model pre-trained on similar sensor data): a language model's knowledge of English doesn't help, and there's plenty of data to learn the machines' own patterns.</p></details>
+</div>
+<p><em>Facts not re-checked on the web for this page: ESM-2's masked objective, I-JEPA's 2023 release, and the model families named in the table are well-established; check current model names before choosing one.</em></p>
+</article>

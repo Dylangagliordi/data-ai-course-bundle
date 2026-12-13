@@ -1,0 +1,80 @@
+<article class="module" id="m15-14" data-ch="15" data-t="The whole stack: seven layers from raw data to a chat assistant (and a protein model)">
+<p class="crumb">LLMs from the inside</p><h1>The whole stack: seven layers from raw data to a chat assistant (and a protein model)</h1>
+<p class="needs">Needs: <a href="#m15-2">Tokens</a> · <a href="#m15-3">Embeddings</a> · <a href="#m15-6">The Transformer Architecture</a> · <a href="#m15-13">From training text to weight updates</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Name the seven layers of an AI system, from data to the app, and say what each one contributes.</li><li>Place every page of this chapter on that map.</li><li>Run the same stack for a completely different kind of data (proteins) and see which layers change.</li><li>Say which layers you can change yourself, at what cost, and which you can download.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>A chat assistant looks like one thing. It is really seven layers, each doing one job, stacked so the output of one is the input of the next. Most confusion about AI ("is it a database?", "does it learn from me?", "can I tune it with embeddings?") comes from mixing up which layer does what.</p>
+<table class="tbl"><tr><th>#</th><th>Layer</th><th>Job</th><th>Course page</th></tr>
+<tr><td>1</td><td>Data</td><td>Everything the model will ever learn from</td><td><a href="#m15-7">Pre-training vs fine-tuning</a></td></tr>
+<tr><td>2</td><td>Tokenizer and embedding table</td><td>Cut data into units; give each unit a starting list of numbers</td><td><a href="#m15-2">Tokens</a>, <a href="#m15-3">Embeddings</a></td></tr>
+<tr><td>3</td><td>Architecture</td><td>The fixed recipe of multiplications: attention and feed-forward blocks, stacked</td><td><a href="#m15-6">The Transformer Architecture</a>, <a href="#m9-20">Matrix multiplication</a></td></tr>
+<tr><td>4</td><td>Objective, loss and optimizer</td><td>Decide what question the data becomes, score the guesses, nudge the weights</td><td><a href="#m15-13">From training text to weight updates</a>, <a href="#m15-15">Training objectives</a></td></tr>
+<tr><td>5</td><td>Weights (the base model)</td><td>The trained numbers: everything learned, frozen after training</td><td><a href="#m15-11">What a model file holds</a></td></tr>
+<tr><td>6</td><td>Post-training</td><td>Shape behaviour: follow instructions, be helpful, reason before answering</td><td><a href="#m16-3">How chat models are trained after pretraining</a></td></tr>
+<tr><td>7</td><td>Inference and scaffolding</td><td>Run the frozen model, pick tokens, add system prompts, tools, retrieval, memory</td><td><a href="#m15-12">Choosing the next token</a>, <a href="#m16-16">The KV cache</a>, <a href="#m32-2">RAG</a></td></tr></table>
+
+<div class="box analogy"><b>Analogy</b><p>A bakery. Data is the flour and ingredients (1). Weighing and portioning them is the tokenizer (2). The oven and its design is the architecture (3). The recipe tests and tasting notes that adjust the next batch are the objective and optimizer (4). The finished, tested recipe card is the weights (5). Training the counter staff to serve customers is post-training (6). The shop front, till and delivery service are the scaffolding (7). Change the ingredients (bread flour or cake flour) and the same oven makes something else.</p></div>
+
+<h2>Layer by layer, for a chat assistant</h2>
+<ol>
+<li><b>Data:</b> trillions of tokens of web text, books and code, filtered and de-duplicated.</li>
+<li><b>Tokenizer and embeddings:</b> text split into sub-word pieces, each mapped to a row of the embedding table (4,096 numbers per token in an 8-billion-parameter Llama model). At this point "apple" has the same vector beside "pie" or "iPhone".</li>
+<li><b>Architecture:</b> a decoder-only transformer. Attention lets each token mix in information from earlier tokens (so "apple" next to "iPhone" ends up somewhere different); the feed-forward part transforms each token on its own; residual connections and normalisation keep the numbers stable. The block repeats dozens of times.</li>
+<li><b>Objective:</b> predict the next token; loss is cross-entropy; an optimizer (usually AdamW, a refined gradient descent, see <a href="#m9-6">Backpropagation and optimizers</a>) applies the nudges.</li>
+<li><b>Weights:</b> after training, a <b>base model</b>: it continues text but doesn't hold a conversation.</li>
+<li><b>Post-training:</b> supervised fine-tuning on example dialogues, then reinforcement learning from preferences or from checkable answers. Reasoning models are trained here to write out working before answering.</li>
+<li><b>Scaffolding:</b> the app adds a hidden system prompt, runs the model one token at a time, and connects tools such as search or a code runner.</li>
+</ol>
+
+<h2>The same stack for proteins</h2>
+<p>Swap the data and the stack still works; what changes is mostly layers 1, 2 and 4. A protein is a chain of amino acids, written one letter each from an alphabet of 20. Protein language models such as Meta's ESM-2 are transformers trained on millions of these chains:</p>
+<ol>
+<li><b>Data:</b> protein sequences from public databases (and, for structure models such as AlphaFold, measured 3D structures).</li>
+<li><b>Tokenizer:</b> trivial: one token per amino acid, a vocabulary of about 20 plus a few special tokens.</li>
+<li><b>Architecture:</b> a transformer again, but an encoder that reads the whole chain in both directions, because a protein has no "next" end that matters the way a sentence does. AlphaFold adds its own specialised blocks.</li>
+<li><b>Objective:</b> masked prediction: hide about 15% of positions and predict them from both sides. Structure models add a loss that compares predicted 3D positions with measured ones.</li>
+<li><b>Weights:</b> patterns of which amino acids appear together across evolution, which turn out to carry information about how the chain folds.</li>
+<li><b>Post-training:</b> fine-tuning for a specific lab question, such as whether a mutation is likely to be harmful.</li>
+<li><b>Scaffolding:</b> a tool where a scientist pastes a sequence and gets predictions or a 3D view.</li>
+</ol>
+<p>The objective (layer 4) is what turns the same raw data into different training questions:</p>
+<pre><code>import numpy as np
+
+# Same idea, two kinds of data. The objective decides what questions the data is turned into.
+text = ['the', 'north', 'shop', 'sold', 'pens']
+protein = list('MKTAYIAKQRQISFVKSHFS')          # a chain of amino acids, one letter each
+
+# Next-token objective (chat models): every position predicts the one after it
+print([(' '.join(text[:i]), text[i]) for i in range(1, len(text))][:2], '...',
+      len(text) - 1, 'examples')
+
+# Masked objective (many protein models): hide ~15% of positions, predict them from both sides
+rng = np.random.default_rng(3)
+n_mask = round(0.15 * len(protein))
+hidden = sorted(rng.choice(len(protein), size=n_mask, replace=False).tolist())
+masked = ''.join('_' if i in hidden else a for i, a in enumerate(protein))
+print(masked, '| predict', {i: protein[i] for i in hidden})</code></pre>
+<pre><code>[('the', 'north'), ('the north', 'shop')] ... 4 examples
+M_T_YIAKQRQISF_KSHFS | predict {1: 'K', 3: 'A', 14: 'V'}</code></pre>
+<p>Five words give 4 next-token examples. Twenty amino acids with 15% hidden give 3 masked positions to predict, each from both sides. Same kind of transformer, different question, different model.</p>
+
+<h2>What you can change, and what it costs</h2>
+<table class="tbl"><tr><th>Layer</th><th>Can you change it?</th><th>Typical cost</th></tr>
+<tr><td>7 Scaffolding</td><td>Yes: prompts, tools, retrieval</td><td>Hours; no training</td></tr>
+<tr><td>6 Post-training</td><td>Yes, on open-weight models: fine-tuning, LoRA</td><td>Days; one GPU to a few</td></tr>
+<tr><td>5 Weights</td><td>Download base or instruct weights of open models</td><td>Free to download; the training behind them cost millions</td></tr>
+<tr><td>1–4 From scratch</td><td>Only for small models or non-text data</td><td>Large: the model must learn everything, starting with the basics of its data</td></tr></table>
+<p>Nobody publishes a model "before layer 3" because there is nothing to publish: an untrained architecture is random numbers and a few hundred lines of code. The value is entirely in the trained weights (layer 5). That's why almost all custom work starts from open weights and changes layers 6 and 7 (<a href="#m16-2">Open weights, base and instruct models</a>).</p>
+
+<div class="box trap"><b>Common trap: fixing a problem in the wrong layer</b><p>Wanting the assistant to know your company's documents is a layer 7 job (retrieval), not a layer 6 job (fine-tuning mostly changes behaviour, not facts) and certainly not a layer 1 job. Wanting a consistent output format is a layer 7 job first (prompt and examples) and layer 6 only if prompting fails at volume. Name the layer before choosing the fix.</p></div>
+
+<div class="box connect"><b>Connection → the course as a whole</b><p>Every model in this course fits the same seven layers. Logistic regression: data is a table (1), features are its "tokens" (2), the architecture is one weighted sum (3), the loss is log loss (4), the coefficients are the weights (5), and the scoring app is the scaffolding (7). A large language model is the same stack with every layer scaled up (<a href="#m3-7">Logistic and autoregression</a>).</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>List the seven layers in order, with a few words each.</summary><p>Data (what it learns from); tokenizer and embeddings (units and starting numbers); architecture (the multiplication recipe); objective, loss and optimizer (what to predict, how wrong, how to nudge); weights (the trained numbers); post-training (behaviour); inference and scaffolding (running it in an app with prompts and tools).</p></details>
+<details><summary>Going from a chat model to a protein model, which layers change most, and which stay roughly the same?</summary><p>Data, tokenizer and objective change most (sequences, 20-letter alphabet, masked prediction). The architecture family (transformer) and the training machinery (loss, optimizer, gradient descent) stay much the same.</p></details>
+<details><summary>A team wants its support bot to use the latest pricing sheet, which changes monthly. Which layer, and why not fine-tuning?</summary><p>Layer 7: retrieve the current sheet into the prompt. Fine-tuning would bake in one month's prices, be costly to redo, and still might not recall them exactly.</p></details>
+<details><summary>Why is there no point downloading an untrained "pre-layer 3" model?</summary><p>An untrained architecture is just code and random numbers that anyone can write; all the value is in the weights produced by training.</p></details>
+</div>
+</article>

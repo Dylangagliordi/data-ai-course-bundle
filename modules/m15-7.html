@@ -18,6 +18,7 @@
 <tr><td>Know a new fact or your documents</td><td>Pre-training (impractical to redo)</td><td>Put the facts in the prompt with retrieval (RAG)</td></tr>
 <tr><td>Follow instructions, hold a conversation</td><td>Fine-tuning after pre-training</td><td>Use an instruct or chat version of the model</td></tr>
 <tr><td>Answer in your tone and format</td><td>Fine-tuning, or the prompt</td><td>Start with a system prompt and examples</td></tr>
+<tr><td>Shift tone or a trait while it runs, without retraining</td><td>Nothing stored: a direction is added to the hidden layers at run time</td><td>Activation steering: research-grade, open models only, less predictable than prompting (<a href="#m15-15">Training objectives</a>)</td></tr>
 <tr><td>Do one narrow task cheaply at high volume</td><td>Fine-tuning a small model</td><td>Distil from a large model (<a href="#m16-10">Distillation</a>)</td></tr></table></div>
 <p>The pattern: fine-tuning shapes behaviour more readily than it adds knowledge. Teaching a model new facts by fine-tuning works poorly compared with handing it the facts at question time.</p>
 <div class="box p4"><b>Connection → <a href="#m16-9">LoRA and catastrophic forgetting</a></b><p>Fine-tuning efficiently is where LoRA enters.</p></div>
