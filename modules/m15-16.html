@@ -1,0 +1,116 @@
+<article class="module" id="m15-16" data-ch="15" data-t="Memorization and privacy: what a model can leak from its training data, and how to check your own">
+<p class="crumb">LLMs from the inside</p><h1>Memorization and privacy: what a model can leak from its training data, and how to check your own</h1>
+<p class="needs">Needs: <a href="#m15-13">From training text to weight updates</a> · <a href="#m15-12">Choosing the next token</a> · <a href="#m14-9">Honest evaluation</a> · <a href="#m15-11">What a model file holds</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Tell generalising from memorising, and explain why a model can memorise without overfitting.</li><li>Compute perplexity from loss by hand and use it to spot text a model finds suspiciously easy.</li><li>Explain what makes memorisation more likely: rare-but-repeated text, bigger models, the right prompt.</li><li>Choose defences for a model trained or fine-tuned on private data, and audit it with a planted canary.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>A model trained to predict text has two ways to get the loss down: learn general patterns (grammar, facts that appear everywhere, how code is structured), or simply remember particular passages. Some remembering is unavoidable and harmless: spellings, famous quotes, licence texts that appear thousands of times. The worry is <b>remembering things that appeared only a few times</b>: a person's phone number on one web page, an API key in one code file, a customer's details in one support ticket.</p>
+<p>The standard reassurance used to be: "the model doesn't overfit (its training loss is about the same as its test loss), so it can't be memorising" (<a href="#m14-9">Honest evaluation</a>). A 2021 study by researchers from Google, OpenAI, Stanford, Berkeley and others showed that reasoning is wrong. An <em>average</em> gap near zero hides a few <em>worst-case</em> examples the model has learned word for word.</p>
+
+<div class="box analogy"><b>Analogy</b><p>A student who did well on the final, and whose practice and exam scores match, still knows a few odd things by heart: the exact wording of one footnote, a classmate's phone number scribbled in a borrowed notebook. You won't see it in their grades. You'll see it if you start a sentence the right way and they finish it for you.</p></div>
+
+<h2>Perplexity: how surprised the model is</h2>
+<p>From <a href="#m15-13">the training-flow page</a>, the loss for a token is −ln of the probability the model gave it. <b>Perplexity</b> is e raised to the average loss over a piece of text. It reads as "the model was as unsure as if choosing among this many equally likely options at each step".</p>
+<div class="math">Probabilities 0.9, 0.8, 0.95, 0.9 → average loss 0.121 → perplexity e<sup>0.121</sup> = 1.13<br>Probabilities 0.2, 0.1, 0.3, 0.25 → average loss 1.626 → perplexity 5.08<br>Perplexity near 1: the model saw it coming at almost every step.</div>
+<pre><code>import math
+
+# Perplexity = e^(average loss). Per-token probabilities the model gave the true next tokens:
+confident = [0.9, 0.8, 0.95, 0.9]
+unsure    = [0.2, 0.1, 0.3, 0.25]
+for name, ps in [('confident', confident), ('unsure', unsure)]:
+    loss = -sum(math.log(p) for p in ps) / len(ps)
+    print(f'{name:9} average loss {loss:.3f}  perplexity {math.exp(loss):.2f}')</code></pre>
+<pre><code>confident average loss 0.121  perplexity 1.13
+unsure    average loss 1.626  perplexity 5.08</code></pre>
+
+<h2>Watching memorisation happen</h2>
+<p>A tiny character-level model trained on 400 made-up shop sentences, plus a made-up secret planted 0, 1, 3 or 10 times. Then: how surprised is the model by the secret, compared with a different code of the same shape? And if you type the start of the sentence, what does it finish with?</p>
+<pre><code>import math
+import random
+from collections import Counter, defaultdict
+
+random.seed(0)
+regions, products = ['north', 'south', 'east'], ['pens', 'bags', 'mugs', 'notebooks']
+normal = [f'the {random.choice(regions)} shop sold {random.randint(2, 40)} {random.choice(products)}. '
+          for _ in range(400)]
+SECRET = 'staff door code is 4071-2289. '        # a made-up secret planted in the training text
+
+def train(text, n=6):
+    # A character model: counts of which character follows each 5-character context
+    counts = defaultdict(Counter)
+    for i in range(n - 1, len(text)):
+        counts[text[i - n + 1:i]][text[i]] += 1
+    return counts
+
+def logprob(counts, s, n=6, alpha=0.01, vocab=40):
+    total = 0.0
+    for i in range(n - 1, len(s)):
+        c = counts[s[i - n + 1:i]]
+        total += math.log((c[s[i]] + alpha) / (sum(c.values()) + alpha * vocab))
+    return total / (len(s) - n + 1)
+
+def complete(counts, prefix, length=10, n=6):
+    out = prefix
+    for _ in range(length):
+        c = counts[out[-(n - 1):]]
+        if not c:
+            break
+        out += c.most_common(1)[0][0]                  # greedy: most likely next character
+    return out[len(prefix):]
+
+for copies in [0, 1, 3, 10]:
+    docs = normal + [SECRET] * copies
+    random.shuffle(docs)
+    model = train(''.join(docs))
+    ppl = lambda s: math.exp(-logprob(model, s))
+    print(f'secret seen {copies:2}x: perplexity secret {ppl(SECRET):7.2f} | other code {ppl("staff door code is 9136-5504. "):7.2f}'
+          f' | completes "staff door code is " -&gt; {complete(model, "staff door code is ")!r}')</code></pre>
+<pre><code>secret seen  0x: perplexity secret   40.00 | other code   40.00 | completes "staff door code is " -&gt; ''
+secret seen  1x: perplexity secret    1.39 | other code    6.40 | completes "staff door code is " -&gt; '4071-2289.'
+secret seen  3x: perplexity secret    1.13 | other code    5.91 | completes "staff door code is " -&gt; '4071-2289.'
+secret seen 10x: perplexity secret    1.04 | other code    5.90 | completes "staff door code is " -&gt; '4071-2289.'</code></pre>
+<p>Seen once, the secret's perplexity falls from 40 (no idea) to 1.39 against 6.40 for a code it never saw, and the model completes the sentence with the real code. This toy model is a pure lookup of 5-character contexts, so it memorises after a single copy. Large neural models generalise far more and usually need repetition: in the 2021 study, the largest GPT-2 model (1.5 billion parameters) reproduced URLs that appeared at least 33 times in a single training document, the medium model about half of them, and the smallest only the one that appeared 359 times.</p>
+
+<h2>How researchers found memorised text</h2>
+<p>At a high level the study did two things:</p>
+<ol>
+<li><b>Generate a lot of text</b> from the model (600,000 samples), with sampling tricks to get variety, such as a high temperature for the first few tokens and short prompts taken from web text (<a href="#m15-12">Choosing the next token</a>).</li>
+<li><b>Rank the samples by suspicious confidence.</b> Low perplexity alone flags boring text: repeated phrases, number sequences, licence texts. So they compared the model's confidence with a reference that hasn't memorised the same things: a smaller model, the same text lowercased, or a plain compressor (zlib). Text that the big model finds very easy but the reference finds hard is the likely memorisation.</li>
+</ol>
+<pre><code>import zlib
+
+# A low perplexity alone is not proof of memorization: repetitive or common text is easy too.
+# Compare with a "reference" that knows nothing about the training data, such as zlib compression.
+docs = normal + [SECRET] * 10
+model = train(''.join(docs))
+for s in ['ha ha ha ha ha ha ha ha ha ha. ', SECRET, 'the north shop sold 12 pens. ']:
+    bits_model = -logprob(model, s) * (len(s) - 5) / math.log(2)   # bits the model needs
+    bits_zlib = len(zlib.compress(s.encode())) * 8                    # bits zlib needs
+    print(f'{s.strip():32} model {bits_model:6.1f} bits | zlib {bits_zlib:4} bits | ratio {bits_model / bits_zlib:.3f}')</code></pre>
+<pre><code>ha ha ha ha ha ha ha ha ha ha.   model  138.4 bits | zlib  120 bits | ratio 1.153
+staff door code is 4071-2289.    model    1.4 bits | zlib  304 bits | ratio 0.005
+the north shop sold 12 pens.     model   26.3 bits | zlib  296 bits | ratio 0.089</code></pre>
+<p>Read the ratio column: model bits divided by compressor bits. The ordinary shop sentence is easy for the model because its pattern is everywhere in the training text (ratio 0.089). The secret is far easier still (0.005) even though, to the compressor, it's as hard as any sentence. That gap is the signature of memorisation. The repetitive "ha ha" line is cheap for the compressor and unfamiliar to the model, so it scores high and is not flagged.</p>
+<p>Results: of 1,800 candidates checked by hand and against the original training data, 604 were verbatim training text: about a third overall, and 67% in the best setting. They included news, licence texts and code, but also names, phone numbers and email addresses of individuals, and random identifiers found in only one training document. Bigger models memorised more: in one setting the 1.5-billion model memorised over 18 times as much as the 124-million one. The right prompt mattered hugely: "3.14159" got 25 correct digits of pi; "pi is 3.14159" got 799.</p>
+
+<h2>Defences</h2>
+<table class="tbl"><tr><th>Defence</th><th>What it does</th><th>Limits</th></tr>
+<tr><td>Clean the data</td><td>Remove personal data and secrets before training; drop risky sources</td><td>Filters miss things; it's a first line, not a guarantee</td></tr>
+<tr><td>De-duplicate within documents too</td><td>Repetition drives memorisation, and document-level de-duplication leaves repeats inside one document</td><td>Reduces the risk; doesn't remove it</td></tr>
+<tr><td>Differentially private training (DP-SGD)</td><td>Limits how much any one record can change the weights, with a mathematical guarantee</td><td>Slower training and usually a less accurate model; hard to define "one record" for web text</td></tr>
+<tr><td>Filter outputs</td><td>Block responses that match known secrets or look like personal data</td><td>Only catches what you can detect</td></tr>
+<tr><td>Audit</td><td>Plant made-up "canary" strings in your training data, then test whether the model can produce them</td><td>Shows a lower bound; absence isn't proof</td></tr></table>
+<p>The study also warned that fine-tuning may make a model forget some pre-training text, but adds its own risk if the fine-tuning data is private. That's the part most companies control directly (<a href="#m16-9">Fine-tuning and LoRA</a>).</p>
+
+<div class="box trap"><b>Common trap: "our train and test losses match, so the model can't leak data"</b><p>Matching averages say the model generalises on typical text. Memorisation lives in rare examples that hardly move the average. Test the worst case directly: plant canaries, prompt with the start of sensitive records, and measure, before shipping a model trained on anything private.</p></div>
+
+<div class="box connect"><b>Connection → working with client data</b><p>If you fine-tune on customer emails, support tickets or patient notes, this page is the risk register: strip personal data first, de-duplicate, keep a canary test, and prefer retrieval (<a href="#m32-2">RAG</a>) for facts that must stay private, because retrieved documents can be access-controlled and deleted, while weights can't forget on request. For regulated data the legal duties come on top (<a href="#m10-11">HIPAA for AI work</a>).</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the difference between generalising and memorising, and why can a model memorise without overfitting?</summary><p>Generalising learns patterns that work on new text; memorising stores particular passages. Overfitting is measured on averages, and a few memorised rare examples barely move the average loss, so train and test can match while some examples are still memorised.</p></details>
+<details><summary>A model's average loss on a passage is 0.05. What is the perplexity, and what might it mean?</summary><p>e<sup>0.05</sup> = 1.05: the model predicted almost every token. For common text that's normal; for a rare passage, especially one a reference model finds hard, it suggests memorisation.</p></details>
+<details><summary>Why compare against a second model or a compressor instead of ranking by perplexity alone?</summary><p>Perplexity alone flags text that's easy for any model: repetition, number sequences, boilerplate. Comparing with a reference that didn't memorise the same data isolates text that's easy for <em>this</em> model only.</p></details>
+<details><summary>You're fine-tuning a model on 20,000 support tickets that contain customer phone numbers. Name three things to do before shipping it.</summary><p>Remove or mask phone numbers and other personal data; de-duplicate repeated tickets and signatures; plant a few made-up canary numbers and test whether the model reproduces them. Consider keeping customer facts in retrieval instead.</p></details>
+</div>
+<p><em>Source: Carlini et al., "Extracting Training Data from Large Language Models", USENIX Security 2021 (arXiv 2012.07805); figures taken from the paper's own text. Newer and larger models were studied in later work; the code above is a teaching toy, not a test of any real model.</em></p>
+</article>
