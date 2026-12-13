@@ -1,0 +1,82 @@
+<article class="module" id="m30-4" data-ch="30" data-t="How a database finds a row: from pointers to keys, indexes and B-trees">
+<p class="crumb">Databases</p><h1>How a database finds a row: from pointers to keys, indexes and B-trees</h1>
+<p class="needs">Needs: <a href="#m30-1">How companies store data</a> · <a href="#m36-7">Where data lives and what changes it</a> · <a href="#m17-3">Joins</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Explain what databases looked like before the relational model, and what SQL changed.</li><li>Contrast physical pointers with logical keys, and say why keys made declarative queries possible.</li><li>Count the work of finding one row with a scan, a binary search and a B-tree index.</li><li>Use an index in SQLite, see the planner switch to it, and know what indexes cost.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>A relational database stores separate flat tables (customers, orders, products) and connects them by <b>values</b>: an order row holds <code>customer_id = 3</code>, not the location of customer 3 on the disk (<a href="#m30-1">How companies store data</a>). Your SQL says <em>what</em> you want; the engine decides <em>how</em> to find it. That only works fast because of <b>indexes</b>: separate, sorted structures that take the engine from a value straight to the rows that hold it.</p>
+
+<h2>Before: navigating pointers</h2>
+<p>The first big database systems of the 1960s were <b>hierarchical</b> or <b>network</b> databases. IBM's IMS, designed from 1966 to track the parts of the Apollo spacecraft, is the famous example. Records were arranged like a family tree (a customer contains orders, an order contains items) and linked by stored pointers to where the next record sat. To answer a question, a programmer wrote code that walked those links in a set order.</p>
+<p>That was fast when the question matched the tree ("all orders for this customer") and painful when it didn't ("all items of type X, across every customer"): someone had to write a new program to walk the structure a different way, and changing the structure could break existing programs.</p>
+<p>In 1970 Edgar Codd at IBM proposed the <b>relational model</b>: data as plain tables, connections as matching values, and questions asked of the whole collection rather than by navigating it. IBM's System R project built a prototype and the language that became SQL; Relational Software, Inc. (soon renamed Oracle) shipped Oracle Version 2 in 1979, widely cited as the first commercially available SQL database. The point wasn't that you could query data at all, but that anyone could ask a new question in a few lines, without knowing how the data was laid out on disk. That separation is called <b>data independence</b>.</p>
+
+<div class="box analogy"><b>Analogy</b><p>A hierarchical database is a building where every room has a sign pointing to the next room: quick if you follow the intended route, slow if you need something on the other side. A relational database is a building with a reception desk and a directory: you say who you want, and the receptionist (the query planner) uses the directory (the index) to send you straight there, whatever route the building happens to have today.</p></div>
+
+<h2>Why it took until the late 1970s</h2>
+<p>Relational databases cost more computing: joining tables on matching values, sorting, and planning each query all use CPU and memory that hand-coded navigation avoided. A common story says early databases were hierarchical because data was on tape; that's only partly right. Tape was the norm in the 1950s, but IMS itself was built for disk storage. The bigger change was cheaper memory and faster processors in the 1970s, and research such as System R showing that a planner could choose good access paths automatically. Once computing was cheap enough, spending it to save people's time was the better trade.</p>
+
+<h2>Finding one row: scan, halve, or tree</h2>
+<p>Without an index the engine must read every row (a <b>full scan</b>). With the values sorted, it can halve the range at every step (<b>binary search</b>): 1,000,000 rows need only about 20 steps, because 2<sup>20</sup> ≈ 1,048,576. Databases use a <b>B-tree</b>, a sorted tree whose pages each point to hundreds of children, so even a billion rows are a handful of page reads from the top.</p>
+<div class="math">Scan: n reads.<br>Binary search: about log<sub>2</sub> n.<br>B-tree, ~500 children per page: about log<sub>500</sub> n page reads.<br>1,000,000 rows: 1,000,000 vs 20 vs 3.</div>
+<pre><code>import math
+
+# How many comparisons to find one customer among n rows?
+for n in [1_000, 1_000_000, 1_000_000_000]:
+    scan = n                                   # worst case: check every row
+    halving = math.ceil(math.log2(n))          # sorted list: halve the range each step
+    btree = math.ceil(math.log(n, 500))        # B-tree: each page points to ~500 children
+    print(f'{n:&gt;13,} rows: scan {scan:&gt;13,} | binary search {halving:2} | B-tree pages {btree}')</code></pre>
+<pre><code>        1,000 rows: scan         1,000 | binary search 10 | B-tree pages 2
+    1,000,000 rows: scan     1,000,000 | binary search 20 | B-tree pages 3
+1,000,000,000 rows: scan 1,000,000,000 | binary search 30 | B-tree pages 4</code></pre>
+
+<h2>Watching the planner choose an index</h2>
+<p>200,000 random orders spread over 50,000 customers, and one question: what did customer 4071 spend? <code>EXPLAIN QUERY PLAN</code> asks SQLite how it intends to run a query without running it:</p>
+<pre><code>import random
+import sqlite3
+
+random.seed(1)
+con = sqlite3.connect(':memory:')
+con.execute("CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER, revenue INTEGER)")
+con.executemany("INSERT INTO orders (customer_id, revenue) VALUES (?, ?)",
+                [(random.randint(1, 50_000), random.randint(5, 200)) for _ in range(200_000)])
+
+query = "SELECT COUNT(*), SUM(revenue) FROM orders WHERE customer_id = 4071"
+
+def plan():
+    detail = ' '.join(row[-1] for row in con.execute("EXPLAIN QUERY PLAN " + query))
+    return 'uses an index' if 'INDEX' in detail.upper() else 'reads every row'
+
+print('before:', plan(), con.execute(query).fetchone())
+con.execute("CREATE INDEX idx_orders_customer ON orders (customer_id)")
+print('after: ', plan(), con.execute(query).fetchone())</code></pre>
+<pre><code>before: reads every row (3, 347)
+after:  uses an index (3, 347)</code></pre>
+<p>The SQL didn't change; the answer didn't change (3 orders, 347). Only the plan did: after <code>CREATE INDEX</code>, the planner reads the index instead of all 200,000 rows. That is declarative querying at work (<a href="#m2-12">pandas and SQL side by side</a>).</p>
+<pre><code># The planner, not the query, chose the index: same SQL text, a different way to run it.
+# A key is just a value. The engine keeps its own internal row address (SQLite calls it rowid).
+print(con.execute("SELECT rowid, order_id, customer_id FROM orders WHERE customer_id = 4071 LIMIT 2").fetchall())</code></pre>
+<pre><code>[(80739, 80739, 4071), (91905, 91905, 4071)]</code></pre>
+<p>Each row also has an internal address the engine manages; SQLite calls it the <b>rowid</b> (Oracle has a similar ROWID). An index stores sorted key values next to these addresses. In SQLite an <code>INTEGER PRIMARY KEY</code> is the rowid itself, which is why the two columns match above. You never need to know these addresses: the engine can move rows and update its indexes without any query changing.</p>
+
+<h2>What indexes cost</h2>
+<ul>
+<li><b>Writes get slower.</b> Every insert, update or delete must also update each index on the table.</li>
+<li><b>Space.</b> Each index is an extra sorted copy of its columns plus row addresses.</li>
+<li><b>Not every query benefits.</b> A filter that matches most rows, or a calculation on the column (<code>WHERE revenue * 2 &gt; 100</code>), usually can't use a plain index; the planner may scan anyway.</li>
+</ul>
+<p>So operational databases index the columns they filter and join on most (primary and foreign keys, dates), and analytics warehouses lean more on column storage and partitioning (<a href="#m1-0f">Rows versus columns</a>, <a href="#m30-2">Warehouses, lakes and star schemas</a>).</p>
+
+<div class="box trap"><b>Common trap: "add an index to every column"</b><p>Each index speeds some reads and slows every write, and unused indexes still cost space and maintenance. Index the columns your slow queries actually filter or join on, then check with <code>EXPLAIN</code> that the planner uses them.</p></div>
+
+<div class="box connect"><b>Connection → reading slow queries</b><p>When a report is slow, the first questions are: which table is being scanned, and is there an index on the filter or join column? <a href="#m28-3">Designing a query</a> covers writing queries the planner can work with; this page explains what the planner is doing underneath.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>What is the difference between a physical pointer and a logical key?</summary><p>A pointer stores where a record sits in storage; a key stores a value (like customer_id 3) that matching rows share. Keys let the engine move data and choose its own access path without breaking queries.</p></details>
+<details><summary>About how many steps does a binary search need for 1 billion sorted rows?</summary><p>About 30, since 2<sup>30</sup> ≈ 1.07 billion.</p></details>
+<details><summary>A table gets 5,000 inserts a second and is queried twice a day. Should you add five indexes?</summary><p>Probably not: every insert would update five indexes, while the two daily queries could tolerate a scan or use one well-chosen index.</p></details>
+<details><summary>Why did a query with <code>WHERE customer_id = 4071</code> keep the same answer after the index was added?</summary><p>An index changes how rows are found, not which rows exist. The SQL describes the result; the planner only picked a faster route to it.</p></details>
+</div>
+<p><em>Checked 13 December 2026: Oracle Version 2's 1979 release (Oracle's SQL reference and history pages), IMS's 1966 Apollo origins and disk-based design (IBM history and the Computer History Museum).</em></p>
+</article>

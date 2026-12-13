@@ -1,0 +1,128 @@
+<article class="module" id="m2-13" data-ch="2" data-t="Pivot, melt and transpose: long tables, wide tables and when to switch">
+<p class="crumb">pandas</p><h1>Pivot, melt and transpose: long tables, wide tables and when to switch</h1>
+<p class="needs">Needs: <a href="#m2-8">pandas groupby</a> · <a href="#m2-12">pandas and SQL side by side</a> · <a href="#m24-6">PivotTables from zero</a></p>
+<div class="objectives"><b>Objectives</b><ul><li>Tell a pivot from a transpose, and predict the shape of each.</li><li>Build the same pivot in Excel, pandas and SQL, and get identical numbers.</li><li>Turn wide data back into long with melt, and spot the cells a pivot invents.</li><li>Choose long for storing and changing data, and wide for reports and models.</li></ul></div>
+
+<h2>The plain idea</h2>
+<p>The same facts can be laid out two ways (<a href="#m1-0f">Rows versus columns</a> covers how files store them):</p>
+<ul>
+<li><b>Long:</b> one row per event. Each order is a row: region, product, revenue. New products just add rows.</li>
+<li><b>Wide:</b> one row per thing you're describing, one column per category. Each region is a row; Pen, Notebook and Bag are columns.</li>
+</ul>
+<p>A <b>pivot</b> turns long into wide: it groups rows, turns the values of one column into new column headings, and adds up (or counts, or averages) where they meet. A <b>melt</b> (unpivot) turns wide back into long. A <b>transpose</b> is different again: it just swaps rows and columns, with no grouping and no maths.</p>
+
+<div class="box analogy"><b>Analogy</b><p>A stack of receipts is long data. A pivot is sorting them into a grid of envelopes (one row of envelopes per region, one column per product) and writing each envelope's total on the front. A transpose is turning the grid of envelopes on its side: same envelopes, same totals, just rotated.</p></div>
+
+<h2>By hand: revenue by region and product</h2>
+<div class="math">North: Pen 25 (order 1001), Notebook 18 (1003), Bag 60 (1006) → total 103<br>South: Pen 10 (1002), Bag 30 (1005), Notebook 36 (1008) → 76<br>East: Notebook 30 (1004), Pen 50 (1007), Bag none → 0 → 80<br>8 order rows become a 3 × 3 grid; the grid adds to 259.</div>
+
+<h2>The same pivot in three tools</h2>
+<p><b>Excel:</b> a PivotTable with Region in Rows, Product in Columns, Sum of Revenue in Values (<a href="#m24-6">PivotTables from zero</a>).</p>
+<p><b>pandas:</b> <code>pivot_table</code> uses the same four ingredients: rows (<code>index</code>), columns, values, and the summary (<code>aggfunc</code>):</p>
+<pre><code>import pandas as pd
+
+# The shop's orders in LONG format: one row per order
+orders = pd.DataFrame({
+    'order_id':    [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+    'customer_id': [1, 2, 1, 3, 2, 4, 3, 5],
+    'region':      ['North', 'South', 'North', 'East', 'South', 'North', 'East', 'South'],
+    'product':     ['Pen', 'Pen', 'Notebook', 'Notebook', 'Bag', 'Bag', 'Pen', 'Notebook'],
+    'units':       [10, 4, 3, 5, 1, 2, 20, 6],
+    'revenue':     [25, 10, 18, 30, 30, 60, 50, 36],
+})
+
+wide = orders.pivot_table(index='region', columns='product', values='revenue',
+                          aggfunc='sum', fill_value=0, margins=True, margins_name='Total')
+print(wide)</code></pre>
+<pre><code>product  Bag  Notebook  Pen  Total
+region                            
+East       0        30   50     80
+North     60        18   25    103
+South     30        36   10     76
+Total     90        84   85    259</code></pre>
+<p><b>SQL:</b> the method that works in every database is conditional aggregation: one <code>SUM(CASE WHEN …)</code> per output column, then <code>GROUP BY</code> (<a href="#m28-3">Designing a query</a> uses <code>CASE</code> too):</p>
+<pre class="sql"><code>SELECT region,
+       SUM(CASE WHEN product = 'Pen' THEN revenue ELSE 0 END) AS pen,
+       SUM(CASE WHEN product = 'Notebook' THEN revenue ELSE 0 END) AS notebook,
+       SUM(CASE WHEN product = 'Bag' THEN revenue ELSE 0 END) AS bag,
+       SUM(revenue) AS total
+FROM orders
+GROUP BY region
+ORDER BY total DESC</code></pre>
+<pre class="sqlres"><code>region | pen | notebook | bag | total
+North  | 25  | 18       | 60  | 103
+East   | 50  | 30       | 0   | 80
+South  | 10  | 36       | 30  | 76</code></pre>
+<p>Same numbers in all three. The differences are practical:</p>
+<ul>
+<li><b>New categories.</b> pandas and Excel create a column for any product that appears. Plain SQL needs every output column written out, so a new product is silently missing until someone edits the query. Some databases now offer a <code>PIVOT</code> that finds the columns for you: Snowflake's <code>PIVOT … IN (ANY)</code> and DuckDB's <code>PIVOT</code> statement do; SQL Server's <code>PIVOT</code> still needs the values listed.</li>
+<li><b>Where it runs.</b> SQL pivots inside the database, so only the small grid comes back; pandas needs the rows in memory first (<a href="#m2-12">pandas and SQL side by side</a>).</li>
+</ul>
+
+<h2>Pivot is not transpose</h2>
+<pre><code># Transpose only swaps rows and columns: nothing is grouped or added up
+small = orders[["region", "product", "revenue"]].head(2)
+print(small.T)
+print('shape before', small.shape, 'after', small.T.shape)</code></pre>
+<pre><code>             0      1
+region   North  South
+product    Pen    Pen
+revenue     25     10
+shape before (2, 3) after (3, 2)</code></pre>
+<p>The transpose turned 2 rows × 3 columns into 3 × 2 and combined nothing. A pivot changes the number of rows (8 orders became 3 regions) because it groups and adds. In pandas, transpose is <code>.T</code>; in Excel it's Paste Special → Transpose or <code>TRANSPOSE()</code>.</p>
+
+<h2>Back to long: melt</h2>
+<pre><code># melt goes the other way: wide back to long (the totals row and column dropped first)
+grid = wide.drop(index='Total', columns='Total').reset_index()
+back = grid.melt(id_vars='region', var_name='product', value_name='revenue')
+print(back.sort_values(['region', 'product']).to_string(index=False))
+print(len(back), 'rows, including', int((back['revenue'] == 0).sum()), 'zero cells the pivot filled in')</code></pre>
+<pre><code>region  product  revenue
+  East      Bag        0
+  East Notebook       30
+  East      Pen       50
+ North      Bag       60
+ North Notebook       18
+ North      Pen       25
+ South      Bag       30
+ South Notebook       36
+ South      Pen       10
+9 rows, including 1 zero cells the pivot filled in</code></pre>
+<p>Nine rows, not eight: the pivot <b>invented</b> the East–Bag cell with a 0, because a grid must have every combination. That zero means "no orders", not "an order worth 0". Keep that in mind before averaging a wide table, and drop or flag such cells when converting back.</p>
+
+<h2>Long for storing, wide for reports and models</h2>
+<table class="tbl"><tr><th></th><th>Long</th><th>Wide</th></tr>
+<tr><td>A new product appears</td><td>Add rows; nothing breaks</td><td>Needs a new column; queries, reports and models must change</td></tr>
+<tr><td>Space</td><td>Stores only what happened</td><td>Stores every combination, mostly zeros when categories are many</td></tr>
+<tr><td>Reading by a person</td><td>Hard to compare at a glance</td><td>Easy: the grid shows patterns</td></tr>
+<tr><td>Most models</td><td>Not usable directly: each row is one event</td><td>Required: one row per customer (or other entity), a fixed list of feature columns</td></tr></table>
+<p>The usual pipeline: keep the data long in the database, and pivot to wide at the last step, for a report or for the model's feature table. For a model, the pivot is a feature-building step:</p>
+<pre><code># For a model: one row per customer, one column per product (units bought)
+features = orders.pivot_table(index='customer_id', columns='product', values='units',
+                              aggfunc='sum', fill_value=0)
+features['Mug'] = 0                          # sold nothing, but the model needs a fixed column list
+features = features[['Bag', 'Mug', 'Notebook', 'Pen']]
+print(features)
+print(f'long table: {len(orders)} rows; wide table: {features.size} cells, {int((features == 0).sum().sum())} of them zero')</code></pre>
+<pre><code>product      Bag  Mug  Notebook  Pen
+customer_id                         
+1              0    0         3   10
+2              1    0         0    4
+3              0    0         5   20
+4              2    0         0    0
+5              0    0         6    0
+long table: 8 rows; wide table: 20 cells, 12 of them zero</code></pre>
+<p>8 order rows became a 5 × 4 feature table, 12 of its 20 cells zero. With 10,000 products instead of 4, nearly every cell would be zero, which is why the long table stays the stored version and why models for very wide data use sparse formats. This table is exactly what clustering (<a href="#m4-1">What a cluster is</a>) or a regression would take as input.</p>
+
+<div class="box trap"><b>Common trap: a hard-coded SQL pivot that goes quietly out of date</b><p>A <code>SUM(CASE WHEN product = 'Pen' …)</code> report written last year shows Pen, Notebook and Bag. This year the shop sells Mugs; the report still adds to the old total columns and Mug revenue appears nowhere except in the "total" column, if there is one. Always include a total computed from all rows, and compare it with the sum of the pivoted columns: if they differ, a category is missing.</p></div>
+
+<div class="box connect"><b>Connection → where the shape matters</b><p>Reshaping is one of the most common steps between storage and analysis: <a href="#m30-1">How companies store data</a> keeps facts long and normalised, <a href="#m30-2">warehouses</a> keep fact tables long, and the clustering and regression tracks expect wide feature tables. Knowing which shape you have, and why, saves most "why doesn't this fit?" errors.</p></div>
+
+<div class="check"><b>Check yourself</b>
+<details><summary>What does a pivot do that a transpose doesn't?</summary><p>It groups rows, turns one column's values into headings, and aggregates where they meet, so the number of rows changes. A transpose only swaps rows and columns.</p></details>
+<details><summary>From the orders, what is the pivot cell for South and Notebook, and which orders make it up?</summary><p>36, from order 1008 alone.</p></details>
+<details><summary>Write the CASE WHEN line you'd add to the SQL pivot for Mug, and say what it returns on the shop data.</summary><p><code>SUM(CASE WHEN product = 'Mug' THEN revenue ELSE 0 END) AS mug</code>; 0 for every region, because no Mugs were sold.</p></details>
+<details><summary>A colleague averages the wide region × product table and reports "average sale per cell 28.8". What's wrong?</summary><p>The East–Bag cell is a 0 the pivot invented (no orders), so it drags the average down, and cells are totals, not sales. The average order is 259 ÷ 8 = 32.4; average over the 8 real combinations is also 259 ÷ 8 = 32.4, not 259 ÷ 9 = 28.8.</p></details>
+</div>
+<p><em>Checked 13 December 2026: Snowflake's dynamic <code>PIVOT … ANY</code> and DuckDB's <code>PIVOT</code> statement, against their official documentation.</em></p>
+</article>
