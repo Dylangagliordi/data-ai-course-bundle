@@ -156,7 +156,7 @@ def build(public):
         if pf and pf['module'] not in keep: del t['practical']['first_task']
     chapters=[{'n':c['n'],'title':(c.get('public_title') or c['title']) if public else c['title'],'modules':[i for i in c['modules'] if i in keep],'topic':c.get('topic'),'history':c.get('history','')} for c in course['chapters']]
     mods={i:{'min':minutes(t)} for i,t in body.items()}
-    LN={'lab-dist':'Distance and similarity','lab-reg':'Regression: drag points, see the line','lab-km':'K-means: step the algorithm','lab-elbow':'Elbow and silhouette','lab-hc':'Hierarchical clustering: cut the tree','lab-tfidf':'TF-IDF: edit documents','lab-vram':'Local-model VRAM calculator','lab-samp':'Sampling distribution: draw samples','lab-ci':'Confidence intervals: coverage','lab-gd':'Gradient descent: learning rate'}
+    LN={'lab-dist':'Distance and similarity','lab-reg':'Regression: drag points, see the line','lab-km':'K-means: step the algorithm','lab-elbow':'Elbow and silhouette','lab-hc':'Hierarchical clustering: cut the tree','lab-tfidf':'TF-IDF: edit documents','lab-vram':'Local-model VRAM calculator','lab-samp':'Sampling distribution: draw samples','lab-ci':'Confidence intervals: coverage','lab-gd':'Gradient descent: learning rate','lab-join':'SQL joins: inner, left, right, full'}
     labs=[{'id':i,'name':n} for i,t in body.items() for k,n in LN.items() if 'id="%s"'%k in t]
     for i,t in body.items():
         for h in re.findall(r'href="#(m[^"]+)"',t):

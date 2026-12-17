@@ -40,6 +40,36 @@ Pen      | Stationery  | 3
 Bag      | Accessories | 2
 Mug      | Kitchen     | 0</code></pre>
 <p><code>COUNT(o.order_id)</code> counts only non-NULL order ids, so the Mug gets 0. <code>COUNT(*)</code> would count its NULL row and wrongly give 1.</p>
+<h2>All four joins, side by side</h2>
+<p>Two more join types complete the set. A <b>RIGHT JOIN</b> is a LEFT JOIN seen from the other side: it keeps every row of the right table. A <b>FULL OUTER JOIN</b> keeps every row from both, matched where possible and filled with NULL where not. To see the difference you need unmatched rows on <em>both</em> sides, so this lab uses the shop's six customers and eight orders plus one extra order, 1009, from a customer 7 who isn't in the customer table (a deleted account, say).</p>
+<div class="lab" id="lab-join"><div class="lab-head"><b>Lab · SQL joins</b><span>Pick a join type and watch which rows survive.</span></div><div class="lab-body">
+<svg aria-label="Two overlapping circles showing which part each join keeps" id="joinSvg" role="img" viewBox="0 0 400 190"></svg>
+<div class="controls"><label>join type <select id="joinKind"><option value="INNER">INNER JOIN</option><option value="LEFT">LEFT JOIN</option><option value="RIGHT">RIGHT JOIN</option><option value="FULL">FULL OUTER JOIN</option></select></label></div>
+<pre class="nr"><code id="joinSql"></code></pre>
+<div id="joinRes"></div>
+<div class="readout" id="joinOut"></div>
+</div></div>
+<p>Green rows exist only in customers (Fay, no orders); red rows exist only in orders (1009, unknown customer). By hand: 8 orders match a customer, so INNER gives 8; LEFT adds Fay (9); RIGHT adds order 1009 (9); FULL adds both (10). The same counts from a real database:</p>
+<pre><code>import sqlite3
+
+con = sqlite3.connect(':memory:')
+con.execute("CREATE TABLE customers (customer_id INTEGER, name TEXT)")
+con.execute("CREATE TABLE orders (order_id INTEGER, customer_id INTEGER, revenue INTEGER)")
+con.executemany("INSERT INTO customers VALUES (?, ?)",
+                [(1, 'Ana'), (2, 'Ben'), (3, 'Chen'), (4, 'Dee'), (5, 'Eli'), (6, 'Fay')])
+con.executemany("INSERT INTO orders VALUES (?, ?, ?)",
+                [(1001, 1, 25), (1002, 2, 10), (1003, 1, 18), (1004, 3, 30), (1005, 2, 30),
+                 (1006, 4, 60), (1007, 3, 50), (1008, 5, 36), (1009, 7, 40)])   # 1009: customer 7 is not on file
+
+for join in ['INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN']:
+    n = con.execute(f"SELECT COUNT(*) FROM customers c {join} orders o "
+                    "ON o.customer_id = c.customer_id").fetchone()[0]
+    print(f'{join:16} {n} rows')</code></pre>
+<pre><code>INNER JOIN       8 rows
+LEFT JOIN        9 rows
+RIGHT JOIN       9 rows
+FULL OUTER JOIN  10 rows</code></pre>
+<p>The circles are a memory aid, not the whole story: a join matches <em>rows</em>, so a customer with two orders appears twice in every join type (Ana, Ben and Chen do). That repetition is the fan-out covered next.</p>
 <h2>Three tables</h2>
 <p>Join one table at a time. Profit needs the unit cost from products; the name comes from customers:</p>
 <pre class="sql"><code>SELECT o.order_id, c.name, p.category,
@@ -61,6 +91,7 @@ WHERE o.region = 'North'</code></pre>
 <div class="sim" data-sim="sql" data-tasks="sql-join,sql-left"></div>
 <div class="box connect"><b>Connection → lookups and merges</b><p>An INNER or LEFT JOIN is XLOOKUP filled down a column (<a href="#m17-6">Lookups</a>), and <code>pd.merge(orders, customers, on='customer_id', how='left')</code> in pandas.</p></div>
 <div class="check"><b>Check yourself</b>
+<details><summary>In the lab, why does FULL OUTER JOIN give 10 rows when there are only 6 customers and 9 orders?</summary><p>8 matched rows (with Ana, Ben and Chen repeated for their second orders), plus Fay with no order, plus order 1009 with no customer: 8 + 1 + 1 = 10.</p></details>
 <details><summary>Why does Fay appear in the LEFT JOIN result but not the INNER JOIN?</summary><p>She has no orders. An inner join keeps only matched rows; a left join from customers keeps every customer and fills order columns with NULL.</p></details>
 <details><summary>Orders has 8 rows. After joining to a table, you have 11. What does that tell you?</summary><p>Some orders matched more than one row: the key on the other side is not unique, or the join is on the wrong column.</p></details>
 <details><summary>Why use COUNT(o.order_id) rather than COUNT(*) to count orders per product with a LEFT JOIN?</summary><p>COUNT(*) counts the NULL row an unsold product gets, so it would show 1 instead of 0.</p></details>

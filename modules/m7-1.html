@@ -31,6 +31,27 @@ doc_share = {w: sub['clean'].str.contains(rf'\b{w}\b').mean()
 print(doc_share)                                    <span class="c"># your evidence table</span>
 custom = {'experience', 'team', 'work', 'role', 'company', 'opportunity', 'including'}
 stop = list(ENGLISH_STOP_WORDS.union(custom))</code></pre>
+<h2>Word frequency and word clouds</h2>
+<p>Before any model, count words. A frequency table of the cleaned words is the quickest summary of what a pile of text is about, and a <b>word cloud</b> draws the same table with each word sized by its count. Five short app reviews, cleaned and counted:</p>
+<pre><code>from collections import Counter
+import re
+
+reviews = ["Great app, tracks my oil changes and tire rotations",
+           "Reminders for oil changes are great",
+           "App crashes when I add a second car",
+           "Love the reminders, hate the ads",
+           "Tracks oil, tires and brakes. Great reminders"]
+stop = {'and', 'the', 'my', 'for', 'are', 'when', 'i', 'a'}
+words = [w for r in reviews for w in re.findall(r'[a-z]+', r.lower()) if w not in stop]
+print(Counter(words).most_common(5))</code></pre>
+<pre><code>[('great', 3), ('oil', 3), ('reminders', 3), ('app', 2), ('tracks', 2)]</code></pre>
+<p>"great", "oil" and "reminders" tie at three mentions each, for different reasons: "oil" and "reminders" are features, "great" is a sentiment word, so a frequency table alone does not tell you what people like. The same counts drawn as a cloud, with the <code>wordcloud</code> package (install it in Colab first):</p>
+<pre class="nr"><code>!pip install wordcloud --quiet
+from wordcloud import WordCloud
+import matplotlib.pyplot as plt
+wc = WordCloud(width=800, height=400, background_color='white').generate_from_frequencies(Counter(words))
+plt.imshow(wc); plt.axis('off'); plt.show()</code></pre>
+<p>A cloud is good for a first look and a title slide; it is poor for comparison, because readers judge word size badly and long words look bigger than short ones with the same count. For anything you want the audience to compare, use the bar chart of the top words or bigrams below.</p>
 <h2>N-grams</h2>
 <p>An <b>n-gram</b> is a run of n consecutive words. Unigrams: "machine," "learning." Bigrams: "machine learning." Trigrams: "power bi dashboards." Bigrams catch phrases whose meaning is lost when split.</p>
 <pre><code>from sklearn.feature_extraction.text import CountVectorizer
@@ -40,5 +61,5 @@ top = pd.Series(counts.sum(axis=0).A1, index=cv.get_feature_names_out()).nlarges
 top.sort_values().plot.barh(figsize=(7, 6), title='Top 20 bigrams'); plt.show()</code></pre>
 <div class="box trap"><b>Trap: cleaning away meaning</b><p>Removing all punctuation turns C++ and C# into c; removing numbers loses "5+ years". Decide each cleaning step from the question, and look at examples before and after.</p></div><div class="check"><b>Check yourself</b>
 <details><summary>Your question is "which entry-level postings are remote?" Should "remote" and "entry" be stopwords?</summary><p>No. They're central to the question, so they stay, even if they're common.</p></details>
-<details><summary>Why lower-case text before counting words?</summary><p>So Python and python count as the same word.</p></details><details><summary>What is a bigram?</summary><p>A pair of adjacent words, such as "machine learning".</p></details></div>
+<details><summary>Why lower-case text before counting words?</summary><p>So Python and python count as the same word.</p></details><details><summary>A word cloud shows "data" twice the size of "dashboard". Can you say "data" appears twice as often?</summary><p>Not safely: size also depends on word length and the layout, and readers misjudge areas. Check the frequency table or a bar chart.</p></details><details><summary>What is a bigram?</summary><p>A pair of adjacent words, such as "machine learning".</p></details></div>
 </article>

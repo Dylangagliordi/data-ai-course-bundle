@@ -465,3 +465,47 @@ var HC = (function(){
   document.getElementById("gdReset").addEventListener("click", reset);
   reset();
 })();
+
+/* ---------- SQL join lab ---------- */
+(function(){
+  var svg = document.getElementById("joinSvg"); if (!svg) return;
+  var C = [[1,"Ana"],[2,"Ben"],[3,"Chen"],[4,"Dee"],[5,"Eli"],[6,"Fay"]];
+  var O = [[1001,1,25],[1002,2,10],[1003,1,18],[1004,3,30],[1005,2,30],[1006,4,60],[1007,3,50],[1008,5,36],[1009,7,40]];
+  var cids = C.map(function(c){ return c[0]; }), ocids = O.map(function(o){ return o[1]; });
+  function kind(){ return document.getElementById("joinKind").value; }
+  function rows(k){
+    var out = [];
+    if (k === "RIGHT"){ O.forEach(function(o){ var c = C.filter(function(c){ return c[0] === o[1]; })[0]; out.push([c ? c[0] : null, c ? c[1] : null, o[0], o[2], c ? "m" : "r"]); }); return out; }
+    C.forEach(function(c){
+      var os = O.filter(function(o){ return o[1] === c[0]; });
+      if (os.length) os.forEach(function(o){ out.push([c[0], c[1], o[0], o[2], "m"]); });
+      else if (k === "LEFT" || k === "FULL") out.push([c[0], c[1], null, null, "l"]);
+    });
+    if (k === "FULL") O.forEach(function(o){ if (cids.indexOf(o[1]) < 0) out.push([null, null, o[0], o[2], "r"]); });
+    return out;
+  }
+  function cell(v){ return v === null ? '<td class="n" style="color:var(--warn)">NULL</td>' : '<td class="n">' + v + "</td>"; }
+  function draw(){
+    var k = kind(); clear(svg);
+    var shadeL = k === "LEFT" || k === "FULL", shadeR = k === "RIGHT" || k === "FULL";
+    var defs = el("defs", {}, svg), cp = el("clipPath", {id:"joinClip"}, defs); el("circle", {cx:150, cy:90, r:70}, cp);
+    el("circle", {cx:150, cy:90, r:70, style:"fill:" + (shadeL ? "var(--s1)" : "none") + ";fill-opacity:.35;stroke:var(--ink-2);stroke-width:1.5"}, svg);
+    el("circle", {cx:250, cy:90, r:70, style:"fill:" + (shadeR ? "var(--s2)" : "none") + ";fill-opacity:.35;stroke:var(--ink-2);stroke-width:1.5"}, svg);
+    el("circle", {cx:250, cy:90, r:70, "clip-path":"url(#joinClip)", style:"fill:var(--s3);fill-opacity:.75"}, svg);
+    el("text", {x:110, y:94, "text-anchor":"middle", "class":"axt"}, svg).textContent = "Fay only";
+    el("text", {x:200, y:94, "text-anchor":"middle", "class":"axt"}, svg).textContent = "match";
+    el("text", {x:290, y:94, "text-anchor":"middle", "class":"axt"}, svg).textContent = "1009 only";
+    el("text", {x:150, y:178, "text-anchor":"middle", "class":"axt"}, svg).textContent = "customers (left)";
+    el("text", {x:250, y:178, "text-anchor":"middle", "class":"axt"}, svg).textContent = "orders (right)";
+    var sql = k === "INNER" ? "INNER JOIN" : k === "FULL" ? "FULL OUTER JOIN" : k + " JOIN";
+    document.getElementById("joinSql").textContent = "SELECT c.customer_id, c.name, o.order_id, o.revenue\nFROM customers c\n" + sql + " orders o ON o.customer_id = c.customer_id";
+    var r = rows(k), bg = {m:"", l:"background:var(--good-soft)", r:"background:var(--warn-soft)"};
+    var h = '<div class="tbl"><table><tr><th>customer_id</th><th>name</th><th>order_id</th><th>revenue</th></tr>';
+    r.forEach(function(x){ h += '<tr style="' + bg[x[4]] + '">' + cell(x[0]) + (x[1] === null ? cell(null) : "<td>" + x[1] + "</td>") + cell(x[2]) + cell(x[3]) + "</tr>"; });
+    document.getElementById("joinRes").innerHTML = h + "</table></div>";
+    var nm = r.filter(function(x){ return x[4] === "m"; }).length;
+    document.getElementById("joinOut").innerHTML = "<span>result rows <b>" + r.length + "</b></span><span>matched <b>" + nm + "</b></span><span>only in customers <b>" + r.filter(function(x){ return x[4] === "l"; }).length + "</b></span><span>only in orders <b>" + r.filter(function(x){ return x[4] === "r"; }).length + "</b></span><span>Ana, Ben, Chen appear <b>twice</b> (2 orders each)</span>";
+  }
+  document.getElementById("joinKind").addEventListener("change", draw);
+  draw();
+})();

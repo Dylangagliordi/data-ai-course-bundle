@@ -348,6 +348,7 @@
     "m12-7",
     "m12-8",
     "m12-9",
+    "m12-13",
     "m12-10",
     "m12-11",
     "m12-12"
@@ -609,7 +610,13 @@
     "ma-3",
     "ma-7",
     "ma-8",
-    "ma-9"
+    "ma-9",
+    "ma-10",
+    "ma-11",
+    "ma-12",
+    "ma-13",
+    "ma-14",
+    "ma-15"
    ],
    "history": "Reference cards are as old as slide rules. This one collects the course's definitions, formulas and code in one place."
   }
@@ -664,7 +671,13 @@
   "m7-12",
   "m3-10",
   "m18-11",
-  "ma-9"
+  "ma-9",
+  "ma-10",
+  "ma-11",
+  "ma-12",
+  "ma-13",
+  "ma-14",
+  "ma-15"
  ],
  "path_order": [
   "first-analyst",
@@ -688,7 +701,13 @@
   "m10-9",
   "m11-9",
   "m12-11",
-  "m12-12"
+  "m12-12",
+  "ma-10",
+  "ma-11",
+  "ma-12",
+  "ma-13",
+  "ma-14",
+  "ma-15"
  ],
  "parts": [
   {

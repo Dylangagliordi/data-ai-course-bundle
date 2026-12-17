@@ -16,6 +16,19 @@ EXAMPLE  Review: "Arrived in two days, but the strap broke in a week."
          {"sentiment": "mixed", "topic": "product quality"}
 REVIEW   {review_text}</code></pre>
 <p>Each line removes a way to go wrong: the allowed topics stop it inventing categories, the rule settles ties, the example shows the exact format, and "only JSON" stops chatty preambles that break your code.</p>
+<h2>Five techniques, and when each one helps</h2>
+<p>The prompt above combines several named techniques. Knowing them separately lets you add the one a failing prompt is missing instead of rewriting everything.</p>
+<div class="tbl"><table>
+<tr><th>Technique</th><th>What you add</th><th>Use it when</th></tr>
+<tr><td><b>Zero-shot</b></td><td>Just the task and rules, no examples</td><td>The task is common and the output format is simple</td></tr>
+<tr><td><b>Few-shot</b></td><td>Two to five worked examples of input → output</td><td>The model gets the format or the edge cases wrong; examples beat descriptions</td></tr>
+<tr><td><b>Role</b></td><td>"You are a … who …"</td><td>You need a consistent vocabulary, level or point of view</td></tr>
+<tr><td><b>Ask for steps</b> (chain of thought)</td><td>"Work through it step by step, then give the answer on the last line"</td><td>Multi-step reasoning: arithmetic, logic, debugging. Parse only the last line</td></tr>
+<tr><td><b>Iterate</b></td><td>Read the output, name what is wrong, add one rule or example, run again</td><td>Always: the first prompt is a draft</td></tr>
+</table></div>
+<p>For learning to code with an AI assistant the same rules hold: say your level ("I am new to pandas"), paste the error and the code that caused it, and ask it to explain each line before you run it. Ask for a small piece at a time and run each one; a 200-line answer you cannot read is a 200-line answer you cannot check. More on this in <a href="#m2-6">GenAI-Assisted Coding</a>.</p>
+<div class="math">Iterating, worked: run the prompt on 20 labelled reviews → 14 right (70%).<br>Read the 6 misses: 4 were mixed reviews called positive. Add one mixed example (few-shot) → 18 of 20 right (90%).<br>Add nothing else until the misses show a new pattern.</div>
+<p>The counts in that example are illustrative; the method of scoring on labelled examples is the one in "Evaluate before you rely on it" below.</p>
 <h2>Never trust the shape: validate it</h2>
 <p>Even with a clear format, models sometimes return extra text, a missing field or a topic not on the list. Check every reply in code before it reaches a spreadsheet or a customer:</p>
 <pre><code>import json
@@ -55,6 +68,7 @@ Cost per review = 300 × $1/1,000,000 + 20 × $5/1,000,000 = $0.0003 + $0.0001 =
 <div class="box trap"><b>Trap: fluent is not correct</b><p>LLMs produce confident, well-written answers whether or not they are true, and can invent sources, numbers and quotes. Use them where errors are cheap and checkable (drafts, classification with spot checks, code you test), keep a person in the loop where errors are costly, and never paste personal or confidential data into a tool your organisation has not approved. See <a href="#m23-9">Credentials and safety</a>.</p></div>
 <div class="box connect"><b>Connection → automation</b><p>In n8n, a model call is one node: send the prompt, receive JSON, validate, route. See <a href="#m23-11">AI inside a workflow</a>.</p></div>
 <div class="check"><b>Check yourself</b>
+<details><summary>Your classifier keeps returning prose before the JSON. Which technique fixes it fastest?</summary><p>Few-shot: add an example whose output is only the JSON, and keep the "Return only JSON" rule. Then parse defensively, as the next section shows.</p></details>
 <details><summary>Why include the list of allowed topics in the prompt and also check it in code?</summary><p>The list makes correct answers likely; the code check catches the replies that still go wrong, before they reach anything downstream.</p></details>
 <details><summary>A prompt change raises accuracy on the example you were fixing but drops the test-set score from 85% to 75%. Keep it?</summary><p>No. The change broke more than it fixed. Try a different change and re-measure.</p></details>
 <details><summary>Using the illustrative prices, what do 1,000 calls with 2,000 input and 500 output tokens each cost?</summary><p>Input: 2,000,000 tokens × $1/M = $2. Output: 500,000 × $5/M = $2.50. Total $4.50.</p></details>

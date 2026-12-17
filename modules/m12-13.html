@@ -1,0 +1,126 @@
+<article class="module" id="m12-13" data-ch="12" data-t="Reading a stock chart: candles, crosses, support and backtests">
+<p class="crumb">Time series and forecasting</p>
+<h1>Reading a stock chart: candles, crosses, support and backtests</h1>
+<div class="objectives"><b>Objectives</b><ul><li>Read a candlestick: open, high, low, close and volume for one day</li><li>Find unusual days with percent changes, a 3-standard-deviation rule and volume</li><li>Compute moving averages and spot golden and death crosses</li><li>Mark support and resistance levels and annotate events on an interactive chart</li><li>Backtest a forecast by hiding the last stretch of data and scoring it with MAPE</li></ul></div>
+<p class="needs">Needs: <a href="#m12-2">Loading Stock Data with yfinance</a>, <a href="#m12-4">Simple Moving Average (SMA)</a>, <a href="#m12-7">Error Metrics for Time-Series</a>, <a href="#m1-2">Center and spread</a></p>
+<h2>The plain idea</h2>
+<p>A stock's price history is a time series with five numbers per day instead of one. <b>Open</b> is the first trade of the day, <b>close</b> the last, <b>high</b> and <b>low</b> the extremes, and <b>volume</b> how many shares changed hands. Analysts look at this history for four things before any model: which days were unusual, which way the trend runs, where the price has repeatedly stalled, and how well a simple forecast would have done on data it never saw. This page builds each of those from one made-up stock so every number below can be rerun and checked. On real data you swap the made-up table for <code>yf.download(ticker)</code> from <a href="#m12-2">Loading Stock Data with yfinance</a>; the code after that is the same.</p>
+<div class="box analogy"><b>Analogy</b><p>A candle is a one-day weather report. The body runs from the morning reading (open) to the evening reading (close); the thin wicks show the hottest and coldest moments (high and low). Green means it ended warmer than it started, red cooler. A month of candles side by side is the forecast page you scan for storms (big moves), seasons (trends) and the temperatures it never seems to get past (support and resistance).</p></div>
+<h2>Step 1: the table and one candle by hand</h2>
+<pre><code>import numpy as np
+import pandas as pd
+
+# A made-up stock: 420 trading days, rising, then falling, then rising again.
+# The seed fixes the random numbers, so every run prints the same table.
+rng = np.random.default_rng(7)
+N = 420
+days = pd.bdate_range('2025-01-02', periods=N)
+drift = np.r_[np.full(230, 0.0015), np.full(110, -0.004), np.full(80, 0.004)]
+ret = drift + rng.normal(0, 0.015, N)
+ret[250] = -0.09                                  # a bad earnings day
+ret[330] = 0.07                                   # a good one
+close = 100 * np.exp(np.cumsum(ret))
+open_ = np.r_[100, close[:-1]] * (1 + rng.normal(0, 0.004, N))
+high = np.maximum(open_, close) * (1 + np.abs(rng.normal(0, 0.008, N)))
+low = np.minimum(open_, close) * (1 - np.abs(rng.normal(0, 0.008, N)))
+volume = (1_000_000 * (1 + 4 * np.abs(ret) / 0.018 * rng.uniform(0.5, 1.5, N))).round(-3)
+df = pd.DataFrame({'open': open_, 'high': high, 'low': low, 'close': close, 'volume': volume}, index=days).round(2)
+print(df.iloc[249:252])</code></pre>
+<pre><code>             open   high    low  close      volume
+2025-12-17  74.60  75.02  71.46  72.17   8422000.0
+2025-12-18  71.89  71.97  65.34  65.96  15618000.0
+2025-12-19  65.99  66.11  64.29  65.18   2758000.0</code></pre>
+<div class="math">Day 2025-12-18: open 71.89, close 65.96 → close &lt; open, so a <b>red</b> candle.<br>Body from 65.96 up to 71.89; upper wick to the high 71.97; lower wick to the low 65.34.<br>Change from the day before: (65.96 − 72.17) / 72.17 = −8.6%.</div>
+<p>The last 60 days drawn as candles, with the 20-day moving average as the blue line:</p>
+<svg viewBox="0 0 560 250" role="img" aria-label="Candlestick chart of the last 60 trading days with the 20-day moving average" style="width:100%;max-width:560px"><line x1="40" x2="550" y1="196.8" y2="196.8" style="stroke:var(--grid)"/><text x="36" y="199.8" text-anchor="end" style="font-size:10px;fill:var(--ink-3)">60</text><line x1="40" x2="550" y1="131.4" y2="131.4" style="stroke:var(--grid)"/><text x="36" y="134.4" text-anchor="end" style="font-size:10px;fill:var(--ink-3)">65</text><line x1="40" x2="550" y1="65.9" y2="65.9" style="stroke:var(--grid)"/><text x="36" y="68.9" text-anchor="end" style="font-size:10px;fill:var(--ink-3)">70</text><line x1="44.2" x2="44.2" y1="194.4" y2="215.0" style="stroke:var(--good)"/><rect x="41.3" y="202.9" width="5.9" height="6.5" style="fill:var(--good)"/><line x1="52.8" x2="52.8" y1="176.1" y2="209.2" style="stroke:var(--good)"/><rect x="49.8" y="177.5" width="5.9" height="26.3" style="fill:var(--good)"/><line x1="61.2" x2="61.2" y1="163.7" y2="181.6" style="stroke:var(--good)"/><rect x="58.3" y="167.1" width="5.9" height="12.6" style="fill:var(--good)"/><line x1="69.8" x2="69.8" y1="160.7" y2="171.3" style="stroke:var(--good)"/><rect x="66.8" y="163.2" width="5.9" height="2.2" style="fill:var(--good)"/><line x1="78.2" x2="78.2" y1="154.8" y2="181.2" style="stroke:var(--warn)"/><rect x="75.3" y="166.2" width="5.9" height="14.3" style="fill:var(--warn)"/><line x1="86.8" x2="86.8" y1="166.7" y2="189.7" style="stroke:var(--good)"/><rect x="83.8" y="172.4" width="5.9" height="14.7" style="fill:var(--good)"/><line x1="95.2" x2="95.2" y1="173.5" y2="197.3" style="stroke:var(--warn)"/><rect x="92.3" y="173.6" width="5.9" height="19.0" style="fill:var(--warn)"/><line x1="103.8" x2="103.8" y1="191.8" y2="206.9" style="stroke:var(--warn)"/><rect x="100.8" y="197.3" width="5.9" height="8.8" style="fill:var(--warn)"/><line x1="112.2" x2="112.2" y1="186.6" y2="218.4" style="stroke:var(--good)"/><rect x="109.3" y="192.9" width="5.9" height="15.2" style="fill:var(--good)"/><line x1="120.8" x2="120.8" y1="180.7" y2="193.8" style="stroke:var(--good)"/><rect x="117.8" y="181.2" width="5.9" height="10.5" style="fill:var(--good)"/><line x1="129.2" x2="129.2" y1="178.6" y2="184.5" style="stroke:var(--good)"/><rect x="126.3" y="179.9" width="5.9" height="1.0" style="fill:var(--good)"/><line x1="137.8" x2="137.8" y1="169.4" y2="197.4" style="stroke:var(--warn)"/><rect x="134.8" y="174.8" width="5.9" height="22.2" style="fill:var(--warn)"/><line x1="146.2" x2="146.2" y1="195.1" y2="204.1" style="stroke:var(--warn)"/><rect x="143.3" y="197.7" width="5.9" height="1.0" style="fill:var(--warn)"/><line x1="154.8" x2="154.8" y1="201.5" y2="204.8" style="stroke:var(--good)"/><rect x="151.8" y="203.1" width="5.9" height="1.0" style="fill:var(--good)"/><line x1="163.2" x2="163.2" y1="188.7" y2="210.9" style="stroke:var(--good)"/><rect x="160.3" y="192.5" width="5.9" height="13.0" style="fill:var(--good)"/><line x1="171.8" x2="171.8" y1="150.5" y2="200.7" style="stroke:var(--good)"/><rect x="168.8" y="162.0" width="5.9" height="33.4" style="fill:var(--good)"/><line x1="180.2" x2="180.2" y1="155.8" y2="167.3" style="stroke:var(--good)"/><rect x="177.3" y="156.1" width="5.9" height="9.9" style="fill:var(--good)"/><line x1="188.8" x2="188.8" y1="144.7" y2="169.8" style="stroke:var(--warn)"/><rect x="185.8" y="154.6" width="5.9" height="7.7" style="fill:var(--warn)"/><line x1="197.2" x2="197.2" y1="158.8" y2="176.6" style="stroke:var(--warn)"/><rect x="194.3" y="164.5" width="5.9" height="8.9" style="fill:var(--warn)"/><line x1="205.8" x2="205.8" y1="161.3" y2="181.1" style="stroke:var(--good)"/><rect x="202.8" y="170.9" width="5.9" height="8.9" style="fill:var(--good)"/><line x1="214.2" x2="214.2" y1="160.8" y2="176.5" style="stroke:var(--warn)"/><rect x="211.3" y="168.5" width="5.9" height="1.2" style="fill:var(--warn)"/><line x1="222.8" x2="222.8" y1="161.6" y2="185.8" style="stroke:var(--warn)"/><rect x="219.8" y="170.1" width="5.9" height="10.3" style="fill:var(--warn)"/><line x1="231.2" x2="231.2" y1="174.4" y2="182.6" style="stroke:var(--good)"/><rect x="228.3" y="175.8" width="5.9" height="3.5" style="fill:var(--good)"/><line x1="239.8" x2="239.8" y1="165.6" y2="200.3" style="stroke:var(--warn)"/><rect x="236.8" y="175.5" width="5.9" height="11.0" style="fill:var(--warn)"/><line x1="248.2" x2="248.2" y1="165.6" y2="187.1" style="stroke:var(--good)"/><rect x="245.3" y="169.8" width="5.9" height="14.7" style="fill:var(--good)"/><line x1="256.8" x2="256.8" y1="145.1" y2="173.1" style="stroke:var(--good)"/><rect x="253.8" y="153.5" width="5.9" height="16.2" style="fill:var(--good)"/><line x1="265.2" x2="265.2" y1="134.1" y2="153.1" style="stroke:var(--good)"/><rect x="262.3" y="136.5" width="5.9" height="13.0" style="fill:var(--good)"/><line x1="273.8" x2="273.8" y1="130.4" y2="140.3" style="stroke:var(--warn)"/><rect x="270.8" y="135.0" width="5.9" height="4.2" style="fill:var(--warn)"/><line x1="282.2" x2="282.2" y1="126.9" y2="142.2" style="stroke:var(--good)"/><rect x="279.3" y="129.3" width="5.9" height="8.5" style="fill:var(--good)"/><line x1="290.8" x2="290.8" y1="125.6" y2="129.1" style="stroke:var(--good)"/><rect x="287.8" y="127.4" width="5.9" height="1.0" style="fill:var(--good)"/><line x1="299.2" x2="299.2" y1="124.7" y2="146.4" style="stroke:var(--good)"/><rect x="296.3" y="129.0" width="5.9" height="3.4" style="fill:var(--good)"/><line x1="307.8" x2="307.8" y1="121.5" y2="131.5" style="stroke:var(--warn)"/><rect x="304.8" y="129.7" width="5.9" height="1.0" style="fill:var(--warn)"/><line x1="316.2" x2="316.2" y1="122.6" y2="152.8" style="stroke:var(--warn)"/><rect x="313.3" y="130.8" width="5.9" height="12.3" style="fill:var(--warn)"/><line x1="324.8" x2="324.8" y1="134.4" y2="159.6" style="stroke:var(--warn)"/><rect x="321.8" y="142.3" width="5.9" height="15.4" style="fill:var(--warn)"/><line x1="333.2" x2="333.2" y1="135.4" y2="166.2" style="stroke:var(--good)"/><rect x="330.3" y="144.6" width="5.9" height="17.7" style="fill:var(--good)"/><line x1="341.8" x2="341.8" y1="134.6" y2="153.2" style="stroke:var(--warn)"/><rect x="338.8" y="139.1" width="5.9" height="4.6" style="fill:var(--warn)"/><line x1="350.2" x2="350.2" y1="127.2" y2="144.0" style="stroke:var(--good)"/><rect x="347.3" y="137.5" width="5.9" height="5.8" style="fill:var(--good)"/><line x1="358.8" x2="358.8" y1="120.4" y2="142.1" style="stroke:var(--good)"/><rect x="355.8" y="121.3" width="5.9" height="20.3" style="fill:var(--good)"/><line x1="367.2" x2="367.2" y1="125.1" y2="141.7" style="stroke:var(--warn)"/><rect x="364.3" y="127.2" width="5.9" height="12.8" style="fill:var(--warn)"/><line x1="375.8" x2="375.8" y1="138.4" y2="160.9" style="stroke:var(--warn)"/><rect x="372.8" y="140.9" width="5.9" height="5.6" style="fill:var(--warn)"/><line x1="384.2" x2="384.2" y1="134.8" y2="152.7" style="stroke:var(--good)"/><rect x="381.3" y="140.9" width="5.9" height="5.9" style="fill:var(--good)"/><line x1="392.8" x2="392.8" y1="130.2" y2="146.0" style="stroke:var(--good)"/><rect x="389.8" y="132.7" width="5.9" height="10.7" style="fill:var(--good)"/><line x1="401.2" x2="401.2" y1="126.0" y2="137.0" style="stroke:var(--warn)"/><rect x="398.3" y="132.3" width="5.9" height="1.7" style="fill:var(--warn)"/><line x1="409.8" x2="409.8" y1="107.4" y2="137.9" style="stroke:var(--good)"/><rect x="406.8" y="117.4" width="5.9" height="18.8" style="fill:var(--good)"/><line x1="418.2" x2="418.2" y1="106.5" y2="117.1" style="stroke:var(--good)"/><rect x="415.3" y="111.2" width="5.9" height="4.2" style="fill:var(--good)"/><line x1="426.8" x2="426.8" y1="112.1" y2="126.3" style="stroke:var(--warn)"/><rect x="423.8" y="113.7" width="5.9" height="9.7" style="fill:var(--warn)"/><line x1="435.2" x2="435.2" y1="117.2" y2="140.6" style="stroke:var(--warn)"/><rect x="432.3" y="123.5" width="5.9" height="8.4" style="fill:var(--warn)"/><line x1="443.8" x2="443.8" y1="110.8" y2="135.0" style="stroke:var(--good)"/><rect x="440.8" y="118.1" width="5.9" height="10.5" style="fill:var(--good)"/><line x1="452.2" x2="452.2" y1="106.2" y2="111.3" style="stroke:var(--good)"/><rect x="449.3" y="108.6" width="5.9" height="1.0" style="fill:var(--good)"/><line x1="460.8" x2="460.8" y1="95.1" y2="130.7" style="stroke:var(--warn)"/><rect x="457.8" y="112.1" width="5.9" height="17.7" style="fill:var(--warn)"/><line x1="469.2" x2="469.2" y1="104.1" y2="134.0" style="stroke:var(--good)"/><rect x="466.3" y="108.9" width="5.9" height="22.5" style="fill:var(--good)"/><line x1="477.8" x2="477.8" y1="94.2" y2="115.8" style="stroke:var(--good)"/><rect x="474.8" y="97.5" width="5.9" height="14.4" style="fill:var(--good)"/><line x1="486.2" x2="486.2" y1="68.7" y2="100.6" style="stroke:var(--good)"/><rect x="483.3" y="75.9" width="5.9" height="18.8" style="fill:var(--good)"/><line x1="494.8" x2="494.8" y1="76.0" y2="80.5" style="stroke:var(--good)"/><rect x="491.8" y="77.5" width="5.9" height="2.6" style="fill:var(--good)"/><line x1="503.2" x2="503.2" y1="69.2" y2="87.8" style="stroke:var(--good)"/><rect x="500.3" y="77.8" width="5.9" height="1.3" style="fill:var(--good)"/><line x1="511.8" x2="511.8" y1="74.4" y2="96.9" style="stroke:var(--warn)"/><rect x="508.8" y="78.0" width="5.9" height="11.5" style="fill:var(--warn)"/><line x1="520.2" x2="520.2" y1="42.6" y2="103.8" style="stroke:var(--good)"/><rect x="517.3" y="51.2" width="5.9" height="41.7" style="fill:var(--good)"/><line x1="528.8" x2="528.8" y1="34.7" y2="61.0" style="stroke:var(--good)"/><rect x="525.8" y="49.8" width="5.9" height="4.8" style="fill:var(--good)"/><line x1="537.2" x2="537.2" y1="20.1" y2="54.9" style="stroke:var(--good)"/><rect x="534.3" y="23.5" width="5.9" height="28.1" style="fill:var(--good)"/><line x1="545.8" x2="545.8" y1="19.6" y2="37.5" style="stroke:var(--good)"/><rect x="542.8" y="29.0" width="5.9" height="2.6" style="fill:var(--good)"/><polyline points="44.2,234.0 52.8,229.4 61.2,225.5 69.8,221.5 78.2,218.1 86.8,213.7 95.2,210.5 103.8,209.0 112.2,207.4 120.8,204.9 129.2,202.0 137.8,199.9 146.2,198.1 154.8,196.6 163.2,194.8 171.8,191.8 180.2,188.5 188.8,185.7 197.2,183.6 205.8,181.6 214.2,179.9 222.8,180.1 231.2,180.5 239.8,181.7 248.2,181.1 256.8,180.2 265.2,177.4 273.8,174.0 282.2,170.9 290.8,168.2 299.2,165.6 307.8,162.3 316.2,159.5 324.8,157.3 333.2,154.9 341.8,153.9 350.2,153.0 358.8,151.0 367.2,149.3 375.8,148.1 384.2,146.6 392.8,144.2 401.2,142.2 409.8,138.7 418.2,135.8 426.8,134.3 435.2,134.0 443.8,133.0 452.2,131.9 460.8,132.1 469.2,131.1 477.8,129.4 486.2,126.1 494.8,122.1 503.2,118.7 511.8,116.0 520.2,111.7 528.8,108.1 537.2,102.3 545.8,96.4" style="fill:none;stroke:var(--s1);stroke-width:1.5"/><text x="40" y="244" style="font-size:10px;fill:var(--ink-3)">2026-05-21</text><text x="550" y="244" text-anchor="end" style="font-size:10px;fill:var(--ink-3)">2026-08-12</text></svg>
+<h2>Step 2: unusual days</h2>
+<p>A <b>percent change</b> compares each close with the one before. A <b>log return</b>, ln(today / yesterday), is almost the same for small moves and adds up neatly over many days, which is why models prefer it. To call a day unusual, measure it against the stock's own typical move: anything beyond 3 standard deviations is rare if moves were roughly normal, and a fixed rule such as "more than 5% in a day" catches what a jumpy stock's wide SD would hide. Then check volume: a big move on heavy volume usually means news.</p>
+<pre><code># Daily % change and log return; the big moves: beyond 3 standard deviations, or more than 5% in a day
+df['pct'] = df['close'].pct_change() * 100
+df['log_ret'] = np.log(df['close'] / df['close'].shift())
+sd = df['pct'].std()
+big = df[(df['pct'].abs() &gt; 3 * sd) | (df['pct'].abs() &gt; 5)]
+print(f'daily SD {sd:.2f}%;', len(big), 'big days')
+print(big[['close', 'pct', 'volume']].round(2))
+print('busiest volume days:', [d.date().isoformat() for d in df['volume'].nlargest(3).index])</code></pre>
+<pre><code>daily SD 1.50%; 2 big days
+            close   pct      volume
+2025-12-18  65.96 -8.60  15618000.0
+2026-04-09  55.58  7.26  14378000.0
+busiest volume days: ['2025-12-18', '2026-04-09', '2026-06-11']</code></pre>
+<p>Both big moves are also the two busiest days. Those dates go on a shortlist to research: earnings, a product launch, a lawsuit, an analyst downgrade.</p>
+<h2>Step 3: moving averages and crosses</h2>
+<p>A moving average smooths the daily noise (built in <a href="#m12-4">Simple Moving Average (SMA)</a>). Short ones (20, 30 days) follow the price closely; long ones (90, 180, 200 days) show the slow trend. When the 50-day average rises through the 200-day, traders call it a <b>golden cross</b> (read as bullish); falling through it is a <b>death cross</b> (bearish).</p>
+<pre><code># Moving averages and crosses: 50-day crossing above the 200-day is a "golden cross", below is a "death cross"
+df['ma50'] = df['close'].rolling(50).mean()
+df['ma200'] = df['close'].rolling(200).mean()
+above = df['ma50'] &gt; df['ma200']
+cross = above.ne(above.shift()) &amp; df['ma200'].notna() &amp; df['ma200'].shift().notna()
+for day, is_above in above[cross].items():
+    print(day.date(), 'golden cross' if is_above else 'death cross')</code></pre>
+<pre><code>2025-11-14 golden cross
+2025-12-09 death cross
+2026-08-05 golden cross</code></pre>
+<p>Notice the first golden cross was undone by a death cross less than a month later: in a choppy stretch the averages tangle and crosses fire both ways. A cross is a description of the recent trend, not a prediction.</p>
+<h2>Step 4: support and resistance</h2>
+<p><b>Support</b> is a price floor where the stock has repeatedly bounced up; <b>resistance</b> a ceiling where rallies repeatedly failed. A simple way to find them: round each day's low (and high) to a price zone and count how many days touched each zone, keeping the busiest zone below the current price for support and above it for resistance.</p>
+<pre><code># Support and resistance: price zones touched several times. Round lows and highs to the nearest 2, count touches.
+zone = 2
+lows = (df['low'] / zone).round() * zone
+highs = (df['high'] / zone).round() * zone
+last = df['close'].iloc[-1]
+support = lows[lows &lt; last].value_counts().head(1)
+resistance = highs[highs &gt; last].value_counts().head(1)
+print(f'last close {last:.2f}')
+print('support near', support.index[0], 'touched', support.iloc[0], 'days')
+print('resistance near', resistance.index[0], 'touched', resistance.iloc[0], 'days')</code></pre>
+<pre><code>last close 72.82
+support near 56.0 touched 30 days
+resistance near 92.0 touched 46 days</code></pre>
+<h2>Step 5: an interactive candlestick with volume and notes</h2>
+<p>Plotly draws the zoomable, hoverable version. Volume goes in a small panel underneath, green on up days and red on down days. Labels are added with <code>add_annotation</code>; <code>ax</code> and <code>ay</code> move a label if two overlap. Write "USD" rather than a dollar sign in notebook labels: in Colab, text between two dollar signs can be read as a math formula.</p>
+<pre><code>import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+df['ma20'] = df['close'].rolling(20).mean()
+show = df.iloc[-120:]                                    # the last six months, so candles are readable
+up = show['close'] &gt;= show['open']
+fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.75, 0.25], vertical_spacing=0.03)
+fig.add_trace(go.Candlestick(x=show.index, open=show['open'], high=show['high'],
+                             low=show['low'], close=show['close'], name='price'), row=1, col=1)
+fig.add_trace(go.Scatter(x=show.index, y=show['ma20'], name='20-day MA'), row=1, col=1)
+fig.add_trace(go.Scatter(x=show.index, y=show['ma50'], name='50-day MA'), row=1, col=1)
+fig.add_trace(go.Bar(x=show.index, y=show['volume'], name='volume',
+                     marker_color=up.map({True: 'green', False: 'red'})), row=2, col=1)
+fig.add_hline(y=56, line_dash='dot', annotation_text='support ~56 USD', row=1, col=1)
+fig.add_annotation(x='2026-04-09', y=show.loc['2026-04-09', 'high'], text='+7% day: news?',
+                   showarrow=True, ax=0, ay=-40, row=1, col=1)
+fig.update_layout(xaxis_rangeslider_visible=False, height=600)
+# fig.show()  in a notebook: zoom by dragging, hover for the numbers, camera icon saves a PNG
+print(len(fig.data), 'traces:', [t.type for t in fig.data])</code></pre>
+<pre><code>4 traces: ['candlestick', 'scatter', 'scatter', 'bar']</code></pre>
+<h2>Step 6: backtest before you trust a forecast</h2>
+<p>A <b>backtest</b> hides the last stretch of data, forecasts it from what came before, and scores the forecast against what actually happened. <b>MAPE</b>, the mean absolute percentage error, averages |actual − forecast| / actual: a MAPE of 3% means the forecast missed by 3% on a typical day. Always include the naive forecast ("tomorrow equals today"); a fancy model that cannot beat it is not worth its complexity. The same test applies to the models in <a href="#m12-9">SARIMA — Implementation</a>; the naive forecast is <a href="#m12-3">Naïve Forecasting</a>.</p>
+<pre><code># Backtest: hide the last 30 days, forecast them with simple rules, score with MAPE
+train, test = df['close'].iloc[:-30], df['close'].iloc[-30:]
+forecasts = {
+    'naive (last price)': np.repeat(train.iloc[-1], 30),
+    '20-day average': np.repeat(train.iloc[-20:].mean(), 30),
+    'drift (trend of last 60 days)': train.iloc[-1] + (train.iloc[-1] - train.iloc[-61]) / 60 * np.arange(1, 31),
+}
+for name, f in forecasts.items():
+    mape = np.mean(np.abs((test.values - f) / test.values)) * 100
+    print(f'{name:30} MAPE {mape:5.2f}%')</code></pre>
+<pre><code>naive (last price)             MAPE  3.01%
+20-day average                 MAPE  6.45%
+drift (trend of last 60 days)  MAPE  3.58%</code></pre>
+<p>Here the naive forecast wins. That is common for stock prices: today's price already reflects what is known, so most models struggle to beat it over a few weeks. Try a few model settings and keep the best one on the hidden data (a <b>grid search</b>), but judge every one against naive.</p>
+<div class="box trap"><b>Common trap: looking ahead without noticing</b><p>A backtest is only honest if the forecast uses nothing from the hidden period. Fitting the model on all the data and then "testing" on the last 30 days, or picking moving-average windows because they would have caught a crash you already know about, both leak the answer in. A second trap: yfinance prices are split-adjusted, so a 2-for-1 split does not show up as a 50% drop. Check the company's investor relations page for splits and dividends before calling a jump an event.</p></div>
+<div class="box connect"><b>Connection → <a href="#m12-9">SARIMA — Implementation</a></b><p>Steps 2 to 4 describe the history; SARIMA and its relatives forecast it. The backtest in Step 6 is how you decide whether that model earned a place in your story, and the shortlist of unusual days is what lets you explain its misses: the model cannot see earnings or news.</p></div>
+<div class="check"><b>Check yourself</b>
+<details><summary>A candle has open 40, close 38, high 41, low 37. Describe it.</summary><p>Red (close below open), with a body from 38 to 40, an upper wick to 41 and a lower wick to 37.</p></details>
+<details><summary>A stock's daily SD is 4%. Would a 6% day be flagged by the 3-SD rule? By the 5% rule?</summary><p>Not by the 3-SD rule (3 × 4% = 12%), but yes by the 5% rule. That is why the guide uses both: a volatile stock's wide SD hides moves that still matter.</p></details>
+<details><summary>Your SARIMA model has a MAPE of 4.1% on the last 30 days; the naive forecast has 3.2%. What do you report?</summary><p>That the naive forecast was more accurate on the hidden period, so the model adds no forecasting value there. You can still use it for its confidence interval or seasonal pattern, but say plainly that it did not beat naive.</p></details>
+<details><summary>Why is a golden cross a weak buy signal on its own?</summary><p>Both averages are built from past prices, so the cross arrives after the move it describes, and in a sideways market the lines cross back and forth (as in Step 3). It summarises the trend; it does not forecast it.</p></details>
+</div>
+</article>
